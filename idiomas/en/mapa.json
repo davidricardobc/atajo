@@ -1,0 +1,33 @@
+{
+  "idioma": "en",
+  "nombre": "English",
+  "marca": "Reply in the user's language.",
+  "skills": {
+    "aprender": "learn",
+    "arranque": "kickoff",
+    "auditoria": "audit",
+    "codex": "codex",
+    "conectar": "connect",
+    "diagnostico": "discovery",
+    "entrevista": "interview",
+    "equipo": "team",
+    "leveling": "leveling",
+    "propuesta": "proposal",
+    "publicar": "publish",
+    "red": "network",
+    "retomar": "pickup",
+    "seguridad": "security-check",
+    "implementar": "implement",
+    "revisar-pr": "review-pr",
+    "ausente": "away",
+    "regla": "rule",
+    "relevo": "handoff"
+  },
+  "guias": {
+    "diagnostico.md": "discovery.md",
+    "ley-1581.md": "law-1581.md",
+    "orquestacion.md": "orchestration.md",
+    "precios.md": "pricing.md",
+    "verificacion.md": "verification.md"
+  }
+}

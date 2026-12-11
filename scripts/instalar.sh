@@ -12,6 +12,8 @@
 #   ATAJO_ACTUALIZAR=s|n  respuesta a "¿actualizar?" si ya está instalado
 #   ATAJO_ZIP             zip del kit a usar cuando no hay git (URL o ruta local; por defecto
 #                         el zip de la rama en GitHub)
+#   ATAJO_IDIOMA=es|en    idioma de las skills (por defecto es). Necesita Node; lo hace
+#                         scripts/idioma.mjs. Al actualizar se conserva el idioma que ya tenías.
 #
 # Qué hace: clona el kit con git (o, sin git, baja el zip), o lo actualiza y crea tus archivos de datos desde
 # plantillas/datos/ sin pisar los que ya existen. Tus datos están fuera de git: una actualización
@@ -49,9 +51,23 @@ atajo_principal() {
     if [ -z "$r" ]; then printf '%s\n' "$defecto"; else printf '%s\n' "$r"; fi
   }
 
+  # Idioma de las skills. Con las skills en inglés, las de español quedan guardadas en .atajo/idioma-es.
+  ingles_activo() { [ -d "$1/.atajo/idioma-es" ]; }
+  poner_idioma() {
+    local carpeta="$1" idioma="$2" linea
+    [ -f "$carpeta/scripts/idioma.mjs" ] || return 0
+    if [ "$hay_node" != "1" ]; then
+      aviso "Para cambiar el idioma de las skills necesitas Node. Siguen como estaban."
+      return 0
+    fi
+    node "$carpeta/scripts/idioma.mjs" "$idioma" --raiz "$carpeta" | while IFS= read -r linea; do ok "$linea"; done
+  }
+
   siguientes() {
-    local carpeta="$1" ya_tenia_datos="$2" skill="/arranque"
-    if [ "$ya_tenia_datos" = "1" ]; then skill="/retomar"; fi
+    local carpeta="$1" ya_tenia_datos="$2" arranque="/arranque" retomar="/retomar" red="/red"
+    if ingles_activo "$carpeta"; then arranque="/kickoff"; retomar="/pickup"; red="/network"; fi
+    local skill="$arranque"
+    if [ "$ya_tenia_datos" = "1" ]; then skill="$retomar"; fi
     decir ""
     decir "${cian}Siguientes pasos:${normal}"
     decir "  1. cd \"$carpeta\""
@@ -62,9 +78,9 @@ atajo_principal() {
       decir "  3. Dentro de Claude Code escribe: $skill   (4 preguntas, unos 3 minutos)"
     fi
     if [ "$ya_tenia_datos" = "1" ]; then
-      decir "     (ya tienes datos: /retomar sigue donde ibas; /arranque solo si quieres refrescar tu perfil)"
+      decir "     (ya tienes datos: $retomar sigue donde ibas; $arranque solo si quieres refrescar tu perfil)"
     else
-      decir "  4. Al terminar escribe: /red   (tu sistema como una red de neuronas)"
+      decir "  4. Al terminar escribe: $red   (tu sistema como una red de neuronas)"
       decir ""
       decir "  La primera vez, Claude Code pregunta si confías en la carpeta: di que sí."
     fi
@@ -161,6 +177,13 @@ atajo_principal() {
     decir "  Necesitas un plan Pro, Max, Ultra, Team o Enterprise de Claude (el plan gratis no incluye Claude Code)."
   fi
 
+  local idioma_pedido
+  idioma_pedido="$(printf '%s' "${ATAJO_IDIOMA:-}" | tr '[:upper:]' '[:lower:]')"
+  case "$idioma_pedido" in
+    ""|es|en) ;;
+    *) aviso "ATAJO_IDIOMA=$idioma_pedido no existe (usa es o en). Sigo con el idioma que ya tienes."; idioma_pedido="" ;;
+  esac
+
   # 2. Carpeta destino
   local destino="${ATAJO_DESTINO:-}"
   if [ -z "$destino" ]; then
@@ -188,7 +211,11 @@ atajo_principal() {
       if [ -z "$resp" ]; then resp="$(preguntar "¿Actualizo el kit con la versión nueva? Tus datos no se tocan. (s/N)" "n")"; fi
       case "$resp" in
         s*|S*|y*|Y*) ;;
-        *) decir "No cambié nada."; siguientes "$destino" "$ya_tenia_datos"; return 0 ;;
+        *)
+          decir "No cambié nada."
+          if [ -n "$idioma_pedido" ]; then poner_idioma "$destino" "$idioma_pedido"; fi
+          siguientes "$destino" "$ya_tenia_datos"
+          return 0 ;;
       esac
       if [ ! -d "$destino/.git" ] || [ "$hay_git" = "0" ]; then
         decir "Actualizo desde el zip (esta instalación no usa git)..."
@@ -200,12 +227,20 @@ atajo_principal() {
         nuevos_zip="$(crear_datos "$destino")"
         ok "Kit actualizado desde el zip. Tus datos no vienen en el zip, así que no se tocaron."
         if [ "$nuevos_zip" != "0" ]; then ok "$nuevos_zip archivo(s) de datos nuevos creados desde plantillas/datos."; fi
+        # El zip trae de nuevo las skills en español: si usabas el inglés, se vuelve a poner.
+        local idioma_zip="$idioma_pedido"
+        if [ -z "$idioma_zip" ] && ingles_activo "$destino"; then idioma_zip="en"; fi
+        if [ -n "$idioma_zip" ]; then poner_idioma "$destino" "$idioma_zip"; fi
         siguientes "$destino" "$ya_tenia_datos"
         return 0
       fi
+      # Con las skills en inglés, git ve el kit cambiado: se vuelve al español para actualizar y luego se regresa.
+      local estaba_en_ingles=0
+      if [ "$hay_node" = "1" ] && ingles_activo "$destino"; then estaba_en_ingles=1; poner_idioma "$destino" es; fi
       local pendientes
       pendientes="$(git -C "$destino" status --porcelain)"
       if [ -n "$pendientes" ]; then
+        if [ "$estaba_en_ingles" = "1" ]; then poner_idioma "$destino" en; fi
         aviso "Hay cambios sin guardar en archivos del kit (tus datos no cuentan: están fuera de git):"
         printf '%s\n' "$pendientes" | head -8 | sed 's/^/    /'
         decir "  Si los quieres conservar: cd \"$destino\" && git stash   (y luego git stash pop)."
@@ -219,6 +254,7 @@ atajo_principal() {
       fi
       if ! git -C "$destino" ${identidad[@]+"${identidad[@]}"} pull --quiet --no-rebase --no-edit origin "$rama"; then
         git -C "$destino" merge --abort >/dev/null 2>&1
+        if [ "$estaba_en_ingles" = "1" ]; then poner_idioma "$destino" en; fi
         error "La actualización no pudo completarse. Dejé todo como estaba."
         decir "  Pídele a Claude dentro de la carpeta: \"ayúdame a actualizar Atajo\"."
         return 1
@@ -227,6 +263,9 @@ atajo_principal() {
       nuevos="$(crear_datos "$destino")"
       ok "Kit actualizado. Tus datos (perfil, bitácora, decisiones, clientes) están fuera de git y no se tocaron."
       if [ "$nuevos" != "0" ]; then ok "$nuevos archivo(s) de datos nuevos creados desde plantillas/datos (los tuyos no se pisaron)."; fi
+      local idioma_git="$idioma_pedido"
+      if [ -z "$idioma_git" ] && [ "$estaba_en_ingles" = "1" ]; then idioma_git="en"; fi
+      if [ -n "$idioma_git" ]; then poner_idioma "$destino" "$idioma_git"; fi
       siguientes "$destino" "$ya_tenia_datos"
       return 0
     fi
@@ -251,6 +290,7 @@ atajo_principal() {
   local creados
   creados="$(crear_datos "$destino")"
   ok "$creados archivos de datos creados (perfil, bitácora, decisiones...). Son tuyos y quedan fuera de git."
+  if [ "$idioma_pedido" = "en" ]; then poner_idioma "$destino" en; fi
 
   # 6. Sin Node: apagar hooks para que no muestren errores (archivo local, fuera de git)
   if [ "$hay_node" = "0" ] && [ ! -f "$destino/.claude/settings.local.json" ]; then

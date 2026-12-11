@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { carpetaTemporal, RAIZ_SCRIPTS } from './ayuda.mjs';
-import { leerFrontmatter, revisarSkills, revisarEnlaces, revisarJsonYVersiones } from '../verificar.mjs';
+import { leerFrontmatter, revisarSkills, revisarEnlaces, revisarJsonYVersiones, revisarIdiomas } from '../verificar.mjs';
 
 const escribir = (raiz, rel, contenido) => {
   const ruta = path.join(raiz, rel);
@@ -57,6 +57,32 @@ test('avisa si las versiones de kit.json, marketplace y CHANGELOG no coinciden',
     assert.match(p, /no existe .\/.claude\/skills\/falta\/SKILL.md/);
     assert.match(p, /no existe .\/.claude\/agents\/fantasma.md/);
     assert.doesNotMatch(p, /CHANGELOG/);
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('revisa que cada skill y guía en español tenga su par en el paquete de idioma', () => {
+  const raiz = carpetaTemporal();
+  const marca = "Reply in the user's language.";
+  try {
+    escribir(raiz, '.claude/skills/retomar/SKILL.md', '---\nname: retomar\ndescription: Sirve.\n---\n');
+    escribir(raiz, '.claude/skills/huerfana/SKILL.md', '---\nname: huerfana\ndescription: Sirve.\n---\n');
+    escribir(raiz, '.claude/skills/mi-propia/SKILL.md', '---\nname: mi-propia\ndescription: Mía.\n---\n');
+    escribir(raiz, '.claude/skills/codex/SKILL.md', `---\nname: codex\ndescription: Activa en inglés.\n---\n${marca}\n`);
+    escribir(raiz, 'guias/precios.md', '# Precios\n');
+    escribir(raiz, 'guias/sola.md', '# Sola\n');
+    escribir(raiz, 'idiomas/en/mapa.json', JSON.stringify({ marca, skills: { retomar: 'pickup', codex: 'codex', publicar: 'publish' }, guias: { 'precios.md': 'pricing.md' } }));
+    escribir(raiz, 'idiomas/en/skills/pickup/SKILL.md', `---\nname: pickup\ndescription: Works.\n---\n${marca}\n`);
+    escribir(raiz, 'idiomas/en/skills/codex/SKILL.md', '---\nname: codex\ndescription: Works.\n---\nSin marca\n');
+    escribir(raiz, 'idiomas/en/skills/suelta/SKILL.md', `---\nname: suelta\ndescription: Works.\n---\n${marca}\n`);
+    const p = revisarIdiomas(raiz).join('\n');
+    assert.match(p, /falta el par de la skill huerfana/);
+    assert.doesNotMatch(p, /mi-propia/);
+    assert.doesNotMatch(p, /falta el par de la skill (retomar|codex)/);
+    assert.match(p, /falta skills\/publish\/SKILL.md/);
+    assert.match(p, /skills\/codex: falta la línea/);
+    assert.match(p, /skills\/suelta: no está en mapa.json/);
+    assert.match(p, /falta guias\/pricing.md/);
+    assert.match(p, /falta el par de guias\/sola.md/);
   } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
 });
 

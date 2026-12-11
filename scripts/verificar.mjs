@@ -6,6 +6,7 @@
 // - Los enlaces internos [texto](ruta) de los Markdown del kit apuntan a archivos que existen.
 // - Los JSON del kit se leen bien y las skills y agentes del marketplace existen.
 // - La versión de kit.json coincide con la del marketplace y con la primera de CHANGELOG.md.
+// - Cada skill y guía en español tiene su par en idiomas/<idioma>/ según su mapa.json.
 // - Los instaladores tienen sintaxis válida (bash -n y el parser de PowerShell, si están).
 //
 // Uso: node scripts/verificar.mjs [--raiz <carpeta>]
@@ -103,6 +104,61 @@ export function revisarJsonYVersiones(raiz) {
   return problemas;
 }
 
+/**
+ * Paquetes de idioma (idiomas/<idioma>/mapa.json): cada skill del kit en español tiene su par,
+ * cada par existe con frontmatter válido y la marca del idioma, y cada guía tiene su traducción.
+ */
+export function revisarIdiomas(raiz) {
+  const problemas = [];
+  const base = path.join(raiz, 'idiomas');
+  if (!fs.existsSync(base)) return problemas;
+  for (const idioma of fs.readdirSync(base, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)) {
+    const rel = `idiomas/${idioma}`;
+    const rutaMapa = path.join(base, idioma, 'mapa.json');
+    if (!fs.existsSync(rutaMapa)) { problemas.push(`${rel}: falta mapa.json`); continue; }
+    let mapa;
+    try { mapa = JSON.parse(fs.readFileSync(rutaMapa, 'utf8')); } catch (e) { problemas.push(`${rel}/mapa.json: JSON inválido (${e.message})`); continue; }
+    const skills = mapa.skills || {};
+    const marca = mapa.marca || '';
+    const carpetaSkills = path.join(raiz, '.claude', 'skills');
+    if (fs.existsSync(carpetaSkills)) {
+      for (const e of fs.readdirSync(carpetaSkills, { withFileTypes: true })) {
+        if (!e.isDirectory() || e.name.startsWith('mi-')) continue;
+        const skill = path.join(carpetaSkills, e.name, 'SKILL.md');
+        const activaEnOtroIdioma = marca && fs.existsSync(skill) && fs.readFileSync(skill, 'utf8').includes(marca);
+        if (!activaEnOtroIdioma && !skills[e.name]) problemas.push(`${rel}/mapa.json: falta el par de la skill ${e.name}`);
+      }
+    }
+    const enMapa = new Set(Object.values(skills));
+    for (const nombre of enMapa) {
+      const ruta = path.join(base, idioma, 'skills', nombre, 'SKILL.md');
+      if (!fs.existsSync(ruta)) { problemas.push(`${rel}: falta skills/${nombre}/SKILL.md`); continue; }
+      const texto = fs.readFileSync(ruta, 'utf8');
+      const fm = leerFrontmatter(texto);
+      if (!fm || fm.name !== nombre) problemas.push(`${rel}/skills/${nombre}: name debe ser "${nombre}"`);
+      if (!fm || !fm.description) problemas.push(`${rel}/skills/${nombre}: falta description`);
+      else if (fm.description.length > 1024) problemas.push(`${rel}/skills/${nombre}: description pasa de 1024 caracteres`);
+      if (marca && !texto.includes(marca)) problemas.push(`${rel}/skills/${nombre}: falta la línea "${marca}"`);
+    }
+    const carpetaOtro = path.join(base, idioma, 'skills');
+    if (fs.existsSync(carpetaOtro)) {
+      for (const e of fs.readdirSync(carpetaOtro, { withFileTypes: true })) {
+        if (e.isDirectory() && !enMapa.has(e.name)) problemas.push(`${rel}/skills/${e.name}: no está en mapa.json`);
+      }
+    }
+    for (const [guia, otra] of Object.entries(mapa.guias || {})) {
+      if (!fs.existsSync(path.join(raiz, 'guias', guia))) problemas.push(`${rel}/mapa.json: no existe guias/${guia}`);
+      if (!fs.existsSync(path.join(base, idioma, 'guias', otra))) problemas.push(`${rel}: falta guias/${otra}`);
+    }
+    if (fs.existsSync(path.join(raiz, 'guias'))) {
+      for (const guia of fs.readdirSync(path.join(raiz, 'guias')).filter((n) => n.endsWith('.md'))) {
+        if (!(mapa.guias || {})[guia]) problemas.push(`${rel}/mapa.json: falta el par de guias/${guia}`);
+      }
+    }
+  }
+  return problemas;
+}
+
 function correrHerramienta(comando, args) {
   const r = spawnSync(comando, args, { encoding: 'utf8', timeout: 60000 });
   if (r.error) return null; // la herramienta no está
@@ -152,6 +208,7 @@ export function verificar(raiz) {
     ['Copia para Codex al día', revisarCodex(raiz)],
     ['Enlaces internos', revisarEnlaces(raiz)],
     ['JSON, marketplace y versiones', revisarJsonYVersiones(raiz)],
+    ['Idiomas: cada skill y guía con su par', revisarIdiomas(raiz)],
     ['Sintaxis de los instaladores', instaladores.problemas],
   ];
   return { grupos, omitidos: instaladores.omitidos };

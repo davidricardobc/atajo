@@ -11,6 +11,8 @@
 #   $env:ATAJO_ACTUALIZAR = "s" o "n" respuesta a "actualizar?" si ya esta instalado
 #   $env:ATAJO_ZIP        zip del kit cuando no hay git (URL o ruta local; por defecto el zip de
 #                         la rama en GitHub)
+#   $env:ATAJO_IDIOMA     idioma de las skills: es (por defecto) o en. Necesita Node; lo hace
+#                         scripts/idioma.mjs. Al actualizar se conserva el idioma que ya tenias.
 #
 # Que hace: clona el kit con git (o, sin git, baja el zip), o lo actualiza y crea tus archivos de datos desde
 # plantillas/datos/ sin pisar los que ya existen. Tus datos estan fuera de git: una actualizacion
@@ -38,8 +40,27 @@ function Install-Atajo {
         return $r.Trim()
     }
     function Tiene([string]$comando) { return [bool](Get-Command $comando -ErrorAction SilentlyContinue) }
+    # Idioma de las skills. Con las skills en ingles, las de espanol quedan guardadas en .atajo\idioma-es.
+    function Ingles-Activo([string]$carpeta) { return (Test-Path -LiteralPath (Join-Path $carpeta '.atajo\idioma-es')) }
+    function Poner-Idioma([string]$carpeta, [string]$idioma) {
+        $script = Join-Path $carpeta 'scripts\idioma.mjs'
+        if (-not (Test-Path -LiteralPath $script)) { return }
+        if (-not $hayNode) {
+            Decir "[aviso] Para cambiar el idioma de las skills necesitas Node. Siguen como estaban." 'Yellow'
+            return
+        }
+        # Node escribe en UTF-8; sin esto PowerShell 5.1 muestra mal las tildes.
+        $codificacion = $null
+        try { $codificacion = [Console]::OutputEncoding; [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
+        try { & node $script $idioma --raiz $carpeta | ForEach-Object { Decir "[ok] $_" 'Green' } }
+        finally { if ($codificacion) { try { [Console]::OutputEncoding = $codificacion } catch { } } }
+    }
     function Siguientes([string]$carpeta, [bool]$yaTeniaDatos) {
-        $skill = if ($yaTeniaDatos) { '/retomar' } else { '/arranque' }
+        $enIngles = Ingles-Activo $carpeta
+        $arranque = if ($enIngles) { '/kickoff' } else { '/arranque' }
+        $retomar = if ($enIngles) { '/pickup' } else { '/retomar' }
+        $red = if ($enIngles) { '/network' } else { '/red' }
+        $skill = if ($yaTeniaDatos) { $retomar } else { $arranque }
         Write-Host ''
         Write-Host 'Siguientes pasos:' -ForegroundColor Cyan
         Write-Host "  1. cd `"$carpeta`""
@@ -50,9 +71,9 @@ function Install-Atajo {
             Write-Host "  3. Dentro de Claude Code escribe: $skill   (4 preguntas, unos 3 minutos)"
         }
         if ($yaTeniaDatos) {
-            Write-Host "     (ya tienes datos: /retomar sigue donde ibas; /arranque solo si quieres refrescar tu perfil)"
+            Write-Host "     (ya tienes datos: $retomar sigue donde ibas; $arranque solo si quieres refrescar tu perfil)"
         } else {
-            Write-Host "  4. Al terminar escribe: /red   (tu sistema como una red de neuronas)"
+            Write-Host "  4. Al terminar escribe: $red   (tu sistema como una red de neuronas)"
             Write-Host ''
             Write-Host "  La primera vez, Claude Code pregunta si conf${i}as en la carpeta: di que s${i}."
         }
@@ -156,6 +177,12 @@ function Install-Atajo {
         Decir '  Necesitas un plan Pro, Max, Ultra, Team o Enterprise de Claude (el plan gratis no incluye Claude Code).'
     }
 
+    $idiomaPedido = if ($env:ATAJO_IDIOMA) { $env:ATAJO_IDIOMA.Trim().ToLower() } else { '' }
+    if ($idiomaPedido -and @('es', 'en') -notcontains $idiomaPedido) {
+        Decir "[aviso] ATAJO_IDIOMA=$idiomaPedido no existe (usa es o en). Sigo con el idioma que ya tienes." 'Yellow'
+        $idiomaPedido = ''
+    }
+
     # 2. Carpeta destino
     $destino = if ($env:ATAJO_DESTINO) { $env:ATAJO_DESTINO } else { Preguntar "${q}D${o}nde instalo Atajo? (Enter para $porDefecto)" $porDefecto }
     if ($destino.StartsWith('~')) { $destino = Join-Path $HOME $destino.Substring(1).TrimStart('\', '/') }
@@ -177,6 +204,7 @@ function Install-Atajo {
             $resp = if ($env:ATAJO_ACTUALIZAR) { $env:ATAJO_ACTUALIZAR } else { Preguntar "${q}Actualizo el kit con la versi${o}n nueva? Tus datos no se tocan. (s/N)" 'n' }
             if ($resp -notmatch '^[sSyY]') {
                 Decir "No cambi${e} nada."
+                if ($idiomaPedido) { Poner-Idioma $destino $idiomaPedido }
                 Siguientes $destino $yaTeniaDatos
                 return $true
             }
@@ -189,11 +217,18 @@ function Install-Atajo {
                 $nuevosZip = Crear-Datos $destino
                 Decir "[ok] Kit actualizado desde el zip. Tus datos no vienen en el zip, as${i} que no se tocaron." 'Green'
                 if ($nuevosZip -gt 0) { Decir "[ok] $nuevosZip archivo(s) de datos nuevos creados desde plantillas/datos." 'Green' }
+                # El zip trae de nuevo las skills en espanol: si usabas el ingles, se vuelve a poner.
+                $idiomaZip = if ($idiomaPedido) { $idiomaPedido } elseif (Ingles-Activo $destino) { 'en' } else { '' }
+                if ($idiomaZip) { Poner-Idioma $destino $idiomaZip }
                 Siguientes $destino $yaTeniaDatos
                 return $true
             }
+            # Con las skills en ingles, git ve el kit cambiado: se vuelve al espanol para actualizar y luego se regresa.
+            $estabaEnIngles = $hayNode -and (Ingles-Activo $destino)
+            if ($estabaEnIngles) { Poner-Idioma $destino 'es' }
             $pendientes = (git -C $destino status --porcelain) -join "`n"
             if ($pendientes) {
+                if ($estabaEnIngles) { Poner-Idioma $destino 'en' }
                 Decir "Hay cambios sin guardar en archivos del kit (tus datos no cuentan: est${a}n fuera de git):" 'Yellow'
                 Decir ($pendientes -split "`n" | Select-Object -First 8 | ForEach-Object { "    $_" }) -join "`n"
                 Decir "  Si los quieres conservar: cd `"$destino`"; git stash   (y luego git stash pop)."
@@ -206,6 +241,7 @@ function Install-Atajo {
             $r = Git-Silencioso (@('-C', $destino) + $identidad + @('pull', '--quiet', '--no-rebase', '--no-edit', 'origin', $rama))
             if ($r.Codigo -ne 0) {
                 Git-Silencioso @('-C', $destino, 'merge', '--abort') | Out-Null
+                if ($estabaEnIngles) { Poner-Idioma $destino 'en' }
                 Decir "La actualizaci${o}n no pudo completarse. Dej${e} todo como estaba." 'Red'
                 if ($r.Salida) { Decir ("  git dijo: " + $r.Salida.Trim()) }
                 Decir "  P${i}dele a Claude dentro de la carpeta: `"ay${u}dame a actualizar Atajo`"."
@@ -214,6 +250,8 @@ function Install-Atajo {
             $nuevos = Crear-Datos $destino
             Decir "[ok] Kit actualizado. Tus datos (perfil, bit${a}cora, decisiones, clientes) est${a}n fuera de git y no se tocaron." 'Green'
             if ($nuevos -gt 0) { Decir "[ok] $nuevos archivo(s) de datos nuevos creados desde plantillas/datos (los tuyos no se pisaron)." 'Green' }
+            $idiomaGit = if ($idiomaPedido) { $idiomaPedido } elseif ($estabaEnIngles) { 'en' } else { '' }
+            if ($idiomaGit) { Poner-Idioma $destino $idiomaGit }
             Siguientes $destino $yaTeniaDatos
             return $true
         }
@@ -240,6 +278,7 @@ function Install-Atajo {
     # 5. Tus datos: se crean desde plantillas/datos (fuera de git)
     $creados = Crear-Datos $destino
     Decir "[ok] $creados archivos de datos creados (perfil, bit${a}cora, decisiones...). Son tuyos y quedan fuera de git." 'Green'
+    if ($idiomaPedido -eq 'en') { Poner-Idioma $destino 'en' }
 
     # 6. Sin Node: apagar hooks para que no muestren errores (archivo local, fuera de git)
     if (-not $hayNode) {
