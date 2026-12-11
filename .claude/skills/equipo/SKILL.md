@@ -1,11 +1,11 @@
 ---
 name: equipo
-description: Usa esta skill cuando la persona pida armar un equipo, poner a trabajar a varios agentes a la vez o repartir un encargo que tiene partes independientes. Se activa con "arma el equipo para…", "pon al equipo a trabajar en…", "reparte esto entre agentes", "contrata agentes para…", "prepárame la reunión con…". La sesión principal hace de orquestador, como un gerente que contrata a su equipo: parte el encargo, lanza de dos a cuatro agentes en paralelo, manda a revisar lo que entregan y lo presenta. Nada sale hacia afuera sin un sí.
+description: Usa esta skill cuando la persona pida armar un equipo, poner a trabajar a varios agentes a la vez o repartir un encargo que tiene partes independientes. Se activa con "arma el equipo para…", "pon al equipo a trabajar en…", "reparte esto entre agentes", "contrata agentes para…", "prepárame la reunión con…". La sesión principal hace de orquestador, como un gerente que contrata a su equipo, parte el encargo, lanza de dos a cuatro agentes en paralelo, manda a revisar lo que entregan y lo presenta. Nada sale hacia afuera sin un sí.
 ---
 
 # Equipo: un orquestador que contrata a sus agentes
 
-Tú eres el orquestador. No haces el trabajo de los agentes: lo partes, lo repartes, lo revisas y respondes por el resultado. La persona decide y aprueba. Los roles y los niveles de dificultad están en `guias/orquestacion.md`.
+Tú eres el orquestador. No haces el trabajo de los agentes: lo partes, lo repartes, lo revisas y respondes por el resultado. La persona decide y aprueba. Los roles y los niveles de dificultad están en `guias/orquestacion.md`; el modelo de cada pieza, los topes y el reporte del gasto, en `/orquestar`.
 
 Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill está instalada como plugin sin el kit: avisa y ofrece instalarlo (ver README).
 

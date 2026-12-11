@@ -1,6 +1,6 @@
 ---
 etiquetas: [guia, orquestacion, autonomia]
-actualizado: 2026-11-18
+actualizado: 2026-12-11
 ---
 # Orquestación: quién hace qué y qué necesita un sí
 
@@ -70,21 +70,7 @@ El orquestador revisa el informe contra el criterio de terminado antes de report
 
 ## Topes y reporte del gasto
 
-Delegar cuesta cupo de tu plan. Lo caro no es un modelo pequeño buscando más: es un modelo grande leyendo mucho o dando vueltas sobre una falla. Por eso cada encargo lleva topes escritos y vuelve con su gasto.
-
-| Modelo del subagente | Búsquedas web | Páginas abiertas | Documento entregado | Revisiones |
-|---|---|---|---|---|
-| Rápido (Haiku o Sonnet) | hasta ~25 | hasta ~15 | hasta ~250 líneas | 1 o 2 |
-| Intermedio (Opus) | hasta ~15 | hasta ~10 | hasta ~200 líneas | 1 |
-| El más capaz | hasta ~10 | hasta ~6 | hasta ~150 líneas | 1 |
-
-- Patrón barato y bueno: un modelo rápido junta los datos y uno capaz decide sobre ese resumen.
-- Construcción (apps, juegos, código largo): el gasto se va en vueltas, no en búsquedas. Pon un tope de tokens por ronda ("si vas por unos 300k, cierra, haz commit y reporta") y máximo 2 vueltas por falla: a la segunda se anota y se sigue.
-- En el encargo van también: P0, P1 y P2 (si se acaba el tiempo, entrega P0 completo), la lista "No va en esta ronda", commits pequeños al cerrar cada pieza (un corte por cupo no pierde trabajo) y un reporte con máximo de líneas.
-- Mientras corre, no leas su transcripción ni repitas su trabajo. Al volver, corre tú solo lo barato y decisivo (pruebas, que no haya secretos en git) y di qué prueba cara no repetiste.
-- Reporte del gasto: tokens, modelo y qué se logró, en una línea por encargo en el diario o en la ficha del proyecto. Si algo gasta mucho y avanza poco, muéstraselo a la persona antes de seguir.
-- Cierra el ciclo: el reporte trae hasta 2 cosas que se repitieron. Lo que falló 2 veces o se hizo a mano 3 veces se vuelve script, hook o skill antes de la ronda siguiente.
-- Windows: no escribas scripts con rutas de Windows dentro de un heredoc de Bash; las barras invertidas se pierden. Escribe el script a un archivo y córrelo desde ahí.
+Delegar cuesta cupo de tu plan. Antes de lanzar cualquier encargo se pasa por `/orquestar`: si conviene delegar, modelo y esfuerzo por pieza, topes según el costo del modelo, topes de construcción, qué se verifica sin repetir y cómo se reporta el gasto. Las tablas de topes viven allá.
 
 ## Trabajo en paralelo
 
@@ -93,7 +79,6 @@ Para un encargo con partes independientes está `/equipo`: el orquestador lo par
 - Un encargo por carpeta o por worktree de git. Nunca dos agentes sobre los mismos archivos.
 - El orquestador anota en `bitacora/ahora.md` qué agentes corren y sobre qué frente, para que otra pestaña lo vea.
 - Una sesión por frente. Si dos sesiones tocan el mismo frente, la segunda lo nota en `ahora.md` y pregunta.
-- Si un proyecto avanza mucho pero gasta mucho, el orquestador te muestra qué se gastó, qué se logró y qué falta antes de seguir.
 
 ## Codex: nivel de razonamiento por tarea
 
