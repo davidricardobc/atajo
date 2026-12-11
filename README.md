@@ -103,7 +103,7 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 | `/equipo` | Arma un equipo de agentes (investigador, constructor, redactor y revisor) que trabajan a la vez; tú apruebas lo que sale. |
 
 <details>
-<summary><strong>Las otras 9 skills, para cuando las necesites</strong></summary>
+<summary><strong>Las otras 14 skills, para cuando las necesites</strong></summary>
 
 | Skill | Para qué sirve |
 |---|---|
@@ -116,6 +116,11 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 | `/seguridad` | Revisa tu sistema o la solución de un cliente, con lista de verificación de la Ley 1581 (Habeas Data). |
 | `/publicar` | La puerta única antes de que algo salga: pruebas, impacto, cómo revertir y tu "sí" explícito. |
 | `/codex` | Delega encargos acotados a Codex, si lo tienes instalado, y revisa lo que entrega. |
+| `/ausente` | Sigue trabajando mientras no estás: prueba accesos y pregunta todo antes de que te vayas, y al volver te da un resumen corto. |
+| `/regla` | Convierte una corrección tuya en una regla en el lugar correcto, solo con tu sí al texto exacto. |
+| `/relevo` | Deja el trabajo listo para otra sesión, otro agente u otro computador, con un traspaso corto. |
+| `/implementar` | Para quien programa: lleva un issue hasta un PR en borrador, con pruebas y una revisión de contexto limpio. Nunca hace merge. |
+| `/revisar-pr` | Para quien programa: revisa un PR o un diff con el veredicto primero y cada hallazgo probado. No cambia archivos. |
 
 </details>
 
@@ -124,7 +129,7 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 ```mermaid
 flowchart LR
     T["Tú"] -->|pides en español| C["Claude Code<br/>lee CLAUDE.md y tu manual"]
-    C --> S["14 skills<br/>/arranque, /retomar, /red..."]
+    C --> S["19 skills<br/>/arranque, /retomar, /red..."]
     C <-->|lee y anota cada avance| M[("Memoria en archivos<br/>perfil, bitácora, decisiones")]
     C -->|encargos acotados| A["Subagentes y Codex"]
     H["Hooks: inicio, cierre y guardia"] -.-> C
@@ -180,6 +185,20 @@ Privacidad:
 - Claude puede editar sin preguntarte solo tus carpetas de datos. El kit, `clientes/` y todo lo de afuera pasan por tu aprobación.
 - El respaldo es tuyo: copia la carpeta a un disco o a tu nube, o guarda las carpetas de datos en un repositorio privado tuyo (revisa con `/seguridad` antes: `clientes/` lleva datos de otras empresas).
 
+## Atajo en inglés
+
+Las 19 skills y las guías también están en inglés (en `idiomas/en/`). Para usarlas, abre una terminal en la carpeta de Atajo y corre:
+
+```bash
+node scripts/idioma.mjs en
+```
+
+Vuelves al español con `node scripts/idioma.mjs es`. Necesita Node. Tus datos y tus skills `mi-` no se tocan, y una actualización con el instalador conserva el idioma que escogiste.
+
+Para instalar directo en inglés: en Mac o Linux, `curl -fsSL https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.sh | ATAJO_IDIOMA=en bash`; en Windows, corre `$env:ATAJO_IDIOMA = "en"` y después el comando de instalación.
+
+Por ahora los mensajes de los scripts, las plantillas de datos, `CLAUDE.md` y los nombres de carpetas siguen en español. Las skills en inglés te responden en tu idioma.
+
 ## ¿Solo quieres algunas skills?
 
 Atajo también es un marketplace de plugins de Claude Code:
@@ -191,10 +210,10 @@ Atajo también es un marketplace de plugins de Claude Code:
 
 | Plugin | Skills |
 |---|---|
-| `nucleo` | arranque, retomar, entrevista, leveling, auditoria, conectar, red |
+| `nucleo` | arranque, retomar, entrevista, leveling, auditoria, conectar, red, ausente, regla, relevo |
 | `ventas` | diagnostico, propuesta, aprender |
 | `guardia` | seguridad, publicar |
-| `taller` | codex, equipo (con sus cuatro agentes) |
+| `taller` | codex, equipo (con sus cuatro agentes), implementar, revisar-pr |
 
 Ojo: las skills trabajan sobre los archivos del kit (`kit.json`, `perfil/`, `bitacora/`, `plantillas/`, `scripts/`). Si las usas en una carpeta sin el kit, la skill lo detecta, te avisa y te ofrece instalarlo. La experiencia completa (memoria, hooks, guardia) viene con el kit instalado.
 
@@ -232,4 +251,4 @@ Ojo: las skills trabajan sobre los archivos del kit (`kit.json`, `perfil/`, `bit
 
 Hecho con Atajo · github.com/davidricardobc/atajo · © 2026 David Bajonero · Licencia [MIT](LICENSE).
 
-Inspirado en la comunidad de código abierto (Addy Osmani, Nate Herk, Jesse Vincent y otros). Detalle en [CREDITOS.md](CREDITOS.md).
+Inspirado en la comunidad de código abierto. Quiénes y qué, en [CREDITOS.md](CREDITOS.md).

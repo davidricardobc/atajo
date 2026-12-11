@@ -6,7 +6,9 @@ Varias ideas llegaron de la comunidad de código abierto. Aquí está cada fuent
 
 | Fuente | Licencia | Idea que inspiró |
 |---|---|---|
-| [obra/superpowers](https://github.com/obra/superpowers) (Jesse Vincent) | MIT | Entender, especificar, delegar y revisar, como forma de orquestar subagentes |
+| [obra/superpowers](https://github.com/obra/superpowers) (Jesse Vincent) | MIT | Entender, especificar, delegar y revisar, como forma de orquestar subagentes; evidencia fresca antes de decir "listo"; verificar una revisión antes de aplicarla |
+| [felipeam86/pipe-skills](https://github.com/felipeam86/pipe-skills) | MIT | Del issue a un PR en borrador con revisor de contexto limpio y tope de rondas; veredicto primero con hallazgos probados; preparar la salida antes de ausentarse; promover una corrección a regla en su nivel; dejar los documentos en su estado final |
+| [mattpocock/skills](https://github.com/mattpocock/skills) (Matt Pocock) | MIT | Revisar en dos ejes; cuerpo del PR con evidencia y riesgo del merge; traspaso que no repite lo ya escrito; preferir el chequeo a la regla |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (Addy Osmani) | MIT | Entrevistar con una pregunta a la vez y una hipótesis; revisión adversarial con contexto nuevo; lista de "terminado" antes de publicar |
 | [affaan-m/ECC](https://github.com/affaan-m/ECC) | MIT | Correcciones repetidas que se vuelven reglas permanentes |
 | [thedotmack/claude-mem](https://github.com/thedotmack/claude-mem) | Apache-2.0 | Cargar la memoria al iniciar la sesión con un hook |

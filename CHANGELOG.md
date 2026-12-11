@@ -2,6 +2,29 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
+## 0.5.0 · 2026-12-11
+
+### Nuevo
+
+- `/implementar`: lleva un issue (GitHub, Linear u otro tracker) hasta un PR en borrador. Plan corto, rama propia, pasos pequeños con commit y prueba, revisor de contexto limpio con tope de 3 rondas y el issue a revisión solo con evidencia. Nunca hace merge; el push y el PR pasan por `/publicar`.
+- `/revisar-pr`: revisa un PR o un diff sin cambiar archivos. Veredicto en la primera línea, dos ejes (reglas del repo y lo que pide el issue) y cada hallazgo probado con un caso concreto y clasificado (bloquea, dentro del alcance, fuera del alcance). También ayuda a responder una revisión ajena.
+- `/ausente`: trabajo mientras no estás. Antes de irte prueba los accesos y hace todas las preguntas en un solo mensaje; a solas decide según tu nivel de autonomía y lo anota; al volver te entrega un resumen corto con lo que espera tu sí primero.
+- `/regla`: convierte una corrección en regla en el nivel más angosto que la cubra (un chequeo automático, una skill propia, el repo de un proyecto, una nota fechada o "Reglas propias" de tu manual). Una por turno y solo con tu sí al texto exacto.
+- `/relevo`: pasa el trabajo a otra sesión, otro agente u otro computador. Guarda primero cada cosa en su lugar, deja los documentos solo con la decisión vigente y escribe un traspaso corto que enlaza en vez de repetir.
+- `guias/verificacion.md`: qué evidencia respalda cada "ya está" y cómo recibir una revisión de código.
+- Atajo en inglés: las 19 skills en `idiomas/en/skills/` y las guías en `idiomas/en/guias/`, con el mapa de nombres en `idiomas/en/mapa.json`. `node scripts/idioma.mjs en` las activa y `node scripts/idioma.mjs es` vuelve al español. Las skills en español quedan guardadas en `.atajo/idioma-es/` (fuera de git); tus skills `mi-` y tus datos no se tocan. Los instaladores aceptan `ATAJO_IDIOMA=en` y, al actualizar, conservan el idioma que tenías.
+
+### Cambios
+
+- El plugin `nucleo` suma `/ausente`, `/regla` y `/relevo`; el plugin `taller` suma `/implementar` y `/revisar-pr`.
+- `scripts/verificar.mjs` revisa que cada skill y cada guía en español tenga su par en el paquete de idioma, con su frontmatter y la línea "Reply in the user's language.".
+- El índice de notas deja fuera `idiomas/`, para no duplicar las guías.
+
+### Fuera de esta versión
+
+- En inglés quedan pendientes los mensajes de los scripts (que nombran las skills en español, como `/arranque`), las plantillas de datos, `CLAUDE.md` y los nombres de carpetas (`bitacora/`, `perfil/`, `decisiones/`...). Las skills en inglés usan esas rutas tal cual y responden en el idioma de la persona. Los instaladores sí nombran las skills en inglés cuando ese idioma está activo.
+- Con el inglés activo, `node scripts/verificar.mjs` del mantenedor marca las skills del marketplace como faltantes: se verifica con el español activo.
+
 ## 0.4.0 · 2026-11-18
 
 ### Nuevo

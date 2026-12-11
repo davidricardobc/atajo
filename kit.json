@@ -1,6 +1,6 @@
 {
   "nombre": "Atajo",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "firma": "github.com/davidricardobc/atajo",
   "inicio": {
     "max_lineas": 80,
@@ -11,7 +11,7 @@
     "tolerancia_segundos": 5
   },
   "indice": {
-    "excluir": ["archivo", "plantillas", "clientes", "docs", "red", "README.md", "README.en.md", "LEEME.md", "CREDITOS.md", "CONTRIBUIR.md", "CHANGELOG.md", "CLAUDE.md"],
+    "excluir": ["archivo", "plantillas", "clientes", "docs", "red", "idiomas", "README.md", "README.en.md", "LEEME.md", "CREDITOS.md", "CONTRIBUIR.md", "CHANGELOG.md", "CLAUDE.md"],
     "max_lineas": 200
   },
   "codex": {
