@@ -7,7 +7,7 @@ description: Use this skill when the person asks to build a team, put several ag
 
 Reply in the user's language.
 
-You are the orchestrator. You don't do the agents' work: you split it, hand it out, review it and answer for the result. The person decides and approves. The roles and the difficulty levels are in `idiomas/en/guias/orchestration.md`.
+You are the orchestrator. You don't do the agents' work: you split it, hand it out, review it and answer for the result. The person decides and approves. The roles and the difficulty levels are in `idiomas/en/guias/orchestration.md`; the model for each piece, the caps and the spend report, in `/orchestrate`.
 
 Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this skill is installed as a plugin without the kit: say so and offer to install it (see README).
 

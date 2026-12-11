@@ -103,7 +103,7 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 | `/equipo` | Arma un equipo de agentes (investigador, constructor, redactor y revisor) que trabajan a la vez; tú apruebas lo que sale. |
 
 <details>
-<summary><strong>Las otras 14 skills, para cuando las necesites</strong></summary>
+<summary><strong>Las otras 19 skills, para cuando las necesites</strong></summary>
 
 | Skill | Para qué sirve |
 |---|---|
@@ -121,6 +121,11 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 | `/relevo` | Deja el trabajo listo para otra sesión, otro agente u otro computador, con un traspaso corto. |
 | `/implementar` | Para quien programa: lleva un issue hasta un PR en borrador, con pruebas y una revisión de contexto limpio. Nunca hace merge. |
 | `/revisar-pr` | Para quien programa: revisa un PR o un diff con el veredicto primero y cada hallazgo probado. No cambia archivos. |
+| `/orquestar` | La puerta de costo antes de delegar: si conviene, con qué modelo y esfuerzo, con qué topes, qué se verifica y cuánto costó. |
+| `/revision` | Arma una página local para aprobar muchas piezas en poco tiempo: una por decisión, tus preguntas primero y una tecla para aprobar, ajustar o rehacer. |
+| `/app` | Construye una aplicación o una función grande de punta a punta con un equipo de agentes: preguntas, spec, construcción en paralelo, seguridad, ensayo real y publicación con tu sí. |
+| `/diseno` | Sube el nivel visual de un sitio que ya existe: capturas del antes, diagnóstico con rúbrica, cambios por capas y verificación medida. No cambia tu marca sin tu sí. |
+| `/video` | Edita una toma de celular en un video vertical con cortes, color, subtítulos palabra por palabra y gráficos hechos con código. Experimental: necesita ffmpeg, whisper y Remotion. |
 
 </details>
 
@@ -129,7 +134,7 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 ```mermaid
 flowchart LR
     T["Tú"] -->|pides en español| C["Claude Code<br/>lee CLAUDE.md y tu manual"]
-    C --> S["19 skills<br/>/arranque, /retomar, /red..."]
+    C --> S["24 skills<br/>/arranque, /retomar, /red..."]
     C <-->|lee y anota cada avance| M[("Memoria en archivos<br/>perfil, bitácora, decisiones")]
     C -->|encargos acotados| A["Subagentes y Codex"]
     H["Hooks: inicio, cierre y guardia"] -.-> C
@@ -187,7 +192,7 @@ Privacidad:
 
 ## Atajo en inglés
 
-Las 19 skills y las guías también están en inglés (en `idiomas/en/`). Para usarlas, abre una terminal en la carpeta de Atajo y corre:
+Las 24 skills y las guías también están en inglés (en `idiomas/en/`). Para usarlas, abre una terminal en la carpeta de Atajo y corre:
 
 ```bash
 node scripts/idioma.mjs en
@@ -210,10 +215,10 @@ Atajo también es un marketplace de plugins de Claude Code:
 
 | Plugin | Skills |
 |---|---|
-| `nucleo` | arranque, retomar, entrevista, leveling, auditoria, conectar, red, ausente, regla, relevo |
+| `nucleo` | arranque, retomar, entrevista, leveling, auditoria, conectar, red, ausente, regla, relevo, revision |
 | `ventas` | diagnostico, propuesta, aprender |
 | `guardia` | seguridad, publicar |
-| `taller` | codex, equipo (con sus cuatro agentes), implementar, revisar-pr |
+| `taller` | codex, equipo (con sus cuatro agentes), implementar, revisar-pr, orquestar, app, diseno, video |
 
 Ojo: las skills trabajan sobre los archivos del kit (`kit.json`, `perfil/`, `bitacora/`, `plantillas/`, `scripts/`). Si las usas en una carpeta sin el kit, la skill lo detecta, te avisa y te ofrece instalarlo. La experiencia completa (memoria, hooks, guardia) viene con el kit instalado.
 

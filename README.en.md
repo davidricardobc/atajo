@@ -103,7 +103,7 @@ A skill is a procedure Claude follows step by step. They activate on their own w
 | `/team` | Builds a team of agents (researcher, builder, writer and reviewer) that work at once; you approve what comes out. |
 
 <details>
-<summary><strong>The other 14 skills, for when you need them</strong></summary>
+<summary><strong>The other 19 skills, for when you need them</strong></summary>
 
 | Skill | What it's for |
 |---|---|
@@ -121,17 +121,22 @@ A skill is a procedure Claude follows step by step. They activate on their own w
 | `/handoff` | Leaves the work ready for another session, another agent or another computer, with a short handover. |
 | `/implement` | For people who code: takes an issue to a draft PR, with tests and a clean-context review. Never merges. |
 | `/review-pr` | For people who code: reviews a PR or a diff with the verdict first and every finding proven. Changes no files. |
+| `/orchestrate` | The cost gate before delegating: whether it's worth it, which model and effort, which caps, what gets verified and what it cost. |
+| `/review-page` | Builds a local page to approve many pieces in little time: one per decision, your questions first and one key to approve, adjust or redo. |
+| `/app` | Builds an app or a large feature end to end with a team of agents: questions, spec, parallel build, security, a real-world trial and publishing with your "yes". |
+| `/design` | Raises the visual level of a site that already exists: before screenshots, a rubric-based diagnosis, changes in layers and measured verification. Doesn't change your brand without your "yes". |
+| `/video` | Edits a phone take into a vertical video with cuts, color, word-by-word subtitles and graphics made with code. Experimental: needs ffmpeg, whisper and Remotion. |
 
 </details>
 
-The Spanish names of these skills (`/arranque`, `/retomar`, `/red`, `/equipo`, `/entrevista`, `/auditoria`, `/conectar`, `/diagnostico`, `/propuesta`, `/aprender`, `/seguridad`, `/publicar`, `/ausente`, `/regla`, `/relevo`, `/implementar`, `/revisar-pr`) stay valid in the Spanish version of the kit.
+The Spanish names of these skills (`/arranque`, `/retomar`, `/red`, `/equipo`, `/entrevista`, `/auditoria`, `/conectar`, `/diagnostico`, `/propuesta`, `/aprender`, `/seguridad`, `/publicar`, `/ausente`, `/regla`, `/relevo`, `/implementar`, `/revisar-pr`, `/orquestar`, `/revision`, `/diseno`) stay valid in the Spanish version of the kit.
 
 ## How it works
 
 ```mermaid
 flowchart LR
     T["You"] -->|you ask| C["Claude Code<br/>reads CLAUDE.md and your manual"]
-    C --> S["19 skills<br/>/kickoff, /pickup, /network..."]
+    C --> S["24 skills<br/>/kickoff, /pickup, /network..."]
     C <-->|reads and logs each step| M[("Memory in files<br/>profile, journal, decisions")]
     C -->|bounded tasks| A["Subagents and Codex"]
     H["Hooks: start, close and guard"] -.-> C
@@ -189,7 +194,7 @@ Privacy:
 
 ## Switching between English and Spanish
 
-All 19 skills and the guides exist in both languages. The kit ships with the Spanish ones active and keeps the English ones in `idiomas/en/`. To switch to English, open a terminal in the Atajo folder and run:
+All 24 skills and the guides exist in both languages. The kit ships with the Spanish ones active and keeps the English ones in `idiomas/en/`. To switch to English, open a terminal in the Atajo folder and run:
 
 ```bash
 node scripts/idioma.mjs en
@@ -212,10 +217,10 @@ Atajo is also a Claude Code plugin marketplace:
 
 | Plugin | Skills |
 |---|---|
-| `nucleo` | kickoff, pickup, interview, leveling, audit, connect, network, away, rule, handoff |
+| `nucleo` | kickoff, pickup, interview, leveling, audit, connect, network, away, rule, handoff, review-page |
 | `ventas` | discovery, proposal, learn |
 | `guardia` | security-check, publish |
-| `taller` | codex, team (with its four agents), implement, review-pr |
+| `taller` | codex, team (with its four agents), implement, review-pr, orchestrate, app, design, video |
 
 Heads up: the skills work on the kit's files (`kit.json`, `perfil/`, `bitacora/`, `plantillas/`, `scripts/`). If you use them in a folder without the kit, the skill detects it, tells you and offers to install it. The full experience (memory, hooks, guard) comes with the kit installed.
 

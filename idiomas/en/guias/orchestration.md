@@ -1,6 +1,6 @@
 ---
 etiquetas: [guia, orquestacion, autonomia]
-actualizado: 2026-11-18
+actualizado: 2026-12-11
 ---
 # Orchestration: who does what and what needs a yes
 
@@ -72,21 +72,7 @@ The orchestrator reviews the report against the definition of done before report
 
 ## Caps and spending report
 
-Delegating costs quota from your plan. What's expensive is not a small model searching more: it's a big model reading a lot or going around in circles on a failure. That's why each task carries written caps and comes back with its spend.
-
-| Subagent model | Web searches | Pages opened | Delivered document | Reviews |
-|---|---|---|---|---|
-| Fast (Haiku or Sonnet) | up to ~25 | up to ~15 | up to ~250 lines | 1 or 2 |
-| Intermediate (Opus) | up to ~15 | up to ~10 | up to ~200 lines | 1 |
-| The most capable | up to ~10 | up to ~6 | up to ~150 lines | 1 |
-
-- Cheap and good pattern: a fast model gathers the data and a capable one decides on that summary.
-- Building (apps, games, long code): the spend goes in rounds, not in searches. Set a token cap per round ("if you reach about 300k, wrap up, commit and report") and at most 2 rounds per failure: on the second, note it and move on.
-- The task also carries: P0, P1 and P2 (if time runs out, deliver P0 complete), the "Not in this round" list, small commits on closing each piece (a quota cutoff loses no work) and a report with a maximum number of lines.
-- While it runs, don't read its transcript or repeat its work. When it returns, run only the cheap and decisive checks yourself (tests, no secrets in git) and say which expensive test you didn't repeat.
-- Spending report: tokens, model and what was achieved, one line per task in the journal or in the project's sheet. If something spends a lot and advances little, show it to the person before going on.
-- Close the loop: the report carries up to 2 things that repeated. Whatever failed twice or was done by hand 3 times becomes a script, hook or skill before the next round.
-- Windows: don't write scripts with Windows paths inside a Bash heredoc; the backslashes get lost. Write the script to a file and run it from there.
+Delegating costs quota from your plan. Before launching any task it goes through `/orchestrate`: whether delegating pays off, model and effort per piece, caps according to the model's cost, building caps, what gets verified without repeating it and how the spend is reported. The caps tables live there.
 
 ## Parallel work
 
@@ -95,7 +81,6 @@ For a task with independent parts there is `/team`: the orchestrator splits it i
 - One task per folder or per git worktree. Never two agents on the same files.
 - The orchestrator notes in `bitacora/ahora.md` which agents are running and on which front, so another tab can see it.
 - One session per front. If two sessions touch the same front, the second notes it in `ahora.md` and asks.
-- If a project advances a lot but spends a lot, the orchestrator shows you what was spent, what was achieved and what's missing before going on.
 
 ## Codex: reasoning level per task
 

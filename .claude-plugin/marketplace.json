@@ -12,7 +12,7 @@
       "name": "nucleo",
       "displayName": "Atajo: núcleo",
       "source": "./",
-      "description": "Arranque guiado, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, correcciones que se vuelven reglas y relevos entre sesiones.",
+      "description": "Arranque guiado, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, correcciones que se vuelven reglas, relevos entre sesiones y una página local para aprobar muchas piezas con una tecla.",
       "version": "0.5.0",
       "author": {
         "name": "David Bajonero",
@@ -39,7 +39,8 @@
         "./.claude/skills/red",
         "./.claude/skills/ausente",
         "./.claude/skills/regla",
-        "./.claude/skills/relevo"
+        "./.claude/skills/relevo",
+        "./.claude/skills/revision"
       ]
     },
     {
@@ -99,7 +100,7 @@
       "name": "taller",
       "displayName": "Atajo: taller",
       "source": "./",
-      "description": "Delegar encargos acotados a Codex con nivel de razonamiento, carpeta propia y revisión del resultado. Armar un equipo de agentes (investigador, constructor, redactor y revisor) para un encargo con partes independientes. Llevar un issue a un PR en borrador y revisar PR con veredicto primero y hallazgos probados.",
+      "description": "Delegar encargos acotados a Codex con nivel de razonamiento, carpeta propia y revisión del resultado. Armar un equipo de agentes (investigador, constructor, redactor y revisor) para un encargo con partes independientes. Llevar un issue a un PR en borrador y revisar PR con veredicto primero y hallazgos probados. Pasar la puerta de costo antes de delegar, construir una aplicación de punta a punta, subir el nivel visual de un sitio y editar un video vertical con código.",
       "version": "0.5.0",
       "author": {
         "name": "David Bajonero",
@@ -120,7 +121,11 @@
         "./.claude/skills/codex",
         "./.claude/skills/equipo",
         "./.claude/skills/implementar",
-        "./.claude/skills/revisar-pr"
+        "./.claude/skills/revisar-pr",
+        "./.claude/skills/orquestar",
+        "./.claude/skills/app",
+        "./.claude/skills/diseno",
+        "./.claude/skills/video"
       ],
       "agents": [
         "./.claude/agents/investigador.md",

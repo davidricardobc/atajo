@@ -21,7 +21,12 @@
     "revisar-pr": "review-pr",
     "ausente": "away",
     "regla": "rule",
-    "relevo": "handoff"
+    "relevo": "handoff",
+    "orquestar": "orchestrate",
+    "app": "app",
+    "diseno": "design",
+    "revision": "review-page",
+    "video": "video"
   },
   "guias": {
     "diagnostico.md": "discovery.md",
