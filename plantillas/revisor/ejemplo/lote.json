@@ -1,0 +1,73 @@
+{
+  "titulo": "Campaña de diciembre · Café Brújula (negocio ficticio)",
+  "grupos": [
+    {
+      "nombre": "Preguntas para ti",
+      "piezas": [
+        {
+          "id": "precio-combo",
+          "titulo": "Precio del combo navideño",
+          "texto": "El combo trae una bolsa de café de 250 g, una taza de cerámica y una tarjeta escrita a mano.\n\nEl anuncio del lunes y el afiche de la vitrina esperan este precio.",
+          "contexto": "Costo por combo: $21.000 según la hoja de costos de noviembre. Falta el precio de la taza con el proveedor nuevo [por confirmar].",
+          "pregunta": { "texto": "¿A qué precio sale el combo?", "opciones": ["$39.000", "$45.000", "$49.000"] },
+          "alertas": ["$21.000"]
+        },
+        {
+          "id": "domicilios-24",
+          "titulo": "Domicilios el 24 de diciembre",
+          "texto": "Dos mensajes dependen de esto: el de WhatsApp para clientes frecuentes y la historia del 22.",
+          "pregunta": { "texto": "¿Hay domicilios el 24?", "opciones": ["Sí, hasta las 3 p. m.", "Sí, todo el día", "No, solo en la tienda"] }
+        }
+      ]
+    },
+    {
+      "nombre": "Lo que ya se corrigió",
+      "piezas": [
+        {
+          "titulo": "Horario en la bio de Instagram",
+          "antes": "Abrimos todos los días de 7 a. m. a 9 p. m.",
+          "despues": "Lunes a sábado de 7 a. m. a 8 p. m. Domingos de 8 a. m. a 2 p. m.",
+          "contexto": "La revisión encontró que la bio no coincidía con el horario del local."
+        },
+        {
+          "titulo": "Bienvenida de WhatsApp",
+          "antes": "¡Hola! Gracias por escribir a Café Brújula, el mejor café de la ciudad.",
+          "despues": "¡Hola! Gracias por escribir a Café Brújula. ¿Quieres ver el menú o hacer un pedido?",
+          "contexto": "Se quitó \"el mejor café de la ciudad\": es una promesa sin prueba."
+        }
+      ]
+    },
+    {
+      "nombre": "Publicaciones de la semana",
+      "piezas": [
+        {
+          "titulo": "Lunes · Lanzamiento del combo",
+          "texto": "**Llegó el combo navideño de Café Brújula.**\n\nUna bolsa de café de 250 g, una taza de cerámica y una tarjeta escrita a mano para quien tú quieras.\n\n- Pídelo en la tienda o por WhatsApp\n- Envío gratis en todo el barrio\n- Hasta agotar existencias\n\n#CaféBrújula #RegalosDeNavidad",
+          "alertas": ["Envío gratis", "Hasta agotar existencias"],
+          "contexto": "Sale el lunes a las 7 a. m. El precio depende de la primera pregunta. ¿Hay presupuesto para el envío gratis?"
+        },
+        {
+          "titulo": "Miércoles · Detrás de la barra",
+          "texto": "Esta semana conocimos a Lucía, la barista que prepara el café de filtro cada mañana.\n\n> \"Lo que más me gusta es ver la cara de la gente con el primer sorbo.\"\n\nVen a probar su receta de la semana.",
+          "contexto": "La cita necesita el permiso de la barista antes de publicar [por confirmar]."
+        },
+        {
+          "titulo": "Viernes · Correo a clientes frecuentes",
+          "archivo": "archivos/correo-clientes.md",
+          "contexto": "Va a los clientes que dejaron su correo en el local.",
+          "alertas": ["10 %"]
+        }
+      ]
+    },
+    {
+      "nombre": "Imágenes",
+      "piezas": [
+        {
+          "titulo": "Afiche del combo para la vitrina",
+          "archivo": "archivos/afiche.svg",
+          "contexto": "Tamaño carta. El precio queda en blanco hasta responder la primera pregunta."
+        }
+      ]
+    }
+  ]
+}

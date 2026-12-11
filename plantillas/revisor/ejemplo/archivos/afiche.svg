@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 612 792" width="612" height="792" role="img" aria-label="Afiche del combo navideño de Café Brújula (negocio ficticio)">
+  <rect width="612" height="792" fill="#f6efe2"/>
+  <rect x="36" y="36" width="540" height="720" rx="18" fill="none" stroke="#2e2a24" stroke-width="4"/>
+  <g transform="translate(306 230)">
+    <circle r="92" fill="none" stroke="#2e2a24" stroke-width="6"/>
+    <polygon points="0,-78 18,0 0,78 -18,0" fill="#c0442f"/>
+    <polygon points="0,-78 18,0 -18,0" fill="#2e2a24"/>
+    <circle r="7" fill="#f6efe2" stroke="#2e2a24" stroke-width="3"/>
+  </g>
+  <text x="306" y="400" text-anchor="middle" font-family="Georgia, serif" font-size="46" fill="#2e2a24">Café Brújula</text>
+  <text x="306" y="470" text-anchor="middle" font-family="Georgia, serif" font-size="34" fill="#c0442f">Combo navideño</text>
+  <text x="306" y="530" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#2e2a24">Café de la casa · taza de cerámica · tarjeta a mano</text>
+  <rect x="196" y="580" width="220" height="70" rx="12" fill="#2e2a24"/>
+  <text x="306" y="626" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="28" fill="#f6efe2">$ ______</text>
+  <text x="306" y="712" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" fill="#6b645a">Negocio ficticio para el ejemplo del revisor de Atajo</text>
+</svg>

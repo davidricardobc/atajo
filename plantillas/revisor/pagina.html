@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/pagina.css">
+<script type="module" src="/pagina.js"></script>
+</head>
+<body>
+<header class="barra">
+  <div class="marca">
+    <span class="simbolo" aria-hidden="true"></span>
+    <div>
+      <p class="etiqueta" id="etiqueta">Revisión</p>
+      <h1 id="titulo">Cargando…</h1>
+    </div>
+  </div>
+  <div class="avance">
+    <div class="barra-avance" id="barra" role="progressbar" aria-valuemin="0" aria-valuenow="0" aria-valuemax="0">
+      <i class="b-aprobado"></i><i class="b-ajustar"></i><i class="b-rehacer"></i>
+    </div>
+    <p class="cuenta" id="cuenta"></p>
+  </div>
+  <div class="acciones">
+    <button type="button" id="btn-general" aria-keyshortcuts="g">Nota general</button>
+    <button type="button" id="btn-copiar">Copiar resumen</button>
+  </div>
+  <p class="guardado" id="guardado" role="status" aria-live="polite"></p>
+</header>
+<div class="cuerpo">
+  <nav class="lista" id="lista" aria-label="Piezas del lote">
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar piezas"></div>
+    <div id="grupos"></div>
+  </nav>
+  <main class="pieza" id="pieza" tabindex="-1">
+    <div id="avisos"></div>
+    <article class="doc" id="doc" aria-live="off"></article>
+  </main>
+  <aside class="panel" id="panel" aria-label="Decisión"></aside>
+</div>
+<dialog id="general" aria-labelledby="general-titulo">
+  <h2 id="general-titulo">Nota general</h2>
+  <p class="ayuda" id="general-ayuda"></p>
+  <label class="sr" for="nota-general" id="general-etiqueta">Nota general</label>
+  <textarea id="nota-general" rows="9" aria-describedby="general-ayuda"></textarea>
+  <div class="dialogo-acciones"><button type="button" id="cerrar-general">Listo</button></div>
+</dialog>
+</body>
+</html>
