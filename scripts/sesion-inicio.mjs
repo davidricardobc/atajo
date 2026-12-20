@@ -87,7 +87,8 @@ export function armarInicio(raiz, { origen = 'manual', ahora = new Date(), cread
 
 async function principal() {
   const { banderas } = leerArgumentos();
-  const entrada = await leerStdinJson();
+  // --solo-datos se corre a mano (lo usa /arranque): no hay datos de un hook que esperar.
+  const entrada = banderas['solo-datos'] ? {} : await leerStdinJson();
   const raiz = encontrarRaiz([banderas.raiz, entrada.cwd]);
   if (!raiz) {
     console.log('Atajo: no encontré kit.json hacia arriba. Abre Claude Code en la carpeta del kit o corre /arranque.');

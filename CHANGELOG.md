@@ -2,7 +2,7 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
-## 0.5.0 · 2026-12-11
+## 0.5.0 · 2026-12-20
 
 ### Nuevo
 
@@ -25,6 +25,11 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 - `guias/orquestacion.md` deja los topes y el reporte del gasto en `/orquestar`, para decir cada cosa en un solo lugar.
 - `scripts/verificar.mjs` revisa que cada skill y cada guía en español tenga su par en el paquete de idioma, con su frontmatter y la línea "Reply in the user's language.".
 - El índice de notas deja fuera `idiomas/`, para no duplicar las guías.
+
+### Arreglos
+
+- `/arranque` podía quedarse colgado el primer día: `sesion-inicio.mjs --solo-datos` esperaba una entrada que nunca llegaba en algunas terminales. Ahora termina de una vez, y el resto de scripts suelta la entrada a los 5 segundos. Venía de la 0.4.0.
+- `/revision`: los PDF se abren ajustados al ancho de la página.
 
 ### Fuera de esta versión
 

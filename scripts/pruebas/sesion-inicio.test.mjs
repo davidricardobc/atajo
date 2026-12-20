@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { crearKit, borrarKit, correr } from './ayuda.mjs';
+import { spawn } from 'node:child_process';
+import { crearKit, borrarKit, correr, RAIZ_SCRIPTS } from './ayuda.mjs';
 
 function conPlantillasDeDatos(raiz) {
   const escribir = (rel, txt) => {
@@ -129,5 +130,34 @@ test('sin kit.json no falla y lo dice; con ruta con espacios funciona', () => {
     assert.ok(fs.existsSync(path.join(conEspacio, 'perfil', 'manual.md')));
   } finally {
     borrarKit(conEspacio);
+  }
+});
+
+/** Corre el script con la entrada abierta y en silencio, como hacen algunas terminales. Devuelve el código o 'colgado'. */
+function correrConEntradaAbierta(argumentos, limiteMs) {
+  return new Promise((resolver) => {
+    const hijo = spawn(process.execPath, [path.join(RAIZ_SCRIPTS, 'sesion-inicio.mjs'), ...argumentos], { stdio: ['pipe', 'ignore', 'ignore'] });
+    const reloj = setTimeout(() => { hijo.kill(); resolver('colgado'); }, limiteMs);
+    hijo.on('exit', (codigo) => { clearTimeout(reloj); resolver(codigo ?? 'colgado'); });
+  });
+}
+
+test('--solo-datos termina de una vez aunque la entrada quede abierta', async () => {
+  const raiz = crearKit();
+  try {
+    conPlantillasDeDatos(raiz);
+    assert.equal(await correrConEntradaAbierta(['--raiz', raiz, '--solo-datos'], 4000), 0);
+    assert.ok(fs.existsSync(path.join(raiz, 'conexiones.md')));
+  } finally {
+    borrarKit(raiz);
+  }
+});
+
+test('el inicio a mano no se queda colgado si la entrada quedó abierta', async () => {
+  const raiz = crearKit();
+  try {
+    assert.equal(await correrConEntradaAbierta(['--raiz', raiz], 12000), 0);
+  } finally {
+    borrarKit(raiz);
   }
 });

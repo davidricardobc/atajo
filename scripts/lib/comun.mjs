@@ -24,6 +24,9 @@ export function leerStdin({ esperaMs = 5000 } = {}) {
       if (listo) return;
       listo = true;
       clearTimeout(reloj);
+      // Si quien llama dejó la entrada abierta sin escribir, hay que soltarla: si no, el proceso nunca termina.
+      process.stdin.pause();
+      process.stdin.unref?.();
       resolver(texto);
     };
     const reloj = setTimeout(terminar, esperaMs);

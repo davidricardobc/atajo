@@ -160,7 +160,7 @@ function visor(p) {
     case 'imagen': return h('figure', { class: 'visor' }, h('img', { src, alt: p.titulo }), aparte);
     case 'video': return h('div', { class: 'visor' }, h('video', { src, controls: true, preload: 'metadata' }));
     case 'audio': return h('div', { class: 'visor' }, h('audio', { src, controls: true, preload: 'metadata' }));
-    case 'pdf': return h('div', { class: 'visor' }, h('iframe', { src, title: p.titulo }), aparte);
+    case 'pdf': return h('div', { class: 'visor' }, h('iframe', { src: `${src}#view=FitH`, title: p.titulo }), aparte);
     case 'pagina': return h('div', { class: 'visor' }, h('iframe', { src, title: p.titulo, sandbox: '' }), aparte);
     default: return null;
   }
