@@ -6,7 +6,7 @@ Una guía corta para que Atajo te sirva desde el día 1. Cada día toma entre 5 
 
 - Escribe `/arranque` y responde las 4 preguntas.
 - Lee tu plan de la semana. Si algo no cuadra, dilo: "la prioridad 2 no es esa, es…".
-- Escribe `/red` y mira tu sistema como una red.
+- Escribe `/red` y entra a tu sistema: un cerebro en 3D con lo que acabas de contar. La barra espaciadora te da el recorrido.
 - Pega uno de los 3 pedidos que te deja `/arranque` al final.
 
 Queda escrito: tu perfil, tus 3 prioridades y tu Cola de tareas.

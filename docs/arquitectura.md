@@ -1,6 +1,6 @@
 # Arquitectura de Atajo
 
-Para quien quiere saber cómo está hecho antes de confiarle su trabajo. Versión 0.4.
+Para quien quiere saber cómo está hecho antes de confiarle su trabajo. Versión 0.5.
 
 ## En una frase
 
@@ -12,12 +12,12 @@ Atajo es una capa de convenciones encima de Claude Code: archivos Markdown como 
 |---|---|---|
 | Instrucciones del kit | `CLAUDE.md` | Reglas de continuidad, filtro de prioridades, autonomía y estilo. Importa `@perfil/manual.md`. |
 | Manual de la persona | `perfil/manual.md` | Quién es, sus 3 prioridades, el nivel de autonomía elegido y sus reglas propias. Lo genera `/arranque`. |
-| Skills | `.claude/skills/<nombre>/SKILL.md` | 14 procedimientos con frontmatter `name` y `description`. Claude Code los carga por descripción o con `/nombre`. |
+| Skills | `.claude/skills/<nombre>/SKILL.md` | 24 procedimientos con frontmatter `name` y `description`. Claude Code los carga por descripción o con `/nombre`. |
 | Agentes | `.claude/agents/<nombre>.md` | El equipo de base de `/equipo`: investigador, constructor, redactor y revisor. Cada uno trae sus herramientas y su modelo, sin web ni comandos. |
 | Copia para Codex | `AGENTS.md`, `.agents/skills/` | Generados por `scripts/sincronizar-skills.mjs` desde `CLAUDE.md` y `.claude/skills/`. |
 | Hooks | `.claude/settings.json` → `scripts/*.mjs` | SessionStart, Stop, PreCompact, PreToolUse y PostToolUse. Solo Node, sin paquetes. |
 | Plantillas de datos | `plantillas/datos/` | Estructura inicial de los datos. Se copian a la raíz sin pisar nada. |
-| La red | `scripts/red.mjs`, `scripts/lib/red-pagina.mjs`, `plantillas/red/` | Lee los archivos de la persona, los pasa al formato de `plantillas/red/CONTRATO.md` en `red/red.json` y `plantillas/red/construir.mjs` arma `red/index.html`: un solo HTML, sin internet, con las fuentes incrustadas. `red/` está fuera de git. |
+| La red | `scripts/red.mjs`, `scripts/lib/red-pagina.mjs`, `plantillas/red/` | Lee los archivos de la persona, los pasa al formato de `plantillas/red/CONTRATO.md` en `red/red.json` y `plantillas/red/construir.mjs` arma dos páginas sin internet, con todo incrustado: `red/3d.html` (el cerebro en 3D) y `red/index.html` (la versión plana). `red/` está fuera de git. |
 | Guías | `guias/` | Conocimiento de referencia: precios, diagnóstico, orquestación, Ley 1581. |
 | Marketplace | `.claude-plugin/marketplace.json` | Cuatro plugins (`nucleo`, `ventas`, `guardia`, `taller`) que apuntan a las mismas skills. |
 
@@ -33,6 +33,8 @@ Atajo es una capa de convenciones encima de Claude Code: archivos Markdown como 
 8. **Funciona sin git.** El instalador baja el zip si no hay git. La actualización copia encima solo los archivos del kit.
 9. **Lo propio va en archivos `mi-`.** Lo que la persona crea con `/leveling` o `/aprender` (skills, scripts, plantillas) vive en archivos nuevos con prefijo `mi-`, ignorados por git. Así ni `git pull` ni la copia del zip los pisan, y la actualización no se bloquea por cambios locales.
 10. **Español desde el diseño.** Nombres de skills, carpetas de datos y mensajes en español. Los scripts se escriben en ASCII cuando PowerShell 5.1 lo exige (ver la cabecera de `scripts/instalar.ps1`).
+
+11. **El 3D viaja ya empaquetado.** El motor de la red usa three.js, pero quien instala Atajo no baja paquetes: `plantillas/red/plantilla/red3d.min.js` va en el repo y una prueba avisa si quedó atrás de su código (`plantillas/red/3d/`). El cerebro y las neuronas salen de código propio, sin modelos de terceros. Si el equipo no tiene tarjeta gráfica o va lento, la página pasa sola a la versión plana.
 
 ## Barreras de seguridad
 

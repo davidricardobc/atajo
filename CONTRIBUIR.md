@@ -14,8 +14,9 @@ Para quien mantiene el kit o quiere proponer cambios. Si solo usas Atajo, no nec
 1. `node --test "scripts/pruebas/*.test.mjs"` en verde. Cada script de `scripts/` tiene su prueba en `scripts/pruebas/<script>.test.mjs`.
 2. `node scripts/sincronizar-skills.mjs` después de tocar una skill o `CLAUDE.md` (regenera `.agents/skills/` y `AGENTS.md`).
 3. `node scripts/verificar.mjs` y `claude plugin validate . --strict` en verde. GitHub Actions corre las pruebas, la verificación y una instalación limpia en Ubuntu, macOS y Windows (`.github/workflows/verificar.yml`).
-4. Sin rayas largas, sin términos ajenos (ver abajo), español de tú, frases cortas.
-5. Nada de datos personales ni secretos en el repositorio: `git ls-files` no debe listar nada de la lista de datos.
+4. Si tocaste el motor 3D de `/red` (`plantillas/red/3d/`), vuelve a empaquetarlo y corre su prueba en navegador: los pasos están en `plantillas/red/3d/LEEME.md`.
+5. Sin rayas largas, sin términos ajenos (ver abajo), español de tú, frases cortas.
+6. Nada de datos personales ni secretos en el repositorio: `git ls-files` no debe listar nada de la lista de datos.
 
 ## Chequeo de originalidad (solo mantenedor)
 

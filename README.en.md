@@ -8,9 +8,9 @@
 - **What you get in 10 minutes:** you answer 4 questions and your weekly plan comes out. From then on, every time you open Claude Code, it knows who you are and where you left off.
 - **Cost:** Atajo is free and open source (MIT). You need a paid Claude plan, from USD 20 a month.
 
-<img src="docs/img/red-ejemplo.png" alt="Atajo's network view with sample data: the person in the center, their 3 priorities around them, and their tasks, decisions and skills connected" width="100%">
+<img src="docs/img/red-ejemplo.jpg" alt="Atajo's 3D network with sample data: neurons of light inside a brain, with the person in the center and their priorities, projects, agents and skills connected" width="100%">
 
-<sub>Your system as a network of neurons (`/network`), with sample data. It's a local page, no internet.</sub>
+<sub>Your system in 3D, as a network of neurons inside a brain (`/network`), with sample data. It's a local page, no internet.</sub>
 
 The kit was designed in Spanish. This page is the English version of [README.md](README.md). The English skills and guides live in `idiomas/en/`. Some documents linked below, such as `docs/` and `CONTRIBUIR.md`, are in Spanish only. A few names stay in Spanish on purpose, because the kit's files and scripts use them (`perfil/`, `bitacora/`, `decisiones/`, `conocimiento/`, `clientes/`).
 
@@ -72,7 +72,11 @@ Your next step: copy one of these requests and paste it here.
 - "Let's level up: what do I do by hand that we could automate?"
 ```
 
-Type `/network` and you see it as in the image above: you at the center, your 3 priorities around you and your tasks, decisions and skills connected.
+Type `/network` and you fly into your own brain, as in the image above: you at the center, your 3 priorities around you and your tasks, decisions and skills connected. If your computer can't handle the 3D view, it opens a flat version by itself.
+
+<p><img src="docs/img/red-cerebro.jpg" alt="The way into the network: a blue glass brain seen from outside" width="49%"> <img src="docs/img/red-tarjeta.jpg" alt="A neuron up close, with its project card and what it connects to" width="49%"></p>
+
+The space bar runs the tour, `N` grows a new idea and `?` shows the other keys. Want to show Atajo to someone without showing your data? `node scripts/red.mjs --ejemplo` opens the network of a fictional person. The labels on the page are in Spanish for now.
 
 Ask it "what should I focus on this week?" and it answers with your list, not a speech. If you want, you continue with part 2 of `/kickoff` (your voice, your channels and how much autonomy you give it), now or another day. For the first days there's a short guide: [your first week with Atajo](docs/primera-semana.md) (Spanish).
 
@@ -98,7 +102,7 @@ A skill is a procedure Claude follows step by step. They activate on their own w
 |---|---|
 | `/kickoff` | 4 questions and your weekly plan comes out. Part 2, optional, fine-tunes voice, channels and autonomy. |
 | `/pickup` | Tells you where you left off and what the next step is, in a new tab or after losing context. |
-| `/network` | Draws your system as a network of neurons: you, your priorities, projects, decisions and skills, in a local page. |
+| `/network` | Takes you inside your system: a 3D brain with your priorities, projects, decisions, agents and skills as neurons, in a local page. |
 | `/leveling` | Weekly review: picks a single improvement, builds it, tests it and levels up. |
 | `/team` | Builds a team of agents (researcher, builder, writer and reviewer) that work at once; you approve what comes out. |
 

@@ -8,9 +8,9 @@
 - **Qué logras en 10 minutos:** respondes 4 preguntas y sale tu plan de la semana. Desde ahí, cada vez que abres Claude Code, sabe quién eres y en qué ibas.
 - **Cuánto cuesta:** Atajo es gratis y de código abierto (MIT). Necesitas un plan pago de Claude, desde USD 20 al mes.
 
-<img src="docs/img/red-ejemplo.png" alt="La red de Atajo con datos de ejemplo: la persona al centro, sus 3 prioridades alrededor y sus tareas, decisiones y skills conectadas" width="100%">
+<img src="docs/img/red-ejemplo.jpg" alt="La red de Atajo en 3D con datos de ejemplo: neuronas de luz dentro de un cerebro, con la persona al centro y sus prioridades, proyectos, agentes y skills conectados" width="100%">
 
-<sub>Tu sistema como una red de neuronas (`/red`), con datos de ejemplo. Es una página local, sin internet.</sub>
+<sub>Tu sistema en 3D, como una red de neuronas dentro de un cerebro (`/red`), con datos de ejemplo. Es una página local, sin internet.</sub>
 
 [English summary](README.en.md)
 
@@ -72,7 +72,11 @@ Tu siguiente paso: copia uno de estos pedidos y pégalo aquí.
 - "Subamos de nivel: ¿qué hago a mano que podamos automatizar?"
 ```
 
-Escribe `/red` y lo ves como en la imagen de arriba: tú al centro, tus 3 prioridades alrededor y tus tareas, decisiones y skills conectadas.
+Escribe `/red` y entras a tu propio cerebro, como en la imagen de arriba: tú al centro, tus 3 prioridades alrededor y tus tareas, decisiones y skills conectadas. Si tu computador no puede con el 3D, abre solo una versión plana.
+
+<p><img src="docs/img/red-cerebro.jpg" alt="La entrada de la red: un cerebro de vidrio azul visto desde afuera" width="49%"> <img src="docs/img/red-tarjeta.jpg" alt="Una neurona abierta de cerca, con la tarjeta de su proyecto y con qué se conecta" width="49%"></p>
+
+La barra espaciadora hace el recorrido, `N` hace nacer una idea nueva y `?` muestra las demás teclas. ¿Quieres mostrarle Atajo a alguien sin enseñar tus datos? `node scripts/red.mjs --ejemplo` abre la red de una persona ficticia.
 
 Pregúntale "¿en qué me enfoco esta semana?" y responde con tu lista, no con un discurso. Si quieres, sigues con la parte 2 de `/arranque` (tu voz, tus canales y cuánta autonomía le das), ahora o otro día. Para los primeros días hay una guía corta: [tu primera semana con Atajo](docs/primera-semana.md).
 
@@ -98,7 +102,7 @@ Una skill es un procedimiento que Claude sigue paso a paso. Se activan solas cua
 |---|---|
 | `/arranque` | 4 preguntas y sale tu plan de la semana. La parte 2, opcional, afina voz, canales y autonomía. |
 | `/retomar` | Te dice en qué ibas y cuál es el siguiente paso, en una pestaña nueva o después de perder el contexto. |
-| `/red` | Dibuja tu sistema como una red de neuronas: tú, tus prioridades, proyectos, decisiones y skills, en una página local. |
+| `/red` | Te mete en tu sistema: un cerebro en 3D con tus prioridades, proyectos, decisiones, agentes y skills como neuronas, en una página local. |
 | `/leveling` | Revisión semanal: escoge una sola mejora, la construye, la prueba y sube un nivel. |
 | `/equipo` | Arma un equipo de agentes (investigador, constructor, redactor y revisor) que trabajan a la vez; tú apruebas lo que sale. |
 

@@ -2,10 +2,14 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
-## 0.5.0 · 2026-12-20
+## 0.5.0 · 2026-12-22
 
 ### Nuevo
 
+- **`/red` ahora es en 3D.** Se entra a un cerebro y se vuela entre las neuronas: la persona al centro, prioridades, proyectos, decisiones, aprendizajes, skills y ahora también los agentes y las herramientas de `conexiones.md`. Trae recorrido (Espacio), buscador, tarjetas, modo proyector y una idea que nace en vivo (`N`). Todo en una página local de 1,2 MB, sin internet ni nada que instalar.
+- La versión plana sigue: se arma siempre al lado, y la 3D pasa sola a ella si el equipo no tiene tarjeta gráfica o va lento. `node scripts/red.mjs --plana` la abre directo, y `"red_vista": "plana"` en `kit.local.json` la deja fija.
+- `node scripts/red.mjs --ejemplo`: la red de una persona ficticia, para mostrar Atajo sin enseñar tus datos.
+- Modelos 3D propios, opcionales, en `red/modelos/` (fuera de git). El cerebro y las neuronas del kit salen de código propio, sin modelos de terceros.
 - `/implementar`: lleva un issue (GitHub, Linear u otro tracker) hasta un PR en borrador. Plan corto, rama propia, pasos pequeños con commit y prueba, revisor de contexto limpio con tope de 3 rondas y el issue a revisión solo con evidencia. Nunca hace merge; el push y el PR pasan por `/publicar`.
 - `/revisar-pr`: revisa un PR o un diff sin cambiar archivos. Veredicto en la primera línea, dos ejes (reglas del repo y lo que pide el issue) y cada hallazgo probado con un caso concreto y clasificado (bloquea, dentro del alcance, fuera del alcance). También ayuda a responder una revisión ajena.
 - `/ausente`: trabajo mientras no estás. Antes de irte prueba los accesos y hace todas las preguntas en un solo mensaje; a solas decide según tu nivel de autonomía y lo anota; al volver te entrega un resumen corto con lo que espera tu sí primero.
@@ -21,6 +25,7 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
 ### Cambios
 
+- En la red, tus skills `mi-` van primero (antes, con muchas skills, podían quedar por fuera) y las diez skills nuevas tienen su frase corta, también con el inglés activo.
 - El plugin `nucleo` suma `/ausente`, `/regla`, `/relevo` y `/revision`; el plugin `taller` suma `/implementar`, `/revisar-pr`, `/orquestar`, `/app`, `/diseno` y `/video`.
 - `guias/orquestacion.md` deja los topes y el reporte del gasto en `/orquestar`, para decir cada cosa en un solo lugar.
 - `scripts/verificar.mjs` revisa que cada skill y cada guía en español tenga su par en el paquete de idioma, con su frontmatter y la línea "Reply in the user's language.".
@@ -28,12 +33,13 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
 ### Arreglos
 
+- En la red plana, los filtros de abajo ya no se cruzan con las ayudas de teclado en pantallas angostas.
 - `/arranque` podía quedarse colgado el primer día: `sesion-inicio.mjs --solo-datos` esperaba una entrada que nunca llegaba en algunas terminales. Ahora termina de una vez, y el resto de scripts suelta la entrada a los 5 segundos. Venía de la 0.4.0.
 - `/revision`: los PDF se abren ajustados al ancho de la página.
 
 ### Fuera de esta versión
 
-- En inglés quedan pendientes los mensajes de los scripts (que nombran las skills en español, como `/arranque`), las plantillas de datos, `CLAUDE.md` y los nombres de carpetas (`bitacora/`, `perfil/`, `decisiones/`...). Las skills en inglés usan esas rutas tal cual y responden en el idioma de la persona. Los instaladores sí nombran las skills en inglés cuando ese idioma está activo.
+- En inglés quedan pendientes los mensajes de los scripts (que nombran las skills en español, como `/arranque`), las plantillas de datos, `CLAUDE.md` y los nombres de carpetas (`bitacora/`, `perfil/`, `decisiones/`...), y los textos de la página de `/red`. Las skills en inglés usan esas rutas tal cual y responden en el idioma de la persona. Los instaladores sí nombran las skills en inglés cuando ese idioma está activo.
 - Con el inglés activo, `node scripts/verificar.mjs` del mantenedor marca las skills del marketplace como faltantes: se verifica con el español activo.
 
 ## 0.4.0 · 2026-11-18
