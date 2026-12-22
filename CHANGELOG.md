@@ -9,6 +9,10 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 - **Claude ya encuentra tus notas cuando busca en toda la carpeta.** Tus datos (`perfil/`, `bitacora/`, `clientes/`, `conocimiento/`...) van fuera de git a propósito, y el buscador de Claude Code y de Codex se salta lo que git ignora. Una búsqueda general no veía lo que le habías guardado; solo si miraba directo dentro de cada carpeta. El archivo nuevo `.ignore` los devuelve a la búsqueda. Git no lo lee: tus datos siguen sin subirse, y las claves (`.env`, `*.pem`, `credentials*`...) siguen sin aparecer. Pasaba en todas las versiones anteriores.
 - Una sesión bifurcada también abre con el punto de retorno.
 
+### Cambiado
+
+- La prueba automática en Mac usa una máquina con Intel. GitHub se quedó dos veces sin máquinas con chip ARM y marcaba la versión en rojo sin haber corrido nada.
+
 ## 0.5.0 · 2026-12-22
 
 ### Nuevo

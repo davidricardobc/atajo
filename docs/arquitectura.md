@@ -23,7 +23,7 @@ Atajo es una capa de convenciones encima de Claude Code: archivos Markdown como 
 
 ## Decisiones de diseño
 
-1. **Kit y datos separados por `.gitignore`.** El kit se actualiza con `git pull`; los datos de la persona (`perfil/`, `bitacora/`, `clientes/`...) están ignorados. Así una actualización nunca choca con los datos ni los sube por accidente. Costo: el respaldo de los datos es responsabilidad de la persona, y el README lo dice.
+1. **Kit y datos separados por `.gitignore`.** El kit se actualiza con `git pull`; los datos de la persona (`perfil/`, `bitacora/`, `clientes/`...) están ignorados. Así una actualización nunca choca con los datos ni los sube por accidente. Costo: el respaldo de los datos es responsabilidad de la persona, y el README lo dice. El archivo `.ignore` devuelve esos datos a la búsqueda de Claude Code y de Codex, que se salta lo que git ignora; git no lo lee y las claves siguen fuera.
 2. **Memoria en archivos legibles, no en el modelo.** El punto de retorno es `bitacora/ahora.md`, máximo 60 líneas, editado por frente. La persona puede leerlo y corregirlo. Se actualiza al cerrar cada hito, no al final de la conversación, porque la conversación se puede cortar.
 3. **El archivo manda.** El hook de inicio inyecta `ahora.md` y la Cola de `pendientes.md` como contexto. El hook Stop revisa si cambiaron archivos después del último punto de retorno y, si es así, pide actualizarlo antes de terminar.
 4. **Valor antes que configuración.** `/arranque` entrega el plan de la semana después de 4 preguntas. La configuración completa (voz, canales, autonomía) es opcional y va después.
