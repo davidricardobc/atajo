@@ -1,6 +1,6 @@
 {
   "nombre": "Atajo",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "firma": "github.com/davidricardobc/atajo",
   "inicio": {
     "max_lineas": 80,
