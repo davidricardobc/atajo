@@ -4,9 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import { carpetaTemporal, RAIZ_SCRIPTS } from './ayuda.mjs';
-import { leerRed, leerPrioridades, leerDecisiones, leerProyectos } from '../red.mjs';
-import { aContrato, recortar, rolCorto } from '../lib/red-pagina.mjs';
+import { leerRed, leerPrioridades, leerDecisiones, leerProyectos, leerSkills } from '../red.mjs';
+import { aContrato, fraseSkill, recortar, rolCorto } from '../lib/red-pagina.mjs';
 
 function kitDePrueba({ lleno = true } = {}) {
   const raiz = carpetaTemporal(true);
@@ -63,7 +65,7 @@ test('el contrato tiene tipos válidos, la persona al centro y cada frente cuelg
   const raiz = kitDePrueba();
   try {
     const c = aContrato(leerRed(raiz));
-    const tipos = ['persona', 'prioridad', 'proyecto', 'skill', 'agente', 'decision', 'aprendizaje'];
+    const tipos = ['persona', 'prioridad', 'proyecto', 'skill', 'agente', 'decision', 'aprendizaje', 'herramienta'];
     assert.ok(c.nodos.every((n) => tipos.includes(n.tipo)));
     assert.equal(new Set(c.nodos.map((n) => n.id)).size, c.nodos.length, 'ids únicos');
     assert.deepEqual(c.persona, { nombre: 'Ana Ruiz', rol: 'vendo pan de masa madre' });
@@ -129,4 +131,142 @@ test('el comando arma red/red.json y red/index.html con la pieza del kit, sin ab
     assert.doesNotMatch(html, /(src|href)=["']https?:/i, 'sin recursos de internet');
     assert.equal(JSON.parse(fs.readFileSync(path.join(raiz, 'red', 'red.json'), 'utf8')).persona.nombre, 'Ana <script>');
   } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+/* ---------- La red en 3D ---------- */
+const KIT = path.join(RAIZ_SCRIPTS, '..');
+const PIEZA = path.join(KIT, 'plantillas', 'red');
+const correr = (raiz, ...mas) => spawnSync(process.execPath, [path.join(RAIZ_SCRIPTS, 'red.mjs'), '--raiz', raiz, '--sin-abrir', ...mas], { encoding: 'utf8' });
+const datosDe = (html) => JSON.parse(/window\.RED = ([\s\S]*?);<\/script>/.exec(html)[1]);
+
+test('el mismo comando arma la red en 3D y la plana, enlazadas entre sí, sin internet y con peso razonable', () => {
+  const raiz = kitDePrueba();
+  try {
+    const r = correr(raiz);
+    assert.equal(r.status, 0, r.stderr);
+    const tres = fs.readFileSync(path.join(raiz, 'red', '3d.html'), 'utf8');
+    const plana = fs.readFileSync(path.join(raiz, 'red', 'index.html'), 'utf8');
+    for (const [nombre, html] of [['3d.html', tres], ['index.html', plana]]) {
+      assert.doesNotMatch(html, /\/\*__[A-Z0-9]+__\*\/|<!--__[A-Z]+__-->|__TITULO__|__FAVICON__/, `${nombre}: quedó un hueco de la plantilla sin llenar`);
+      assert.doesNotMatch(html, /(src|href)=["']https?:/i, `${nombre}: sin recursos de internet`);
+    }
+    assert.match(tres, /window\.PLANA = "index\.html"/, 'la 3D sabe a dónde pasar si el equipo no puede');
+    assert.match(plana, /window\.TRESD = "3d\.html"/, 'la plana sabe volver a la 3D');
+    assert.match(tres, /three\.js[\s\S]{0,200}MIT/i, 'la licencia de three.js viaja en la página');
+    assert.ok(Buffer.byteLength(tres) < 1.6 * 1048576, `3d.html pesa ${(Buffer.byteLength(tres) / 1048576).toFixed(2)} MB`);
+    assert.equal(datosDe(tres).persona.nombre, 'Ana Ruiz');
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('agentes y herramientas entran a la red; el segundo plano solo sale en 3D', () => {
+  const raiz = kitDePrueba();
+  try {
+    fs.mkdirSync(path.join(raiz, '.claude', 'agents'), { recursive: true });
+    fs.mkdirSync(path.join(raiz, '.claude', 'skills', 'equipo'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, '.claude', 'skills', 'equipo', 'SKILL.md'), '---\nname: equipo\ndescription: Reparte.\n---\n', 'utf8');
+    fs.writeFileSync(path.join(raiz, '.claude', 'agents', 'revisor.md'), '---\nname: revisor\ndescription: Revisa. Lo lanza el orquestador.\nmodel: haiku\n---\n', 'utf8');
+    fs.writeFileSync(path.join(raiz, '.claude', 'agents', 'mi-pastelera.md'), '---\nname: mi-pastelera\ndescription: Calcula cantidades de harina para cada pedido. Usar siempre.\n---\n', 'utf8');
+    fs.writeFileSync(path.join(raiz, 'conexiones.md'), '# Conexiones\n## Herramientas y servicios\n\n| Herramienta | Para qué la usas | Qué puede leer el agente |\n|---|---|---|\n| (ejemplo) Drive | x | y |\n| WhatsApp | hablar con clientes | nada |\n\n## Carpetas fuera del kit\n\n| Carpeta | Ruta |\n|---|---|\n| Fotos | C:/fotos |\n', 'utf8');
+    const c = aContrato(leerRed(raiz));
+    const agentes = c.nodos.filter((n) => n.tipo === 'agente');
+    assert.deepEqual(agentes.map((n) => n.nombre), ['Mi pastelera', 'Revisor']);
+    assert.equal(agentes[0].frase, 'Calcula cantidades de harina para cada pedido.');
+    const equipo = c.nodos.find((n) => n.nombre === '/equipo');
+    assert.ok(agentes.every((a) => c.enlaces.some((e) => e.de === equipo.id && e.a === a.id)), 'cada agente cuelga de /equipo');
+    assert.deepEqual(c.nodos.filter((n) => n.tipo === 'herramienta').map((n) => [n.nombre, n.frase, n.nivel]), [['WhatsApp', 'Hablar con clientes.', 2]], 'sin el ejemplo ni las carpetas');
+    assert.equal(correr(raiz).status, 0);
+    const nombres = (f) => datosDe(fs.readFileSync(path.join(raiz, 'red', f), 'utf8')).nodos.map((n) => n.nombre);
+    assert.ok(nombres('3d.html').includes('WhatsApp'));
+    assert.ok(!nombres('index.html').includes('WhatsApp') && nombres('index.html').includes('Revisor'));
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('las skills propias van primero y ninguna se pierde; desde la 25 pasan al segundo plano', () => {
+  const m = { persona: { nombre: 'Ana', titulo: 'Red', frase: '' }, prioridades: [], proyectos: [], decisiones: [], bitacora: { frentes: [], cola: [] } };
+  m.skills = [...Array.from({ length: 26 }, (_, i) => ({ nombre: `del-kit-${i}`, descripcion: 'x' })), { nombre: 'mi-cotizar', descripcion: 'Cotiza.' }];
+  const skills = aContrato(m).nodos.filter((n) => n.tipo === 'skill');
+  assert.equal(skills.length, 27);
+  assert.equal(skills[0].nombre, '/mi-cotizar');
+  assert.deepEqual(skills.map((s) => s.nivel || 1), [...Array(24).fill(1), 2, 2, 2]);
+});
+
+test('cada skill y cada agente del kit tiene su frase corta, también con el inglés activo', () => {
+  const mapa = JSON.parse(fs.readFileSync(path.join(KIT, 'idiomas', 'en', 'mapa.json'), 'utf8')).skills;
+  const red = leerRed(KIT);
+  const delKit = Object.keys(mapa);
+  assert.ok(delKit.length >= 24);
+  for (const es of delKit) {
+    const frase = fraseSkill({ nombre: es, descripcion: '' });
+    assert.ok(frase, `falta la frase de /${es} en FRASES_SKILLS (scripts/lib/red-pagina.mjs)`);
+    assert.ok(frase.split(/\s+/).length <= 9, `frase larga en /${es}: ${frase}`);
+  }
+  for (const a of red.agentes.filter((x) => !x.nombre.startsWith('mi-'))) assert.ok(aContrato(red).nodos.find((n) => n.tipo === 'agente' && n.nombre.toLowerCase() === a.nombre)?.frase, `sin frase: ${a.nombre}`);
+  const raiz = kitDePrueba();
+  try {
+    fs.mkdirSync(path.join(raiz, 'idiomas', 'en'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, 'idiomas', 'en', 'mapa.json'), JSON.stringify({ skills: mapa }), 'utf8');
+    fs.renameSync(path.join(raiz, '.claude', 'skills', 'retomar'), path.join(raiz, '.claude', 'skills', 'pickup'));
+    assert.deepEqual(leerSkills(raiz).map((s) => [s.nombre, fraseSkill(s)]), [['pickup', 'En qué ibas y el siguiente paso.']]);
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('modelos propios en red/modelos: entran si son GLB; si no, avisa y la red sale igual', () => {
+  const raiz = kitDePrueba();
+  try {
+    fs.mkdirSync(path.join(raiz, 'red', 'modelos', 'neuronas'), { recursive: true });
+    fs.writeFileSync(path.join(raiz, 'red', 'modelos', 'cerebro.glb'), 'glTF de prueba');
+    fs.writeFileSync(path.join(raiz, 'red', 'modelos', 'neuronas', 'una.glb'), 'esto es texto');
+    const r = correr(raiz);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /con 1 modelos? propios?/);
+    assert.match(r.stdout, /una\.glb no es un GLB/);
+    const html = fs.readFileSync(path.join(raiz, 'red', '3d.html'), 'utf8');
+    assert.ok(html.includes(Buffer.from('glTF de prueba').toString('base64')));
+    assert.doesNotMatch(html, new RegExp(raiz.split(path.sep).pop()), 'la ruta de este computador no queda en la página');
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('--ejemplo arma la red de una persona ficticia sin tocar la propia', () => {
+  const raiz = kitDePrueba();
+  try {
+    const r = correr(raiz, '--ejemplo');
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /Camila Rojas/);
+    assert.ok(fs.existsSync(path.join(raiz, 'red', 'ejemplo', '3d.html')));
+    assert.ok(!fs.existsSync(path.join(raiz, 'red', 'red.json')));
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('sin la pieza 3D queda la plana, y no sobrevive una 3D con datos viejos', () => {
+  const raiz = kitDePrueba();
+  try {
+    assert.equal(correr(raiz).status, 0);
+    const r = spawnSync(process.execPath, [path.join(PIEZA, 'construir.mjs'), path.join(raiz, 'red', 'red.json'), path.join(raiz, 'red'), '--sin-3d'], { encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(!fs.existsSync(path.join(raiz, 'red', '3d.html')));
+    assert.match(fs.readFileSync(path.join(raiz, 'red', 'index.html'), 'utf8'), /window\.TRESD = "";/);
+  } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
+});
+
+test('el motor empaquetado corresponde a su código fuente', () => {
+  const fuente = createHash('sha256').update(['entrada.js', 'equipo.js', 'red3d.js'].map((f) => fs.readFileSync(path.join(PIEZA, '3d', f), 'utf8').replace(/\r\n/g, '\n')).join('\n')).digest('hex').slice(0, 16);
+  const paquete = fs.readFileSync(path.join(PIEZA, 'plantilla', 'red3d.min.js'), 'utf8');
+  assert.ok(paquete.slice(0, 2000).includes(`fuente:${fuente}`), 'cambió plantillas/red/3d/: corre "node empaquetar.mjs" en esa carpeta');
+});
+
+test('el cerebro del kit se lee entero y sus triángulos apuntan a vértices que existen', () => {
+  const b = gunzipSync(fs.readFileSync(path.join(PIEZA, 'plantilla', 'cerebro.bin')));
+  assert.equal(b.toString('latin1', 0, 4), 'ATJ1');
+  const nV = b.readUInt32LE(4), nT = b.readUInt32LE(8), escala = b.readFloatLE(12);
+  assert.equal(b.length, 16 + (nV + nT) * 9);
+  const plano = (n, donde) => Array.from({ length: n }, (_, i) => { const x = b[donde + i] | b[donde + i + n] << 8 | b[donde + i + 2 * n] << 16; return (x >>> 1) ^ -(x & 1); });
+  for (let e = 0; e < 3; e++) {
+    let a = 0, min = 9, max = -9;
+    for (const d of plano(nV, 16 + e * nV * 3)) { a += d; min = Math.min(min, a * escala); max = Math.max(max, a * escala); }
+    assert.ok(min > -.7 && max < .7 && max - min > .5, `eje ${e}: de ${min.toFixed(2)} a ${max.toFixed(2)}`);
+  }
+  const desde = 16 + nV * 9, uno = []; let a = 0;
+  for (const d of plano(nT, desde)) { a += d; uno.push(a); }
+  for (let e = 1; e < 3; e++) plano(nT, desde + e * nT * 3).forEach((d, i) => { const v = uno[i] + d; if (v < 0 || v >= nV) assert.fail(`triángulo ${i} apunta al vértice ${v} de ${nV}`); });
+  assert.ok(uno.every((v) => v >= 0 && v < nV));
 });

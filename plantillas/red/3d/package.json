@@ -1,0 +1,16 @@
+{
+  "name": "atajo-red-3d",
+  "private": true,
+  "description": "Fuente de la red 3D de Atajo. Solo para quien mantiene el kit: usar /red no necesita npm.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "cerebro": "node cerebro.mjs",
+    "empaquetar": "node empaquetar.mjs",
+    "probar": "node probar.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.24.2",
+    "three": "0.170.0"
+  }
+}

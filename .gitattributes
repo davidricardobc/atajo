@@ -5,3 +5,7 @@
 *.jpg binary
 *.pdf binary
 *.woff2 binary
+*.bin binary
+*.glb binary
+# El motor 3D empaquetado se genera (plantillas/red/3d/empaquetar.mjs): no se revisa línea por línea.
+plantillas/red/plantilla/red3d.min.js -diff linguist-generated

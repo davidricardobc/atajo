@@ -2,9 +2,9 @@
 //
 // aContrato(modelo) convierte el modelo de scripts/red.mjs al formato de
 // plantillas/red/CONTRATO.md (persona, nodos, enlaces). construirRed() lo escribe en
-// red/red.json y llama a plantillas/red/construir.mjs, que arma red/index.html con la
-// pieza visual del kit (un solo HTML, sin internet). Si la pieza no está, deja una
-// página mínima para que la persona igual vea algo.
+// red/red.json y llama a plantillas/red/construir.mjs, que arma red/3d.html (la red en 3D)
+// y red/index.html (la versión plana) con la pieza visual del kit, sin internet. Si la
+// pieza no está, deja una página mínima para que la persona igual vea algo.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -56,9 +56,26 @@ const FRASES_SKILLS = {
   publicar: 'Nada sale sin tu sí.',
   codex: 'Delega encargos a Codex.',
   equipo: 'Reparte un encargo entre agentes.',
+  implementar: 'De una tarea a código por revisar.',
+  'revisar-pr': 'Revisa código y prueba cada hallazgo.',
+  ausente: 'El trabajo sigue mientras no estás.',
+  regla: 'Convierte tu corrección en regla.',
+  relevo: 'Pasa el trabajo a otra sesión.',
+  orquestar: 'Qué modelo usar y cuánto gastar.',
+  app: 'Una aplicación de punta a punta.',
+  diseno: 'Sube el nivel visual de un sitio.',
+  revision: 'Una página para aprobar mucho rápido.',
+  video: 'Edita tu toma en video vertical.',
 };
-export const fraseSkill = (s) => FRASES_SKILLS[s.nombre]
-  || (s.descripcion ? `${mayuscula(recortar(String(s.descripcion).replace(/\.$/, ''), 8))}.` : undefined);
+const FRASES_AGENTES = {
+  constructor: 'Construye una pieza y la deja probada.',
+  investigador: 'Reúne lo que ya se sabe.',
+  redactor: 'Escribe en tu voz, siempre en borrador.',
+  revisor: 'Revisa sin haber visto cómo se hizo.',
+};
+const frasePropia = (texto) => (texto ? `${mayuscula(recortar(String(texto).replace(/\.$/, ''), 8))}.` : undefined);
+export const fraseSkill = (s) => FRASES_SKILLS[s.clave || s.nombre]
+  || frasePropia(s.descripcion);
 // "Entregar el capítulo 2 · P1 tesis · jueves" -> "Entregar el capítulo 2".
 const tareaLimpia = (t) => String(t || '').split(' · ')[0].replace(/^candidata para \W*leveling\W*:\s*/i, '').replace(/\([^)]*\)/g, ' ').replace(/`/g, '').replace(/\s+/g, ' ').trim();
 const id = (prefijo, i) => `${prefijo}${i + 1}`;
@@ -117,7 +134,17 @@ export function aContrato(m) {
 
   m.decisiones.slice(0, 4).forEach((d, i) => nodos.push({ id: id('d', i), tipo: 'decision', nombre: corto(d.titulo, 5), frase: `Decidido el ${d.fecha}.`, peso: 3 }));
   (m.aprendizajes || []).slice(0, 4).forEach((a, i) => nodos.push({ id: id('a', i), tipo: 'aprendizaje', nombre: corto(a.tema || a.texto, 4), frase: a.texto, peso: 3 }));
-  m.skills.slice(0, 24).forEach((s, i) => nodos.push({ id: id('s', i), tipo: 'skill', nombre: `/${s.nombre}`, frase: fraseSkill(s), peso: 2 }));
+  // Skills: primero las propias (mi-*), que son las que más dicen de la persona. Desde la 25 van en segundo plano, solo en 3D.
+  const propia = (s) => s.nombre.startsWith('mi-');
+  const skills = [...m.skills.filter(propia), ...m.skills.filter((s) => !propia(s))].slice(0, 40)
+    .map((s, i) => ({ id: id('s', i), tipo: 'skill', nombre: `/${s.nombre}`, frase: fraseSkill(s), peso: propia(s) ? 3 : 2, nivel: i < 24 ? undefined : 2, clave: s.clave || s.nombre }));
+  const equipo = skills.find((s) => s.clave === 'equipo');
+  nodos.push(...skills);
+  (m.agentes || []).slice(0, 8).forEach((a, i) => {
+    nodos.push({ id: id('g', i), tipo: 'agente', nombre: mayuscula(recortar(a.nombre.replace(/[-_]+/g, ' '), 3)), frase: FRASES_AGENTES[a.nombre] || frasePropia(a.descripcion), peso: 4 });
+    if (equipo) enlaces.push({ de: equipo.id, a: id('g', i), tipo: 'le encarga a' });
+  });
+  (m.herramientas || []).slice(0, 12).forEach((h, i) => nodos.push({ id: id('h', i), tipo: 'herramienta', nombre: corto(h.nombre, 3), frase: h.para ? `${mayuscula(h.para)}.` : undefined, peso: 2, nivel: 2 }));
 
   for (const n of nodos) { delete n.clave; for (const k of Object.keys(n)) if (n[k] === undefined || n[k] === '') delete n[k]; }
   return { titulo: m.persona.titulo || 'Mi red', persona: { nombre: m.persona.nombre, rol: rolCorto(m.persona.frase) }, nodos, enlaces };
@@ -130,8 +157,18 @@ function paginaMinima(contrato) {
 <body><h1>${esc(contrato.titulo)}</h1><p>Falta la pieza visual del kit (plantillas/red). Esta es la lista de tu red.</p><ul>${lista}</ul></body></html>\n`;
 }
 
+// Corre plantillas/red/construir.mjs. Devuelve lo que construyó, o { error } si no pudo.
+function correrConstructor(kit, json, carpeta) {
+  const constructor = path.join(kit, 'plantillas', 'red', 'construir.mjs'), pagina3d = path.join(carpeta, '3d.html');
+  if (!fs.existsSync(constructor)) return { error: '' };
+  const r = spawnSync(process.execPath, [constructor, json, carpeta], { encoding: 'utf8', timeout: 30000 });
+  if (r.status !== 0) return { error: (r.stderr || r.stdout || 'no respondió').trim().slice(0, 200) };
+  return { pagina: path.join(carpeta, 'index.html'), pagina3d: fs.existsSync(pagina3d) ? pagina3d : '', mensaje: (r.stdout || '').trim().replace(/^Red de Tú:/, 'Tu red:') };
+}
+
 /**
- * Escribe red/red.json y red/index.html dentro de `raiz`. Devuelve { pagina, mensaje }.
+ * Escribe red/red.json, red/index.html (plana) y red/3d.html dentro de `raiz`.
+ * Devuelve { pagina, pagina3d, mensaje, contrato }; pagina3d va vacío si no se construyó.
  * `kit` es la carpeta del kit donde vive plantillas/red (por defecto, la misma raíz).
  */
 export function construirRed(raiz, modelo, { kit = raiz } = {}) {
@@ -140,14 +177,17 @@ export function construirRed(raiz, modelo, { kit = raiz } = {}) {
   const contrato = aContrato(modelo);
   const json = path.join(carpeta, 'red.json');
   fs.writeFileSync(json, JSON.stringify(contrato, null, 2) + '\n', 'utf8');
+  const hecho = correrConstructor(kit, json, carpeta);
+  if (hecho.error === undefined) return { ...hecho, contrato };
   const pagina = path.join(carpeta, 'index.html');
-  const constructor = path.join(kit, 'plantillas', 'red', 'construir.mjs');
-  if (fs.existsSync(constructor)) {
-    const r = spawnSync(process.execPath, [constructor, json, carpeta], { encoding: 'utf8', timeout: 30000 });
-    if (r.status === 0) return { pagina, mensaje: (r.stdout || '').trim().replace(/^Red de Tú:/, 'Tu red:'), contrato };
-    fs.writeFileSync(pagina, paginaMinima(contrato), 'utf8');
-    return { pagina, mensaje: `La pieza visual no se construyó: ${(r.stderr || r.stdout || '').trim().slice(0, 200)}. Dejé una página simple.`, contrato };
-  }
   fs.writeFileSync(pagina, paginaMinima(contrato), 'utf8');
-  return { pagina, mensaje: 'No encontré plantillas/red: dejé una página simple con la lista.', contrato };
+  fs.rmSync(path.join(carpeta, '3d.html'), { force: true }); // la 3D de antes tendría datos viejos
+  return { pagina, pagina3d: '', contrato, mensaje: hecho.error ? `La pieza visual no se construyó: ${hecho.error}. Dejé una página simple.` : 'No encontré plantillas/red: dejé una página simple con la lista.' };
+}
+
+/** La red de una persona ficticia (plantillas/red/ejemplo/), en red/ejemplo/: sirve para mostrar Atajo sin enseñar datos propios. */
+export function construirEjemplo(raiz, { kit = raiz } = {}) {
+  const hecho = correrConstructor(kit, path.join(kit, 'plantillas', 'red', 'ejemplo', 'ejemplo.json'), path.join(raiz, 'red', 'ejemplo'));
+  if (hecho.error !== undefined) throw new Error(`No se pudo construir el ejemplo: ${hecho.error || 'falta plantillas/red'}`);
+  return hecho;
 }

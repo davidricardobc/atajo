@@ -84,6 +84,7 @@ export function leerKit(raiz) {
     firma_en_salidas: true,
     autonomia: 'equilibrado',
     leveling_dia: '',
+    red_vista: '3d',
     inicio: { max_lineas: 80, ahora_max_lineas: 60, cola_lineas: 15 },
     cierre: { tolerancia_segundos: 5 },
     indice: { excluir: ['archivo', 'plantillas', 'clientes'], max_lineas: 200 },

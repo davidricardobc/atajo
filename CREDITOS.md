@@ -34,6 +34,10 @@ La página de `/red` incrusta dos fuentes, cada una con su licencia al lado en `
 | [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | SIL Open Font License 1.1 | Títulos y rótulos de la red |
 | [Geist Mono](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 | Datos y teclas de la red |
 
+## Motor 3D de la red
+
+La vista 3D de `/red` dibuja con [three.js](https://github.com/mrdoob/three.js) (MIT, © 2010-2024 three.js authors), que viaja empaquetado en `plantillas/red/plantilla/red3d.min.js` con su licencia completa adentro. El cerebro, las neuronas y los efectos son código de Atajo: no hay modelos, escaneos ni texturas de terceros.
+
 ## El marco de Atajo
 
 "Escuchar, Decidir, Entregar" y el ritual semanal "Oír, Ofrecer, Operar" nacen del curso de David Bajonero **El Arte de Vender sin Vender**: vender es ayudar a decidir, y la venta empieza cuando escuchas.

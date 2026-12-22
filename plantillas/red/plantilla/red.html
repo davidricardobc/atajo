@@ -64,7 +64,7 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 .ayuda button { display: flex; align-items: center; margin-left: .35rem; padding: .3rem .55rem .3rem 0; border: 0; border-radius: .5rem; background: none; color: var(--apagado); cursor: pointer; transition: color .2s; }
 .ayuda button:hover, .ayuda button[aria-expanded="true"] { color: var(--hueso); }
 .ayuda button:focus-visible, .otro:focus-visible { outline: .18rem solid var(--hueso); outline-offset: .15rem; }
-.proyector .ayuda .tira { display: none; }
+.proyector .ayuda .tira, .apretado .ayuda .tira { display: none; }
 .teclas { position: fixed; right: 1.75rem; bottom: 4.6rem; width: 27rem; padding: 1.3rem 1.5rem 1.2rem; background: rgba(17, 21, 28, .97); border: 1px solid var(--borde); border-radius: 1.3rem; box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, .6); z-index: 4; opacity: 0; visibility: hidden; transform: translateY(.8rem); transition: opacity .25s ease, transform .35s var(--salida), visibility 0s .35s; }
 .teclas.abierta { opacity: 1; visibility: visible; transform: none; transition: opacity .25s ease, transform .35s var(--salida); }
 .teclas h2 { margin: 0 0 .9rem; font: 600 .85rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--apagado); }
@@ -72,6 +72,10 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 .teclas dt { display: flex; gap: .3rem; justify-content: flex-end; }
 .teclas dd { margin: 0; font-size: 1.08rem; font-weight: 500; color: var(--hueso-2); }
 .teclas [hidden] { display: none; }
+.teclas a { color: var(--verde); white-space: nowrap; }
+.teclas a[hidden], .desde3d[hidden] { display: none; }
+.desde3d { position: fixed; left: 50%; bottom: 5.6rem; transform: translateX(-50%); margin: 0; padding: .7rem 1.2rem; border-radius: 999px; background: rgba(18, 22, 29, .95); border: 1px solid var(--borde); font-size: 1.05rem; color: var(--hueso-2); white-space: nowrap; transition: opacity .8s ease; z-index: 4; }
+.desde3d a { margin-left: .5rem; color: var(--verde); font-weight: 600; } .desde3d.ido { opacity: 0; pointer-events: none; }
 .teclas p { margin: 1rem 0 0; padding-top: .9rem; border-top: 1px solid var(--borde); font-size: .98rem; color: var(--apagado); }
 
 .recorrido { position: fixed; left: 50%; top: 1.3rem; transform: translateX(-50%); display: flex; align-items: center; gap: 1rem; padding: .7rem 1.2rem; border-radius: 999px; background: rgba(18, 22, 29, .92); border: 1px solid var(--borde); font: 600 .95rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; z-index: 2; }
@@ -136,6 +140,7 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 
 @media (max-width: 820px) {
   .ayuda, .teclas, .cabecera p b, .cabecera .nota { display: none; }
+  .desde3d { white-space: normal; width: calc(100vw - 2rem); border-radius: 1.1rem; text-align: center; }
   .cierre strong { font-size: 1.7rem; } .cierre p { flex-wrap: wrap; gap: .6rem 1rem; white-space: normal; width: 90vw; }
   .cabecera h1 { font-size: 1.9rem; }
   .buscar { left: 1rem; right: 1rem; width: auto; top: auto; bottom: 1rem; }
@@ -197,12 +202,14 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
     <dt><kbd>F</kbd></dt><dd>Pantalla completa.</dd>
     <dt><kbd>Esc</kbd></dt><dd>Cierra o vuelve atrás.</dd>
   </dl>
-  <p>Clic abre una neurona. Arrastrar mueve. La rueda acerca.</p>
+  <p>Clic abre una neurona. Arrastrar mueve. La rueda acerca. <a id="a-3d" hidden>Verla en 3D</a></p>
 </section>
+<p class="desde3d" id="desde3d" role="status" hidden><span id="d-porque"></span> <a id="a-3d-aviso">Verla en 3D de todos modos</a></p>
 <div class="cierre" id="cierre" aria-live="polite"><strong id="c-total"></strong><p id="c-cifras"></p></div>
 <ul class="oculto-visual" id="indice" aria-label="Todas las neuronas"></ul>
 <noscript>Esta página necesita JavaScript para dibujar la red.</noscript>
 
+<script>window.TRESD = /*__TRESD__*/"";</script>
 <script>window.RED = /*__RED__*/{ "titulo": "Mi red", "persona": { "nombre": "Yo", "rol": "" }, "nodos": [], "enlaces": [] };</script>
 <script>
 (() => {
@@ -707,6 +714,7 @@ function pintarFiltros() {
     const c = nodos.filter((n) => n.t === tipo).length; if (!c || tipo === 'persona') continue;
     barraFiltros.append(hacer(tipo, t.varios, c, t.c));
   }
+  acomodarPie();
 }
 function filtrar(tipo) {
   if (tour.on) pararTour(true);
@@ -984,9 +992,15 @@ addEventListener('keydown', (ev) => {
 });
 
 /* ---------- Arranque ---------- */
+// Abajo caben los filtros y las ayudas; si se cruzan, las ayudas de teclado pasan al panel de "?"
+function acomodarPie() {
+  const raiz = document.documentElement, a = $('#ayuda'); raiz.classList.remove('apretado'); if (!a.offsetWidth) return;
+  const A = a.getBoundingClientRect(), choca = [...$('#filtros').querySelectorAll('button')].some((b) => { const r = b.getBoundingClientRect(); return r.right > A.left - 14 && r.bottom > A.top; });
+  raiz.classList.toggle('apretado', choca);
+}
 function medir() {
   VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2); REM = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  lienzo.width = Math.round(VW * DPR); lienzo.height = Math.round(VH * DPR); hacerFondo();
+  lienzo.width = Math.round(VW * DPR); lienzo.height = Math.round(VH * DPR); hacerFondo(); acomodarPie();
 }
 function ajustar() {
   const enCasa = !sel && !filtro && !busq; medir(); medirCasa();
@@ -996,7 +1010,15 @@ async function iniciar() {
   document.title = RED.titulo || document.title; $('#titulo').textContent = RED.titulo || 'Mi red';
   $('#quien').textContent = yo.nombre + (yo.rol ? ' · ' + yo.rol : '');
   // Red pequeña: una línea dice qué se ve y cómo crece ("nota" en el JSON la cambia; vacía la quita)
-  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.t !== 'skill').length <= 10 ? 'Tú al centro, tus prioridades cerca y tus proyectos alrededor. Cada proyecto, decisión o aprendizaje que guardes suma una neurona.' : '');
+  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.t !== 'skill' && n.t !== 'agente').length <= 10 ? 'Tú al centro, tus prioridades cerca y tus proyectos alrededor. Cada proyecto, decisión o aprendizaje que guardes suma una neurona.' : '');
+  // La misma red en 3D, si se construyó. Si el 3D se devolvió solo (?desde3d=motivo), una línea dice por qué.
+  if (window.TRESD) {
+    $('#a-3d').href = window.TRESD; $('#a-3d').hidden = false; $('#a-3d-aviso').href = window.TRESD + '?3d'; // ?3d: quedarse en 3D pase lo que pase
+    const porque = Q.get('desde3d'); if (porque && !LIMPIO) {
+      $('#d-porque').textContent = porque === 'sin-webgl' ? 'Versión plana: este navegador no tiene el 3D encendido.' : porque === 'error' ? 'Versión plana: el 3D no alcanzó a cargar.' : 'Versión plana: este equipo dibuja el 3D muy despacio.';
+      const d = $('#desde3d'); d.hidden = false; setTimeout(() => d.classList.add('ido'), 12000);
+    }
+  }
   conNota = !!nota && !LIMPIO; $('#nota').textContent = nota; $('#nota').hidden = !nota;
   const nP = principales.length; $('#a-rango').textContent = $('#t-rango').textContent = nP > 1 ? '1 a ' + nP : '1';
   $('#a-num').hidden = $('#t-num').hidden = $('#t-numd').hidden = !nP;

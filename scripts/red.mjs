@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 // La red de Atajo: lee los archivos de la persona y arma el modelo de su red
-// (persona, prioridades, proyectos, skills, decisiones, frentes y Cola).
+// (persona, prioridades, proyectos, skills, agentes, herramientas, decisiones, frentes y Cola).
 //
 // Uso:
-//   node scripts/red.mjs              arma red/red.json, construye red/index.html y lo abre
+//   node scripts/red.mjs              arma red/red.json, construye red/3d.html y red/index.html, y abre la 3D
+//   node scripts/red.mjs --plana      igual, pero abre la versión plana (red/index.html), que corre en cualquier equipo
+//   node scripts/red.mjs --ejemplo    abre la red de una persona ficticia: para mostrar Atajo sin enseñar tus datos
 //   node scripts/red.mjs --json       imprime el modelo sin escribir nada
 //   node scripts/red.mjs --contrato   imprime el JSON del contrato (plantillas/red/CONTRATO.md)
 //   node scripts/red.mjs --sin-abrir  arma y construye, pero no abre el navegador
 //   [--raiz <carpeta>]
 //
+// Para abrir siempre la plana: "red_vista": "plana" en kit.local.json (--3d la salta por esa vez).
 // Todo lo que escribe va en red/, que está fuera de git como el resto de los datos.
 // Sin dependencias: solo Node.
 
@@ -17,7 +20,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { encontrarRaiz, leerKit, leerArgumentos, esEjecucionDirecta, MARCA_PLANTILLA } from './lib/comun.mjs';
-import { aContrato, construirRed } from './lib/red-pagina.mjs';
+import { aContrato, construirRed, construirEjemplo } from './lib/red-pagina.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 
@@ -135,12 +138,14 @@ export function leerSkills(raiz) {
   const base = path.join(raiz, '.claude', 'skills');
   let carpetas = [];
   try { carpetas = fs.readdirSync(base, { withFileTypes: true }).filter((d) => d.isDirectory()); } catch { return []; }
+  let mapa = {}; // con las skills en inglés (node scripts/idioma.mjs en), "pickup" sigue siendo "retomar"
+  try { mapa = Object.fromEntries(Object.entries(JSON.parse(leer(raiz, 'idiomas/en/mapa.json')).skills).map(([es, en]) => [en, es])); } catch { /* sin paquete en inglés */ }
   return carpetas.map((d) => {
     const texto = leer(raiz, path.join('.claude', 'skills', d.name, 'SKILL.md'));
     const desc = (/^description:\s*(.+)$/m.exec(texto) || [])[1] || '';
     // "Usa esta skill cuando ...": se queda la primera frase, sin el arranque de instrucción.
     const corta = desc.replace(/^Usa esta skill\s+(cuando\s+|el\s+)?/i, '').split(/(?<=\.)\s/)[0];
-    return { nombre: d.name, descripcion: limpiar(corta) };
+    return { nombre: d.name, descripcion: limpiar(corta), ...(mapa[d.name] && mapa[d.name] !== d.name ? { clave: mapa[d.name] } : {}) };
   }).sort((a, b) => a.nombre.localeCompare(b.nombre));
 }
 
@@ -163,6 +168,27 @@ export function leerClientes(raiz) {
   } catch { return []; }
 }
 
+/** Los agentes que reparten el trabajo de /equipo, y los que la persona agregue en .claude/agents/. */
+export function leerAgentes(raiz) {
+  let archivos = [];
+  try { archivos = fs.readdirSync(path.join(raiz, '.claude', 'agents')).filter((f) => f.endsWith('.md')).sort(); } catch { return []; }
+  return archivos.map((f) => {
+    const texto = leer(raiz, path.join('.claude', 'agents', f));
+    const dato = (clave) => limpiar((new RegExp(`^${clave}:\\s*(.+)$`, 'm').exec(texto) || [])[1]);
+    return { nombre: dato('name') || f.replace(/\.md$/, ''), descripcion: dato('description').split(/(?<=\.)\s/)[0] };
+  });
+}
+
+/** Las herramientas que la persona anotó en conexiones.md: solo el nombre y para qué la usa. */
+export function leerHerramientas(raiz) {
+  const seccion = secciones(leer(raiz, 'conexiones.md')).find((s) => /^herramientas/i.test(s.titulo));
+  if (!seccion) return [];
+  return seccion.cuerpo.split('\n').filter((l) => /^\|/.test(l)).slice(2)
+    .map((l) => l.split('|').slice(1, -1).map(limpiar))
+    .filter(([nombre]) => nombre && !/^\(ejemplo\)/i.test(nombre))
+    .map(([nombre, para]) => ({ nombre, para: para || '' }));
+}
+
 /** El modelo completo de la red, solo con lo que hay en los archivos. */
 export function leerRed(raiz, ahora = new Date()) {
   const kit = leerKit(raiz);
@@ -176,6 +202,8 @@ export function leerRed(raiz, ahora = new Date()) {
     clientes: leerClientes(raiz),
     aprendizajes: leerAprendizajes(raiz),
     skills: leerSkills(raiz),
+    agentes: leerAgentes(raiz),
+    herramientas: leerHerramientas(raiz),
     decisiones: leerDecisiones(raiz),
     bitacora: leerBitacora(raiz),
   };
@@ -193,11 +221,13 @@ if (esEjecucionDirecta(import.meta.url)) {
   const { banderas } = leerArgumentos();
   const raiz = banderas.raiz ? path.resolve(banderas.raiz) : encontrarRaiz([process.cwd(), path.join(AQUI, '..')]);
   if (!raiz) { console.log('No encontré kit.json hacia arriba. Corre esto dentro de la carpeta de Atajo.'); process.exit(1); }
-  const red = leerRed(raiz);
-  if (banderas.json) { console.log(JSON.stringify(red, null, 2)); process.exit(0); }
-  if (banderas.contrato) { console.log(JSON.stringify(aContrato(red), null, 2)); process.exit(0); }
-  const { pagina, mensaje } = construirRed(raiz, red, { kit: path.join(AQUI, '..') });
-  console.log(mensaje);
-  console.log(`Página: ${pagina}`);
-  if (!banderas['sin-abrir']) abrirEnNavegador(pagina);
+  const kit = path.join(AQUI, '..');
+  if (banderas.json) console.log(JSON.stringify(leerRed(raiz), null, 2));
+  else if (banderas.contrato) console.log(JSON.stringify(aContrato(leerRed(raiz)), null, 2));
+  else {
+    const { pagina, pagina3d, mensaje } = banderas.ejemplo ? construirEjemplo(raiz, { kit }) : construirRed(raiz, leerRed(raiz), { kit });
+    const plana = !pagina3d || banderas.plana || (!banderas['3d'] && leerKit(raiz).red_vista === 'plana');
+    console.log(mensaje);
+    if (!banderas['sin-abrir']) { abrirEnNavegador(plana ? pagina : pagina3d); console.log(`Abriendo la versión ${plana ? 'plana' : '3D'}.`); }
+  }
 }
