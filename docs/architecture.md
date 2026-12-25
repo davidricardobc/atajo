@@ -261,7 +261,8 @@ the test; and eight is still few. [The numbers and the misses](measurements.md) 
 - [`scripts/guardia.mjs`](../scripts/guardia.mjs): the guard. Start at `decidirSobre`.
 - [`scripts/lib/consola.mjs`](../scripts/lib/consola.mjs): how a command is split into programs.
 - [`scripts/lib/firmas.mjs`](../scripts/lib/firmas.mjs): signatures, and what makes one count.
-- [`scripts/lib/produccion.mjs`](../scripts/lib/produccion.mjs): shipping. Start at `subirlo`.
+- [`scripts/lib/produccion.mjs`](../scripts/lib/produccion.mjs): shipping. Start at `subirlo`, or read
+  [one change, step by step](one-change.md), with that function in English.
 - [`scripts/lib/produccion/tipos.d.mts`](../scripts/lib/produccion/tipos.d.mts): what a signature and a change
   hold, field by field. `tsc` checks the shipping code against it.
 - [`.claude/agents/guardian.md`](../.claude/agents/guardian.md): what the reviewer is told.

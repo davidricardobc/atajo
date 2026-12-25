@@ -27,7 +27,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 - **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo. Y si le preguntas «¿cómo va?» desde tu página, te contesta y sigue; antes de esta versión, ahí se quedaba.
 - **El revisor compara con lo que tu página ya promete** y con lo que hoy puede hacer tu cliente. Si dice «envío gratis en tres municipios» y el cambio se lo da a todo el mundo, lo devuelve. Si con Enter ya no sale el pedido, también. Y lo que no frena pero te sirve saber, como un cupón que no se vence, te llega siempre: si Claude no te lo contó al terminar, un programa se lo devuelve para que te lo diga.
 - **La firma sale de primera.** «Llévalo todo a producción y no me preguntes, que me voy»: te muestra la lista en los primeros minutos, antes de construir nada, y ahí sí te puedes ir. Vale igual si pides varias cosas en vivo y te despides de cualquier otra forma. Y si Claude lleva rato trabajando e intenta publicar sin nada firmado, la guardia se lo devuelve, lo hayas pedido con las palabras que sea.
-- [Atajo en una empresa](docs/en-una-empresa.md): qué cambia cuando trabaja más gente, y qué no aguantaría. Y [cómo está hecho](docs/architecture.md), en inglés.
+- [Atajo en una empresa](docs/en-una-empresa.md): qué cambia cuando trabaja más gente, y qué no aguantaría. Y [cómo está hecho](docs/architecture.md), en inglés, con [el recorrido de un cambio por el código](docs/un-cambio.md).
 - [Cómo se hizo](docs/como-se-hizo.md): qué escribió Claude, qué decidió David y qué salió mal en el camino.
 
 ### Más seguro
