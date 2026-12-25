@@ -1,10 +1,19 @@
-// Los programas de Atajo. Los permisos los dejan correr sin preguntar, y casi siempre está bien. Aquí está lo que sí
-// necesita un sí: borrar de la memoria, bajar algo, gastar cupo, abrir una página de internet, trabajar en otra carpeta.
-// Y lo contrario: el comando que solo va escrito en lo que ella va a firmar, y no corre.
+// Lo que corre un comando y necesita un sí.
 //
-// EN: Atajo's own programs. The permissions let them run without asking, which is nearly always right. Here is what does
-// need a yes: deleting from memory, downloading something, using up the plan, opening a web page, working on another
-// folder. And the opposite: a command that is only written into what the person is about to sign, and doesn't run.
+// - Los programas de Atajo. Los permisos los dejan correr sin preguntar, y casi siempre está bien. Aquí está lo que sí se
+//   pregunta: borrar de la memoria, bajar algo, gastar cupo, abrir una página de internet, trabajar en otra carpeta.
+// - Lo que nadie ha leído: un programa que baja de internet y corre de una vez, o un comando escondido.
+// - Lo que sigue andando en el computador con Atajo cerrado.
+//
+// Y lo contrario, lo que parece un comando y no corre: el texto que se guarda con Atajo (`soloGuarda`) y el que va escrito
+// en lo que ella va a firmar (`soloEstaEscrito`).
+//
+// EN: What a command runs that needs a yes. Atajo's own programs: the permissions let them run without asking, which is
+// nearly always right, so here is only what does ask: deleting from memory, downloading something, using up the plan, opening
+// a web page, working on another folder. Then what nobody has read: a program downloaded and run in one go, or a hidden
+// command. And what keeps going on the computer once Atajo is closed. Also the opposite, what looks like a command and
+// doesn't run: text being saved with Atajo (`soloGuarda`), or written into what the person is about to sign
+// (`soloEstaEscrito`).
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,6 +25,9 @@ import { comoRuta, limpia, NO_CORREN, nombreDe } from '../programas.mjs';
 import { nombreDeClaves } from '../secretos.mjs';
 import { dentroDe } from './archivos.mjs';
 import { conClaves, noLeer } from './leer.mjs';
+import { PIDE_AYUDA } from './reglas.mjs';
+
+// ---------- Los programas de Atajo ----------
 
 /** ¿Es una página de este computador? http://localhost:x@otra.com no lo es, aunque empiece igual. */
 function esLocal(direccion) {
@@ -182,6 +194,69 @@ export function quitaMateria(c) {
       }
     : null;
 }
+
+// ---------- Lo que nadie ha leído, o queda andando ----------
+
+const BAJAN = /^(?:curl|wget|irm|iwr|invoke-restmethod|invoke-webrequest|start-bitstransfer)$/i;
+/** Baja un programa de internet y lo corre sin que nadie lo haya leído: curl … | bash, iex (irm …). */
+export function correLoQueBaja(c) {
+  const consola = /^(?:(?:ba|z|da|k)?sh|iex|invoke-expression|pwsh|powershell)$/i.test(c.programa);
+  if (!consola && !/^(?:python[\d.]*|py|node|perl|ruby)$/i.test(c.programa)) return null;
+  const da = c.palabras.slice(c.desde + 1).filter(Boolean);
+  const traeCodigo = da.some((w) => /^(?:-[cepm]|--(?:eval|print))$/.test(w)); // python -m json.tool, node -e '…': lo que le llega son datos
+  const loRecibe =
+    BAJAN.test(c.recibe?.programa ?? '') &&
+    (/^i/i.test(c.programa) ||
+      (consola && da.includes('-s')) ||
+      (!(traeCodigo && !consola) && da.every((w) => w.startsWith('-'))));
+  const baja = loRecibe || ((consola || traeCodigo) && c.hijos?.some((x) => BAJAN.test(x.programa)));
+  return baja
+    ? {
+        motivo: di(
+          'baja un programa de internet y lo corre en este computador sin que nadie lo haya leído. Dale sí solo si conoces esa página',
+          'it downloads a program from the internet and runs it on this computer without anyone reading it first. Say yes only if you know that site',
+        ),
+      }
+    : null;
+}
+
+/** powershell -EncodedCommand …: lo que correría va escondido. */
+export const vaEscondido = (c) =>
+  c.palabras.some((x) => /^(?:powershell|pwsh)$/.test(nombreDe(x))) &&
+  c.palabras.some((x) => /^-e(?:c|n(?:c\w*)?)?$/i.test(x))
+    ? di(
+        'powershell con -EncodedCommand oculta el comando real y la guardia no puede revisarlo',
+        'powershell with -EncodedCommand hides the real command, and the guard cannot check it',
+      )
+    : null;
+
+// El programador de tareas, cron, un servicio o lo que arranca con el computador: sigue ahí cuando Atajo se cierra. Lo que ella firma va por cada.mjs
+const DE_FONDO =
+  /^(?:schtasks\s(?!.*\/(?:query\b|\?))|(?:register|new|set|unregister)-scheduledtask(?![\w-])|crontab(?!\s+-l\b)|at\s+\S|launchctl\s+(?:load|bootstrap|submit|enable|unload|bootout|remove)\b|systemctl\s(?:.*\s)?(?:enable|disable|link|mask)(?=\s|$)|systemd-run\s(?:.*\s)?--on-|sc\s+create\b|new-service\b|pm2\s+startup\b|(?:reg\s+add|(?:set|new)-itemproperty)\s.*\\run(?:once)?(?!\w))/i;
+export function quedaCorriendo(c) {
+  const linea = `${nombreDe(c.programa)}${c.linea.slice(c.programa.length)}`;
+  return DE_FONDO.test(linea) && !PIDE_AYUDA.test(c.linea)
+    ? {
+        motivo: di(
+          'cambia lo que este computador hace solo, aunque Atajo esté cerrado. Dale sí solo si lo pediste',
+          'it changes what this computer does on its own, even with Atajo closed. Say yes only if you asked for it',
+        ),
+      }
+    : null;
+}
+
+// ---------- Lo que parece un comando y no corre ----------
+
+// Guardar un texto con el kit no publica ni lee nada, aunque el texto diga "git push" o ".env".
+// Solo vale si la línea completa es ese comando con textos entre comillas simples (literales en Bash y en
+// PowerShell), comillas dobles sin variables ni escapes, u opciones sueltas, todo en una línea (fuera de las
+// comillas, un salto de línea es otro comando). Cualquier otra cosa se revisa. Borrar no está en la lista.
+const CITADO = String.raw`'[^'‘’‚‛]*'|"[^"\\\x60$“”„]*"`;
+const SOLO_GUARDA = new RegExp(
+  String.raw`^(?!.*--raiz)\s*node[ \t]+(?:\.\/)?scripts\/(?:(?:anotar|diario)\.mjs|memoria\.mjs[ \t]+(?:guardar|buscar|conoce|corregir)|chequeos\.mjs[ \t]+agregar)(?:[ \t]+(?:--[\w-]+=)?(?:${CITADO}|[\w,.:/-]+))*\s*$`,
+);
+export const soloGuarda = (comando, cwd, raiz) =>
+  SOLO_GUARDA.test(comando) && (!raiz || dentroDe('scripts', 'scripts/anotar.mjs', cwd, raiz));
 
 /**
  * Lo que solo se propone o se cuenta: node scripts/firma.mjs … --desplegar 'npm run deploy' no despliega nada, lo escribe en lo que ella va a

@@ -5,10 +5,13 @@
 //   motivo   lo que lee la persona, en español y en inglés
 //   enVivo   cambia el sitio publicado: sin nada firmado, se devuelve una vez con el camino de la firma (lib/pide-subir.mjs)
 //
+// Al final está lo que no cabe en una tabla: lo que borra datos de una base, y lo que en PowerShell borra todo lo que le llega.
+//
 // EN: What publishes, deletes in bulk or throws work away. It is a table: each rule says what such a command looks like
 // and what the person is told before being asked for a yes. The first rule that matches is the one that answers. To cover
 // one more command, add it here. `enVivo` marks what changes the published site: with nothing signed, it goes back once
-// with the way to sign.
+// with the way to sign. At the end is what doesn't fit in a table: what deletes data from a database, and what in
+// PowerShell deletes everything it is given.
 
 import { di } from '../idiomas.mjs';
 import { GIT, NO_CORREN, queEscribe } from '../programas.mjs';
@@ -284,4 +287,29 @@ export function enBloque(c) {
   if (c.recibe && /^(?:set-content|sc)$/.test(c.programa) && !queEscribe(c).conRuta)
     return di('cambia en bloque todos los archivos que le llegan', 'it changes in bulk every file it is given'); // gci x | Set-Content -Value ''
   return null;
+}
+
+// ---------- Una base de datos ----------
+
+/** Lo que borra datos de una base y no se devuelve: una tabla entera, una columna, un DELETE sin WHERE. */
+export const BORRA_DATOS =
+  /\bdrop\s+(?:table|database|schema|column|collection)\b|\btruncate\s+(?:table\s+)?["`\w]|\bdelete\s+from\s+["`\w.]+["`]?\s*(?:;|["'`)]|$)|\b(?:dropDatabase|dropCollection|dropTable|drop_table|dropColumn|remove_column)\s*\(|\.deleteMany\s*\(\s*(?:\{\s*\}\s*)?\)|\bflush(?:all|db)\b|\bmigrate(?::|\s+)reset\b/i;
+const BASE_DE_DATOS =
+  /^(?:psql|mysql|mariadb|sqlite3?|mongosh?|redis-cli|sqlcmd|duckdb|turso|clickhouse(?:-client)?|cqlsh|bq)$/i;
+const POR_OTRO =
+  /(?:^|\s)(?:d1\s+execute|supabase\s+db|pg:psql|exec(?:\s+-\S+)*\s+\S+\s+(?:psql|mysql|mongosh?|redis-cli))(?=\s)/i;
+const LA_REINICIA =
+  /(?:^|\s)(?:prisma\s+migrate\s+reset|prisma\s+db\s+push\s.*--(?:force-reset|accept-data-loss)|supabase\s+db\s+reset|db:(?:drop|reset|wipe)|migrate:(?:fresh|reset|refresh)|manage\.py\s+flush|schema:drop|d1\s+delete)(?=\s|$)/i;
+/** Borrar datos de una base: psql -c 'DROP TABLE …', prisma migrate reset. */
+export function borraDeLaBase(c) {
+  const todo = [...c.palabras, ...(c.recibe?.palabras ?? [])].join(' ');
+  if (/^(?:git|gh|echo|grep|rg)$/i.test(c.programa)) return null; // solo lo nombran
+  return LA_REINICIA.test(todo) || ((BASE_DE_DATOS.test(c.programa) || POR_OTRO.test(todo)) && BORRA_DATOS.test(todo))
+    ? {
+        motivo: di(
+          'va a borrar datos de una base de datos, y eso no se devuelve sin una copia',
+          'it will delete data from a database, and without a backup there is no way back',
+        ),
+      }
+    : null;
 }

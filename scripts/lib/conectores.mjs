@@ -47,9 +47,6 @@ const HACE = new Set([
   ),
 ]);
 const BORRADOR = conPlural('draft');
-/** Lo que borra datos de una base y no se devuelve: una tabla entera, una columna, un DELETE sin WHERE. */
-export const BORRA_DATOS =
-  /\bdrop\s+(?:table|database|schema|column|collection)\b|\btruncate\s+(?:table\s+)?["`\w]|\bdelete\s+from\s+["`\w.]+["`]?\s*(?:;|["'`)]|$)|\b(?:dropDatabase|dropCollection|dropTable|drop_table|dropColumn|remove_column)\s*\(|\.deleteMany\s*\(\s*(?:\{\s*\}\s*)?\)|\bflush(?:all|db)\b|\bmigrate(?::|\s+)reset\b/i;
 const CAMBIA_DATOS =
   /\b(?:delete\s+from|drop\s+\w|truncate\b|alter\s+\w|update\s+["`\w.]+\s+set|insert\s+into|grant\s|revoke\s)/i;
 

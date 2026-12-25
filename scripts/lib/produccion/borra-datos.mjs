@@ -18,7 +18,7 @@
 
 /** @import { Escrito } from './tipos.mjs' */
 
-import { BORRA_DATOS } from '../conectores.mjs';
+import { BORRA_DATOS } from '../guardia/reglas.mjs';
 
 /** Rails (db/migrate), Django, Knex, TypeORM, Laravel (migrations) y Alembic. Prisma y Drizzle las escriben en SQL. */
 const DE_UN_PROGRAMA =

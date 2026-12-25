@@ -12,7 +12,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { encontrarRaiz, KIT } from '../comun.mjs';
-import { DICE_FIRMO } from '../firmas.mjs';
 import { di } from '../idiomas.mjs';
 import { comoRuta, nombreDe } from '../programas.mjs';
 import { dentroDe } from './archivos.mjs';
@@ -141,9 +140,6 @@ const DE_ATAJO = [
   'README.md',
   'README.es.md',
 ];
-
-export const loFirma = (v) =>
-  typeof v === 'string' ? DICE_FIRMO.test(v) : v && typeof v === 'object' && Object.values(v).some(loFirma);
 
 // ---------- Lo que afloja un candado ----------
 
