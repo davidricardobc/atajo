@@ -7,7 +7,7 @@ Atajo se hizo para una persona en su computador. Esta página dice qué servirí
 ## Lo que sirve tal cual
 
 - **La forma de medir.** Lo que debe cumplir una buena respuesta se escribe antes de correr nada, el examen final usa casos que no sirvieron para construirlo y quien califica no sabe de quién es la respuesta. [Así se midió Atajo](medicion.md), con lo que falló.
-- **El camino hasta producción.** Un cambio a la vez, un revisor atado a ese commit exacto y, donde hay una copia, un ensayo ahí antes de que lo vea un cliente. En un equipo, cada cambio llega como un PR con su evidencia y lo une una persona.
+- **El camino hasta producción.** Un cambio a la vez, un revisor atado a ese commit exacto y, donde hay una copia, un ensayo ahí antes de que lo vea un cliente. En un equipo, cada cambio llega como un PR con su evidencia y lo une una persona. Se pide como se lo pedirías a alguien: «arréglalo y déjamelo en un PR».
 - **El sí por adelantado.** Alguien autoriza una lista cerrada, con hora de vencimiento, y lo registra un programa, no el modelo.
 - **Cuando nadie mira, la respuesta es no.** Un encargo programado tiene tope de tiempo y de plata, y se pausa si falla tres veces seguidas.
 

@@ -7,7 +7,7 @@ import path from 'node:path';
 import { abrirSesion, borrarKit, correr, crearKit } from './ayuda.mjs';
 import { cuentaPara, diceQueYa, losQueYaEstan, yaEsta } from '../lib/hecho.mjs';
 import { hacer, estado } from '../lib/tablero.mjs';
-import { pideSubirSola } from '../lib/pide-subir.mjs';
+import { pideSubirSola, pideUnPr } from '../lib/pide-subir.mjs';
 
 const lista = (...x) => x.map((texto) => ({ texto }));
 const JULIAN = lista(
@@ -337,6 +337,10 @@ test('en inglés', () => {
     assert.match(dice, /Atajo already closed it in their list: Send the invoice to Sarah\./);
     assert.match(dice, /1\. Pay rent/);
     assert.match(escribe('ok done!').additionalContext, /^They seem to be saying something is done/);
+    assert.match(
+      escribe('fix the total and open a PR').additionalContext,
+      /read `\.claude\/skills\/implement\/SKILL\.md`/,
+    );
   } finally {
     borrarKit(raiz);
   }
@@ -463,6 +467,54 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
       /va por la firma: lee `\.claude\/skills\/produccion\/SKILL\.md`[^]*muéstrale el bloque para que escriba «firmo»/,
     );
     assert.doesNotMatch(dice('¿qué me falta para el viernes?'), /va por la firma/);
+  } finally {
+    borrarKit(raiz);
+  }
+});
+
+test('le pide un PR: junto al mensaje va con qué skill se hace, y revisar uno que ya existe no cuenta', () => {
+  for (const si of [
+    'Arréglalo y déjamelo en un PR.',
+    'Ponlo en el README y ábreme un PR',
+    'Déjalo listo en un PR para que lo revise',
+    'corrige el total y súbelo como PR',
+    'haz estos dos cambios, cada uno en su PR',
+    'arregla eso y déjalos en PRs separados',
+    'crea un pull request con esto',
+    'Fix it and open a PR',
+    'put this up as a draft pull request',
+    'make the change and leave it in its own PR',
+    'open PRs for both',
+  ])
+    assert.equal(pideUnPr(si), true, si);
+  for (const no of [
+    'revisa el PR 42',
+    'me llegó un PR de Juan, ¿qué opinas?',
+    'abre el PR 42 y dime qué dice',
+    'deja un comentario en el PR',
+    '¿qué es un PR?',
+    'hice un PR ayer',
+    'review this PR',
+    'merge the PR when it is green',
+    'why did the PR fail?',
+    'leave a comment on the PR',
+    'manda la caja a PR, a San Juan', // Puerto Rico
+    'send a PR pitch to the newspaper', // relaciones públicas
+    'haz la cuenta de cobro',
+    '',
+    undefined,
+  ])
+    assert.equal(pideUnPr(no), false, String(no));
+  const raiz = crearKit();
+  try {
+    const dice = (prompt) =>
+      JSON.parse(correr('al-escribir.mjs', { raiz, entrada: { prompt, cwd: raiz, session_id: 's1' } }).salida)
+        .hookSpecificOutput.additionalContext;
+    assert.match(dice('arregla el total y déjamelo en un PR'), /lee `\.claude\/skills\/implementar\/SKILL\.md`/);
+    const lasDos = dice('estos dos cambios a producción, cada uno en un PR, y no me preguntes que me voy');
+    assert.match(lasDos, /va por la firma/);
+    assert.doesNotMatch(lasDos, /implementar/, 'si ya va por la firma, no se le dan dos caminos');
+    assert.doesNotMatch(dice('¿qué me falta para el viernes?'), /implementar/);
   } finally {
     borrarKit(raiz);
   }

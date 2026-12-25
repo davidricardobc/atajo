@@ -77,18 +77,31 @@ export function miraLaRama(carpeta, repo, rama) {
 
 const enBloque = (texto) => ['```text', texto.replace(/```/g, "'''"), '```'].join('\n');
 
-/** Lo que va a leer el equipo no lleva claves ni las carpetas de este computador. */
+/** C:\Ana\tienda, escrita de cualquier manera: C:/Ana/tienda, /c/Ana/tienda (Git Bash) o /mnt/c/Ana/tienda (WSL). */
+function comoSeEscribe(carpeta) {
+  const partes = carpeta.split(/[\\/]+/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const disco = /^([a-z]):$/i.exec(partes[0])?.[1];
+  if (disco) partes[0] = `(?:${disco}:|(?:/mnt)?/${disco})`;
+  return partes.join('[\\\\/]+');
+}
+
+/**
+ * Lo que va a leer el equipo no lleva claves ni las carpetas de este computador: de una ruta queda lo de adentro, y de la
+ * carpeta sola, su nombre. De la carpeta personal, ni eso: es el nombre de usuario.
+ */
 export function paraElEquipo(texto, carpetas) {
   let limpio = String(texto ?? '')
     .split('\n')
     .filter((l) => !pareceClave(l))
     .join('\n');
-  for (const carpeta of [...carpetas, os.homedir()].filter(Boolean)) {
-    const forma = carpeta
-      .split(/[\\/]+/)
-      .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-      .join('[\\\\/]+');
-    limpio = limpio.replace(new RegExp(`${forma}[\\\\/]*`, 'gi'), '');
+  const suya = os.homedir();
+  for (const carpeta of [...carpetas, suya]) {
+    const nombre = path.win32.basename(carpeta ?? '');
+    if (!nombre) continue;
+    const forma = comoSeEscribe(carpeta);
+    const adentro = new RegExp(`${forma}[\\\\/]+(?=[^\\s\\\\/])`, 'gi');
+    const sola = new RegExp(`${forma}[\\\\/]*`, 'gi');
+    limpio = limpio.replace(adentro, carpeta === suya ? '~/' : '').replace(sola, carpeta === suya ? '~' : nombre);
   }
   return limpio.trim();
 }

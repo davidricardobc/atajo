@@ -23,6 +23,7 @@ Palabras que vas a ver (explícalas la primera vez):
 ## Antes de empezar
 
 - Lee `mis-cosas/proyectos/indice.md` para ubicar el repo y, dentro del repo, su `CLAUDE.md` (o `AGENTS.md`, o el README). De ahí salen el tracker, los nombres de los estados, la rama principal, cómo se nombran las ramas y cómo se prueba. Esta skill no guarda esos datos. Si el repo no los dice, pregúntalos una vez y sigue.
+- ¿No hay un issue? Lo que la persona pidió hace de issue, con sus palabras: eso recibe el revisor. Los commits y el título dicen qué cambia, sin inventar un número, y los pasos que mueven el issue no aplican.
 - Editar código y hacer commits locales siguen el nivel de autonomía de `mis-cosas/perfil/manual.md`. En prudente, pregunta antes del paso 3.
 - Publicar, mensajes con el nombre de la persona y secretos: reglas de `CLAUDE.md`. Todo lo que sale pasa por `/publicar`.
 - Modelo de cada subagente: niveles de dificultad de `guias/orquestacion.md`.

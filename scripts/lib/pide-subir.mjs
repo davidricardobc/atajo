@@ -97,6 +97,39 @@ export const pideSubirSola = (texto) => {
   return (enVivo || SUBELO.test(t)) && CUANDO_ESTE_BIEN.test(t) && !QUIERE_VERLO.test(t);
 };
 
+// ---------- «Ábreme un PR» ----------
+//
+// Las skills de programar vienen apagadas, y con «déjamelo en un PR» Claude hacía la rama y el PR por su cuenta, sin que nadie más
+// mirara el cambio (25-dic-2026, tres de tres). El manual ya decía cuál leer; dicho junto al mensaje, la lee.
+//
+// EN: The coding skills come turned off, and on "leave it in a PR" Claude would make the branch and the PR by itself, with nobody else
+// looking at the change. The manual already named the skill to read; said next to the message, it does get read.
+
+const ES_PR = String.raw`(?:PRs?|pull[ -]?requests?)(?!\p{L})(?! ?(?:#|n[°º.] ?)?\d)`;
+const PIDE_PR = new RegExp(
+  [
+    String.raw`(?:[aá]br[aei]|ha(?:z|cer|ga)|cr[eé][ae]|d[eé]j[ae]|s[uú]b[aei]|m[aá]nd[ae]|prep[aá]r[ae]|s[aá](?:ca|que)|[aá]rm[ae]|p[oó]n|ll[eé]v[ae]|qued[ae])\p{L}*[^.?!\n]{0,80}?(?<!\p{L})(?:un|en|como|su|nuevo) (?:(?:un|nuevo|solo|propio) )*${ES_PR}`,
+    String.raw`(?:open|creat|mak|put|rais|submit|send|draft|fil|leav|turn|ship|push)(?:e|es|ing)?(?!\p{L})[^.?!\n]{0,80}?(?<!\p{L})(?:(?:an?|as|one|own|new|separate) (?:(?:an?|new|draft|single|separate) )*|(?=PRs|pull requests))${ES_PR}(?! (?:statement|agency|firm|team|person|campaign|plan|release|strategy|kit|stunt|email|pitch|push)(?!\p{L}))`,
+  ]
+    .map((x) => `(?<!\\p{L})(?:${x})`)
+    .join('|'),
+  'iu',
+);
+
+/** ¿Pide que un cambio le quede en un PR? Revisar uno que ya existe es otra cosa. */
+export const pideUnPr = (texto) => PIDE_PR.test(String(texto ?? '').slice(0, 8000));
+
+export const avisoDelPr = () =>
+  di(
+    'Si quiere un PR de código: antes de tocar nada, lee `.claude/skills/implementar/SKILL.md` y síguela. Rama propia, pruebas, y ' +
+      'otro agente que lo revisa sin saber cómo te fue; el PR lleva esa evidencia. Si son dos cambios o más, o no va a estar para ' +
+      'contestar, va con la lista que firma una vez: `.claude/skills/produccion/SKILL.md`, con `--por-pr`.',
+    'If they want a pull request for code: before touching anything, read `.claude/skills/implement/SKILL.md` and follow it. Its own ' +
+      "branch, tests, and another agent that reviews it without hearing how it went; the PR carries that evidence. If it's two " +
+      "changes or more, or they won't be around to answer, use the list they sign once: `.claude/skills/production/SKILL.md`, with " +
+      '`--por-pr`.',
+  );
+
 // ---------- La segunda red: si Claude publica por su cuenta, la guardia se lo devuelve una vez ----------
 //
 // Siempre habrá una forma de pedirlo que arriba no esté. Por eso aquí no cuentan las palabras: si lleva más de un minuto trabajando en

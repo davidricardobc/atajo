@@ -25,6 +25,7 @@ Words you will see (explain them the first time):
 ## Before you start
 
 - Read `my-stuff/projects/index.md` to locate the repo and, inside the repo, its `CLAUDE.md` (or `AGENTS.md`, or the README). It says which tracker is used, the names of the states, the main branch, how branches are named and how to test. This skill does not store those facts. If the repo doesn't say, ask once and move on.
+- No issue? What the user asked for is the issue, in their words: that is what the reviewer gets. Commits and the title say what changes, without making up a number, and the steps that move the issue don't apply.
 - Editing code and making local commits follow the autonomy level in `my-stuff/profile/manual.md`. On cautious, ask before step 3.
 - Publishing, messages in the user's name and secrets: rules in `CLAUDE.md`. Everything that goes out passes through `/publish`.
 - Model for each subagent: difficulty levels in `idiomas/en/guias/orchestration.md`.

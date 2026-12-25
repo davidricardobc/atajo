@@ -7,7 +7,7 @@ Atajo was made for one person on their own computer. This page says what would h
 ## What holds up as it is
 
 - **The way it's measured.** What a good answer must do is written down before anything runs, the final exam uses cases that weren't used to build it, and whoever grades doesn't know whose answer it is. [This is how Atajo was measured](measurements.md), misses included.
-- **The road to production.** One change at a time, a reviewer tied to that exact commit and, where there's a copy, a rehearsal on it before a customer sees the change. On a team, each change arrives as a PR with its evidence and a person merges it.
+- **The road to production.** One change at a time, a reviewer tied to that exact commit and, where there's a copy, a rehearsal on it before a customer sees the change. On a team, each change arrives as a PR with its evidence and a person merges it. You ask the way you'd ask a colleague: "fix it and open a PR".
 - **The yes in advance.** Somebody authorizes a closed list with an expiry time, and a program records it, not the model.
 - **When nobody is watching, the answer is no.** A scheduled job has a cap on time and money, and it pauses after three failures in a row.
 

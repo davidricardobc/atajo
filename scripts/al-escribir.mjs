@@ -11,7 +11,7 @@
 //    lib/encargos.mjs): lo atiende el programa y no Claude, porque un sí solo lo da ella. Lo que firmó se le muestra tal como quedó.
 // 6. Si algo de eso terminó mientras hablaban, se lo cuenta a Claude.
 // 7. «Llévalo a producción sin preguntarme, que me voy», o varias cosas en vivo: le recuerda que la firma va primero, y lo apunta
-//    para la guardia (lib/pide-subir.mjs).
+//    para la guardia (lib/pide-subir.mjs). «Déjamelo en un PR»: con qué skill se hace.
 // 8. Cómo contestar, en tres frases. El manual lo dice completo, pero se lee una vez, al empezar: pegado al mensaje se cumple.
 //
 // Lo demás casi siempre está callado. Nunca frena un mensaje: si algo falla, sigue como si no existiera y queda en lib/fallas.mjs.
@@ -29,7 +29,7 @@ import { diceQueYa, losQueYaEstan } from './lib/hecho.mjs';
 import { DICE_FIRMO, leerFirma } from './lib/firmas.mjs';
 import { di } from './lib/idiomas.mjs';
 import { leerPrioridades } from './lib/persona.mjs';
-import { apuntarQueVaPorFirma, avisoDeLaFirma, pideSubirSola } from './lib/pide-subir.mjs';
+import { apuntarQueVaPorFirma, avisoDeLaFirma, avisoDelPr, pideSubirSola, pideUnPr } from './lib/pide-subir.mjs';
 import { leerListas } from './lib/semana.mjs';
 import { apuntarPedidos, archivosQueCambiaron, cambiaron, comoVan, marcarVista } from './lib/vista.mjs';
 
@@ -83,6 +83,7 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
       ),
     );
   if (pideSubirSola(prompt)) dice.push(avisoDeLaFirma());
+  else if (pideUnPr(prompt)) dice.push(avisoDelPr());
   apuntarQueVaPorFirma(raiz, sesion, prompt);
   marcarVista(raiz, sesion, ahora);
   apuntarPedidos(raiz, prompt);

@@ -4,6 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { conTienda, SANA } from './tienda.mjs';
 import { firmar, guardarFirma } from '../lib/firmas.mjs';
@@ -248,6 +249,23 @@ test('de qué repositorio es, y lo que no va en el cuerpo', () => {
   assert.equal(
     paraElEquipo('en C:\\Ana\\tienda\\src\\a.js y c:/ana/tienda/b.js\npassword: abc123xyz', ['C:\\Ana\\tienda']),
     'en src\\a.js y b.js',
+  );
+  // Como las escribe Claude en la consola de Git o en WSL, y la carpeta sola: queda su nombre, no un hueco
+  assert.equal(
+    paraElEquipo('Miré /c/Ana/tienda/a.js y /mnt/c/Ana/tienda/b.js, en C:\\Ana\\tienda.', ['C:\\Ana\\tienda']),
+    'Miré a.js y b.js, en tienda.',
+  );
+  const [yo, enGit] = [
+    os.homedir(),
+    os
+      .homedir()
+      .replace(/^([A-Z]):/i, (_, d) => `/${d}`)
+      .replace(/\\/g, '/'),
+  ];
+  assert.equal(
+    paraElEquipo(`en ${yo} hay ${path.join(yo, 'notas.txt')} y ${enGit}/otras.txt. https://ana.com//x`, [null, '/']),
+    `en ~ hay ~/notas.txt y ~/otras.txt. https://ana.com//x`,
+    'de la carpeta personal no queda ni el nombre de usuario',
   );
   const largo = cuerpoDelPr({
     que: 'x',
