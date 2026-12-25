@@ -13,6 +13,7 @@ Kit root: the folder with `kit.json`, looking upward. Without the kit installed 
 
 ## 1. Read everything before writing a question
 
+- One line first, because this takes a minute and they're waiting: "I'll read the 31 slides and your notes. In a minute I'll tell you where you stand."
 - `node scripts/bandeja.mjs leer 'file'`, every part of it: notes, slides, PDFs, and the recorded lecture too, which becomes text on their computer. Recording a class takes the teacher's permission: say so in half a sentence, once.
 - A photo or a scanned PDF: look at it and copy what it says, word for word, into a file next to it with the same name, ending in ` (what it says).txt`. The lines come from there.
 - If they didn't say the subject or the exam date, ask for both at once. It works without a date too.
@@ -42,13 +43,13 @@ The program looks for each line in its file and adds the page, the slide or the 
 
 ## 3. Tell them briefly and open the page
 
-How many there are and where from, how many are for today and how long it takes: "24 are in, from your notes and the slides. 8 for today, about 6 minutes." Then `node scripts/estudiar.mjs practice 'biochemistry'`. Don't explain the method and don't promise a grade.
+How many there are and where from, how many are for today and how long it takes: "24 are in, from your notes and the slides. 8 for today, about 6 minutes." And the exam with its day and time ("Friday, January 15, 8:00 a.m."): if you read it wrong, that's where it shows. Then `node scripts/estudiar.mjs practice 'biochemistry'`. Don't explain the method and don't promise a grade.
 
 ## Afterwards
 
 - "How am I doing?": `list`. "They moved the midterm": `exam 'biochemistry' 2027-01-20`. "That one's wrong": they fix it on the page, or in its file. "Drop that one": `remove 'biochemistry' 7`. New material: the same `save`, and it adds up.
 - **"You quiz me"**, in the conversation: `today 'biochemistry'` gives you today's. One at a time. First their try; if it doesn't come, a hint; at the end, the answer with its line. Mark what really happened: `mark 'biochemistry' 7 --yes`, `--half` or `--no`.
-- If they ask you to explain something, use their material and an example, and finish with one short question about it.
+- If they ask you to explain something, use their material and an example, and finish with one short question about it. **If the topic isn't in their material**, say so and name everything you looked in ("it's not in the slides, your notes or last year's midterm"), explain it, and tell them who can confirm it: whoever teaches the class, a classmate or the book. Same in anything you write for them: it has to show what didn't come from their material.
 
 ## "Write my essay"
 

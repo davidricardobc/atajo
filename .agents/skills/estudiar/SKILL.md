@@ -11,6 +11,7 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Sin el kit instalado (com
 
 ## 1. Lee todo antes de escribir una pregunta
 
+- Primero una línea, porque esto toma un minuto y está esperando: «Voy a leer las 31 diapositivas y tus apuntes. En un minuto te digo cómo vas».
 - `node scripts/bandeja.mjs leer 'archivo'`, con todas sus partes: apuntes, diapositivas, PDF y también la clase grabada, que se vuelve texto en su computador. Grabar una clase pide permiso del profesor: díselo en media frase, una vez.
 - Una foto o un PDF escaneado: míralo y copia lo que dice, tal cual, en un archivo al lado que se llame igual y termine en ` (lo que dice).txt`. De ahí salen los renglones.
 - Si no dijo la materia o el día del examen, pregunta las dos cosas juntas. Sin fecha también sirve.
@@ -40,13 +41,13 @@ El programa busca cada renglón en su archivo y le pone la página, la diapositi
 
 ## 3. Cuéntaselo corto y ábrele la página
 
-Cuántas quedaron y de dónde, cuántas tocan hoy y cuánto toma: «Quedaron 24, de tus apuntes y las diapositivas. Hoy van 8, unos 6 minutos». Y `node scripts/estudiar.mjs practicar 'bioquímica'`. No le expliques el método ni le prometas una nota.
+Cuántas quedaron y de dónde, cuántas tocan hoy y cuánto toma: «Quedaron 24, de tus apuntes y las diapositivas. Hoy van 8, unos 6 minutos». Y el examen con su día y su hora («viernes 15 de enero, 8:00 a. m.»): si leíste mal, ahí se nota. Y `node scripts/estudiar.mjs practicar 'bioquímica'`. No le expliques el método ni le prometas una nota.
 
 ## Después
 
 - «¿Cómo voy?»: `lista`. «Cambiaron el parcial»: `examen 'bioquímica' 2027-01-20`. «Esa está mal»: se corrige en la página, o en su archivo. «Esa no va»: `quitar 'bioquímica' 7`. Material nuevo: el mismo `guardar`, y se suman.
 - **«Pregúntame tú»**, en la conversación: `hoy 'bioquímica'` te da las de hoy. Una a la vez. Primero su intento; si no le sale, una pista; al final, la respuesta con su renglón. Marca lo que pasó de verdad: `marca 'bioquímica' 7 --si`, `--medias` o `--no`.
-- Si pide que le expliques algo, explícalo con su material y un ejemplo, y termina con una pregunta corta sobre eso.
+- Si pide que le expliques algo, explícalo con su material y un ejemplo, y termina con una pregunta corta sobre eso. **Si el tema no está en su material**, dilo nombrando todo lo que miraste («no está en las diapositivas, ni en tus apuntes, ni en el parcial del año pasado»), explícalo y dile con quién confirmarlo: quien da la clase, un compañero o el libro. En lo que le dejes escrito, lo mismo: que se vea qué no salió de su material.
 
 ## «Hazme el ensayo»
 
