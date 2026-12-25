@@ -198,6 +198,40 @@ test('en una corrida sin nadie adelante nada firma, ni con una variable de prueb
   }
 }));
 
+test('proponer o contar un despliegue no es desplegar: firma.mjs y produccion.mjs no preguntan por lo que solo queda escrito', () => conKit((raiz) => {
+  const dice = (command, tool_name = 'Bash', cwd = raiz) => decidir({ tool_name, tool_input: { command }, cwd })?.permissionDecision ?? 'pasa';
+  const opciones = "--sana 'https://tienda.com' --ensayar 'npx vercel deploy --yes' --volver 'npx vercel rollback' --registro 'npx vercel logs x'";
+  for (const tool of ['Bash', 'PowerShell']) {
+    for (const c of [
+      `node scripts/firma.mjs listo 'C:/tienda' ${opciones} --desplegar 'npm run deploy'`,
+      `node scripts/firma.mjs ready "C:/tienda" ${opciones} --desplegar "npm run deploy"`,
+      "node scripts/firma.mjs production 'C:/tienda' 'npm run deploy says the version' --desplegar 'npm run build && npm run deploy'",
+      "node scripts/firma.mjs produccion . 'Uno' --volver 'git push -f origin main' --desplegar 'bash -c \"npm run deploy\"'",
+      "node scripts/firma.mjs listo . --desplegar='npm run deploy'",
+      "node scripts/produccion.mjs revisar 1 --guardar 'npm run deploy ya dice la versión'",
+      "node scripts/produccion.mjs skip 2 --porque 'npm publish needs their account'",
+    ]) assert.equal(dice(c, tool), 'pasa', `${tool}: ${c}`);
+    for (const c of [
+      "node scripts/firma.mjs listo . --desplegar 'npm run deploy'; npm run deploy",
+      'node scripts/firma.mjs listo . --desplegar "$(npm run deploy)"',
+      "node scripts/firma.mjs listo . --pruebas 'npm run deploy'",
+      "node scripts/firma.mjs listo . --desplegar 'x' --pruebas='npm run deploy'",
+      "node scripts/otro.mjs listo . --desplegar 'npm run deploy'",
+      "node -r ./x.js scripts/firma.mjs listo . --desplegar 'npm run deploy'",
+      "node otra/scripts/firma.mjs listo . --desplegar 'npm run deploy'",
+    ]) assert.equal(dice(c, tool), 'ask', `${tool}: ${c}`);
+  }
+  const suya = path.join(raiz, 'mis-cosas', 'tienda');
+  fs.mkdirSync(suya, { recursive: true });
+  const lista = "node scripts/firma.mjs listo '../tienda' --desplegar 'npm run deploy'";
+  assert.equal(dice(`cd '${raiz.replace(/\\/g, '/')}' && ${lista}`, 'Bash', suya), 'pasa', 'desde el proyecto, entrando antes a Atajo');
+  assert.equal(dice(`${lista} && npm run deploy`), 'ask', 'lo demás de la línea se sigue mirando');
+  fs.mkdirSync(path.join(suya, 'scripts'));
+  fs.writeFileSync(path.join(suya, 'scripts', 'firma.mjs'), '');
+  assert.equal(dice(`cd mis-cosas/tienda && ${lista}`), 'ask', 'un firma.mjs que no es el de Atajo');
+  assert.equal(dice("node scripts/firma.mjs listo . --registro 'cat .env'"), 'deny', 'una clave se cuida igual');
+}));
+
 test('la guardia no deja que un comando firme por la persona', () => conKit((raiz) => {
   const dice = (command, tool_name = 'Bash') => decidir({ tool_name, tool_input: { command }, cwd: raiz });
   for (const c of [

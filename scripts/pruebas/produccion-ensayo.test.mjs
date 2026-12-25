@@ -132,6 +132,7 @@ test('lo que se firma dice los pasos y con qué se ensaya; la consola lo cuenta,
   git('switch', '-q', 'main');
   assert.match((await consola('firma.mjs', raiz, ['production', carpeta, 'The button', ...con])).texto, /\nEach change: test, review, production\n[^]*\nNo copy to rehearse on: each change goes straight to production\n/);
   r = await consola('firma.mjs', raiz, ['production', carpeta, 'The button', ...con, '--ensayar', 'node ../ensayar.mjs']);
+  assert.match(r.texto, /^Show them this now.*end your turn there\. Nothing gets built.*before they type "I sign":\n\n/, 'la firma va antes de construir');
   assert.match(r.texto, /\nEach change: test, review, rehearsal on a copy, production\n[^]*\nRehearsed with: node \.\.\/ensayar\.mjs\nThe copy opens at: the address that command gives\n[^]*\nIf it doesn't pass the rehearsal: it doesn't go out, and your page stays the same\n/);
   assert.match((await consola('firma.mjs', raiz, ['ready', carpeta, ...con])).texto, /\nThere's nowhere to rehearse: each change would go straight to production\. It could be like this: --ensayar/);
   assert.match((await consola('produccion.mjs', raiz, ['status'])).texto, /· to do · didn't pass the rehearsal once\n/);

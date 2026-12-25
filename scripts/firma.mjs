@@ -28,6 +28,8 @@ import { estaListo, proponer } from './lib/produccion.mjs';
 
 const EN_INGLES = { production: 'produccion', ready: 'listo', team: 'equipo' };
 const MUESTRALE = (bloque) => `${di('Muéstrale esto tal cual, en un bloque aparte, y espera a que escriba «firmo»:', 'Show them this as it is, in a block of its own, and wait for them to type "I sign":')}\n\n${bloque}`;
+/** Quien pide esto se va: si la firma llega después de construir, ya no hay quien firme. Claude lo lee aquí, justo a tiempo. */
+const FIRMA_YA = (bloque) => `${di('Muéstrale esto ya, tal cual, en un bloque aparte, y termina ahí tu turno. Nada se construye, ni en otra carpeta, antes de que escriba «firmo»:', 'Show them this now, as it is, in a block of its own, and end your turn there. Nothing gets built, not even in another folder, before they type "I sign":')}\n\n${bloque}`;
 const sinSaber = (porque) => (porque ? `\n${di(`No pude ver si la rama está protegida: ${porque}. Si la trabaja más gente, va por PR (--por-pr)`, `I couldn't tell whether the branch is protected: ${porque}. If more people work on it, it goes through PRs (--por-pr)`)}.` : '');
 const lista = (t) => String(t ?? '').split(/[\s,]+/).filter(Boolean);
 /** Las direcciones que dicen si está sana, cada una con su palabra: la del --dice que la acompaña. */
@@ -67,7 +69,7 @@ async function principal() {
       const raro = tambien.find((x) => !['despliegue', 'datos'].includes(x));
       if (raro) throw new Error(di(`--tambien solo puede ser despliegue o datos, no «${raro}»`, `--tambien can only be deployment or data, not "${raro}"`));
       const r = await proponer(raiz, resto[0], resto.slice(1), { ...pide(), hasta: b.hasta, equipo: String(b.equipo ?? '').split(/\s*,\s*/).filter(Boolean).map(leerCanal), tambien });
-      return r.falta ? noSePuede(r.falta) : MUESTRALE(r.bloque) + (r.nota ? `\n${sinSaber(r.nota)}` : '');
+      return r.falta ? noSePuede(r.falta) : FIRMA_YA(r.bloque) + (r.nota ? `\n${sinSaber(r.nota)}` : '');
     },
     equipo() {
       if (b['ya-no']) { quitarFirma(raiz, 'equipo'); return di('Ya no le escribe al equipo sin preguntar.', 'It no longer writes to the team without asking.'); }

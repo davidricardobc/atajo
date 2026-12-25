@@ -230,7 +230,7 @@ function codigoDe(c, corren, quien) {
   if (corren.size) for (const [nombre, j, texto] of guardadosEn(c)) if (corren.has(nombre) && c.textos.has(j)) codigos.push([limpia(texto), c.ps]);
   // Un texto con espacios para un programa que no conocemos puede ser un comando, ssh servidor "cat .env", o una frase, node avisar.mjs "falta el .env".
   const quizasFrase = !/^(?:git|gh|glab)$/.test(c.programa) && !p.some(esConsola);
-  if (correTextos(c)) for (const j of c.textos) if (/\s/.test(p[j]) && !c.deCodigo.has(j) && !c.puestas?.has(j) && !esMensaje(c, j)) codigos.push([p[j].replace(/^(?:[-\w.]+\+?=)?!?/, ''), c.ps, quizasFrase]); // --exec="cat .env", alias.x="!cat .env"
+  if (correTextos(c)) for (const j of c.textos) if (/\s/.test(p[j]) && !c.deCodigo.has(j) && !c.puestas?.has(j) && !esMensaje(c, j)) codigos.push([p[j].replace(/^(?:[-\w.]+\+?=)?!?/, ''), c.ps, quizasFrase, j]); // --exec="cat .env", alias.x="!cat .env"
   return codigos;
 }
 
@@ -520,9 +520,9 @@ function desarmar(comando, { ps, cwd, modo = {}, valores = new Map(), nivel = 0 
   if (alFondo) return programas;
   const corren = lasQueCorren(programas);
   const quien = quienesCorren(programas);
-  const deAdentro = programas.flatMap((c) => codigoDe(c, corren, quien).flatMap(([codigo, dePs, quizasFrase]) => (
+  const deAdentro = programas.flatMap((c) => codigoDe(c, corren, quien).flatMap(([codigo, dePs, quizasFrase, palabra]) => (
     desarmar(codigo, { ps: dePs, cwd: c.carpeta, modo, valores: dePs === ps ? c.sabe : undefined, nivel: nivel + 1 })
-      .map((x) => (x.dentro ? x : Object.assign(x, { dentro: c, deTexto: true, quizasFrase })))
+      .map((x) => (x.dentro ? x : Object.assign(x, { dentro: c, deTexto: true, quizasFrase, deLaPalabra: palabra })))
   )));
   return [...programas, ...deAdentro];
 }

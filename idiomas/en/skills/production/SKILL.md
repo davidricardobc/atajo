@@ -18,7 +18,7 @@ Kit root: the folder with `kit.json`, going up. Without the kit installed (as a 
 
 ## 1. The list
 
-From what they asked for, build the changes: one per thing that can go up and come out on its own, in the order they're useful, each written the way it would be seen ("The cart shows the shipping cost"). Up to about ten. Read the project first (its `CLAUDE.md` or README, how it's tested, how it goes out) and settle now, in one message, the questions only they can answer: later they won't be around.
+From what they asked for, build the changes: one per thing that can go up and come out on its own, in the order they're useful, each written the way it would be seen ("The cart shows the shipping cost"). Up to about ten. Read the project first (its `CLAUDE.md` or README, how it's tested, how it goes out) and find now the questions only they can answer, in the copy's data too: later they won't be around.
 
 The first time, tell them in one line what they're agreeing to: "I'll change your live site without asking each time. I rehearse each change on a copy and, if I miss something, I put the site back; the risk is yours". Without a copy, tell them the changes go straight out.
 
@@ -40,7 +40,7 @@ It says what's missing. The usual, and how to sort it out:
 
 `node scripts/firma.mjs production '<folder>' 'First change' 'Second change' --sana … --ensayar … --hasta '2026-12-25 06:00'`
 
-Show them the block as it is and wait. They sign by typing "I sign": the program records it, not you, and it holds for that list, that project and until that time. If they want the list changed, propose another. With `--equipo 'Slack:#dev:C0123'` you can ask questions in that channel without asking them first.
+**The signature comes first, in the first few minutes:** someone who says "I'm off" is already leaving. Show them the block as it is, with your questions, and end the turn there. Nothing gets built before it, not even in another folder. They sign by typing "I sign": the program records it, not you, and it holds for that list, that project and until that time. If they want the list changed, propose another. With `--equipo 'Slack:#dev:C0123'` you can ask questions in that channel without asking them first.
 
 ## 4. Each change
 

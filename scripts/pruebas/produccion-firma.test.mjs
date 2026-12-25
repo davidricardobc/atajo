@@ -182,6 +182,7 @@ test('la consola: dice qué falta, muestra el bloque y no deja firmar', () => co
   // Una palabra por cada dirección, como se escribe sin leer la ayuda
   const programa = fileURLToPath(new URL('../firma.mjs', import.meta.url)); // sin esperarlo de frente: la tienda contesta desde aquí mismo
   const bloque = await new Promise((si) => { execFile(process.execPath, [programa, 'produccion', carpeta, 'x', '--raiz', raiz, '--sana', sana[0].url, '--dice', 'Carrito', '--sana', `${sana[0].url}a,${sana[0].url}b`, '--dice=Tienda', '--desplegar', 'node publicar.mjs', '--pruebas', 'node prueba.mjs'], { env: { ...process.env, CLAUDE_CODE_SESSION_ID: 's1' } }, (e, sale, error) => si(sale || error)); });
+  assert.match(bloque, /^Muéstrale esto ya.*termina ahí tu turno\. Nada se construye.*antes de que escriba «firmo»:\n\n/, 'la firma va antes de construir');
   assert.match(bloque, /\nEstá sana si: http\S+\/ contesta y dice «Carrito», http\S+\/a contesta y dice «Tienda» y http\S+\/b contesta\n/);
   for (const cual of ['firma.mjs', 'produccion.mjs']) assert.match(correr(cual, { raiz, argumentos: ['firmar'] }).error, /no conozco "firmar"/, 'ningún programa firma');
   r = correr('produccion.mjs', { raiz, argumentos: ['empezar', '1'] });

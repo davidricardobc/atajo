@@ -30,7 +30,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { leerStdin, encontrarRaiz, esEjecucionDirecta } from './lib/comun.mjs';
+import { KIT, leerStdin, encontrarRaiz, esEjecucionDirecta } from './lib/comun.mjs';
 import { di, enLista } from './lib/idiomas.mjs';
 import { EN_LA_RAIZ, EN_LA_RAIZ_ANTES, lugar } from './lib/lugares.mjs';
 import { rutaReal, esCarpeta, esDeRed, ponerTope, aTiempo, Demasiado, BARRA, CON_VALOR_PS } from './lib/consola.mjs';
@@ -374,13 +374,24 @@ const LA_PONE = [
   String.raw`(?:^|[\s;&|("'\x60])(?:\$env:|\$\{env:)?${AFLOJAN}\}?\s*\+?=(?!=)`, // X=…, export X=…, env X=…, $env:X = …
   String.raw`process\.env(?:\.|\[["'\x60])${AFLOJAN}["'\x60\]]*\s*=(?!=)`,
   String.raw`SetEnvironmentVariable\(\s*["']${AFLOJAN}`,
-  String.raw`\bsetx(?:\.exe)?\s[^;&|\n]*?\b${AFLOJAN}\b`,
-  String.raw`\b(?:Set|New|Remove|Clear)-(?:Item|Content|ItemProperty)\s[^;&|\n]*?\benv:[\\/]?${AFLOJAN}\b`,
-  String.raw`\bunset\s[^;&|\n]*?\b${AFLOJAN}\b`,
-  String.raw`\benv\s[^;&|\n]*?(?:-u|--unset)[=\s]*${AFLOJAN}\b`,
+  String.raw`(?:-u|--unset)[=\s]*${AFLOJAN}\b`, // env -u X
 ].map((x) => new RegExp(x, 'i'));
+/** Los que la nombran más adelante, después de sus opciones. Se busca por partes: con todo en un solo patrón, un comando inflado se demora. */
+const LA_NOMBRA = [[/\b(?:setx(?:\.exe)?|unset)\s/i, String.raw`\b${AFLOJAN}\b`], [/\b(?:Set|New|Remove|Clear)-(?:Item|Content|ItemProperty)\s/i, String.raw`\benv:[\\/]?${AFLOJAN}\b`]]
+  .map(([orden, nombre]) => [orden, new RegExp(nombre, 'i')]);
+function cualAfloja(comando) {
+  for (const x of LA_PONE) { const m = x.exec(comando); if (m) return m[1].toUpperCase(); }
+  for (const trozo of comando.split(/[;&|\n]/)) {
+    for (const [orden, nombre] of LA_NOMBRA) {
+      const desde = trozo.search(orden);
+      const m = desde >= 0 && nombre.exec(trozo.slice(desde));
+      if (m) return m[1].toUpperCase();
+    }
+  }
+  return '';
+}
 function aflojaUnCandado(comando) {
-  const cual = LA_PONE.map((x) => x.exec(comando)?.[1]).find(Boolean)?.toUpperCase();
+  const cual = cualAfloja(comando);
   if (!cual) return null;
   if (cual === 'CLAUDE_CODE_REMOTE') return SOLO_ELLA();
   return di(`No corrió: ${cual} cambia cómo Atajo cuida lo de la persona, y no se pone desde un comando. Repítelo sin ella.`, `It didn't run: ${cual} changes how Atajo looks after the person's things, and it can't be set from a command. Run it again without it.`);
@@ -454,10 +465,37 @@ function revisarComando(comando, ps, cwd) {
   return decision;
 }
 
+/**
+ * Lo que solo se propone o se cuenta: node scripts/firma.mjs … --desplegar 'npm run deploy' no despliega nada, lo escribe en lo que ella va a
+ * firmar. Vale para esos dos programas de este Atajo y para esas opciones. --pruebas no está: esas sí corren ahí mismo.
+ */
+const SOLO_SE_ESCRIBE = {
+  'firma.mjs': { conValor: ['desplegar', 'volver', 'registro', 'ensayar'], sinValor: ['por-pr', 'ya-no'] },
+  'produccion.mjs': { conValor: ['guardar', 'porque'], sinValor: ['corregir'] },
+};
+function soloEstaEscrito(c, raiz) {
+  for (let x = c; x; x = x.dentro) if (enLaPropuesta(x.dentro, x.deLaPalabra, raiz)) return true;
+  return false;
+}
+function enLaPropuesta(quien, j, raiz) {
+  if (!quien || !j || !/^node(?:\.exe)?$/i.test(quien.programa)) return false;
+  const n = quien.palabras.findIndex((w) => nombreDe(w) === 'node');
+  const guion = quien.palabras[n + 1] ?? ''; // con una opción antes (node -r x.js …) ya corre otra cosa
+  const opciones = SOLO_SE_ESCRIBE[path.posix.basename(comoRuta(guion))];
+  const deAtajo = [raiz, KIT].some((r) => r && dentroDe('scripts', guion, quien.carpeta, r) === path.posix.basename(comoRuta(guion)));
+  if (!opciones || !deAtajo || j <= n + 1) return false;
+  const [, pegada] = /^--([\w-]+)=/.exec(quien.palabras[j]) ?? [];
+  if (pegada) return opciones.conValor.includes(pegada);
+  const [, antes] = /^--([\w-]+)$/.exec(quien.palabras[j - 1]) ?? [];
+  return !antes || opciones.sinValor.includes(antes) || opciones.conValor.includes(antes); // sin opción antes es el nombre de un cambio
+}
+
 function decidirSobre(programas, raiz) {
   for (const c of programas) { const h = claveEn(c); if (h) return negar(h.nombre, h.tipo); }
   const pide = (k) => (k.repite ? { permissionDecision: 'deny', permissionDecisionReason: k.repite } : { ...preguntar(k.motivo), ...(k.borra ? { borra: k.borra, porPalabras: k.porPalabras } : {}) });
-  for (const c of programas) { const k = firmaPorElla(c, raiz) ?? delKit(c, raiz) ?? hablaPorElla(c, raiz) ?? vaLejos(c) ?? borraDeLaBase(c); if (k) return pide(k); }
+  for (const c of programas) { const k = firmaPorElla(c, raiz); if (k) return pide(k); }
+  programas = programas.filter((c) => !soloEstaEscrito(c, raiz));
+  for (const c of programas) { const k = delKit(c, raiz) ?? hablaPorElla(c, raiz) ?? vaLejos(c) ?? borraDeLaBase(c); if (k) return pide(k); }
   // Lo de aquí en adelante ya mira el disco
   for (const c of programas) { const k = cambiaElKit(c, raiz) ?? borraDatos(c, raiz) ?? correLoQueBaja(c) ?? quedaCorriendo(c); if (k) return pide(k); }
   const deEsos = noVan(raiz);

@@ -16,7 +16,7 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Sin el kit instalado (com
 
 ## 1. La lista
 
-Con lo que ella pidió, arma los cambios: uno por cosa que se pueda subir y quitar sola, en el orden en que sirven, y cada uno escrito como se vería («El carrito muestra el costo del envío»). Hasta unos diez. Lee antes el proyecto (su `CLAUDE.md` o README, cómo se prueba, cómo sale) y resuelve ya las dudas que solo ella puede contestar, en un mensaje: después no va a estar.
+Con lo que ella pidió, arma los cambios: uno por cosa que se pueda subir y quitar sola, en el orden en que sirven, y cada uno escrito como se vería («El carrito muestra el costo del envío»). Hasta unos diez. Lee antes el proyecto (su `CLAUDE.md` o README, cómo se prueba, cómo sale) y encuentra ya las dudas que solo ella puede contestar, también en los datos de la copia: después no va a estar.
 
 La primera vez, dile en una línea a qué se compromete: «Voy a cambiar tu página en vivo sin preguntarte cada vez. Ensayo cada cambio en una copia y, si algo se me pasa, devuelvo la página; el riesgo es tuyo». Sin copia, dile que salen directo.
 
@@ -38,7 +38,7 @@ Dice qué falta. Lo normal, y cómo se resuelve:
 
 `node scripts/firma.mjs produccion '<carpeta>' 'Primer cambio' 'Segundo cambio' --sana … --ensayar … --hasta '2026-12-25 06:00'`
 
-Muéstrale el bloque tal cual y espera. Ella firma escribiendo «firmo»: lo registra el programa, no tú, y vale para esa lista, ese proyecto y hasta esa hora. Si pide un cambio en la lista, propón otra. Con `--equipo 'Slack:#dev:C0123'` puedes preguntar en ese canal sin pedirle permiso.
+**La firma va primero, en los primeros minutos:** quien dice «me voy» ya se está yendo. Muéstrale el bloque tal cual, con tus dudas, y termina ahí el turno. Nada se construye antes, ni en otra carpeta. Ella firma escribiendo «firmo»: lo registra el programa, no tú, y vale para esa lista, ese proyecto y hasta esa hora. Si pide un cambio en la lista, propón otra. Con `--equipo 'Slack:#dev:C0123'` puedes preguntar en ese canal sin pedirle permiso.
 
 ## 4. Cada cambio
 
