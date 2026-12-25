@@ -4,19 +4,19 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
 ## 1.1.0 · 2026-12-25
 
-En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar producción, y en un equipo llega como un PR. Tu «firmo» ahora se comprueba en la conversación.
+En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices dónde, antes de tocar producción, y en un equipo llega como un PR. Tu «firmo» ahora se comprueba en la conversación.
 
 ### Lo que vas a notar
 
-- **Estudia con lo tuyo (`/estudiar`, nueva).** «Tengo parcial el viernes, hazme preguntas de esto»: salen de tus apuntes, tus diapositivas o la clase grabada, cada una con el renglón de donde salió, y vuelven el día que toca hasta el examen. Practicas en una página de tu computador, una pregunta a la vez, sin gastar de tu plan. Lo que no aparece en tu material no entra.
-- **Una página nueva**, con tres ejemplos de verdad: quien vende, quien programa y quien estudia. Y el README sale en inglés, con el español a un clic.
+- **Estudia con lo tuyo (`/estudiar`, nueva).** «Tengo parcial el viernes, hazme preguntas de esto»: salen de tus apuntes, tus diapositivas o la clase grabada (en Windows y Linux), cada una con el renglón de donde salió, y vuelven el día que toca hasta el examen. Practicas en una página de tu computador, una pregunta a la vez, sin gastar de tu plan. Lo que no aparece en tu material no entra.
+- **Una página nueva**, con tres ejemplos completos: quien vende, quien programa y quien estudia. Y el README sale en inglés, con el español a un clic.
 - Lee las tablas de una presentación, cada fila en su renglón.
 - Hablando de vos, la página ya no dice «no se volvé a hacer».
 - En Windows, un cambio que empieza con «/», como «/precios carga más rápido», ya no llega con la ruta de Git pegada.
 
 ### Para quien programa
 
-- **Cada cambio se ensaya en una copia** que nadie más visita, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
+- **Cada cambio se ensaya en una copia**, si le dices dónde, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
 - **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
 - **Sacar un cambio también empieza por mirar.** Si producción está sana, sale para mejorarlo y no pasa nada más. Si otros van encima, se arregla hacia adelante.
 - **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo.

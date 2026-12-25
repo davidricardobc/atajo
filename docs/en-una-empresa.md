@@ -2,14 +2,14 @@
 
 [Read this in English](in-a-company.md)
 
-Atajo se hizo para una persona en su computador. Nadie lo ha llevado todavía a una empresa de cincuenta. Esta página dice qué serviría desde el lunes, qué no, y en qué orden se haría.
+Atajo se hizo para una persona en su computador. Esta página dice qué serviría en una empresa desde el primer día, qué no, y en qué orden se haría. Nadie lo ha llevado todavía a una de cincuenta personas.
 
 ## Lo que sirve tal cual
 
-- **La forma de medir.** Lo que debe cumplir una buena respuesta se escribe antes de correr nada, se prueba con casos que nadie ha visto y quien califica no sabe de quién es la respuesta. [Así se midió Atajo](medicion.md), con lo que falló.
-- **El camino hasta producción.** Un cambio a la vez, un revisor atado a ese commit exacto, y un ensayo en una copia antes de que lo vea un cliente. En un equipo, cada cambio llega como un PR con su evidencia y lo une una persona.
+- **La forma de medir.** Lo que debe cumplir una buena respuesta se escribe antes de correr nada, el examen final usa casos que no sirvieron para construirlo y quien califica no sabe de quién es la respuesta. [Así se midió Atajo](medicion.md), con lo que falló.
+- **El camino hasta producción.** Un cambio a la vez, un revisor atado a ese commit exacto y, donde hay una copia, un ensayo ahí antes de que lo vea un cliente. En un equipo, cada cambio llega como un PR con su evidencia y lo une una persona.
 - **El sí por adelantado.** Alguien autoriza una lista cerrada, con hora de vencimiento, y lo registra un programa, no el modelo.
-- **Cuando nadie mira, la respuesta es no.** Lo que corre solo tiene tope de tiempo y de plata, y se pausa si falla tres veces.
+- **Cuando nadie mira, la respuesta es no.** Un encargo programado tiene tope de tiempo y de plata, y se pausa si falla tres veces seguidas.
 
 ## Lo que habría que cambiar
 

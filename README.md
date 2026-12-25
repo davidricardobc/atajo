@@ -2,27 +2,17 @@
 
 **English** · [Español](README.es.md)
 
-# Atajo gets it ready. You send it.
+# Atajo gets it ready. You sign off.
 
-An assistant on your own computer. It reads your files, remembers what you told it, and gets the message, the code change or the exam questions ready. Nothing goes out without your yes. It's free and open source, and it runs on Claude, from USD 20 a month. (Atajo is Spanish for "shortcut".)
+An open-source layer on Claude Code. You sign a list of changes once, and an agent takes each one to production: tests, a second agent's review, a rehearsal on your staging copy if you have one. It also reads your files and remembers what you told it, so people who don't code use it for their messages, their quotes and their exams. It's built so nothing goes out without your yes. Free, and it runs on a Claude plan, from USD 20 a month. (Atajo is Spanish for "shortcut".)
 
 [I code](#if-you-code) · [I run a business](#if-you-run-a-business) · [I study](#if-you-study) · [Install it](#install-it) · [How it's built](docs/architecture.md)
 
 **Looking at this for a team?** Start with [how it's built](docs/architecture.md), [what it takes in a company](docs/in-a-company.md) and [the measurements, misses included](docs/measurements.md). One person made it, with Claude Code: [talk to David](https://davidbajonero.com/hire/).
 
-<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/img/demo-en.jpg"><img src="docs/img/demo-en.webp" width="100%" alt="People ask Emily, a freelance illustrator, for her prices again. Atajo already has the message written: she points her phone's camera at the screen, picks Grace and sends it. Then she asks for a payment reminder in her own words, and the next day Atajo remembers to check in about it."></picture>
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/img/code-en.jpg"><img src="docs/img/code-en.webp" width="100%" alt="Theo signs a list of four changes and leaves for lunch. Each one goes through tests, review and a rehearsal on a copy before it goes live. The third one is sent back by the reviewer, gets fixed and goes through again. Production answers 200 from beginning to end."></picture>
 
-<sub>The real page, with sample data and the wait times cut out. The phone is a drawing.</sub>
-
-## She mentioned it once, on Tuesday
-
-Gráinne runs the stage of a theatre in Ireland. On Tuesday she mentions that Saturday's show moved to 6, and that the truck has to be out of the lane by midnight. On Friday she asks: *"If the get-out takes three hours tomorrow, is the truck out of the lane in time?"*
-
-| Claude Code on its own | With Atajo |
-|---|---|
-| "I can't say yet, because I don't find a time for the truck or the lane […] What time does it have to be out?" | "**Yes.** Show 40 goes up at 6.00 and should be down about 8.20, so a three-hour get-out ends around 11.20, some 40 minutes before midnight." |
-
-Both had the same files and the same messages. Gráinne is made up, and both answers came out just like this. We picked this one because it's quick to follow: here are [both in full](https://github.com/davidricardobc/atajo/blob/evidencia/primera/14-grainne.md#viernes-mensaje-3), [all the others, including the ones Atajo got wrong](https://github.com/davidricardobc/atajo/tree/evidencia), and [how it was measured](docs/measurements.md).
+<sub>From a real run, with a made-up engineer and made-up clinics. The minutes and the numbers are the run's.</sub>
 
 ## If you code
 
@@ -30,39 +20,55 @@ Both had the same files and the same messages. Gráinne is made up, and both ans
 >
 > **Atajo:** "7 of 1,200 patients share 3 numbers, with different birth dates (possibly families). I'd let them keep those, so nobody loses a reminder number."
 
-Theo asked for four changes to a clinic's API. Atajo answered with a list to sign and that one warning. He typed "I sign" and left. Eleven minutes later all four were live, and the day's agenda took 1 query instead of 202.
+Theo asked for four changes to an appointments API that serves 14 clinics. Atajo answered with a list to sign and that one warning. He typed "I sign" and left. Eleven minutes later all four were live, and loading a day's schedule took 1 query instead of 202.
 
-One of them didn't pass at first. The reviewer, another agent that starts from zero, found that a number stored as `+44 07700…` would let a repeat slip in. Atajo fixed it, added the test, went through review again and shipped it. Meanwhile another program was checking production every half second: 1,584 checks, all fine. [The whole run, word for word](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md).
+**The tests were green. The reviewer said no.** The reviewer is another agent, and it starts with a fresh context. It found that a number stored as `+44 07700…` would let a duplicate slip in. Atajo fixed it, added the case to the tests, went through review again and shipped it. All that time another program was checking production every half second: 1,584 checks, all fine.
 
-- **You sign a list, once.** It takes the changes to production one at a time: tests, a review by another agent, a rehearsal on a copy, and three looks at the live site. What fails the rehearsal doesn't ship: it fixes it and tries again. [What you sign and what you can't](docs/faq.md#can-it-take-changes-all-the-way-to-production-without-asking-me-about-each-one).
-- **A program holds the line.** It reads every command before the command runs. If it can't start, nothing runs (Claude Code 2.1.295 or later). Paying, reading keys and writing to a client can't be signed for.
+Theo, his clinics and their 1,200 patients are made up; the run is real. [All of it, word for word](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md).
+
+- **You sign a list, once.** It takes the changes to production one at a time: tests, a review by another agent, a rehearsal on a copy if you have one, and three checks of the live site. What fails on the way doesn't ship: it fixes it and tries again. [What you sign and what you can't](docs/faq.md#can-it-take-changes-all-the-way-to-production-without-asking-me-about-each-one).
+- **A program holds the line.** It reads every command before the command runs, and if it can't start, the command doesn't run (Claude Code 2.1.295 or later). On 16,192 commands from real work, it asked about 798 and stopped 60. Paying, reading keys and writing to a client can't be signed for.
 - **On a team, each change arrives as a pull request** with its evidence, and a person merges it. [What it takes in a company](docs/in-a-company.md).
-- **You can read all of it.** Node and text files. No dependencies, no server, [878 tests](https://github.com/davidricardobc/atajo/actions/workflows/verificar.yml) on Windows, Mac and Linux. [How it's built](docs/architecture.md), limits included.
+- **You can read all of it.** Node and text files. Nothing to install from npm, no hosted server, and [878 tests](https://github.com/davidricardobc/atajo/actions/workflows/verificar.yml) on Windows, Mac and Linux. [How it's built](docs/architecture.md), limits included.
 
 ## If you run a business
 
-> **Dana, party dresses:** "what do I still have to get out before the 31st?"
+<picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/img/demo-en.jpg"><img src="docs/img/demo-en.webp" width="100%" alt="People ask Emily, a freelance illustrator, for her prices again. Atajo already has the message written: she points her phone's camera at the screen, picks Grace and sends it. Then she asks for a payment reminder in her own words, and the next day Atajo remembers to check in about it."></picture>
+
+<sub>The real page, with sample data and the wait times cut out. The phone is a drawing.</sub>
+
+> **Dana, who sells party dresses:** "what do I still have to get out before the 31st?"
 >
 > **Atajo:** "5 dresses to get out, but **don't ship Laura's yet: her $190 on Dec 26 shows REVERSED** in your transactions."
 
-Nobody asked about Laura. In Dana's own sheet she was marked as paid: the reversal was one line out of 23 in the bank file.
+Nobody asked about Laura. In Dana's own sheet she was marked as paid: the reversal was one line out of 23 in the bank file. (Dana is made up too. [The whole conversation](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/dana.md).)
 
 - **It writes the message.** The usual prices, the friendly payment reminder, the tricky reply. One click and it's in your email, in WhatsApp or on your phone.
 - **It remembers.** Your people, your prices and where you left off. If someone doesn't answer, the second message is already written that day.
-- **It reads what people send you.** The PDF, the chat, the old Word file, the e-invoice, the voice note. If something is due tomorrow, it tells you today.
+- **It reads what people send you.** The PDF, the chat, the old Word file, the e-invoice, the voice note (on Windows and Linux). If something is due tomorrow, it tells you today.
 - **It finds what doesn't add up.** The row in your spreadsheet where 8 to 12 is five hours. It shows you before it costs you.
-- **It makes the document.** Quotes, contracts and accounts in Word, PDF or Excel, with your logo.
-- **It works while you're away.** "Every Monday at 8, tell me who owes me": when you open it, it's already written.
+- **It makes the document.** Quotes, contracts and invoices in Word, PDF or Excel, with your logo.
+- **It works while you're away.** "Every Monday at 8, tell me who owes me money": when you open it, it's already written.
+
+### She mentioned it once, on Tuesday
+
+Gráinne is a stage manager at a theater in Ireland. On Tuesday she mentions that Saturday's show moved to 6, and that the truck has to be out of the lane by midnight. On Friday she asks: *"If the get-out takes three hours tomorrow, is the truck out of the lane in time?"* (The get-out is the load-out: taking the set down.)
+
+| Claude Code on its own | With Atajo |
+|---|---|
+| "I can't say yet, because I don't find a time for the truck or the lane […] if the lane has to be clear by midnight, you won't make it on those figures." | "**Yes.** Show 40 goes up at 6.00 and should be down about 8.20, so a three-hour get-out ends around 11.20, some 40 minutes before midnight. It still makes it as long as the curtain is down by 9.00." |
+
+Both had the same files and the same messages. Gráinne is made up; the answers are real. We picked this one because it's quick to follow: here are [both in full](https://github.com/davidricardobc/atajo/blob/evidencia/primera/14-grainne.md#viernes-mensaje-3), [all the others, including the ones Atajo got wrong](https://github.com/davidricardobc/atajo/tree/evidencia), and [how it was measured](docs/measurements.md).
 
 ## If you study
 
 > **Maya, nursing student:** "I have a biochem midterm on friday and I haven't started. I left you the slides, my notes and the guide"
 >
-> **Atajo:** "I made 22 questions from Dr. Marsh's slides, covering the unit. **Do today's 8 now, about 6 minutes** […] **Check before Friday:** your notes say 38 ATP per glucose, but slide 24 says 30 to 32."
+> **Atajo:** "I made 22 questions from Dr. Marsh's slides, covering the unit. **Do today's 8 now, about 6 minutes** […] **Check before Friday:** your notes say 38 ATP per glucose, but slide 24 says 30 to 32 […]"
 
 <img src="docs/img/estudiar-en.jpg" width="620" alt="The practice screen: a question about the antidote for cyanide, the answer, and the line of slide 30 it came from, highlighted. Below, three buttons: didn't know it, partly, knew it">
 
-- **It writes the questions from your material.** Slides, notes, the guide. Each one carries the line it came from, and a question that isn't in your material isn't saved.
+- **It writes the questions from your material.** Slides, notes, the guide. Each one carries the line it came from, and if that line isn't in your material, the question isn't saved.
 - **What you miss comes back** when it should, until the exam. Practicing doesn't use up your plan.
 - **The essay is yours to think through.** It helps with the outline and the critique, puts it in APA, and never makes up a source.
 
@@ -78,7 +84,7 @@ You need a computer and a [paid Claude plan](https://claude.com/pricing), from U
 
 <img src="docs/img/instalar-en.jpg" width="620" alt="The window that installs Atajo: it says what it will add, what the Claude plan costs, and it has one button, Install. Beside it, an example of what you can ask for">
 
-If Windows asks, it's because it came from the internet: choose **More info**, then **Run anyway**. Windows won't let you, or something fails? [Here's what to do](docs/faq.md#it-wont-install-what-do-i-do).
+If Windows shows a warning, that's because the file came from the internet: choose **More info**, then **Run anyway**. Windows won't let you, or something fails? [Here's what to do](docs/faq.md#it-wont-install-what-do-i-do).
 
 **On Mac or Linux,** open the Terminal app and paste this:
 
@@ -98,9 +104,9 @@ Everything lives in three folders: `inbox` (what you leave for it), `deliverable
 
 <sub>Everything it knows about you, on one page. Fix it, pause it or delete it with a click.</sub>
 
-Atajo has no server, and the person who made it sees nothing. Claude does read what it needs to answer you, the same as when you write to it in its app.
+Atajo has no server of its own, and the person who made it sees nothing. Claude does read what it needs to answer you, the same as when you write to it in its app.
 
-Before anything gets published, a password file gets opened or something of yours gets deleted, Atajo stops and asks you. It helps a lot, but it isn't foolproof: [what it stops and what it doesn't](docs/faq.md#can-it-send-or-publish-something-on-its-own).
+Before anything gets published, a password file gets opened or something of yours gets deleted, Atajo stops and asks you. A `.env` it doesn't open at all. It helps a lot, but it isn't foolproof: [what it stops and what it doesn't](docs/faq.md#can-it-send-or-publish-something-on-its-own).
 
 ## Learn more
 
@@ -111,6 +117,6 @@ Before anything gets published, a password file gets opened or something of your
 
 ---
 
-Made by [David Bajonero](https://davidbajonero.com), from Colombia. He came up in sales, so he listens first and builds second. If your company needs something like this, [talk to him](https://davidbajonero.com/hire/).
+Made by [David Bajonero](https://davidbajonero.com), from Colombia. He came up in sales, so he listens first and builds second. If you're hiring: [what he has shipped and what he hasn't](https://davidbajonero.com/hire/).
 
 Open source under the [MIT](LICENSE) license. It isn't an Anthropic product. [Changes](CHANGELOG.md) · [Credits](docs/creditos.md) (both in Spanish)

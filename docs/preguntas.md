@@ -112,9 +112,9 @@ Si programas y quieres que suba solo, eso lo escoges tú: es la pregunta que sig
 
 Sí, si se lo firmas. Dile «súbelo todo hasta producción» y te muestra una lista cerrada: qué cambios, en qué proyecto, cómo se prueba, cómo se sabe que la página está sana y hasta qué hora vale. Escribes «firmo» y arranca.
 
-Cada cambio va de a uno. Lo prueba, lo revisa otro agente que no vio cómo se hizo y lo ensaya en una copia de tu página que nadie más ve. Si algo sale mal, sale mal ahí: lo corrige y lo ensaya otra vez, y a la tercera lo aparta y sigue con el próximo. Solo sube lo que pasó, y después mira que tu página siga sana. Si trabajas con más gente, cada cambio llega como un PR y lo une una persona. Escribes «para» y se detiene; «sigue» y continúa. Si Claude Code te pide un permiso y no estás, espera tres minutos, lo deja apuntado y sigue con lo demás.
+Cada cambio va de a uno. Lo prueba, lo revisa otro agente que no vio cómo se hizo y, si le das una copia de tu página, lo ensaya ahí. Si algo sale mal, sale mal ahí: lo corrige y lo ensaya otra vez, y a la tercera lo aparta y sigue con el próximo. Solo sube lo que pasó, y después mira que tu página siga sana. Si trabajas con más gente, cada cambio llega como un PR y lo une una persona. Escribes «para» y se detiene; «sigue» y continúa. Si Claude Code te pide un permiso y no estás, espera tres minutos, lo deja apuntado y sigue con lo demás.
 
-No paga, no lee claves y no les escribe a tus clientes, ni firmando. Borrar datos espera un sí aparte. Necesita un proyecto en git, con pruebas, con una dirección que conteste y con dónde ensayar: si falta algo, te ayuda a ponerlo. Y es bajo tu riesgo: que la copia y la página contesten no prueba que todo en ellas esté bien.
+No paga, no lee claves y no les escribe a tus clientes, ni firmando. Borrar datos espera un sí aparte. Necesita un proyecto en git, con pruebas y con una dirección que conteste: si falta algo, te ayuda a ponerlo. Sin una copia para ensayar, cada cambio sale directo a producción, y la lista te lo dice antes de firmar. Y es bajo tu riesgo: que la copia y la página contesten no prueba que todo en ellas esté bien.
 
 ### ¿Y los datos de mis clientes?
 
@@ -164,7 +164,7 @@ El paso a paso está en [guias/nube.md](../guias/nube.md).
 Arrástralo a la página o suéltalo en la carpeta `bandeja`. Sin instalar nada, lee:
 
 - Word, Excel y PowerPoint, los de ahora y los de antes (`.doc`, `.xls`, `.ppt`). También OpenOffice, PDF y fotos, hasta las que guarda un escáner.
-- Las notas de voz de WhatsApp o de la grabadora, y lo que se dice en un video. Mira [cómo aprende a oír](#puede-oír-mis-notas-de-voz).
+- Las notas de voz de WhatsApp o de la grabadora, y lo que se dice en un video (con una descarga gratis, en Windows y Linux). Mira [cómo aprende a oír](#puede-oír-mis-notas-de-voz).
 - Un correo guardado, con sus adjuntos: el `.eml` que baja Gmail en "Descargar mensaje", o el `.msg` que sale al arrastrarlo desde Outlook.
 - La factura electrónica que llega en `.xml` o en `.zip`: de quién es, por cuánto y hasta cuándo se paga. Las de Colombia, México, Perú, Ecuador, Chile, Costa Rica, Guatemala, Paraguay, España y las europeas en formato UBL.
 - El chat que exporta WhatsApp, las citas de un calendario (`.ics`) y los contactos del celular (`.vcf`).

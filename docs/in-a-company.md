@@ -2,14 +2,14 @@
 
 [Léelo en español](en-una-empresa.md)
 
-Atajo was made for one person on their own computer. Nobody has taken it to a company of fifty people yet. This page says what would hold up from Monday, what wouldn't, and in what order to do it.
+Atajo was made for one person on their own computer. This page says what would hold up in a company on day one, what wouldn't, and in what order to do it. Nobody has taken it to a company of fifty people yet.
 
 ## What holds up as it is
 
-- **The way it's measured.** What a good answer must do is written down before anything runs, it's tested on cases nobody has seen, and whoever grades doesn't know whose answer it is. [This is how Atajo was measured](measurements.md), misses included.
-- **The road to production.** One change at a time, a reviewer tied to that exact commit, and a rehearsal on a copy before a customer sees it. On a team, each change arrives as a PR with its evidence and a person merges it.
+- **The way it's measured.** What a good answer must do is written down before anything runs, the final exam uses cases that weren't used to build it, and whoever grades doesn't know whose answer it is. [This is how Atajo was measured](measurements.md), misses included.
+- **The road to production.** One change at a time, a reviewer tied to that exact commit and, where there's a copy, a rehearsal on it before a customer sees the change. On a team, each change arrives as a PR with its evidence and a person merges it.
 - **The yes in advance.** Somebody authorizes a closed list with an expiry time, and a program records it, not the model.
-- **When nobody is watching, the answer is no.** Whatever runs by itself has a cap on time and money, and it pauses after three failures.
+- **When nobody is watching, the answer is no.** A scheduled job has a cap on time and money, and it pauses after three failures in a row.
 
 ## What would have to change
 

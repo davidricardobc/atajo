@@ -4,7 +4,7 @@
 
 Atajo is a layer of text files and small Node programs on top of Claude Code, mostly for people who do
 not write code. It reads what they are sent, keeps track of their week, and writes their messages and
-documents.
+documents. It also takes a developer's signed list of changes to production, one at a time.
 
 The hard problem is that a language model works on someone's real files, accounts and website, and
 that person cannot tell a safe command from a dangerous one. Ask them about everything and they learn
@@ -53,7 +53,8 @@ follows the variables the command sets.
   the strictest answer. It uses what it knows about a variable to catch more, not to let more through:
   `git push --dry-run` passes, and `X=--dry-run; git push $X` asks.
 - Publishing asks, with the usual tools (`git push`, `vercel`, `npm run deploy`) and with the project's
-  own script (`./deploy.sh`, `node publish.mjs`). Publishing to a copy, or with `--staging` or `--dry-run`, passes.
+  own script (`./deploy.sh`, `node publish.mjs`). With `--dry-run` they pass. So does the project's own
+  script when it says it goes to a copy (`--staging`, `--preview`).
 - If the input cannot be read, if the guard crashes, or if a command takes three seconds to check, it
   asks. If it cannot even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in
   Claude Code 2.1.295 or later; older versions let it through).
@@ -116,12 +117,13 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 4. A secret in the diff stops the change. Deleting data or touching the deploy setup waits for its own
    yes.
 5. The change is squashed onto the production branch and the tests run again on the result, which is
-   what will ship. The command that ships it is the one copied into the signature, whatever the
-   project says by then.
-6. That same result goes to a copy first, an address nobody else visits, and the copy has to answer
-   what production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy
-   answered, and after three tries the change is set aside. The program refuses a rehearsal command
-   that would land on production.
+   what will ship. The command that ships it is the text copied into the signature; a
+   script it calls can still change.
+6. If the person signed a copy, that same result goes there first, and the copy has to answer what
+   production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy
+   answered, and after three tries the change is set aside. The program refuses the rehearsal commands
+   it knows would land on production, and checks the address and the branch afterwards for the rest.
+   Without a copy, each change goes straight to production, and the list they sign says so.
 7. Only then does it ship, and the program requires three good checks of the site in a row.
 
 Taking a change back also starts with a look. If production is fine, the change is pulled out to be

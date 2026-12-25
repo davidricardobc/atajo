@@ -112,9 +112,9 @@ If you write code and want it to go live on its own, that's yours to choose: it'
 
 Yes, if you sign for it. Say "take it all the way to production" and it shows you a closed list: which changes, in which project, how they're tested, how it knows the site is healthy and until when it holds. You type "I sign" and it starts.
 
-They go one at a time. It tests the change, another agent that didn't see how the change was made reviews it, and it's rehearsed on a copy of your site that nobody else sees. If something goes wrong, it goes wrong there: Atajo fixes the change and rehearses again, and after the third time it sets that change aside and goes on to the next. Only what passed goes up, and then it checks that your site is still healthy. If you work with other people, each change arrives as a PR and a person merges it. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
+They go one at a time. It tests the change, another agent that didn't see how the change was made reviews it, and, if you give it a copy of your site, it's rehearsed there. If something goes wrong, it goes wrong there: Atajo fixes the change and rehearses again, and after the third time it sets that change aside and goes on to the next. Only what passed goes up, and then it checks that your site is still healthy. If you work with other people, each change arrives as a PR and a person merges it. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
 
-It doesn't pay, read keys or write to your clients, not even with your signature. Deleting data waits for a separate yes. It needs a project in git, with tests, an address that answers and somewhere to rehearse: if something's missing, it helps you put it in. And it's at your own risk: a copy and a site that answer aren't proof that everything on them is right.
+It doesn't pay, read keys or write to your clients, not even with your signature. Deleting data waits for a separate yes. It needs a project in git, with tests and an address that answers: if something's missing, it helps you put it in. Without a copy to rehearse on, each change goes straight to production, and the list says so before you sign. And it's at your own risk: a copy and a site that answer aren't proof that everything on them is right.
 
 ### What about my clients' data?
 
@@ -164,7 +164,7 @@ The steps are in [idiomas/en/guias/cloud.md](../idiomas/en/guias/cloud.md).
 Drag it onto the page or drop it in the `inbox` folder. With nothing to install, it reads:
 
 - Word, Excel and PowerPoint, today's and the old ones (`.doc`, `.xls`, `.ppt`). Also OpenOffice, PDF and photos, even the ones a scanner saves.
-- Voice notes from WhatsApp or your recorder, and what's said in a video. See [how it learns to listen](#can-it-listen-to-my-voice-notes).
+- Voice notes from WhatsApp or your recorder, and what's said in a video (after one free download, on Windows and Linux). See [how it learns to listen](#can-it-listen-to-my-voice-notes).
 - A saved email with its attachments: the `.eml` Gmail gives you with "Download message", or the `.msg` you get by dragging it out of Outlook.
 - The e-invoice that comes as `.xml` or `.zip`: who it's from, how much and when it's due. European UBL invoices, and those of Colombia, Mexico, Peru, Ecuador, Chile, Costa Rica, Guatemala, Paraguay and Spain.
 - Exported WhatsApp chats, calendar appointments (`.ics`) and the contacts from your phone (`.vcf`).
