@@ -11,7 +11,8 @@
 // Uso: node scripts/produccion.mjs …
 //   empezar N                          abre la rama de ese cambio
 //   revisar N [--guardar 'qué cambió'] lo deja listo para el guardián
-//   subir N                            lo ensaya, lo sube y mira que quede sana; si no, se devuelve
+//   subir N [--mensaje 'feat: …']      lo ensaya, lo sube y mira que quede sana; si no, se devuelve. El mensaje es el
+//                                      del commit, si el repo no acepta como título lo que se firmó
 //   volver N [--corregir]              quita uno que estaba arriba; con --corregir, para subirlo otra vez
 //   apartar N --porque '…'             no va a salir: se sigue con los demás
 //   espera N --porque '…'              depende de alguien
@@ -220,7 +221,7 @@ const HACE = {
   },
 
   async subir(raiz, n, b) {
-    const r = await subir(raiz, n, { rama: b.rama });
+    const r = await subir(raiz, n, { rama: b.rama, mensaje: b.mensaje });
     if (!r.arriba && !r.pr) salioMal();
     return contar(n, r);
   },
@@ -288,7 +289,7 @@ async function principal() {
     posicionales: [pedida = 'como-va', n],
   } = leerArgumentos(process.argv.slice(2), {
     sinValor: ['corregir'],
-    conValor: ['minutos', 'rama', 'guardar', 'porque'],
+    conValor: ['minutos', 'rama', 'guardar', 'mensaje', 'porque'],
   });
   const raiz = encontrarRaiz([banderas.raiz]);
   if (!raiz) {

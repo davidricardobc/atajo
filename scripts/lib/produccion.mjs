@@ -33,6 +33,7 @@ import {
   ramaDeAhora,
   segundos,
   sinGuardar,
+  volverALaRama,
 } from './produccion/comandos.mjs';
 import { volverALaSana } from './produccion/devolver.mjs';
 import { conFirma, losDeEncima, losNumeros, versionDeAntes } from './produccion/encima.mjs';
@@ -45,12 +46,13 @@ import {
   laQue,
   libre,
   ocupando,
+  repararCorte,
   sigueVigente,
   siguiente,
 } from './produccion/lista.mjs';
 import { dejarEnUnPr } from './produccion/por-pr.mjs';
 import { quedoSana, queLePasa } from './produccion/salud.mjs';
-import { enPalabras, yaEsta } from './produccion/textos.mjs';
+import { enPalabras, loQueQuedo, noLoAcepto, yaEsta } from './produccion/textos.mjs';
 
 export { empezar, revisar } from './produccion/cambio.mjs';
 export { alEmpezar, comoVa } from './produccion/como-va.mjs';
@@ -65,8 +67,11 @@ export { apuntarVeredicto } from './produccion/veredicto.mjs';
 
 // ---------- Subir ----------
 
-/** Sube un cambio ya revisado. Devuelve { arriba }, { pr }, { no }, { espera }, { mal, van } o { mal, sigueMal }. */
-export async function subir(raiz, n, { rama } = {}) {
+/**
+ * Sube un cambio ya revisado. `mensaje` es el del commit, cuando el repo no acepta como título lo que se firmó.
+ * Devuelve { arriba }, { pr }, { no }, { espera }, { mal, van } o { mal, sigueMal }.
+ */
+export async function subir(raiz, n, { rama, mensaje } = {}) {
   let f;
   try {
     f = andando(raiz);
@@ -76,11 +81,12 @@ export async function subir(raiz, n, { rama } = {}) {
   const no = sinSuFirmo(f);
   if (no) return { no };
   const c = laQue(f, n);
+  if (mensaje?.trim()) c.mensaje = mensaje.trim(); // queda en la firma: sirve también si hay que repetirlo
   return ocupando(raiz, f, c, async () => {
     try {
       return await subirlo(raiz, f, c, rama);
     } catch (e) {
-      if (c.estado !== 'subiendo') return { no: e.message };
+      if (c.estado !== 'subiendo') return { no: e.message + repararCorte(f) };
       return {
         no: di(
           `se cortó a la mitad (${e.message}). Córrelo otra vez: mira qué alcanzó a salir y termina`,
@@ -207,14 +213,11 @@ function juntar(raiz, f, c, { rama, commit }) {
   // Si el programa se corta de aquí en adelante, se sabe a qué volver; y si esa versión venía mala, a esa no se vuelve
   Object.assign(c, { antes, veniaMala: Boolean(f.emergencia) });
   guardar(raiz, f, c);
-  const noSeJunta = (no) => {
-    git(carpeta, 'reset', '--merge', antes);
-    git(carpeta, 'switch', '--quiet', rama);
-    return { no };
-  };
   deGit(carpeta, 'switch', '--quiet', '--detach', antes);
   if (!git(carpeta, 'merge', '--squash', rama).ok) {
-    return noSeJunta(
+    return noSale(
+      f,
+      rama,
       di(
         `choca con lo que ya está en producción. Ponlo al día en su rama (git merge ${f.rama}), arregla el ` +
           'choque y repite la revisión',
@@ -224,7 +227,9 @@ function juntar(raiz, f, c, { rama, commit }) {
     );
   }
   if (git(carpeta, 'diff', '--cached', '--quiet').ok) {
-    return noSeJunta(
+    return noSale(
+      f,
+      rama,
       di(
         'ya estaba en producción: no hay nada nuevo que subir',
         'it was already in production: there is nothing new to ship',
@@ -232,21 +237,35 @@ function juntar(raiz, f, c, { rama, commit }) {
     );
   }
   const revisado = di(`Revisado en ${corta(commit)}.`, `Reviewed at ${corta(commit)}.`);
-  deGit(carpeta, 'commit', '--quiet', '-m', c.que, '-m', `${conFirma(f)} ${revisado}`);
-  return { antes, nuevo: deGit(carpeta, 'rev-parse', 'HEAD') };
+  const probado = deGit(carpeta, 'write-tree');
+  // Con las reglas del repo: aquí sus ganchos corren siempre
+  const guardado = git(carpeta, 'commit', '--quiet', '-m', c.mensaje ?? c.que, '-m', `${conFirma(f)} ${revisado}`);
+  if (!guardado.ok) {
+    return noSale(f, rama, noLoAcepto(guardado.error, `${di('subir', 'ship')} ${c.n} --mensaje`));
+  }
+  const nuevo = deGit(carpeta, 'rev-parse', 'HEAD');
+  const otros = deGit(carpeta, '-c', 'core.quotepath=off', 'diff', '--name-only', probado).split('\n').join(', ');
+  if (otros) return noSale(f, rama, loCambioUnGancho(rama, nuevo, otros));
+  return { antes, nuevo };
 }
 
+const loCambioUnGancho = (rama, nuevo, archivos) =>
+  di(
+    `un gancho del repo le cambió archivos al guardarlo (${archivos}), y eso no lo vio el guardián. Mira qué cambió ` +
+      `(git diff ${rama} ${corta(nuevo)}), déjalo así en su rama y repite la revisión`,
+    `one of the repo's hooks changed files while committing (${archivos}), and the guardian didn't see that. Look at ` +
+      `what changed (git diff ${rama} ${corta(nuevo)}), leave it like that on its branch and get it reviewed again`,
+  );
+
+/** No salió, y HEAD está suelto con el cambio junto: el proyecto vuelve a la rama del cambio. */
+const noSale = (f, rama, no) => ({ no: no + loQueQuedo(volverALaRama(f.carpeta, rama)) });
+
 function noPasoLasPruebas(f, { rama }, prueba) {
-  git(f.carpeta, 'switch', '--quiet', rama);
-  return {
-    no:
-      di(
-        'las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada',
-        "the tests fail with the change on top of what's in production. Nothing went up",
-      ) +
-      `:\n` +
-      `${prueba.sale}`,
-  };
+  const fallan = di(
+    'las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada',
+    "the tests fail with the change on top of what's in production. Nothing went up",
+  );
+  return noSale(f, rama, `${fallan}:\n${prueba.sale}`);
 }
 
 /** Mueve la rama de producción a lo que se probó y lo sube. Devuelve null, o { no } y todo queda como estaba. */

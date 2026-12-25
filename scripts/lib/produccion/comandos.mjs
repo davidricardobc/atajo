@@ -64,6 +64,27 @@ export const hayRama = (carpeta, rama) => git(carpeta, 'rev-parse', '--verify', 
 
 export const sinGuardar = (carpeta) => git(carpeta, 'status', '--porcelain', '--untracked-files=no').sale;
 
+/**
+ * Suelta lo que se estaba juntando y abre esa rama, sin nada en el índice. Lo que un gancho o una prueba haya cambiado
+ * encima no se pierde: si no cabe en la rama, queda en `git stash list`, y devuelve con qué nombre buscarlo ahí.
+ */
+export function volverALaRama(carpeta, rama, desde = 'HEAD') {
+  const abrirla = () => {
+    const r = git(carpeta, 'switch', '--quiet', rama);
+    return ramaDeAhora(carpeta) === rama ? '' : r.error; // un gancho puede fallar después de cambiar de rama
+  };
+  if (git(carpeta, 'reset', '--merge', desde).ok && !abrirla()) return '';
+  const copia = deGit(carpeta, 'stash', 'create');
+  const nombre = copia && di(`Atajo: lo que no cupo en ${rama}`, `Atajo: what didn't fit on ${rama}`);
+  if (copia) {
+    deGit(carpeta, 'stash', 'store', '-m', nombre, copia);
+    deGit(carpeta, 'reset', '--hard', desde);
+  }
+  const error = abrirla();
+  if (error) throw new Error(`git switch: ${error}`);
+  return nombre;
+}
+
 /** Archivos nuevos que nadie ha metido a git: aquí las pruebas los ven y en producción no van a estar. */
 export const sueltos = (carpeta) =>
   git(carpeta, '-c', 'core.quotepath=off', 'ls-files', '--others', '--exclude-standard')

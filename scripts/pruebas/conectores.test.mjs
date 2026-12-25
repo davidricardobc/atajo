@@ -240,6 +240,7 @@ test('ni un recordatorio, ni un conector, ni un hook corrido a mano firman por e
     for (const c of [
       'node scripts/produccion.mjs como-va',
       "node scripts/produccion.mjs revisar 1 --guardar 'el cierre de caja'",
+      "node scripts/produccion.mjs subir 1 --mensaje 'feat: agrega el costo del envío'",
       'grep -n firmar scripts/lib/firmas.mjs',
       'cat scripts/cierre.mjs',
     ])

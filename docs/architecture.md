@@ -125,7 +125,8 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 4. A secret in the diff stops the change. Deleting data or touching the deploy setup waits for its own
    yes.
 5. The change is squashed onto the production branch and the tests run again on the result, which is
-   what will ship. The command that ships it is the text copied into the signature; a
+   what will ship. The repo's own commit hooks run too. If one of them refuses the commit, or changes a
+   file the guardian didn't see, nothing ships and the project goes back to the change's branch. The command that ships it is the text copied into the signature; a
    script it calls can still change.
 6. If the person signed a copy, that same result goes there first, and the copy has to answer what
    production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy

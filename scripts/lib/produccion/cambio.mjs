@@ -14,7 +14,7 @@ import { di } from '../idiomas.mjs';
 import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
-import { loQueFallo, yaEsta } from './textos.mjs';
+import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
 
 // ---------- Su rama ----------
 
@@ -218,7 +218,10 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   const rama = laRama(f, c, pedida);
   if (mensaje && ramaDeAhora(f.carpeta) === rama) {
     deGit(f.carpeta, 'add', '-A');
-    if (!git(f.carpeta, 'diff', '--cached', '--quiet').ok) deGit(f.carpeta, 'commit', '-q', '-m', mensaje);
+    if (!git(f.carpeta, 'diff', '--cached', '--quiet').ok) {
+      const guardado = git(f.carpeta, 'commit', '-q', '-m', mensaje);
+      if (!guardado.ok) throw new Error(noLoAcepto(guardado.error, `${di('revisar', 'review')} ${c.n} --guardar`));
+    }
   }
   const falta = porGuardar(f);
   if (falta) throw new Error(falta);

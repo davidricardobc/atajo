@@ -16,6 +16,28 @@ export function cuando(ms) {
   return `${dia}, ${hora}`;
 }
 
+/**
+ * El repo no aceptó un commit. Cómo se escriben lo manda el repo: se cuenta con sus palabras y se dice por dónde sí.
+ * `comoSi` es la orden que recibe otro mensaje.
+ */
+export const noLoAcepto = (error, comoSi) =>
+  di(
+    `el repo no aceptó el commit: «${error || 'no dijo por qué'}». Esa regla se cumple, no se salta. Si pide otro ` +
+      `mensaje: node scripts/produccion.mjs ${comoSi} 'feat: …'. Si es por un archivo, corrígelo en su rama y repite ` +
+      'la revisión',
+    `the repo didn't take the commit: "${error || "it didn't say why"}". That rule is met, not skipped. If it wants ` +
+      `another message: node scripts/produccion.mjs ${comoSi} 'feat: …'. If it's about a file, fix it on its branch ` +
+      'and get it reviewed again',
+  );
+
+/** Lo que había cambiado encima y no cupo en su rama (volverALaRama), o ''. */
+export const loQueQuedo = (copia) =>
+  copia &&
+  di(
+    `. Quedaron archivos cambiados que no cabían en su rama: están en git stash list, como «${copia}»`,
+    `. Some changed files didn't fit on its branch: they are in git stash list, as "${copia}"`,
+  );
+
 const veces = (n) => di(n === 1 ? 'una vez' : `${n} veces`, n === 1 ? 'once' : `${n} times`);
 
 export const enElEnsayo = (c) => c.intentos.filter((i) => i.ensayo).length;

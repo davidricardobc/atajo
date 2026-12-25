@@ -9,8 +9,9 @@
 import { deAUno, enUnaLinea } from '../comun.mjs';
 import { guardarFirma, leerFirma } from '../firmas.mjs';
 import { di } from '../idiomas.mjs';
-import { deGit, git, MINUTO, ramaDeAhora } from './comandos.mjs';
-import { cuando, enPalabras } from './textos.mjs';
+import { git, MINUTO, ramaDeAhora, volverALaRama } from './comandos.mjs';
+import { DE_ATAJO } from './encima.mjs';
+import { cuando, enPalabras, loQueQuedo } from './textos.mjs';
 
 export const INTENTOS = 3; // los que no pasan el ensayo o dañan producción
 export const FINAL = new Set(['arriba', 'apartada', 'revision']); // «revision»: su PR espera a una persona del equipo
@@ -169,20 +170,25 @@ export function andando(raiz) {
 function esLoJunto(f, c) {
   const que = (...pide) => git(f.carpeta, ...pide).sale;
   if (que('rev-parse', 'HEAD') === c.antes) return true;
-  return que('rev-parse', 'HEAD^') === c.antes && que('log', '-1', '--format=%s') === c.que;
+  if (que('rev-parse', 'HEAD^') !== c.antes) return false;
+  // El título puede ser el que pide el repo, y un gancho también lo cambia: lo que no cambia es el cuerpo
+  return que('log', '-1', '--format=%s') === c.que || DE_ATAJO.test(que('log', '-1', '--format=%b'));
 }
 
-/** El programa se cortó antes de subir nada, con el cambio ya junto aquí: se quita y se vuelve a su rama. */
+/**
+ * El programa se cortó antes de subir nada, con el cambio ya junto aquí: se quita y se vuelve a su rama. Devuelve lo
+ * que haya que contar, o ''.
+ */
 export function repararCorte(f) {
   const c = f.sube && f.lista.find((x) => x.n === f.sube);
-  if (!c?.antes || c.estado !== 'falta') return;
+  if (!c?.antes || c.estado !== 'falta') return '';
   const abierta = ramaDeAhora(f.carpeta);
   const suelto = !abierta && c.rama; // se cortó probando o ensayando: la rama de producción no se ha movido
-  if (!suelto && abierta !== f.rama) return;
-  if (!esLoJunto(f, c)) return; // alguien siguió trabajando ahí: no se le toca
-  deGit(f.carpeta, 'reset', '--merge', suelto ? 'HEAD' : c.antes);
-  git(f.carpeta, 'switch', '--quiet', c.rama);
+  if (!suelto && abierta !== f.rama) return '';
+  if (!esLoJunto(f, c)) return ''; // alguien siguió trabajando ahí: no se le toca
+  const copia = volverALaRama(f.carpeta, c.rama, suelto ? 'HEAD' : c.antes);
   delete f.sube;
+  return loQueQuedo(copia);
 }
 
 // ---------- Lo que no va a salir solo ----------

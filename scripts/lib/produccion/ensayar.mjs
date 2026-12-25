@@ -11,10 +11,10 @@ import { enLaCopia, esProduccion, tocaProduccion, ultimaDireccion } from '../ens
 import { di } from '../idiomas.mjs';
 import { pareceClave } from '../secretos.mjs';
 import { apuntarElEnsayo } from './apuntes.mjs';
-import { correr, deGit, git, sinGuardar } from './comandos.mjs';
+import { correr, deGit, git, sinGuardar, volverALaRama } from './comandos.mjs';
 import { esperar, firmada, guardar, INTENTOS } from './lista.mjs';
 import { quedoSana, queLePasa } from './salud.mjs';
-import { enElEnsayo, porqueNoSalio } from './textos.mjs';
+import { enElEnsayo, loQueQuedo, porqueNoSalio } from './textos.mjs';
 
 // ---------- Cómo puede terminar ----------
 
@@ -200,11 +200,10 @@ export async function ensayar(raiz, f, c, sube) {
   // es lo que se ensaya. Nunca desde la rama de producción: hay servicios que por ella deciden a dónde va
   const igual = mismosArchivos(f.carpeta, commit, nuevo);
   deGit(f.carpeta, 'switch', '--quiet', ...(igual ? [rama] : ['--detach', nuevo]));
-  try {
-    return await enLaDeEnsayo(raiz, f, c, { ...sube, enVivo: igual ? commit : nuevo });
-  } finally {
-    git(f.carpeta, 'switch', '--quiet', rama);
-  }
+  const r = await enLaDeEnsayo(raiz, f, c, { ...sube, enVivo: igual ? commit : nuevo });
+  if (git(f.carpeta, 'switch', '--quiet', rama).ok) return r;
+  const copia = volverALaRama(f.carpeta, rama); // el comando dejó archivos cambiados que no caben en ella
+  return r?.no ? { no: r.no + loQueQuedo(copia) } : r;
 }
 
 async function enLaDeEnsayo(raiz, f, c, sube) {

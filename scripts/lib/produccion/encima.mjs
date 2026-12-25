@@ -45,7 +45,8 @@ export const conFirma = (f) => {
   const dia = fechaHoy(new Date(f.firmada));
   return di(`Subido por Atajo con la firma del ${dia}.`, `Shipped by Atajo with the signature of ${dia}.`);
 };
-const DE_ATAJO = /^(?:Subido por Atajo con la firma|Shipped by Atajo with the signature) /m;
+/** Lo que lleva en el cuerpo todo commit que junta este programa, con el título que sea. */
+export const DE_ATAJO = /^(?:Subido por Atajo con la firma|Shipped by Atajo with the signature) /m;
 
 /** ¿Todo lo que hay después de esa versión lo subió Atajo? Si hay algo de otra persona, no se le quita. */
 function todoEsDeAtajo(f, desde) {

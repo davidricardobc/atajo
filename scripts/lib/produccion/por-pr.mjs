@@ -45,7 +45,8 @@ export function dejarEnUnPr(raiz, f, c, { rama, commit, antes, archivos, prueba 
     ensayo: c.ensayado && { ...c.ensayado, comando: limpio(c.ensayado.comando) },
     revision: { commit: corta(commit), dijo: limpio(c.revisado.dijo) },
   });
-  const pr = abrirPr(f.carpeta, { repo: f.repo, rama, base: f.rama, titulo: c.que, cuerpo });
+  const [titulo] = (c.mensaje ?? c.que).split('\n'); // hay equipos que también revisan el título
+  const pr = abrirPr(f.carpeta, { repo: f.repo, rama, base: f.rama, titulo, cuerpo });
   if (pr.error) {
     return {
       no: di(
