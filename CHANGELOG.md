@@ -2,7 +2,7 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
-## Por publicar
+## 1.1.0 · 2026-12-25
 
 En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar producción, y en un equipo llega como un PR. Tu «firmo» ahora se comprueba en la conversación.
 
