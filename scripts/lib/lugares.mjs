@@ -14,13 +14,13 @@ import path from 'node:path';
 
 const CAJON = 'mis-cosas';
 export const PUERTAS = ['bandeja', 'entregas'];
-const DEL_CAJON = ['perfil', 'bitacora', 'decisiones', 'entrevistas', 'revisiones', 'clientes', 'mensajes', 'conocimiento', 'proyectos', 'archivo', 'modelos-3d', 'conexiones.md', 'contactos.md', 'ajustes.json'];
+const DEL_CAJON = ['perfil', 'bitacora', 'decisiones', 'entrevistas', 'revisiones', 'clientes', 'mensajes', 'conocimiento', 'estudio', 'proyectos', 'archivo', 'modelos-3d', 'conexiones.md', 'contactos.md', 'ajustes.json'];
 
 /** Las carpetas que se crean vacías si faltan, con su nombre de adentro. */
 export const CARPETAS_DATOS = [...PUERTAS, 'perfil', 'bitacora', 'bitacora/diario', 'decisiones', 'entrevistas', 'revisiones', 'clientes', 'conocimiento', 'proyectos', 'archivo'];
 
 /** Los datos que estaban sueltos en la raíz antes de la 1.0, y cómo se llaman ahora por dentro. */
-const NUEVOS = ['mensajes', 'contactos.md', 'ajustes.json']; // no existían entonces: una carpeta suya que se llame así no se toca
+const NUEVOS = ['mensajes', 'estudio', 'contactos.md', 'ajustes.json']; // no existían entonces: una carpeta suya que se llame así no se toca
 export const EN_LA_RAIZ_ANTES = { ...Object.fromEntries(DEL_CAJON.filter((x) => !NUEVOS.includes(x)).map((x) => [x, x])), 'kit.local.json': 'ajustes.json' };
 
 // Los nombres en inglés. Se usan si la carpeta de la persona se llama my-stuff (la pone node scripts/idioma.mjs en).
@@ -32,7 +32,7 @@ const EN_INGLES = {
   bitacora: 'journal', 'bitacora/diario': 'daily', 'bitacora/charlas': 'chats', 'bitacora/solo': 'on-its-own', 'bitacora/solo/programado.md': 'scheduled.md', 'bitacora/ahora.md': 'now.md', 'bitacora/pendientes.md': 'to-do.md', 'bitacora/borradores.md': 'drafts.md', 'bitacora/aprobaciones.md': 'approvals.md',
   decisiones: 'decisions', 'decisiones/registro.md': 'log.md', entrevistas: 'interviews', revisiones: 'reviews', 'revisiones/lotes': 'batches',
   clientes: 'clients', 'clientes/LEEME.md': 'README.md', conocimiento: 'knowledge', 'conocimiento/datos.md': 'facts.md', 'conocimiento/aprendizajes.md': 'lessons.md', 'conocimiento/indice.md': 'index.md', 'conocimiento/cambios-en-archivos.md': 'changes-in-files.md',
-  proyectos: 'projects', 'proyectos/indice.md': 'index.md', archivo: 'archive', 'modelos-3d': '3d-models', 'conexiones.md': 'connections.md', 'contactos.md': 'contacts.md', 'ajustes.json': 'settings.json',
+  estudio: 'study', proyectos: 'projects', 'proyectos/indice.md': 'index.md', archivo: 'archive', 'modelos-3d': '3d-models', 'conexiones.md': 'connections.md', 'contactos.md': 'contacts.md', 'ajustes.json': 'settings.json',
 };
 
 /** Cómo están puestas sus carpetas: 'es', 'en' o 'antes' (sueltas en la raíz, hasta que pase scripts/mudanza.mjs). */
@@ -67,7 +67,7 @@ export function lugar(raiz, rel, idioma = orden(raiz)) {
   const pedazos = rel.split('/');
   const puerta = PUERTAS.includes(pedazos[0]);
   if (!puerta && !DEL_CAJON.includes(pedazos[0])) return rel;
-  if (idioma === 'antes') return rel === 'ajustes.json' ? 'kit.local.json' : ['mensajes', 'contactos.md'].includes(pedazos[0]) ? `conocimiento/${rel}` : rel;
+  if (idioma === 'antes') return rel === 'ajustes.json' ? 'kit.local.json' : ['mensajes', 'estudio', 'contactos.md'].includes(pedazos[0]) ? `conocimiento/${rel}` : rel;
   const enSuIdioma = (es, nombre) => (idioma === 'en' ? EN_INGLES[es] ?? nombre : nombre);
   const ruta = pedazos.map((p, i) => enSuIdioma(pedazos.slice(0, i + 1).join('/'), p));
   return (puerta ? ruta : [enSuIdioma(CAJON, CAJON), ...ruta]).join('/');
