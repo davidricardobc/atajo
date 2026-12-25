@@ -13,7 +13,7 @@
     study: 'e',
   }[h.slice(1)];
   r.className =
-    'js' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : ' anima') + (h && !publico ? ' todo' : '');
+    'js' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : ' anima') + (h && (!publico || /^#rev/.test(h)) ? ' todo' : '');
   r.dataset.sistema =
     /Android|iPhone|iPad|Mobile/i.test(ua) || (mac && n.maxTouchPoints > 1)
       ? 'celular'
@@ -23,4 +23,8 @@
           ? 'linux'
           : 'windows';
   if (publico) r.dataset.publico = publico;
+  /* lo de abajo espera al primer pintado; si sitio.js no llega, igual se muestra */
+  setTimeout(function () {
+    r.classList.add('todo');
+  }, 3000);
 })(document.documentElement, navigator, location.hash);

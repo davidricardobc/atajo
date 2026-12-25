@@ -839,17 +839,19 @@
     () => requestAnimationFrame(() => parte?.scrollIntoView({ behavior: 'instant' })),
     () => {},
   );
-  /* lo de abajo entra a la página cuando hay un respiro, o apenas alguien toca, escribe o baja */
-  const todo = () => raiz.classList.add('todo');
-  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click'])
-    addEventListener(e, todo, { once: true, passive: true, capture: true });
-  if (window.requestIdleCallback) requestIdleCallback(todo, { timeout: 3000 });
-  else setTimeout(todo, 1500);
   /* primero se pinta el titular; la escena arranca después */
   const pintado = new Promise((r) => {
     requestAnimationFrame(() => setTimeout(r));
     setTimeout(r, 1500);
   });
+  /* luego entra a la página lo que está cerca, y lo demás cuando hay un respiro o apenas alguien toca, escribe o baja.
+     Van en dos cuadros: si todo entra de una, el navegador lo cuenta como un salto de la página */
+  pintado.then(() => raiz.classList.add('pintada'));
+  const todo = () => pintado.then(() => requestAnimationFrame(() => setTimeout(() => raiz.classList.add('todo'))));
+  for (const e of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'click'])
+    addEventListener(e, todo, { once: true, passive: true, capture: true });
+  if (window.requestIdleCallback) requestIdleCallback(todo, { timeout: 3000 });
+  else setTimeout(todo, 1500);
   Promise.all([
     pintado,
     Promise.race([

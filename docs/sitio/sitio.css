@@ -205,8 +205,11 @@ p.va { width: max-content; max-width: 28.4em; padding: .41em 0; font: 800 1.375e
 
 /* ── Las secciones: bosque, papel y hondo ── */
 .tramo { position: relative; padding: clamp(60px, 5.9vw, 112px) var(--lado); font-size: clamp(16px, 1.25vw, 22px); overflow-x: clip; --boton: 3.4em; }
-/* lo de abajo se maqueta después del primer pintado; sitio.js lo suelta apenas la página respira. Solo no espera la sección que sigue a la portada */
-.js:not(.todo) main > .tramo:not(.de-paso, .prueba), .js[data-publico="p"]:not(.todo) .de-paso { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* lo de abajo se maqueta después del primer pintado (.pintada): primero lo que está cerca, y lo demás cuando la página respira
+   o alguien la mueve (.todo). Si sitio.js no llega, lo suelta antes.js */
+.js:not(.todo) main > .tramo { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* menos en una ventana tan alta que ya se asoma lo de abajo */
+@media (max-width: 1099px), (min-aspect-ratio: 7/5) and (max-height: 1399px) { .js:not(.todo, .pintada) main > .tramo { content-visibility: hidden; } }
 /* cada público empieza por lo suyo: quien programa ve la prueba, cómo está hecho y quién lo hizo.
    sitio.js deja la página en este mismo orden, para que el teclado y el lector de pantalla vayan por donde se ve */
 .js main { display: flex; flex-direction: column; }
@@ -424,7 +427,7 @@ footer .enlaces { margin-top: 1em; }
   .moraleja { height: calc(5.67125 * var(--renglon) + 2.734395 * var(--crece) - var(--boton) / 2); padding-top: .8em; }
 
   .e-p { --p1: 6.1em; --p: 4.7em; --aviso: 3.25em; --e1: 53%; --e2: 66.5%; --e3: 80%; display: grid; grid-template-columns: 12.5em minmax(0, 1fr); align-content: start; }
-  :lang(es) .e-p { --e1: 52%; --e2: 64.5%; --e3: 77%; } /* que no se lea «ensayo en vivo» */
+  :lang(es) .e-p { --e1: 53.5%; --e2: 65.25%; --e3: 77%; } /* que no se lea «ensayo en vivo» */
   .e-p > .contesta { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 1.1em; margin: .4em 0 .6em; }
   .e-p > .contesta b { font-size: 2.286em; line-height: 1; white-space: nowrap; }
   .produccion { grid-column: 1 / -1; }
