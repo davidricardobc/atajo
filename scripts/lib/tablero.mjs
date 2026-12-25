@@ -12,6 +12,7 @@ import { cuentas, paraElla, suyosAbiertos } from './a-mano.mjs';
 import { cambiarAjustes, crearDatosFaltantes, deAUno, enUnaLinea, extraerSeccion, fechaHoy, leerAjustes, leerKit, leerTexto } from './comun.mjs';
 import { alGrano, leerBorradores, parecido } from './borradores.mjs';
 import { loQueCambio } from './cobros.mjs';
+import { paraLaSemana } from './estudiar.mjs';
 import { darPorBuenas, yaNoSonBuenas, yaRevisado } from './cuadra.mjs';
 import { comoTexto, leerDocumento } from './documento.mjs';
 import { sinElDia } from './fechas.mjs';
@@ -164,7 +165,7 @@ export function estado(raiz) {
     nuevo: sinEmpezar(raiz), nombre: trato(raiz).nombre, sigue: (loPrimero([...listas.cola, ...listas.suyas], puestaHoy(raiz)) ?? suyos.find((x) => x.faltan === 0) ?? suyos[0])?.id ?? '', cola: ver(listas.cola), suyas: ver(listas.suyas), decide: ver(listas.decide), despues: listas.despues.map((x) => x.texto),
     metas: leerMetas(raiz), mensajes: aprobados.map(({ id, titulo, texto, usos }) => ({ id, titulo, texto, usado: usos > 0 })), escritos: escritos(raiz, aprobados), entregas: entregas(raiz).map(({ ruta, otros, ...e }) => ({ ...e, ...(otros.length && { otros: otros.map(({ id, tipo }) => ({ id, tipo })) }) })),
     agenda: suyos.map(({ id, texto, de, dia, faltan, hora, veces }) => ({ id, texto, de, dia: { dia, faltan, hora }, notas: [], ...(veces && { siempre: true }) })), cuentas: cuentas(raiz).slice(0, 20).map(({ id, quien, dice, ruta, pago, doble }) => ({ id, texto: `${quien}: ${dice}`, de: path.basename(ruta), ...(pago && { pago }), ...(doble && { doble }) })),
-    filas: leerFilas(raiz).map(resumenDe), bandeja: sinVer(raiz, Date.now(), new Set(suyosAbiertos(raiz).filter((x) => x.ext === '.pdf' && !x.texto).map((x) => x.ruta))).slice(0, 20).map((x) => ({ id: idDe('bandeja', x.nombre), nombre: x.nombre, programa: DE_TRAMPA.test(x.nombre) })), hoy: hoy(raiz), dias: diasDeUso(raiz), hechas: hechasEstaSemana(raiz),
+    estudio: paraLaSemana(raiz), filas: leerFilas(raiz).map(resumenDe), bandeja: sinVer(raiz, Date.now(), new Set(suyosAbiertos(raiz).filter((x) => x.ext === '.pdf' && !x.texto).map((x) => x.ruta))).slice(0, 20).map((x) => ({ id: idDe('bandeja', x.nombre), nombre: x.nombre, programa: DE_TRAMPA.test(x.nombre) })), hoy: hoy(raiz), dias: diasDeUso(raiz), hechas: hechasEstaSemana(raiz),
     alAbrir: leerKit(raiz).abrir === 'conversacion' ? 'conversacion' : 'tablero', celular: leerKit(raiz).enviar?.celular ?? '', calendario: leerKit(raiz).enviar?.calendario === 'archivo' ? 'archivo' : 'google',
     quita: loQueQuita(raiz), copia: { cuando: Date.parse(ultimaCopia(raiz)?.cuando ?? '') || 0, sola: leerKit(raiz).copia === 'semanal', ofrecer: diasDeUso(raiz) >= 3 && !ultimaCopia(raiz) && !leerAjustes(raiz).ajustes.copia, claves: (ultimaCopia(raiz)?.claves ?? []).slice(0, 3).join(', ') },
   };

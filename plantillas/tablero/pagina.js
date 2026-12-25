@@ -127,7 +127,8 @@ async function anotar(orden, dice, { sinDeshacer = false } = {}) {
 const hablar = (texto, { caja = false, ya = false } = {}) => unaVez(async () => {
   try {
     const r = await pedir('/api/hablar', { texto, caja, ya, sigue: (caja || ya) && Boolean(d.charla) && !enUnRenglon() });
-    if (r.anotadas) {
+    if (r.practicar) practicar(r.practicar);
+    else if (r.anotadas) {
       recibir(r);
       const nuevas = d.cola.slice(-r.anotadas);
       if (r.avisar) recordar(nuevas[0], true);
@@ -229,6 +230,16 @@ function pintarListos() {
     h('p', {}, h('b', {}, llenar(x.hay ? t.solo_listo : t.solo_no, { x: x.nombre })), ' ', h('small', {}, [conMayuscula(x.hay ? x.cuando : x.porque), x.pausa].filter(Boolean).join('. '))),
     x.hay ? de(x.nombre, boton(t.solo_leer, () => leerSolo(x.id), 'principal')) : de(x.nombre, boton(t.solo_arreglar, conError(async () => { await conSolo('leyo', x.id); hablar(llenar(t.solo_arreglar_pide, { x: x.nombre, y: x.porque })); }), 'principal')),
     h('button', { type: 'button', class: 'solo', title: t.solo_visto, 'aria-label': `${t.solo_visto}: ${x.nombre}`, onclick: conError(() => conSolo('leyo', x.id)) }, i('cerrar')))));
+}
+const practicar = (id) => { location.href = `/practicar?m=${encodeURIComponent(id)}`; };
+/** Lo que estudia: un renglón por materia, con el examen, cuántas preguntas tocan hoy y cuánto toman. Practicar abre su propia pantalla. */
+function pintarEstudio() {
+  const l = d.nuevo ? [] : d.estudio;
+  const cuantas = (x) => (!x.hoy ? llenar(x.sigue ? t.estudio_ya : t.estudio_fin, { x: x.sigue }) : llenar(x.hoy === 1 ? t.estudio_una : t.estudio_hoy, { n: x.hoy, m: x.minutos === 1 ? t.estudio_minuto : llenar(t.estudio_minutos, { n: x.minutos }) }));
+  $('estudio').hidden = !l.length;
+  $('estudio').replaceChildren(...l.map((x) => h('div', { class: 'listo estudia' }, i(x.hoy ? 'estudio' : 'hecho'),
+    h('p', {}, h('b', {}, x.nombre), ' ', h('small', {}, x.cuando && h('span', {}, x.cuando), h('span', {}, cuantas(x)))),
+    x.hoy > 0 && de(x.nombre, boton(t.estudio_practicar, () => practicar(x.id), 'principal')))));
 }
 /** Ya lo tiene a la vista: el saludo de la conversación no se lo cuenta otra vez. Si está en otra pestaña, se le avisa ahí. */
 function yaLeSalio() {
@@ -902,7 +913,7 @@ addEventListener('drop', (e) => { if (!traeArchivos(e)) return; e.preventDefault
 // ---------- Pintar ----------
 
 /** Lo que se puede tocar en lo que se repinta, y cómo se llama cada cosa. */
-const tocables = () => [...document.querySelectorAll('#calma button, #listos button, #sigue button, #lado button, #vistazo button, #logros button, #logros input, #columnas button, #columnas input')];
+const tocables = () => [...document.querySelectorAll('#calma button, #listos button, #estudio button, #sigue button, #lado button, #vistazo button, #logros button, #logros input, #columnas button, #columnas input')];
 const seLlama = (x) => x.dataset.campo ?? x.getAttribute('aria-label') ?? x.textContent;
 let iba = null; // dónde va: { llama, puesto }. Con el mouse no: después de un clic, la barra espaciadora baja la página y no vuelve a oprimir
 addEventListener('pointerdown', () => { iba = null; }, true);
@@ -937,6 +948,7 @@ const pintarListas = (previas = []) => sinPerder(() => {
   porPintar = false;
   pintarArriba();
   pintarListos();
+  pintarEstudio();
   pintarLado();
   pintarLogros(previas);
   $('columnas').hidden = d.nuevo;

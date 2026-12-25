@@ -2,6 +2,11 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
+## Por publicar
+
+- **Estudia con lo tuyo.** «Tengo parcial el viernes, hazme preguntas de esto»: salen de tus apuntes, tus diapositivas o la clase grabada, cada una con el renglón de donde salió, y vuelven el día que toca hasta el examen. Practicas en una página de tu computador, una pregunta a la vez, sin gastar de tu plan. Lo que no aparece en tu material no entra.
+- Hablando de vos, la página ya no dice «no se volvé a hacer».
+
 ## 1.0.0 · 2026-12-24
 
 En corto: cuando se midió, contestó los mismos pedidos con 29% menos de tiempo y 35% menos tokens que la 0.5.1. Te habla como le digas y aprende de ti con tu sí. En una semana con cuatro personas inventadas que nadie había visto cumplió 89 de cada 100 cosas que esperaban; Claude Code solo, 83. Cómo se midió y dónde falló: [docs/medicion.md](docs/medicion.md).

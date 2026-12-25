@@ -52,8 +52,9 @@ follows the variables the command sets.
 - When a command can go two ways, such as after a `cd` that may fail, the guard reads both and keeps
   the strictest answer. What it knows about a variable is there to see more, not to let more through:
   `git push --dry-run` passes, and `X=--dry-run; git push $X` asks.
-- If the input cannot be read, if the guard crashes, or if three seconds go by, it asks. A hook that
-  runs out of its 15 seconds stops nothing, so a slow guard is an open door.
+- If the input cannot be read, if the guard crashes, or if three seconds go by, it asks. If it cannot
+  even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in Claude Code
+  2.1.295 or later; older versions let it through).
 
 What it costs: about 1,400 lines of partial shell parser, and
 [false alarms](measurements.md#how-often-the-guard-interrupts-you). It goes by names, so a harmless
@@ -76,12 +77,24 @@ most. The others last until the person takes them back.
 
 What it costs: a signature is a plain JSON file with no cryptography. The guard refuses commands that
 touch it, run the hook by hand, start another Claude to say the words, open a conversation again
-(`claude --resume`), or set a variable that loosens a check. A run with nobody in front of it
-(`claude -p`) cannot sign at all. A program that puts the path together at run time gets past the
-guard, and only Claude Code's own permissions are left.
+(`claude --resume`), set a variable that loosens a check, or run a file that names the folder where
+signatures live. It reads that file once and does not follow what it imports. A run with nobody in
+front of it (`claude -p`) cannot sign at all.
 
-Code: [`firmas.mjs`](../scripts/lib/firmas.mjs), [`al-escribir.mjs`](../scripts/al-escribir.mjs).
-Tests: [`conectores.test.mjs`](../scripts/pruebas/conectores.test.mjs).
+A program that puts the path together at run time still gets past the guard, but the file it leaves
+does not count. Before a signature is used, Atajo looks for the `I sign` in the conversation where it
+was signed: that session, within two minutes, typed by a person. If it isn't there, the signature is
+asked for again. Claude Code deletes old conversations, after 30 days by default, so a scheduled job
+is checked once, and the team's channels and the cloud copy have to be signed again when theirs is gone.
+
+What is left open: a program that runs as your user can do what you can do, and that includes writing
+in the conversation file. That is why, in a company, the yes lives where the agent cannot write: the
+pull request and GitHub's protected environments (`--por-pr`).
+
+Code: [`firmas.mjs`](../scripts/lib/firmas.mjs), [`su-firmo.mjs`](../scripts/lib/su-firmo.mjs),
+[`al-escribir.mjs`](../scripts/al-escribir.mjs).
+Tests: [`su-firmo.test.mjs`](../scripts/pruebas/su-firmo.test.mjs),
+[`conectores.test.mjs`](../scripts/pruebas/conectores.test.mjs).
 
 ### 3. A program owns the road to production
 
@@ -98,16 +111,24 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 5. The change is squashed onto the production branch and the tests run again on the result, which is
    what will ship. The command that ships it is the one copied into the signature, whatever the
    project says by then.
-6. The program wants three good looks at the site in a row. Without them it reverts, checks that the
-   site came back, and tells Claude what the page answered. After three tries the change is set aside.
-   If the site did not come back, nothing else ships until it does.
+6. That same result goes to a copy first, an address nobody else visits, and the copy has to answer
+   what production must answer. What fails, fails there: nothing ships, Claude gets what the copy
+   answered, and after three tries the change is set aside. The program refuses a rehearsal command
+   that would land on production.
+7. Only then does it ship, and the program wants three good looks at the site in a row. The backup, if
+   something still slips through, is a revert that has to prove the site is healthy before anything
+   else moves.
 
-What it costs: it is slow, and a project without tests or a page to check cannot use it. The guardian
-is also Claude, so author and reviewer can miss the same thing. The revert is for what gets past both.
+On a protected branch, or on a team, the last step changes: the program pushes only the branch and
+opens a pull request with the evidence, and a person merges it.
 
-Code: [`produccion.mjs`](../scripts/lib/produccion.mjs).
+What it costs: it is slow, and a project without tests or a page to check cannot use it. A copy is only
+as good as what is in it, and it must not share its database with production. The guardian is also
+Claude, so author and reviewer can miss the same thing.
+
+Code: [`produccion.mjs`](../scripts/lib/produccion.mjs), [`ensayo.mjs`](../scripts/lib/ensayo.mjs).
 Tests: [`produccion-sube.test.mjs`](../scripts/pruebas/produccion-sube.test.mjs),
-[`produccion-dana.test.mjs`](../scripts/pruebas/produccion-dana.test.mjs).
+[`produccion-ensayo.test.mjs`](../scripts/pruebas/produccion-ensayo.test.mjs).
 
 ### 4. Memory is files, and the person's own files win
 
@@ -167,8 +188,8 @@ the count:
 
 - In double quotes, Bash turns `$150.000` into `50.000`. The guard sends that command back, so that no
   customer reads the wrong price.
-- The production tests run a small shop with its own git remote, publish script and web server. They
-  break it on purpose, once so that the revert fixes it and once so that it does not.
+- The production tests run a small shop with its own git remote, publish script, web server and copy.
+  They hand it bad changes on purpose and check that each one stops where it should.
 - In the slowest, a minute and a half on a Windows machine, three folders play the person's computer,
   GitHub and a machine in the cloud. Somebody pushes a changed guard to the private repository by hand,
   and it must not come down.
@@ -192,8 +213,8 @@ and four is few. [The numbers and the misses](measurements.md) are on one page, 
   before deleting the person's own data.
 - Without Node, with Claude Code older than 2.1.139, or in Codex, there is no guard. Codex gets a copy
   of the instructions and nothing that enforces them.
-- A good look at a site means that the page answers and, at most, that a chosen phrase is still on it.
-  A mistake that no test covers and the guardian does not see will ship.
+- A good look at a copy or a site means that the page answers and, at most, that a chosen phrase is
+  still on it. A mistake that no test covers and the guardian does not see will ship.
 - What Claude reads goes to Anthropic, as in any use of Claude Code.
 - On a Mac it has only been tested on GitHub's machines, not by a person using it.
 
@@ -202,7 +223,7 @@ and four is few. [The numbers and the misses](measurements.md) are on one page, 
 - [`.claude/settings.json`](../.claude/settings.json): which program runs when, and the permissions.
 - [`scripts/guardia.mjs`](../scripts/guardia.mjs): the guard. Start at `decidirSobre`.
 - [`scripts/lib/consola.mjs`](../scripts/lib/consola.mjs): how a command is split into programs.
-- [`scripts/lib/firmas.mjs`](../scripts/lib/firmas.mjs): signatures, in under 100 lines.
+- [`scripts/lib/firmas.mjs`](../scripts/lib/firmas.mjs): signatures, and what makes one count.
 - [`scripts/lib/produccion.mjs`](../scripts/lib/produccion.mjs): shipping. Start at `subirlo`.
 - [`.claude/agents/guardian.md`](../.claude/agents/guardian.md): what the reviewer is told.
 - [`scripts/cierre.mjs`](../scripts/cierre.mjs): what happens each time Claude stops.

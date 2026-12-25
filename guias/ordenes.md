@@ -21,6 +21,12 @@ Para Claude: esto no se carga en cada conversación. Léelo cuando la persona pi
 - Llevarse el día en el celular: `node scripts/preparar.mjs dia`.
 - Lo que haces tú solo cada tanto, con la skill `cada`: `node scripts/cada.mjs lista` dice qué hay y cómo le fue, y `quitar`, sin nombre, lo quita todo.
 
+## Estudiar
+
+- Abrirle la página de practicar: `node scripts/estudiar.mjs practicar 'bioquímica'`. También la abre ella desde su tablero, o escribiendo ahí «practicar bioquímica». No gasta de su plan.
+- `node scripts/estudiar.mjs lista` dice qué materias hay, cuándo es cada examen, cuántas tocan hoy y cuántas van firmes. `examen 'bioquímica' 2027-01-20` cambia la fecha.
+- Las preguntas viven en `mis-cosas/estudio/<materia>/preguntas.md`: lo que ella cambie ahí es lo que vale. Para sacar más de su material, la skill `estudiar`.
+
 ## Escribirte desde el celular
 
 - `node scripts/abrir.mjs celular` y dile los pasos que imprime.

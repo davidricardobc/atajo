@@ -15,6 +15,7 @@ La mayoría de los días basta con escribirle: un mensaje, un documento, un resu
 | "que no vuelva a pasar" | Guarda tu corrección como regla, con tu sí. Si un programa la puede revisar, se revisa sola. | `/regla` |
 | "ayúdame a pensar…", "entrevístame sobre…" | Una pregunta a la vez hasta que lo que tienes en la cabeza queda escrito. | `/entrevista` |
 | "cada lunes a las 8, dime quién me debe" | Lo hace solo a esa hora y lo encuentras escrito al abrir. Lo firmas una vez y lo quitas cuando quieras. | `/cada` |
+| "tengo parcial el viernes, hazme preguntas de esto" | Saca las preguntas de tus apuntes, tus diapositivas o la clase grabada, cada una con el renglón de donde salió, y las reparte hasta el examen. Practicas en una página que no gasta de tu plan. | `/estudiar` |
 | "muéstrame mi red" | Lo tuyo como una red en 3D. | `/red` |
 | "subamos de nivel", "¿qué más puedo lograr?" | Una vez por semana: te quita algo que haces a mano, o te adelanta una meta en grande, con el primer pedazo ya hecho. Si quieres, te llega solo cada lunes. | `/leveling` |
 
@@ -49,7 +50,7 @@ Estas vienen apagadas, para que no le estorben a quien no las necesita. Atajo la
 | Dile algo como | Qué hace | Nombre |
 |---|---|---|
 | "toma el issue 42" | Del issue a un PR en borrador, con pruebas y un revisor. Nunca hace merge. | `/implementar` |
-| "súbelo todo hasta producción" | Firmas una lista de cambios y los lleva hasta tu página en vivo sin preguntarte en cada uno: prueba, otro agente revisa, sube y mira que siga sana. Si algo se daña, vuelve atrás, corrige y sigue. | `/produccion` |
+| "súbelo todo hasta producción" | Firmas una lista de cambios y los lleva hasta tu página en vivo sin preguntarte en cada uno: prueba, otro agente revisa, lo ensaya en una copia y solo sube lo que pasó. En un equipo, cada cambio llega como un PR. | `/produccion` |
 | "revisa el PR 42" | El veredicto primero y cada hallazgo probado. No cambia archivos. | `/revisar-pr` |
 | "constrúyeme una app de…" | De la idea a publicada, con un equipo de agentes y tu sí en cada salida. | `/app` |
 | "que se vea premium" | Sube el nivel visual de un sitio que ya existe, con medidas del antes y el después. | `/diseno` |
@@ -70,7 +71,7 @@ Atajo también es un marketplace de plugins de Claude Code:
 
 | Plugin | Trae |
 |---|---|
-| `nucleo` | arranque, tablero, retomar, entrevista, leveling, auditoria, conectar, red, ausente, cada, regla, memoria, revision |
+| `nucleo` | arranque, tablero, retomar, entrevista, leveling, auditoria, conectar, red, ausente, cada, estudiar, regla, memoria, revision |
 | `ventas` | diagnostico, propuesta, aprender |
 | `guardia` | seguridad, publicar |
 | `taller` | codex, equipo, implementar, revisar-pr, produccion, orquestar, relevo, app, diseno, video |

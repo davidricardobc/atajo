@@ -46,6 +46,9 @@ nav .con-lupa { display: inline-flex; align-items: center; gap: 7px; }
 .listo b { margin-right: 10px; font-weight: 600; }
 .listo small { color: var(--apagado); font-size: 16px; }
 .listo .principal { flex: none; min-height: 42px; padding-block: 7px; }
+/* Lo que estudia: la misma forma, sin color, porque no es una novedad. */
+.estudia { background: var(--tarjeta); }
+.estudia span + span::before { content: " · "; }
 .listo.no { background: var(--fondo-ambar); }
 .listo.no > .i { color: var(--ambar); }
 
@@ -452,6 +455,8 @@ dialog a.enlace { align-self: center; font-size: 16px; }
   .listo { flex-wrap: wrap; padding: 10px 8px 10px 16px; gap: 8px 10px; }
   .listo p { flex-basis: 130px; }
   .listo :is(b, small) { display: block; margin: 0; }
+  .estudia span { display: block; }
+  .estudia span + span::before { content: none; }
   .listo.no p { flex-basis: calc(100% - 90px); }
   .listo.no .principal { order: 1; margin-left: 30px; }
   .pedir { padding: 8px 12px 12px 18px; margin-inline: 8px; }

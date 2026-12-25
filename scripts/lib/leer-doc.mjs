@@ -387,8 +387,20 @@ function contarChat(texto, { desde = '' } = {}) {
 
 // ---------- Lo demás ----------
 
+const ES_FILA = /^\| .* \|$/;
+/** Los párrafos de una lámina, con cada fila de sus tablas en un renglón: sueltas, las celdas parecían puntos aparte. */
+function conTablas(xml, { tabla, fila, celda }, parrafos) {
+  const filas = (t) => t.split(fila).slice(0, -1).map((f) => enFila(f.split(celda).slice(0, -1).map((c) => parrafos(c).join('\n'))));
+  return xml.split(tabla).flatMap((t, i) => (i % 2 ? filas(t).filter((f) => /[^|\s]/.test(f)) : parrafos(t)));
+}
+const EN_PPTX = { tabla: /(<a:tbl>[\s\S]*?<\/a:tbl>)/, fila: '</a:tr>', celda: '</a:tc>' };
+const EN_ODP = { tabla: /(<table:table[\s>][\s\S]*?<\/table:table>)/, fila: '</table:table-row>', celda: '</table:table-cell>' };
+const CAJA_DE_LAMINA = /<p:sp(?:\s[^>]*)?>[\s\S]*?<\/p:sp>/g;
+const ES_NUMERO_DE_LAMINA = /<p:ph\b[^>]*\btype="sldNum"/;
+const ES_TITULO_DE_LAMINA = /<p:ph\b[^>]*\btype="(?:title|ctrTitle)"/;
+
 /** Las láminas como texto: [{ textos: [título, ...], notas: [] }]. */
-const enLaminas = (laminas, fotos = 0) => ({ tipo: 'PowerPoint', nota: [di(`${laminas.length === 1 ? 'Una lámina' : `${laminas.length} láminas`}.`, `${laminas.length === 1 ? 'One slide' : `${laminas.length} slides`}.`), susFotos(fotos)].filter(Boolean).join(' '), texto: laminas.map(({ textos: [titulo = '', ...resto], notas = [] }, i) => [`## ${i + 1}. ${titulo}`, ...resto.map((t) => `- ${t}`), ...(notas.length ? [di(`Notas: ${notas.join(' ')}`, `Notes: ${notas.join(' ')}`)] : [])].join('\n')).join('\n\n') });
+const enLaminas = (laminas, fotos = 0) => ({ tipo: 'PowerPoint', nota: [di(`${laminas.length === 1 ? 'Una lámina' : `${laminas.length} láminas`}.`, `${laminas.length === 1 ? 'One slide' : `${laminas.length} slides`}.`), susFotos(fotos)].filter(Boolean).join(' '), texto: laminas.map(({ textos: [titulo = '', ...resto], notas = [] }, i) => [`## ${i + 1}. ${titulo}`, ...resto.map((t) => (ES_FILA.test(t) ? t : `- ${t}`)), ...(notas.length ? [di(`Notas: ${notas.join(' ')}`, `Notes: ${notas.join(' ')}`)] : [])].join('\n')).join('\n\n') });
 function leerPresentacion(ruta) {
   const es = queEs(ruta);
   if (es === 'caja') { const datos = fs.readFileSync(ruta); return enLaminas(laminasDePpt(datos), fotosDeCaja(datos).length); }
@@ -396,7 +408,7 @@ function leerPresentacion(ruta) {
   try {
     if (z.tiene('content.xml')) { // la de LibreOffice
       const parrafos = (xml) => xml.split(/<\/text:(?:p|h)>/).map((p) => sinEntidades(p.replace(/<text:s\b[^>]*>/g, ' ').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim()).filter(Boolean);
-      return enLaminas(z.texto('content.xml').split(/<draw:page\s/).slice(1).map((l) => { const [lamina, notas = ''] = l.slice(l.indexOf('>') + 1).split(/<presentation:notes\b/); return { textos: parrafos(lamina), notas: parrafos(notas.slice(notas.indexOf('>') + 1)) }; }));
+      return enLaminas(z.texto('content.xml').split(/<draw:page\s/).slice(1).map((l) => { const [lamina, notas = ''] = l.slice(l.indexOf('>') + 1).split(/<presentation:notes\b/); return { textos: conTablas(lamina, EN_ODP, parrafos), notas: parrafos(notas.slice(notas.indexOf('>') + 1)) }; }));
     }
     const enlaces = (de) => new Map(z.tiene(de) ? [...recorrer(z.texto(de))].filter((x) => x.nombre === 'Relationship').map((x) => [x.de('Id'), { tipo: x.de('Type') ?? '', a: path.posix.normalize(path.posix.join('/ppt', (x.de('Target') ?? '').startsWith('/') ? `../${x.de('Target')}` : `${/slides\//.test(de) ? 'slides/' : ''}${x.de('Target') ?? ''}`)).slice(1) }]) : []);
     // El orden lo dice la presentación, no el número del archivo: al mover una lámina, el número se queda
@@ -404,10 +416,22 @@ function leerPresentacion(ruta) {
     const enOrden = [...z.texto('ppt/presentation.xml').matchAll(/<p:sldId\s[^>]*?r:id="([^"]+)"/g)].map((m) => suyas.get(m[1])?.a).filter((x) => x && z.tiene(x));
     const laminas = enOrden.length ? enOrden : z.nombres.map((x) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(x.nombre)).filter(Boolean).sort((a, b) => a[1] - b[1]).map((m) => m[0]);
     if (!laminas.length) throw new Error(di('no parece una presentación de PowerPoint', "it doesn't look like a PowerPoint presentation"));
-    const parrafos = (xml) => xml.split('</a:p>').map((p) => [...p.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => sinEntidades(m[1])).join('').trim()).filter(Boolean);
-    return enLaminas(laminas.map((l) => {
+    const parrafos = (xml) => xml.replace(/<a:br\b[^>]*>/g, '<a:t> </a:t>').split('</a:p>').map((p) => [...p.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => sinEntidades(m[1])).join('').trim()).filter(Boolean);
+    // El número de cada lámina no dice nada: sale el que está marcado como tal, y el escrito a mano si más de la mitad lo trae
+    const cajas = laminas.map((l) => (z.texto(l).match(CAJA_DE_LAMINA) ?? []).map((x) => parrafos(x).join(' ')));
+    const numeradas = cajas.filter((c, i) => c.includes(String(i + 1))).length;
+    const sobra = (x, i) => ES_NUMERO_DE_LAMINA.test(x) || (numeradas > 2 && numeradas > laminas.length / 2 && parrafos(x).join(' ') === String(i + 1));
+    return enLaminas(laminas.map((l, i) => {
+      let titulo = '';
+      const resto = z.texto(l).replace(CAJA_DE_LAMINA, (x) => {
+        if (sobra(x, i)) return '';
+        if (titulo || !ES_TITULO_DE_LAMINA.test(x)) return x;
+        titulo = parrafos(x).join(' ');
+        return titulo ? '' : x;
+      });
+      const cuerpo = conTablas(resto, EN_PPTX, parrafos);
       const notas = [...enlaces(l.replace('slides/', 'slides/_rels/').concat('.rels')).values()].find((x) => /\/notesSlide$/.test(x.tipo))?.a;
-      return { textos: parrafos(z.texto(l)), notas: notas && z.tiene(notas) ? parrafos(z.texto(notas)).filter((t) => !/^\d+$/.test(t)) : [] };
+      return { textos: titulo ? [titulo, ...cuerpo] : ES_FILA.test(cuerpo[0] ?? '') ? ['', ...cuerpo] : cuerpo, notas: notas && z.tiene(notas) ? parrafos(z.texto(notas)).filter((t) => !/^\d+$/.test(t)) : [] };
     }), z.nombres.filter((x) => /^ppt\/media\//.test(x.nombre) && ES_FOTO.test(x.nombre)).length);
   } finally { z.cerrar(); }
 }

@@ -66,6 +66,7 @@ const FRASES_SKILLS = {
   'revisar-pr': ['Revisa código y prueba cada hallazgo.', 'Reviews code and proves each finding.'],
   ausente: ['El trabajo sigue mientras no estás.', 'Work goes on while you\'re away.'],
   cada: ['Lo hace solo, cada tanto.', 'Does it on its own, every so often.'],
+  estudiar: ['Preguntas de tus apuntes, hasta el examen.', 'Questions from your notes, until the exam.'],
   regla: ['Convierte tu corrección en regla.', 'Turns your correction into a rule.'],
   memoria: ['Lo que Atajo sabe de ti.', 'What Atajo knows about you.'],
   relevo: ['Pasa el trabajo a otra sesión.', 'Hands the work to another session.'],

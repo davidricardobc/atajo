@@ -16,7 +16,7 @@ import { conReloj } from './reloj.mjs';
 import { nombreDeClaves, nombreEsSecreto, pareceClave } from './secretos.mjs';
 import { DE_VIDEO, DE_VOZ } from './sonido.mjs';
 
-const CARPETAS = ['bandeja', 'clientes', 'proyectos', 'conocimiento', 'mensajes', 'perfil', 'bitacora', 'decisiones', 'entrevistas', 'entregas', 'archivo'];
+const CARPETAS = ['bandeja', 'clientes', 'proyectos', 'conocimiento', 'estudio', 'mensajes', 'perfil', 'bitacora', 'decisiones', 'entrevistas', 'entregas', 'archivo'];
 const PESO = 3_000_000; // bytes: uno más grande no se abre
 const CUANTOS = 400; // archivos, los más nuevos
 const POR_ARCHIVO = 4; // renglones

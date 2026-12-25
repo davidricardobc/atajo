@@ -45,6 +45,7 @@
       "Bash(node scripts/diario.mjs *)",
       "Bash(node scripts/entregar.mjs *)",
       "Bash(node scripts/esfuerzo.mjs *)",
+      "Bash(node scripts/estudiar.mjs *)",
       "Bash(node scripts/icono.mjs)",
       "Bash(node scripts/firma.mjs equipo *)",
       "Bash(node scripts/firma.mjs team *)",
@@ -86,6 +87,7 @@
       "PowerShell(node scripts/diario.mjs *)",
       "PowerShell(node scripts/entregar.mjs *)",
       "PowerShell(node scripts/esfuerzo.mjs *)",
+      "PowerShell(node scripts/estudiar.mjs *)",
       "PowerShell(node scripts/icono.mjs)",
       "PowerShell(node scripts/firma.mjs equipo *)",
       "PowerShell(node scripts/firma.mjs team *)",
@@ -439,7 +441,21 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Grep|Write|Edit|MultiEdit|WebSearch|WebFetch|CronCreate|ScheduleWakeup",
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
+            ],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|Write|Edit|MultiEdit|WebSearch|WebFetch|CronCreate|ScheduleWakeup",
         "hooks": [
           {
             "type": "command",
@@ -460,7 +476,8 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
             ],
-            "timeout": 15
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       }

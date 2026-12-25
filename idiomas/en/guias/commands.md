@@ -21,6 +21,12 @@ For Claude: this isn't loaded in every conversation. Read it when the person ask
 - Taking the day on their phone: `node scripts/preparar.mjs dia`.
 - What you do on your own every so often, with the `every` skill: `node scripts/cada.mjs list` says what there is and how it went, and `remove`, without a name, takes it all out.
 
+## Studying
+
+- Opening the practice page for them: `node scripts/estudiar.mjs practice 'biochemistry'`. They can open it from their board too, or by typing "practice biochemistry" there. It uses none of their plan.
+- `node scripts/estudiar.mjs list` says which subjects there are, when each exam is, how many are due today and how many are solid. `exam 'biochemistry' 2027-01-20` changes the date.
+- The questions live in `my-stuff/study/<subject>/questions.md`: whatever they change there is what counts. To get more out of their material, the `study` skill.
+
 ## Writing to you from the phone
 
 - `node scripts/abrir.mjs celular` and give them the steps it prints.

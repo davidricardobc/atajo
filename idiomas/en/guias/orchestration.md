@@ -51,7 +51,7 @@ Each yes is logged in `my-stuff/journal/approvals.md` with date, action and scop
 
 So you don't answer the same thing ten times, there are three things you can sign at once. Atajo shows you what it is and you type "I sign"; a program records it, not Claude, and it only holds for that.
 
-- **A list of changes all the way to production** (`/production`). A closed list, one project and an expiry time. Atajo takes each change live after testing it and having another agent review it, checks that production is still healthy and, if not, puts it back, fixes it and tries again. After the third time it sets that one aside and goes on with the next.
+- **A list of changes all the way to production** (`/production`). A closed list, one project and an expiry time. Atajo tests each change, has another agent review it and rehearses it on a copy. Only what passed goes live, and then it checks that production is still healthy. What doesn't pass gets fixed and rehearsed again; after the third time it sets that one aside and goes on with the next. With a protected branch, each change becomes a PR.
 - **A channel of your team**, so it can ask there without asking you each time.
 - **Something it does on its own every so often** (`/every`). The full errand, the days and the time. It does it without you and leaves it written: sending, paying, publishing and deleting still wait for your yes. Each time it stops at 30 minutes, or at $2 if it were paid by use.
 
