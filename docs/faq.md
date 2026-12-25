@@ -268,4 +268,4 @@ It comes with `AGENTS.md` and a copy of the skills in `.agents/skills/`. You don
 
 On [GitHub](https://github.com/davidricardobc/atajo/issues). Take out your data and your clients' first: anyone can see it there.
 
-[Back to the start](../README.en.md)
+[Back to the start](../README.md)

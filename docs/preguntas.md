@@ -268,4 +268,4 @@ Trae `AGENTS.md` y una copia de las skills en `.agents/skills/`. No tiene lo aut
 
 En [GitHub](https://github.com/davidricardobc/atajo/issues). Quita antes tus datos y los de tus clientes: ahí los ve cualquiera.
 
-[Volver al inicio](../README.md)
+[Volver al inicio](../README.es.md)

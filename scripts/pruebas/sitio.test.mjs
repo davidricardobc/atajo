@@ -12,8 +12,8 @@ const DOCS = path.join(RAIZ, 'docs');
 const aqui = fs.existsSync(path.join(DOCS, 'index.html')) ? {} : { skip: 'esta copia no trae la página' };
 const leer = (...p) => fs.readFileSync(path.join(RAIZ, ...p), 'utf8');
 const PAGINAS = [
-  { lengua: 'es', archivo: 'index.html', leeme: 'README.md', carpeta: DOCS },
-  { lengua: 'en', archivo: 'en/index.html', leeme: 'README.en.md', carpeta: path.join(DOCS, 'en') },
+  { lengua: 'es', archivo: 'index.html', leeme: 'README.es.md', carpeta: DOCS },
+  { lengua: 'en', archivo: 'en/index.html', leeme: 'README.md', carpeta: path.join(DOCS, 'en') },
 ];
 const todos = (html, re) => [...html.matchAll(re)].map((m) => m[1]);
 const visible = (html) => html.replace(/<head>[\s\S]*?<\/head>/, ' ').replace(/<svg[\s\S]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -85,7 +85,7 @@ test('el zip para instalar pesa lo que dice la página, y no trae la página', a
   const git = (...a) => spawnSync('git', ['-C', RAIZ, ...a], { maxBuffer: 64 * 1024 * 1024 });
   if (git('rev-parse', '--verify', 'HEAD').status !== 0) return t.skip('esta copia no es un repositorio');
   const zip = git('archive', '--worktree-attributes', '--format=zip', 'HEAD'); assert.equal(zip.status, 0, String(zip.stderr));
-  const dice = Number(/pesa unos (\d+) MB/.exec(leer('README.md'))[1]); const pesa = zip.stdout.length / 1e6;
+  const dice = Number(/pesa unos (\d+) MB/.exec(leer('README.es.md'))[1]); const pesa = zip.stdout.length / 1e6;
   assert.ok(Math.abs(pesa - dice) < 0.6, `pesa ${pesa.toFixed(1)} MB y se dice que ${dice}`);
   for (const x of ['docs/index.html', 'docs/sitio/', 'docs/img/', 'docs/en/']) assert.ok(!zip.stdout.includes(Buffer.from(x)), `el zip trae ${x}`);
   return undefined;

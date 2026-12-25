@@ -14,7 +14,7 @@ const NO_CUENTAN = /^(?:\.|~\$)|^(?:leeme|readme)\.(?:txt|md)$|^(?:desktop\.ini|
 // Lo que hay de Atajo en la carpeta principal, hoy o en una versión vieja (bandeja.test.mjs lo compara con git). Lo demás lo puso la persona.
 const DEL_KIT = new Set([
   ...EN_LA_RAIZ, ...Object.keys(EN_LA_RAIZ_ANTES), 'docs', 'guias', 'idiomas', 'plantillas', 'scripts', 'AGENTS.md', 'Atajo.cmd', 'CHANGELOG.md', 'CLAUDE.md', 'CLAUDE.local.md',
-  'CONTRIBUIR.md', 'CREDITOS.md', 'LEEME.md', 'LEEME.txt', 'LICENSE', 'README.en.md', 'README.md', 'Start here.txt', 'kit.json',
+  'CONTRIBUIR.md', 'CREDITOS.md', 'LEEME.md', 'LEEME.txt', 'LICENSE', 'README.en.md', 'README.es.md', 'README.md', 'Start here.txt', 'kit.json',
 ].map((x) => x.toLowerCase()));
 /** ¿Eso, en la carpeta principal, lo puso la persona? */
 export const esSuelto = (nombre) => !NO_CUENTAN.test(nombre) && !DEL_KIT.has(nombre.toLowerCase());

@@ -81,4 +81,4 @@ The skills work with Atajo's files. In a folder without it, they tell you and of
 
 When you repeat something three times, `/leveling` offers to turn it into a skill. You can also copy one from `.claude/skills/` with a name that starts with `mi-`, for example `mi-proposal`, and change it. Updates don't touch anything that starts that way.
 
-[Back to the start](../README.en.md)
+[Back to the start](../README.md)

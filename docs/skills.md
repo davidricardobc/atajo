@@ -81,4 +81,4 @@ Las skills trabajan con los archivos de Atajo. En una carpeta donde no está, te
 
 Cuando repites algo tres veces, `/leveling` te ofrece volverlo una skill. También puedes copiar una de `.claude/skills/` con un nombre que empiece por `mi-`, por ejemplo `mi-propuesta`, y cambiarla. La actualización no toca nada que empiece así.
 
-[Volver al inicio](../README.md)
+[Volver al inicio](../README.es.md)

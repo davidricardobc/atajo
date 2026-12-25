@@ -12,7 +12,7 @@
     "tolerancia_segundos": 5
   },
   "indice": {
-    "excluir": ["archivo", "plantillas", "docs", "idiomas", "README.md", "README.en.md", "CHANGELOG.md", "CLAUDE.md"],
+    "excluir": ["archivo", "plantillas", "docs", "idiomas", "README.md", "README.es.md", "README.en.md", "CHANGELOG.md", "CLAUDE.md"],
     "max_lineas": 200
   },
   "codex": {

@@ -20,7 +20,7 @@ import { di } from './lib/idiomas.mjs';
 import { prender } from './lib/prender.mjs';
 
 /** Lo del programa, por su nombre. Una lista fija: algo que la persona ponga aquí nunca se esconde. */
-const PROGRAMA = ['.agents', '.atajo', '.claude', '.claude-plugin', '.git', '.gitattributes', '.github', '.gitignore', '.ignore', 'docs', 'guias', 'idiomas', 'plantillas', 'scripts', 'AGENTS.md', 'CHANGELOG.md', 'CLAUDE.md', 'LICENSE', 'README.en.md', 'README.md', 'kit.json'];
+const PROGRAMA = ['.agents', '.atajo', '.claude', '.claude-plugin', '.git', '.gitattributes', '.github', '.gitignore', '.ignore', 'docs', 'guias', 'idiomas', 'plantillas', 'scripts', 'AGENTS.md', 'CHANGELOG.md', 'CLAUDE.md', 'LICENSE', 'README.en.md', 'README.es.md', 'README.md', 'kit.json'];
 
 const NOTA = (raiz) => path.join(raiz, '.atajo', 'vista.json');
 const leerNota = (raiz) => { try { return JSON.parse(leerTexto(NOTA(raiz))); } catch { return {}; } };
