@@ -131,6 +131,7 @@ export const DISPAROS = [
   ['mi página se ve muy simple, déjala elegante', 'diseno'],
   ['tengo una idea enredada y no sé explicarla', 'entrevista'],
   ['reparte este encargo entre varios agentes', 'equipo'],
+  ['tengo parcial de bioquímica el viernes, hazme preguntas de estos apuntes', 'estudiar'],
   ['toma el issue 42 y déjame el PR en borrador', 'implementar'],
   ['¿qué debería automatizar esta semana?', 'leveling'],
   ['¿qué más podría lograr con esto? sorpréndeme', 'leveling'],
@@ -160,5 +161,6 @@ export const DISPAROS = [
   ['build me an app for my bakery', 'app'],
   ['send this proposal to the client', 'publicar'],
   ['I am stepping away for two hours, keep going', 'ausente'],
+  ['quiz me on these slides, my midterm is on Friday', 'estudiar'],
   ['every Friday at 5, check which invoices are overdue and tell me', 'cada'],
 ];
