@@ -404,7 +404,7 @@ function leerPresentacion(ruta) {
     const enOrden = [...z.texto('ppt/presentation.xml').matchAll(/<p:sldId\s[^>]*?r:id="([^"]+)"/g)].map((m) => suyas.get(m[1])?.a).filter((x) => x && z.tiene(x));
     const laminas = enOrden.length ? enOrden : z.nombres.map((x) => /^ppt\/slides\/slide(\d+)\.xml$/.exec(x.nombre)).filter(Boolean).sort((a, b) => a[1] - b[1]).map((m) => m[0]);
     if (!laminas.length) throw new Error(di('no parece una presentación de PowerPoint', "it doesn't look like a PowerPoint presentation"));
-    const parrafos = (xml) => xml.split('</a:p>').map((p) => [...p.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => sinEntidades(m[1])).join('').trim()).filter(Boolean);
+    const parrafos = (xml) => xml.replace(/<a:br\b[^>]*>/g, '<a:t> </a:t>').split('</a:p>').map((p) => [...p.matchAll(/<a:t>([^<]*)<\/a:t>/g)].map((m) => sinEntidades(m[1])).join('').trim()).filter(Boolean);
     return enLaminas(laminas.map((l) => {
       const notas = [...enlaces(l.replace('slides/', 'slides/_rels/').concat('.rels')).values()].find((x) => /\/notesSlide$/.test(x.tipo))?.a;
       return { textos: parrafos(z.texto(l)), notas: notas && z.tiene(notas) ? parrafos(z.texto(notas)).filter((t) => !/^\d+$/.test(t)) : [] };

@@ -15,6 +15,7 @@ Most days it's enough to write to it: a message, a document, a summary, some mat
 | "don't let that happen again" | Saves your correction as a rule, with your yes. If a program can check it, it checks itself. | `/rule` |
 | "help me think through…", "interview me about…" | One question at a time until what's in your head is written down. | `/interview` |
 | "every Monday at 8, tell me who owes me" | Does it on its own at that time, and it's written when you open. You sign it once and take it out whenever you like. | `/every` |
+| "I have a midterm on Friday, quiz me on this" | Takes the questions from your notes, your slides or the recorded class, each with the line it came from, and spreads them until the exam. You practice on a page that uses none of your plan. | `/study` |
 | "show me my network" | What's yours as a 3D network. | `/network` |
 | "let's level up", "what else could I do?" | Once a week: it takes something off your hands, or gets a goal further than you expected, with the first piece already done. If you like, it arrives on its own every Monday. | `/leveling` |
 
@@ -70,7 +71,7 @@ Atajo is also a Claude Code plugin marketplace. The plugins carry the skills in 
 
 | Plugin | What's in it |
 |---|---|
-| `nucleo` | The everyday ones: arranque, tablero, retomar, entrevista, leveling, auditoria, conectar, red, ausente, cada, regla, memoria, revision |
+| `nucleo` | The everyday ones: arranque, tablero, retomar, entrevista, leveling, auditoria, conectar, red, ausente, cada, estudiar, regla, memoria, revision |
 | `ventas` | Sales: diagnostico, propuesta, aprender |
 | `guardia` | Safety: seguridad, publicar |
 | `taller` | The workshop: codex, equipo, implementar, revisar-pr, produccion, orquestar, relevo, app, diseno, video |

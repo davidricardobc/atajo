@@ -12,7 +12,7 @@
       "name": "nucleo",
       "displayName": "Atajo: núcleo",
       "source": "./",
-      "description": "Arranque guiado, un tablero con tu semana y tus metas, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, cosas que se hacen solas cada tanto, correcciones que se vuelven reglas, una página con todo lo que sabe de ti para corregirlo o borrarlo y una página local para aprobar muchas piezas con una tecla.",
+      "description": "Arranque guiado, un tablero con tu semana y tus metas, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, cosas que se hacen solas cada tanto, estudiar para un examen con tus apuntes, correcciones que se vuelven reglas, una página con todo lo que sabe de ti para corregirlo o borrarlo y una página local para aprobar muchas piezas con una tecla.",
       "version": "1.0.0",
       "author": {
         "name": "David Bajonero",
@@ -39,6 +39,7 @@
         "./.claude/skills/red",
         "./.claude/skills/ausente",
         "./.claude/skills/cada",
+        "./.claude/skills/estudiar",
         "./.claude/skills/regla",
         "./.claude/skills/memoria",
         "./.claude/skills/tablero",

@@ -376,6 +376,15 @@ function quedaCorriendo(c) {
   return DE_FONDO.test(linea) && !PIDE_AYUDA.test(c.linea) ? { motivo: di('cambia lo que este computador hace solo, aunque Atajo esté cerrado. Dale sí solo si lo pediste', 'it changes what this computer does on its own, even with Atajo closed. Say yes only if you asked for it') } : null;
 }
 
+/** Quitar una materia de estudio completa, con su avance. Una sola pregunta (lleva su número) no se pregunta. */
+function quitaMateria(c) {
+  const l = c.palabras.map(limpia);
+  const k = l.findIndex((w) => /(?:^|[\\/])estudiar\.mjs$/i.test(w));
+  if (k === -1) return null;
+  const [que, , cual] = l.slice(k + 1).filter((w, i, a) => !w.startsWith('--') && a[i - 1] !== '--raiz');
+  return /^(?:quitar|remove)$/.test(que ?? '') && !/^\d+$/.test(cual ?? '') ? { motivo: di('borra una materia completa: sus preguntas y cómo le ha ido con cada una', "it deletes a whole subject: its questions and how each one has gone") } : null;
+}
+
 /** En Windows, lo que mira en otro computador de la red. */
 function vaLejos(c) {
   const donde = process.platform === 'win32' && enOtroEquipo(c)?.slice(0, 200);
@@ -418,7 +427,7 @@ function decidirSobre(programas, raiz) {
   const pide = (k) => (k.repite ? { permissionDecision: 'deny', permissionDecisionReason: k.repite } : { ...preguntar(k.motivo), ...(k.borra ? { borra: k.borra, porPalabras: k.porPalabras } : {}) });
   for (const c of programas) { const k = firmaPorElla(c, raiz) ?? delKit(c, raiz) ?? hablaPorElla(c, raiz) ?? vaLejos(c) ?? borraDeLaBase(c); if (k) return pide(k); }
   // Lo de aquí en adelante ya mira el disco
-  for (const c of programas) { const k = cambiaElKit(c, raiz) ?? borraDatos(c, raiz) ?? correLoQueBaja(c) ?? quedaCorriendo(c); if (k) return pide(k); }
+  for (const c of programas) { const k = cambiaElKit(c, raiz) ?? borraDatos(c, raiz) ?? correLoQueBaja(c) ?? quedaCorriendo(c) ?? quitaMateria(c); if (k) return pide(k); }
   const deEsos = noVan(raiz);
   for (const c of programas) { const r = claveCorriente(c, deEsos); if (r) return preguntar(porQueNo(r)); }
   const enteras = programas.map((c) => claveSinNombrar(c, programas)).filter(Boolean);

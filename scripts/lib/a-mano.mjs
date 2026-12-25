@@ -18,6 +18,7 @@ import { extraerSeccion, fechaHoy, leerTexto, plano } from './comun.mjs';
 import { descuadres, porRevisar, sinRepetir } from './cuadra.mjs';
 import { noDanEscritas } from './escritas.mjs';
 import { cerrarAbiertos } from './clave.mjs';
+import { examenes } from './estudiar.mjs';
 import { DE_FOTO, seVeAsi } from './foto.mjs';
 import { di } from './idiomas.mjs';
 import { lector, queHay } from './numeros.mjs';
@@ -96,7 +97,7 @@ function sinLoHecho(raiz, van) {
 }
 
 /** Lo que dicen sus archivos para hoy y para mañana, y lo que se pasó sin marcar: [{ faltan, dia, hora, texto, de, ruta }]. */
-export const agenda = (raiz, ahora = new Date()) => sinLoHecho(raiz, losSuyos(raiz, ahora).van);
+export const agenda = (raiz, ahora = new Date()) => sinLoHecho(raiz, [...losSuyos(raiz, ahora).van, ...examenes(raiz, ahora)]);
 
 const palabrasDe = (t) => [...new Set((plano(t).match(/[\p{L}\d]{4,}/gu) ?? []).filter((p) => !SEMANA.some((d) => d.includes(p)) && !DE_ESTADO.test(p)))];
 const DE_TRATO = /^(?:familia|grupo|pareja|senora?|dona|doctora?|miss|family|group)$/;

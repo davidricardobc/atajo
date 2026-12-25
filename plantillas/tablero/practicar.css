@@ -1,0 +1,119 @@
+/* Practicar. Una sola cosa en pantalla. Los colores y las letras vienen de base.css. La pregunta tiene su sitio y no se mueve;
+ * lo que se toca está siempre abajo, en el mismo lugar: ver la respuesta y marcar cómo le fue son un clic en el mismo punto. */
+:root { --marcador: #ffdc4a; --sobre-marcador: #1d1a08; --ancho: 760px; --lado: clamp(20px, 5vw, 48px); --manos: 122px; }
+@media (prefers-color-scheme: light) { :root { --marcador: #ffe25e; --sobre-marcador: #14171d; } }
+
+html { scroll-padding: 90px 0 calc(var(--manos) + 16px); }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; font-size: 17px; }
+.dibujos { position: absolute; }
+.i { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.i .lleno, .lleno { fill: currentColor; }
+
+/* Lo que lleva, en una línea fina arriba */
+.avance { position: fixed; inset: 0 0 auto; height: 4px; z-index: 3; }
+.avance i { display: block; height: 100%; width: 100%; background: var(--verde); transform: scaleX(var(--va, 0)); transform-origin: 0 50%; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+
+.cabeza { display: flex; align-items: center; gap: 12px; padding: 20px var(--lado) 12px; }
+.cabeza picture, .cabeza .logo { display: block; flex: none; }
+.materia { margin: 0; min-width: 0; line-height: 1.25; }
+.materia b { font-weight: 600; overflow-wrap: anywhere; }
+.materia span { color: var(--apagado); white-space: nowrap; }
+.materia span:not(:empty)::before { content: "· "; }
+.quedan { margin-left: auto; color: var(--apagado); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#anterior:not([hidden]) { order: 1; margin-left: auto; }
+#anterior:not([hidden]) ~ .quedan { order: 2; margin-left: 8px; }
+.redondo { order: 3; display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-right: -10px; padding: 0; border-color: transparent; border-radius: 50%; color: var(--apagado); }
+.redondo:hover { background: var(--tarjeta); border-color: transparent; color: var(--letra); }
+.callado { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 6px 12px; border-color: transparent; border-radius: 999px; color: var(--apagado); white-space: nowrap; }
+.callado:hover { background: var(--tarjeta); border-color: transparent; color: var(--letra); }
+
+main { flex: 1; width: min(var(--ancho), 100% - 2 * var(--lado)); margin-inline: auto; padding: clamp(28px, 13vh, 132px) 0 calc(var(--manos) + 40px); }
+h1 { margin: 0; font: 600 clamp(31px, 5.4vw, 54px)/1.12 var(--titulos); letter-spacing: -.018em; text-wrap: balance; overflow-wrap: break-word; white-space: pre-line; }
+h1.larga { font-size: clamp(26px, 3.9vw, 39px); line-height: 1.18; letter-spacing: -.012em; }
+h1.muy-larga { font-size: clamp(21px, 2.7vw, 27px); line-height: 1.32; letter-spacing: 0; text-wrap: pretty; }
+h1:focus, .respuesta:focus { outline: none; }
+
+.respuesta { margin-top: clamp(26px, 4.6vh, 44px); }
+.dice { margin: 0; font-size: clamp(20px, 2.1vw, 24px); line-height: 1.45; white-space: pre-line; overflow-wrap: break-word; text-wrap: pretty; }
+/* El renglón de su material, con el marcador encima de lo que responde */
+.renglon { margin: clamp(24px, 3.6vh, 34px) 0 0; padding: 0 0 0 20px; border-left: 3px solid var(--borde); }
+.renglon p { margin: 0; font-size: clamp(18px, 1.8vw, 21px); line-height: 1.65; color: var(--letra); white-space: pre-line; overflow-wrap: break-word; }
+mark { color: var(--sobre-marcador); font-weight: 600; border-radius: 3px; padding: .1em .22em; margin: 0 -.06em; background: linear-gradient(var(--marcador), var(--marcador)) 0 0 / 100% 100% no-repeat; }
+.pie { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin: 6px 0 0 23px; color: var(--apagado); font-size: 16px; }
+.pie .menor { margin-left: auto; }
+.sin-cita .pie { margin-left: 0; }
+.enlace { min-height: 44px; padding: 4px 0; text-wrap: balance; border: 0; border-radius: 6px; background: none; color: var(--letra); text-align: left; text-decoration: underline; text-decoration-color: var(--tenue); text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.enlace:hover { text-decoration-color: currentColor; }
+.enlace.menor { color: var(--apagado); text-decoration-color: transparent; }
+.enlace.menor:hover { color: var(--letra); text-decoration-color: currentColor; }
+
+/* Lo que se toca */
+.manos { position: fixed; inset: auto 0 0; z-index: 2; padding: 34px var(--lado) max(24px, env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--fondo) 30px); pointer-events: none; }
+.manos > div { display: flex; gap: 12px; width: min(var(--ancho), 100%); margin-inline: auto; pointer-events: auto; }
+.manos button { flex: 1; display: flex; align-items: center; justify-content: center; gap: 11px; min-height: 64px; padding: 10px 16px; border-radius: 18px; border-color: var(--borde); background: var(--panel); font-size: 18px; font-weight: 600; transition: background .12s, border-color .12s, transform .12s; }
+.manos button:hover { border-color: var(--apagado); background: var(--tarjeta); }
+.manos button:active, .manos button.tocado { transform: scale(.98); border-color: var(--verde); background: var(--fondo-verde); }
+.manos .principal { background: var(--verde); border-color: var(--verde); color: var(--sobre-color); }
+.manos .principal:hover { background: color-mix(in srgb, var(--verde) 88%, var(--letra)); border-color: transparent; }
+.manos .principal:active, .manos .principal.tocado { background: var(--verde); }
+kbd { padding: 1px 8px 2px; border: 1px solid currentColor; border-radius: 6px; font: 500 14px/1.4 var(--mono); opacity: .72; }
+
+/* Corregirla ahí mismo */
+.arreglo { display: grid; gap: 18px; }
+.arreglo label { display: grid; gap: 7px; color: var(--apagado); font-size: 16px; }
+.arreglo textarea { width: 100%; padding: 14px 16px; border: 1px solid var(--borde); border-radius: 14px; background: var(--panel); color: var(--letra); font-size: 18px; line-height: 1.5; resize: vertical; field-sizing: content; min-height: 88px; }
+.botones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.botones button { min-height: 48px; padding: 9px 20px; border-radius: 999px; font-weight: 600; }
+.botones .principal { background: var(--verde); border-color: var(--verde); color: var(--sobre-color); }
+
+/* Al terminar */
+.fin .cuenta { margin: 18px 0 0; font-size: clamp(19px, 2vw, 22px); line-height: 1.5; }
+.bolas { display: flex; flex-wrap: wrap; gap: 5px; margin: 26px 0 0; padding: 0; list-style: none; color: var(--verde); font-size: 21px; }
+.bolas li { display: flex; }
+.vuelven { margin: clamp(26px, 4.4vh, 40px) 0 0; }
+.vuelven h2 { margin: 0 0 6px; color: var(--apagado); font: 400 16px/1.4 var(--sans); }
+.vuelven ul { margin: 0; padding: 0; list-style: none; }
+.vuelven li { padding: 11px 0; border-top: 1px solid var(--borde); line-height: 1.4; overflow-wrap: break-word; }
+.vuelven li.mas { color: var(--apagado); }
+.fin .nota { margin: 22px 0 0; color: var(--apagado); line-height: 1.5; }
+
+.aviso { position: fixed; z-index: 4; left: 50%; bottom: calc(var(--manos) + 14px); transform: translateX(-50%); display: flex; align-items: center; gap: 6px; max-width: calc(100% - 32px); padding: 6px 8px 6px 20px; border-radius: 16px; background: var(--letra); color: var(--fondo); box-shadow: var(--sombra); font-size: 16px; }
+.aviso p { margin: 0; padding: 7px 12px 7px 0; line-height: 1.35; }
+.aviso button { min-height: 40px; border-color: transparent; border-radius: 10px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .llega { animation: llega .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .respuesta.sale > * { animation: asoma .3s ease-out both; }
+  .respuesta.sale > :nth-child(2) { animation-delay: .07s; }
+  .respuesta.sale > :nth-child(n + 3) { animation-delay: .12s; }
+  .respuesta.sale mark { animation: marcar .5s .34s cubic-bezier(.4, .1, .3, 1) both; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@keyframes llega { from { opacity: 0; transform: translateY(10px); } }
+@keyframes asoma { from { opacity: 0; transform: translateY(6px); } }
+@keyframes marcar { from { background-size: 0 100%; color: var(--letra); } 60% { color: var(--sobre-marcador); } }
+
+@media (hover: none), (max-width: 640px) { kbd { display: none; } }
+@media (max-width: 640px) {
+  :root { --manos: 108px; }
+  .cabeza { gap: 10px; padding-top: 14px; }
+  .cabeza .logo { width: 30px; height: 30px; }
+  .materia { font-size: 16px; }
+  .materia span { display: block; }
+  .materia span:not(:empty)::before { content: none; }
+  #anterior { padding: 0; width: 44px; justify-content: center; font-size: 0; }
+  #anterior .i { width: 22px; height: 22px; }
+  .quedan { font-size: 16px; }
+  main { padding-top: clamp(24px, 8vh, 72px); }
+  .renglon { padding-left: 16px; }
+  .pie { margin-left: 19px; }
+  .pie .menor { margin-left: 0; }
+  .manos { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+  .manos > div { gap: 8px; }
+  .manos button { padding-inline: 8px; font-size: 16.5px; line-height: 1.2; }
+  .manos .tres button { flex-direction: column; gap: 5px; min-height: 72px; padding: 9px 4px; border-radius: 16px; font-size: 16px; }
+}
+@media (max-height: 560px) { main { padding-top: 18px; } }
+@media (forced-colors: active) { mark { background: Mark; color: MarkText; } }
+/* En un celular angosto, cuándo es el examen se lo dice su semana: aquí manda el nombre */
+@media (max-width: 359px) { .materia span { display: none; } .materia { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cabeza { gap: 8px; } }

@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { di } from './idiomas.mjs';
 
 const MAX_CUERPO = 1024 * 1024;
-const PLANTILLAS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'plantillas');
+export const PLANTILLAS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'plantillas');
 
 /** Lo que usan todas las páginas: estilos, el cuidado del doble clic, logo y letras. */
 const COMUNES = {

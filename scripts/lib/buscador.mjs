@@ -32,7 +32,7 @@ const limpio = (l) => l.replace(/^\|(.*)\|$/, (_, x) => x.split('|').map((c) => 
 
 /** De qué parte de lo suyo es, dicho para ella. */
 const casaDe = (rel) => ({ 'bitacora/borradores.md': di('Mensajes', 'Messages'), 'bitacora/pendientes.md': '', ...(esHablado(porDentro(rel)) || LO_HIZO_SOLO.test(porDentro(rel)) ? { [porDentro(rel)]: '' } : {}) }[porDentro(rel)] ?? CASAS()[porDentro(rel).split('/')[0]] ?? '');
-const CASAS = () => ({ bandeja: di('Bandeja', 'Inbox'), entregas: di('Terminado', 'Finished'), clientes: di('Clientes', 'Clients'), proyectos: di('Proyectos', 'Projects'), conocimiento: di('Notas', 'Notes'), mensajes: di('Mensajes', 'Messages'), perfil: di('Perfil', 'Profile'), bitacora: di('Diario', 'Diary'), decisiones: di('Decisiones', 'Decisions'), entrevistas: di('Entrevistas', 'Interviews'), archivo: di('Archivado', 'Archived') });
+const CASAS = () => ({ bandeja: di('Bandeja', 'Inbox'), entregas: di('Terminado', 'Finished'), clientes: di('Clientes', 'Clients'), proyectos: di('Proyectos', 'Projects'), conocimiento: di('Notas', 'Notes'), estudio: di('Estudio', 'Study'), mensajes: di('Mensajes', 'Messages'), perfil: di('Perfil', 'Profile'), bitacora: di('Diario', 'Diary'), decisiones: di('Decisiones', 'Decisions'), entrevistas: di('Entrevistas', 'Interviews'), archivo: di('Archivado', 'Archived') });
 
 const terminados = (raiz) => { try { return Object.values(JSON.parse(leerTexto(path.join(raiz, '.atajo', 'entregas.json')))); } catch { return []; } };
 

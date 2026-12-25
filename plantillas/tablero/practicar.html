@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atajo</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/practicar.css">
+<script type="module" src="/practicar.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="dibujos">
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-atras" viewBox="0 0 24 24"><path d="M10 7l-5 5 5 5M5.5 12H19"/></symbol>
+  <symbol id="i-no" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/></symbol>
+  <symbol id="i-medias" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path class="lleno" d="M12 4.5a7.5 7.5 0 0 0 0 15z"/></symbol>
+  <symbol id="i-si" viewBox="0 0 24 24"><circle class="lleno" cx="12" cy="12" r="7.5"/></symbol>
+</svg>
+<div class="avance" id="avance" aria-hidden="true"><i></i></div>
+<header class="cabeza">
+  <picture><source srcset="/logo-claro.svg" media="(prefers-color-scheme: light)"><img class="logo" src="/logo.svg" alt="Atajo" width="34" height="34"></picture>
+  <p class="materia"><b id="materia"></b> <span id="cuando"></span></p>
+  <button type="button" class="callado" id="anterior" hidden></button>
+  <span class="quedan" id="quedan"></span>
+  <button type="button" class="redondo" id="salir"></button>
+</header>
+<main id="hoja" hidden></main>
+<div class="manos" id="manos" hidden></div>
+<p class="sr" id="contesto" role="status" aria-live="polite"></p>
+<div class="aviso" id="aviso" role="status" aria-live="polite" hidden><p></p><button type="button"></button></div>
+</body>
+</html>
