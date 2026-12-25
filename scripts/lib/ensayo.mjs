@@ -27,8 +27,18 @@ export const mismoSitio = (a, b) => Boolean(sitio(a)) && sitio(a) === sitio(b);
 /** ¿Esa dirección es la de producción? `f` trae las direcciones que se firmaron. */
 export const esProduccion = (url, f) => [...f.sana.map((s) => s.url), f.sale].filter(Boolean).some((x) => mismoSitio(url, x));
 
+/** Vercel, cuando lo corre un agente, contesta un JSON con varias direcciones: la de la copia va en su campo, a veces sin el https. */
+function enJson(salida) {
+  let j;
+  try { j = JSON.parse(salida.slice(salida.indexOf('{'), salida.lastIndexOf('}') + 1)); } catch { return ''; }
+  const u = [j?.deployment?.url, j?.deploy_url, j?.deploymentUrl, j?.url].find((x) => typeof x === 'string' && x);
+  const entera = u && (/^https?:\/\//i.test(u) ? u : `https://${u}`);
+  return entera && sitio(entera) ? entera : '';
+}
 /** La última dirección que imprimió el comando. Vercel deja la de la copia sola en la salida, y las de ayuda en los avisos: primero la salida. */
 export function ultimaDireccion(salida, avisos = '') {
+  const suya = enJson(String(salida ?? ''));
+  if (suya) return suya;
   for (const texto of [salida, avisos]) {
     const limpio = String(texto ?? '').replace(/\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g, ' ').replace(/\x1b\[[\d;?]*[A-Za-z]/g, '');
     const todas = (limpio.match(/https?:\/\/[^\s"'`<>«»“”‘’\x00-\x1f\x7f]+/gi) ?? []).map((u) => u.replace(/[.,;:!?)\]}*…]+$/, '')).filter((u) => sitio(u));
@@ -68,7 +78,7 @@ export function tocaProduccion(comando, f) {
   const hosts = f.sana.map((s) => sitio(s.url).split(':')[0]).filter(Boolean);
   const malo = suyos.find((x) => {
     if ((VERCEL.test(x) || NETLIFY.test(x) || WRANGLER.test(x) || OTROS.test(x)) && A_PRODUCCION.test(x)) return true;
-    if (VERCEL.test(x)) return /\s(?:promote|rollback|redeploy)(?=\s|$)/i.test(x) || (/\salias(?=\s|$)/i.test(x) && x.toLowerCase().split(/[\s/]+/).some((w) => hosts.includes(w.replace(/^www\./, ''))));
+    if (VERCEL.test(x)) return /\s(?:promote|rollback|redeploy|--temporary)(?=\s|$)/i.test(x) || (/\salias(?=\s|$)/i.test(x) && x.toLowerCase().split(/[\s/]+/).some((w) => hosts.includes(w.replace(/^www\./, ''))));
     if (NETLIFY.test(x)) return /\s-p(?=\s|$)/.test(x);
     if (WRANGLER.test(x)) {
       if (/\srollback(?=\s|$)/i.test(x)) return true;
