@@ -4,8 +4,29 @@ Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
 ## Por publicar
 
-- **Estudia con lo tuyo.** «Tengo parcial el viernes, hazme preguntas de esto»: salen de tus apuntes, tus diapositivas o la clase grabada, cada una con el renglón de donde salió, y vuelven el día que toca hasta el examen. Practicas en una página de tu computador, una pregunta a la vez, sin gastar de tu plan. Lo que no aparece en tu material no entra.
+En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar producción, y en un equipo llega como un PR. Tu «firmo» ahora se comprueba en la conversación.
+
+### Lo que vas a notar
+
+- **Estudia con lo tuyo (`/estudiar`, nueva).** «Tengo parcial el viernes, hazme preguntas de esto»: salen de tus apuntes, tus diapositivas o la clase grabada, cada una con el renglón de donde salió, y vuelven el día que toca hasta el examen. Practicas en una página de tu computador, una pregunta a la vez, sin gastar de tu plan. Lo que no aparece en tu material no entra.
+- **Una página nueva**, con tres ejemplos de verdad: quien vende, quien programa y quien estudia. Y el README sale en inglés, con el español a un clic.
+- Lee las tablas de una presentación, cada fila en su renglón.
 - Hablando de vos, la página ya no dice «no se volvé a hacer».
+
+### Para quien programa
+
+- **Cada cambio se ensaya en una copia** que nadie más visita, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
+- **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
+- **Sacar un cambio también empieza por mirar.** Si producción está sana, sale para mejorarlo y no pasa nada más. Si otros van encima, se arregla hacia adelante.
+- **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo.
+- [Atajo en una empresa](docs/en-una-empresa.md): qué cambia cuando trabaja más gente, y qué no aguantaría. Y [cómo está hecho](docs/architecture.md), en inglés.
+
+### Más seguro
+
+- **Una firma vale solo si tu «firmo» está en la conversación donde la pusiste.** Un programa que deje el archivo escrito no firma por ti. Lo que todavía queda abierto está en [Límites conocidos](docs/arquitectura.md#límites-conocidos). Lo que firmaste con la 1.0 se firma una vez más.
+- **Si la guardia no arranca, el comando no corre** (desde Claude Code 2.1.295).
+- La guardia pregunta antes de cambiar las instrucciones del revisor, no deja aflojar un control con una variable y abre una vez el programa que se va a correr, para ver que no toque tus firmas.
+- Con el computador muy ocupado, un gancho podía perder lo que le había llegado. Ya no.
 
 ## 1.0.0 · 2026-12-24
 

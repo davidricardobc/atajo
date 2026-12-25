@@ -9,7 +9,7 @@ import { borrarKit, correr, crearKit, escribioFirmo } from './ayuda.mjs';
 import { conTienda, SANA } from './tienda.mjs';
 import { decidir } from '../guardia.mjs';
 import { loEscribioUnaPersona } from '../lib/su-firmo.mjs';
-import { guardarFirma, leerFirma, sinComprobar, sinSuFirmo } from '../lib/firmas.mjs';
+import { canalesDelEquipo, comprobarLoQueDura, guardarFirma, leerFirma, sinComprobar, sinSuFirmo, sinSuFirmoLaPrimera } from '../lib/firmas.mjs';
 import { subir, volver } from '../lib/produccion.mjs';
 
 const conKit = async (hacer) => { const raiz = crearKit(); try { await hacer(raiz); } finally { borrarKit(raiz); } };
@@ -115,7 +115,18 @@ test('lo de cada tanto se comprueba una vez: después la conversación se puede 
   assert.deepEqual(sinComprobar(raiz).map((e) => e.id), ['malo']);
   fs.rmSync(conversacion);
   assert.deepEqual(sinComprobar(raiz).map((e) => e.id), ['malo'], 'el bueno sigue valiendo');
-  assert.deepEqual(Object.keys(leerFirma(raiz, 'programados')), ['bueno']);
+  assert.deepEqual(Object.keys(leerFirma(raiz, 'comprobadas')), ['cada:bueno']);
+}));
+
+test('el equipo y la nube también: a los 30 días Claude Code borra la conversación, y siguen firmados', () => conKit((raiz) => {
+  const conversacion = escribioFirmo();
+  const canales = [{ donde: 'Slack', canal: 'dev', id: 'C0123' }];
+  guardarFirma(raiz, 'equipo', { ...firma(conversacion), canales }); guardarFirma(raiz, 'nube', { ...firma(conversacion), repo: 'ana/mis-cosas' });
+  comprobarLoQueDura(raiz); fs.rmSync(conversacion);
+  const suyos = () => canalesDelEquipo(raiz, Date.now(), { comprobados: true }).length;
+  assert.equal(suyos(), 1); assert.equal(sinSuFirmoLaPrimera(raiz, 'nube', leerFirma(raiz, 'nube')), '');
+  guardarFirma(raiz, 'equipo', { ...firma(conversacion, { firmada: Date.now() + 1 }), canales });
+  assert.equal(suyos(), 0, 'otra firma se comprueba otra vez');
 }));
 
 // Los seis casos de un lector de afuera, y escribir el archivo que después los correría

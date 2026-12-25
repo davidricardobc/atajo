@@ -152,18 +152,28 @@ export function sinSuFirmo(firma) {
 }
 
 /**
- * Lo de cada tanto dura más que la conversación, que se borra a los 30 días: se comprueba una vez, al dejarlo andando,
- * y queda apuntado. Devuelve los de la lista que no tienen su «firmo».
+ * Lo mismo, para lo que dura más que la conversación, que Claude Code borra a los 30 días: el equipo, la nube y lo de
+ * cada tanto. Se comprueba una vez y queda apuntado; si la firma cambia, se comprueba otra vez.
  */
-export function sinComprobar(raiz) {
-  const lista = leerFirma(raiz, 'cada')?.lista ?? [];
-  const ya = leerFirma(raiz, 'programados') ?? {};
-  const nuevos = lista.filter((e) => ya[e.id] !== e.firmada);
-  const conFirmo = nuevos.filter((e) => !sinSuFirmo(e));
-  if (conFirmo.length) {
-    guardarFirma(raiz, 'programados', { ...ya, ...Object.fromEntries(conFirmo.map((e) => [e.id, e.firmada])) });
+export function sinSuFirmoLaPrimera(raiz, nombre, firma) {
+  const ya = leerFirma(raiz, 'comprobadas') ?? {};
+  if (firma?.firmada && ya[nombre] === firma.firmada) return '';
+  const no = sinSuFirmo(firma);
+  if (!no) guardarFirma(raiz, 'comprobadas', { ...ya, [nombre]: firma.firmada });
+  return no;
+}
+
+/** Los de cada tanto que no tienen su «firmo». */
+export const sinComprobar = (raiz) =>
+  (leerFirma(raiz, 'cada')?.lista ?? []).filter((e) => sinSuFirmoLaPrimera(raiz, `cada:${e.id}`, e));
+
+/** Al terminar de contestarle: lo que acaba de firmar ya está en la conversación, y ahí se comprueba. */
+export function comprobarLoQueDura(raiz) {
+  sinComprobar(raiz);
+  for (const nombre of ['equipo', 'nube']) {
+    const firma = leerFirma(raiz, nombre);
+    if (firma) sinSuFirmoLaPrimera(raiz, nombre, firma);
   }
-  return nuevos.filter((e) => !conFirmo.includes(e));
 }
 
 // ---------- El equipo ----------
@@ -207,8 +217,13 @@ export function canalesDelEquipo(raiz, ahora = Date.now(), { comprobados = false
   const equipo = leerFirma(raiz, 'equipo');
   const lista = leerFirma(raiz, 'produccion');
   const abierta = lista && !lista.cerrada && ahora < lista.hasta;
-  const vale = (canales, firma) => (canales?.length && !(comprobados && sinSuFirmo(firma)) ? canales : []);
-  return [...vale(equipo?.canales, equipo), ...(abierta ? vale(lista.equipo, lista) : [])];
+  const delEquipo = equipo?.canales ?? [];
+  const deLaLista = (abierta && lista.equipo) || [];
+  if (!comprobados) return [...delEquipo, ...deLaLista];
+  return [
+    ...(delEquipo.length && !sinSuFirmoLaPrimera(raiz, 'equipo', equipo) ? delEquipo : []),
+    ...(deLaLista.length && !sinSuFirmo(lista) ? deLaLista : []),
+  ];
 }
 
 /** Lo que Claude le muestra antes de que firme. */

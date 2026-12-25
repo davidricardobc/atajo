@@ -32,8 +32,8 @@ flowchart TD
 ```
 
 The middle repeats for each tool, until the answer is ready. Silence from the guard is not a yes.
-Claude Code's own allow, ask and deny rules decide next, and they are the only check on Write and
-Edit, which do not go through the guard.
+Claude Code's own allow, ask and deny rules decide next. On Write and Edit they do nearly all the
+work: there, the guard only refuses a file that names the folder where signatures live.
 
 ## Six decisions
 
@@ -84,12 +84,13 @@ front of it (`claude -p`) cannot sign at all.
 A program that puts the path together at run time still gets past the guard, but the file it leaves
 does not count. Before a signature is used, Atajo looks for the `I sign` in the conversation where it
 was signed: that session, after the proposal was shown, typed by a person. If it isn't there, the
-signature is asked for again. Claude Code deletes old conversations, after 30 days by default, so a scheduled job
-is checked once, and the team's channels and the cloud copy have to be signed again when theirs is gone.
+signature is asked for again. Claude Code deletes old conversations, after 30 days by default, so the
+three signatures that outlive theirs are checked once and marked as checked.
 
-What is left open: a program that runs as your user can do what you can do, and that includes writing
-in the conversation file. That is why, in a company, the yes lives where the agent cannot write: the
-pull request and GitHub's protected environments (`--por-pr`).
+What is left open: a program that runs as your user can do what you can do. It could write in the
+conversation file, leave a signature already marked as checked, or point one at a real `I sign` from
+the last two hours. That is why, in a company, the yes lives where the agent cannot write: the pull
+request and GitHub's protected environments (`--por-pr`).
 
 Code: [`firmas.mjs`](../scripts/lib/firmas.mjs), [`su-firmo.mjs`](../scripts/lib/su-firmo.mjs),
 [`al-escribir.mjs`](../scripts/al-escribir.mjs).
@@ -115,9 +116,14 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    what production must answer. What fails, fails there: nothing ships, Claude gets what the copy
    answered, and after three tries the change is set aside. The program refuses a rehearsal command
    that would land on production.
-7. Only then does it ship, and the program wants three good looks at the site in a row. The backup, if
-   something still slips through, is a revert that has to prove the site is healthy before anything
-   else moves.
+7. Only then does it ship, and the program wants three good looks at the site in a row.
+
+Taking a change back also starts with a look. If production is fine, the change comes out to be
+improved, and nothing is marked as broken. If others went live on top of it and it does not come out
+clean, nothing is touched and the fix goes forward on a new branch. If the site really is damaged, the
+last version that was seen healthy goes back whole, as a new commit, and what was on top waits to ship
+again. Someone else's commit is never undone: that raises an alarm. Each step is written down before it
+runs, so a shutdown halfway resumes from what is really live.
 
 On a protected branch, or on a team, the last step changes: the program pushes only the branch and
 opens a pull request with the evidence, and a person merges it.
@@ -126,9 +132,12 @@ What it costs: it is slow, and a project without tests or a page to check cannot
 as good as what is in it, and it must not share its database with production. The guardian is also
 Claude, so author and reviewer can miss the same thing.
 
-Code: [`produccion.mjs`](../scripts/lib/produccion.mjs), [`ensayo.mjs`](../scripts/lib/ensayo.mjs).
+Code: [`produccion.mjs`](../scripts/lib/produccion.mjs), one file per step in
+[`produccion/`](../scripts/lib/produccion), and [`ensayo.mjs`](../scripts/lib/ensayo.mjs).
 Tests: [`produccion-sube.test.mjs`](../scripts/pruebas/produccion-sube.test.mjs),
-[`produccion-ensayo.test.mjs`](../scripts/pruebas/produccion-ensayo.test.mjs).
+[`produccion-ensayo.test.mjs`](../scripts/pruebas/produccion-ensayo.test.mjs),
+[`produccion-cortes.test.mjs`](../scripts/pruebas/produccion-cortes.test.mjs),
+[`produccion-pr.test.mjs`](../scripts/pruebas/produccion-pr.test.mjs).
 
 ### 4. Memory is files, and the person's own files win
 
@@ -204,8 +213,9 @@ and four is few. [The numbers and the misses](measurements.md) are on one page, 
 ## What it does not do, and what gets past it
 
 - The guard recognizes the shape of a command. It does not know what the command is for, and it does
-  not read the program the command runs. `bash x.sh` passes whatever `x.sh` says, and so does a Python
-  or Node program that sends a file somewhere. Only Claude Code's own permissions are left there.
+  not judge the program the command runs: it opens that file only to look for the signatures' folder.
+  `bash x.sh` passes whatever else `x.sh` says, and so does a Python or Node program that sends a file
+  somewhere. Only Claude Code's own permissions are left there.
 - It does not know a variable that an earlier command filled in. `rm "$X"` passes.
 - When it asks, the person can still say yes to the wrong thing. The question says in plain words what
   is about to happen, and that is all the help they get.

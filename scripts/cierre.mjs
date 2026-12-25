@@ -38,7 +38,7 @@ import {
 import { enLaNube } from './lib/abrir.mjs';
 import { finalDe, partes } from './lib/conversacion.mjs';
 import { preguntarAGit } from './lib/git.mjs';
-import { leerFirma, sinComprobar } from './lib/firmas.mjs';
+import { comprobarLoQueDura, leerFirma } from './lib/firmas.mjs';
 import { di } from './lib/idiomas.mjs';
 import { CARPETAS_DATOS, esIndice, lugar, porDentro, rutaDe } from './lib/lugares.mjs';
 import { dejarRastro, ultimoRastro } from './lib/rastro.mjs';
@@ -179,7 +179,7 @@ async function principal() {
   if (evento === 'Notification') { await alTablero({ estado: 'permiso', texto: '' }); return; }
   if (evento === 'StopFailure') { await apuntarLoHablado(raiz, entrada); await alTablero({ estado: 'fallo' }); await alDiaConLaNube(raiz, entrada); return; }
   const cerrar = async (dijo) => {
-    comprobarLoProgramado(raiz);
+    comprobarLoFirmado(raiz);
     try { exigirRetorno(raiz, { ...entrada, last_assistant_message: dijo }); if (evento === 'Stop') await seguirLaLista(raiz, entrada); } finally { await alTablero({ texto: dijo, sigue: process.exitCode === 2 }); }
     await apuntarLoHablado(raiz, entrada, dijo);
     if (/^\s*(?:>|```)/m.test(dijo ?? '')) await guardarLoEscrito(raiz, dijo);
@@ -216,8 +216,8 @@ async function conLoFirmado(raiz, evento, entrada) {
   if (message) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message } } }));
 }
 
-/** Lo que acaba de firmar para cada tanto: su «firmo» ya está en la conversación, y ahí se comprueba. Son milisegundos, y una sola vez. */
-function comprobarLoProgramado(raiz) { try { if (!SOLO) sinComprobar(raiz); } catch { /* se comprueba al hacerlo */ } }
+/** Lo que acaba de firmar para rato: su «firmo» ya está en la conversación, y ahí se comprueba. Son milisegundos, y una sola vez. */
+function comprobarLoFirmado(raiz) { try { if (!SOLO) comprobarLoQueDura(raiz); } catch { /* se comprueba al usarlo */ } }
 
 /** Si usa la nube (lib/nube.mjs): allá se guarda antes de terminar, porque esa máquina se borra; en su computador, aparte y sin que espere. */
 async function alDiaConLaNube(raiz, { stop_hook_active: yaSiguio }) {
