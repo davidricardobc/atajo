@@ -21,7 +21,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { escribirEncima, leerTexto } from './comun.mjs';
-import { loDijoAhi, loEscribioUnaPersona } from './su-firmo.mjs';
+import { loDijoAhi, loEscribioUnaPersona, noLaSabeLeer } from './su-firmo.mjs';
 import { di, enLista } from './idiomas.mjs';
 
 const CASA = path.join('.atajo', 'firmas');
@@ -143,6 +143,14 @@ export function sinSuFirmo(firma) {
   const { conversacion, sesion, creada, firmada } = firma ?? {};
   const desde = Math.max(creada ?? firmada, firmada - VIGENTE_MS);
   if (loDijoAhi(conversacion, { sesion, desde, hasta: firmada, patron: DICE_FIRMO })) return '';
+  if (noLaSabeLeer(conversacion, sesion)) {
+    return di(
+      'no puedo comprobar la firma: Claude Code cambió la forma de guardar las conversaciones, y esta versión de Atajo ' +
+        'no la conoce. No le pidas que firme otra vez, que no lo arregla: dile en una frase que hay que actualizar Atajo',
+      "I can't check the signature: Claude Code changed how it saves conversations, and this version of Atajo doesn't " +
+        "know the new way. Don't ask them to sign again, it won't fix it: tell them in one sentence to update Atajo",
+    );
+  }
   return di(
     'esa firma no vale: no encuentro el «firmo» de la persona en la conversación donde se firmó (se borró, o no lo ' +
       'escribió ella). Díselo en una frase y proponlo otra vez para que lo firme',

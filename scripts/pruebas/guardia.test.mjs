@@ -950,14 +950,15 @@ test('dejar algo corriendo en el computador, por fuera de Atajo, se pregunta; mi
 
 test('un comando inflado a propósito no la deja pensando: pregunta', () => {
   const x = (que, n) => que.repeat(n);
-  const t = Date.now();
+  const antes = process.cpuUsage();
   // Dos formas de leer lo mismo se multiplican: con 40 opciones de git no terminaba nunca.
   assert.equal(decidir(bash(`git${x(' -c a=b', 40)} push`)).permissionDecision, 'ask');
   assert.equal(decidir(bash(`git${x(' -C a', 40)} status`)), null);
   assert.equal(decidir(bash(`${x('"$(', 300)}cat .env`)).permissionDecision, 'deny');
   assert.equal(decidir(bash(`${x('sh ', 1000)}-${x('c', 1000)}`)), null);
   assert.equal(decidir(bash(`${x('echo a > x.sh; ', 1000)}git push`)).permissionDecision, 'ask');
-  assert.ok(Date.now() - t < 5000, `${Date.now() - t} ms`);
+  const { user, system } = process.cpuUsage(antes);
+  assert.ok(user + system < 5e6, `${(user + system) / 1000} ms`);
   const raiz = crearKit();
   try {
     fs.mkdirSync(path.join(raiz, 'mis-cosas/proyectos/muchos'), { recursive: true });

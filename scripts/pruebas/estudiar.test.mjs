@@ -11,7 +11,7 @@ import { agenda } from '../lib/a-mano.mjs';
 import { hablarComo } from '../lib/idiomas.mjs';
 import { deMas, faltan, firme, loDeHoy, minutos, sumarDias, trasContestar } from '../lib/repaso.mjs';
 import { crearZip } from '../lib/zip.mjs';
-import { borrarKit, correr, crearKit } from './ayuda.mjs';
+import { borrarKit, correr, crearKit, trabajo } from './ayuda.mjs';
 
 const dia = (n) => sumarDias('2027-01-01', n - 1); // el día 10 es el 10 de enero
 const HOY = dia(10);
@@ -216,13 +216,11 @@ test('sale en su semana con el día del examen, y el examen entre lo de hoy y ma
   assert.match(enFecha('2027-01-15'), /^viernes,? 15 de enero$/);
 }));
 
-test('se busca con lo demás, y doscientas preguntas se leen en menos de un segundo', () => conMateria((raiz, { m }) => {
+test('se busca con lo demás, y doscientas preguntas se leen con menos de un segundo de trabajo', () => conMateria((raiz, { m }) => {
   assert.ok(buscarEnTodo(raiz, 'fosfofructocinasa').hallados.some((x) => x.rel === 'mis-cosas/estudio/bioquimica/preguntas.md'));
   fs.appendFileSync(m.ruta, Array.from({ length: 200 }, (_, k) => `\n## ${k + 3}. ¿Pregunta ${k}?\nRespuesta ${k}.\n> Un renglón ${k}\nde: bandeja/Respiración celular.pptx, diapositiva 2\n`).join(''));
-  const t = performance.now();
-  assert.equal(laMateria(raiz).preguntas.length, 202);
-  paraLaSemana(raiz);
-  assert.ok(performance.now() - t < 1000);
+  const { sale, ms } = trabajo(() => { const { length } = laMateria(raiz).preguntas; paraLaSemana(raiz); return length; });
+  assert.equal(sale, 202); assert.ok(ms < 1000, `${ms} ms`);
 }));
 
 // ---------- Las órdenes ----------

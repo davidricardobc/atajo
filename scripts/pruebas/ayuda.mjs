@@ -174,3 +174,11 @@ export function excelDePrograma(hojas, { calcPr = '', estilos = '' } = {}) {
     ...nombres.map((n, i) => ({ nombre: `xl/worksheets/sheet${i + 1}.xml`, datos: `<worksheet ${X}><sheetData>${hojas[n].map((f, j) => `<row r="${j + 1}">${f.map((x, k) => celda(x, `${String.fromCharCode(65 + k)}${j + 1}`)).join('')}</row>`).join('')}</sheetData></worksheet>` })),
   ]);
 }
+
+/** Cuánto trabajo toma, en milisegundos de procesador. Con el computador ocupado, el reloj cuenta también lo que hacen los demás. */
+export function trabajo(hacer) {
+  const antes = process.cpuUsage();
+  const sale = hacer();
+  const { user, system } = process.cpuUsage(antes);
+  return { sale, ms: (user + system) / 1000 };
+}

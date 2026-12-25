@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
-import { borrarKit, cajaDe, carpetaTemporal, correr, crearKit, excelDePrograma } from './ayuda.mjs';
+import { borrarKit, cajaDe, carpetaTemporal, correr, crearKit, excelDePrograma, trabajo } from './ayuda.mjs';
 import { crearZip } from '../lib/zip.mjs';
 import { leerDoc, leerHojas } from '../lib/leer-doc.mjs';
 import { correoDeOutlook } from '../lib/leer-viejos.mjs';
@@ -263,17 +263,16 @@ test('lo raro de los de antes: un Word 95 guardado por trozos, un texto largo de
 });
 
 test('un archivo mal hecho por dentro no deja a nadie esperando', () => carpeta((pone) => {
-  const mide = (hacer) => { const antes = performance.now(); const sale = hacer(); return { sale, tarda: performance.now() - antes }; };
   // Un formato de número con cientos de comillas, como el que deja un Excel guardado muchas veces
   const comillas = `&quot;\\&quot;&quot;`.repeat(80);
   const libro = excelDePrograma({ H: [['Que', 'Cuanto'], ['luz', 1500]] }, { estilos: `<styleSheet><numFmts count="1"><numFmt numFmtId="170" formatCode="#,##0_-;${comillas}-#,##0"/></numFmts><cellXfs count="1"><xf numFmtId="170"/></cellXfs></styleSheet>` });
-  const { sale, tarda } = mide(() => leerHojas(pone('a.xlsx', libro)));
+  const { sale, ms: tarda } = trabajo(() => leerHojas(pone('a.xlsx', libro)));
   assert.equal(String(sale[0].filas[1][1]), '1500');
   assert.ok(tarda < 2000, `${tarda} ms`);
   const correo = (x) => `From: a@b.co\nSubject: Hola\nContent-Type: text/html\n\n<html><body><p>Primero</p>${x}</body></html>`;
   const cita = (x) => `BEGIN:VCALENDAR\nBEGIN:VEVENT\nDTSTART:20261224T100000\nSUMMARY:Primero\nDESCRIPTION:${x}\nEND:VEVENT`;
   for (const [nombre, armar] of [['a.eml', correo], ['a.html', correo], ['a.ics', cita], ['a.xml', (x) => `<?xml version="1.0"?><a><b>Primero</b>${x}</a>`]]) for (const x of ['<a href="http://a ', '<p style="display:none', '<script', '<!--', '<td "', '&#', '[cid:', ';a="']) {
-    const { sale: leido, tarda: van } = mide(() => leerDoc(pone(nombre, armar(x.repeat(6000)))));
+    const { sale: leido, ms: van } = trabajo(() => leerDoc(pone(nombre, armar(x.repeat(6000)))));
     assert.match(leido.texto, /Primero/, `${nombre} ${x}`);
     assert.ok(van < 4000, `${nombre} con ${x}: ${van} ms`);
   }

@@ -99,3 +99,35 @@ export function loDijoAhi(ruta, { sesion, desde, hasta, patron }) {
     fs.closeSync(archivo);
   }
 }
+
+/**
+ * ¿La conversación está, pero escrita de una forma que esta versión de Atajo no conoce? Claude Code puede cambiar cómo
+ * las guarda. Entonces ninguna firma se puede comprobar, y pedirle que firme otra vez no arregla nada.
+ */
+export function noLaSabeLeer(ruta, sesion) {
+  let archivo;
+  try {
+    archivo = fs.openSync(ruta, 'r');
+  } catch {
+    return false; // se borró
+  }
+  try {
+    const { size } = fs.fstatSync(archivo);
+    const pedazo = Buffer.alloc(Math.min(size, PEDAZO));
+    fs.readSync(archivo, pedazo, 0, pedazo.length, 0);
+    const conocido = pedazo
+      .toString('utf8')
+      .split('\n')
+      .some((renglon) => {
+        try {
+          const r = JSON.parse(renglon);
+          return r.type === 'user' && r.sessionId === sesion && Date.parse(r.timestamp) > 0 && r.message?.content != null;
+        } catch {
+          return false;
+        }
+      });
+    return size > 0 && !conocido;
+  } finally {
+    fs.closeSync(archivo);
+  }
+}

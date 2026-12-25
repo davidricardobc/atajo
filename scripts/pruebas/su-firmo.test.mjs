@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { borrarKit, correr, crearKit, escribioFirmo } from './ayuda.mjs';
+import { borrarKit, correr, crearKit, escribioFirmo, trabajo } from './ayuda.mjs';
 import { conTienda, SANA } from './tienda.mjs';
 import { decidir } from '../guardia.mjs';
 import { loEscribioUnaPersona } from '../lib/su-firmo.mjs';
@@ -50,13 +50,23 @@ test('un «firmo» de antes de ver la propuesta no la firma', () => {
   assert.equal(vale(escribioFirmo({ ahora: new Date(hace(200)) }), { creada: 1 }), false, 'ni diciendo que la propuesta es muy vieja: valen dos horas');
 });
 
+test('si Claude Code cambia cómo guarda las conversaciones, lo dice claro y no la pone a firmar en círculos', () => {
+  const ruta = escribioFirmo();
+  for (const nueva of [JSON.stringify({ v: 2, kind: 'prompt', sid: 's1', at: Date.now(), text: 'firmo' }), 'binario\u0000\u0001', JSON.stringify({ type: 'user', sessionId: 's1', at: Date.now(), text: 'firmo' })]) {
+    fs.writeFileSync(ruta, `${nueva}\n`);
+    assert.match(sinSuFirmo(firma(ruta)), /Claude Code cambió la forma de guardar las conversaciones.*No le pidas que firme otra vez.*actualizar Atajo/);
+  }
+  fs.writeFileSync(ruta, ''); assert.match(sinSuFirmo(firma(ruta)), /esa firma no vale/, 'vacía no es otra forma de guardar');
+  assert.match(sinSuFirmo(firma(escribioFirmo({ dice: 'hola' }))), /esa firma no vale: no encuentro/, 'la conoce, y ahí no está');
+});
+
 test('una conversación de 40 MB se lee desde el final, sin demorarse', () => {
   const relleno = JSON.stringify({ type: 'assistant', message: { content: 'ñ'.repeat(20_000) }, sessionId: 's1', timestamp: new Date().toISOString() });
   const ruta = escribioFirmo({ antes: Array(500).fill(relleno) });
   fs.appendFileSync(ruta, `${relleno}\n`.repeat(500));
   assert.ok(fs.statSync(ruta).size > 38e6);
-  const t = performance.now(); assert.ok(vale(ruta));
-  assert.ok(performance.now() - t < 5000);
+  const { sale, ms } = trabajo(() => vale(ruta));
+  assert.ok(sale); assert.ok(ms < 5000, `${ms} ms`);
 });
 
 test('producción: una firma escrita a mano no sube nada, y la buena sí', () => conTienda(async ({ raiz, hacer, enVivo, publicaciones, lista }) => {
@@ -154,7 +164,7 @@ test('un programa que nombra la carpeta de las firmas no corre, ni se deja escri
 
 test('mirar el archivo no se nota', () => conKit((raiz) => {
   fs.writeFileSync(path.join(raiz, 'grande.mjs'), 'const a = 1;\n'.repeat(15_000)); fs.writeFileSync(path.join(raiz, 'nada.mjs'), '');
-  const tarda = (command) => { const t = []; for (let i = 0; i < 15; i++) { const a = performance.now(); decidir({ tool_name: 'Bash', tool_input: { command }, cwd: raiz }); t.push(performance.now() - a); } return t.sort((a, b) => a - b)[7]; };
+  const tarda = (command) => trabajo(() => { for (let i = 0; i < 40; i++) decidir({ tool_name: 'Bash', tool_input: { command }, cwd: raiz }); }).ms / 40;
   tarda('node nada.mjs');
   const mas = tarda('node grande.mjs') - tarda('node nada.mjs');
   console.log(`# mirar 195 KB agrega ${mas.toFixed(2)} ms`);
