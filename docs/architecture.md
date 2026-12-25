@@ -196,7 +196,7 @@ Tests: [`cada.test.mjs`](../scripts/pruebas/cada.test.mjs).
 
 ## How it is tested and measured
 
-There are about 800 tests, on Node's own runner. Most of the files start the real programs and check
+There are 878 tests, on Node's own runner. Most of the files start the real programs and check
 the answer, the exit code and what was left on disk. GitHub runs them on Windows, macOS and Linux with
 Node 22, and on Linux with Node 18, then installs the kit from that commit. Three that say more than
 the count:
