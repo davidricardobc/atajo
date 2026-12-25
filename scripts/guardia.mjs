@@ -36,6 +36,7 @@ import { canalesDelEquipo } from './lib/firmas.mjs';
 import { BORRAN, dentroDe, olvidarRutas } from './lib/guardia/archivos.mjs';
 import { borraDatos, borraDeLaBase } from './lib/guardia/borrar.mjs';
 import { cambiaElKit } from './lib/guardia/cambiar.mjs';
+import { correLoQueBaja, quedaCorriendo, vaLejos } from './lib/guardia/computador.mjs';
 import {
   aflojaUnCandado,
   firmaPorElla,
@@ -49,14 +50,7 @@ import { alLeer, dejandolos, noVan, porQueNo, sinEsaClave } from './lib/guardia/
 import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './lib/guardia/reglas.mjs';
 import { negar, pedirSi, preguntar } from './lib/guardia/respuestas.mjs';
 import { di } from './lib/idiomas.mjs';
-import {
-  claveCorriente,
-  claveEn,
-  claveSinNombrar,
-  corrientesDePaso,
-  enOtroEquipo,
-  secretoEnComando,
-} from './lib/lecturas.mjs';
+import { claveCorriente, claveEn, claveSinNombrar, corrientesDePaso, secretoEnComando } from './lib/lecturas.mjs';
 import { comoRuta, lecturasDe, NO_CORREN, nombreDe, queEscribe } from './lib/programas.mjs';
 import { comodinAlcanzaSecreto, nombreEsSecreto, olvidarDisco } from './lib/secretos.mjs';
 
@@ -73,57 +67,6 @@ const CITADO = String.raw`'[^'‘’‚‛]*'|"[^"\\\x60$“”„]*"`;
 const SOLO_GUARDA = new RegExp(
   String.raw`^(?!.*--raiz)\s*node[ \t]+(?:\.\/)?scripts\/(?:(?:anotar|diario)\.mjs|memoria\.mjs[ \t]+(?:guardar|buscar|conoce|corregir)|chequeos\.mjs[ \t]+agregar)(?:[ \t]+(?:--[\w-]+=)?(?:${CITADO}|[\w,.:/-]+))*\s*$`,
 );
-
-const BAJAN = /^(?:curl|wget|irm|iwr|invoke-restmethod|invoke-webrequest|start-bitstransfer)$/i;
-/** Baja un programa de internet y lo corre sin que nadie lo haya leído: curl … | bash, iex (irm …). */
-function correLoQueBaja(c) {
-  const consola = /^(?:(?:ba|z|da|k)?sh|iex|invoke-expression|pwsh|powershell)$/i.test(c.programa);
-  if (!consola && !/^(?:python[\d.]*|py|node|perl|ruby)$/i.test(c.programa)) return null;
-  const da = c.palabras.slice(c.desde + 1).filter(Boolean);
-  const traeCodigo = da.some((w) => /^(?:-[cepm]|--(?:eval|print))$/.test(w)); // python -m json.tool, node -e '…': lo que le llega son datos
-  const loRecibe =
-    BAJAN.test(c.recibe?.programa ?? '') &&
-    (/^i/i.test(c.programa) ||
-      (consola && da.includes('-s')) ||
-      (!(traeCodigo && !consola) && da.every((w) => w.startsWith('-'))));
-  const baja = loRecibe || ((consola || traeCodigo) && c.hijos?.some((x) => BAJAN.test(x.programa)));
-  return baja
-    ? {
-        motivo: di(
-          'baja un programa de internet y lo corre en este computador sin que nadie lo haya leído. Dale sí solo si conoces esa página',
-          'it downloads a program from the internet and runs it on this computer without anyone reading it first. Say yes only if you know that site',
-        ),
-      }
-    : null;
-}
-
-// El programador de tareas, cron, un servicio o lo que arranca con el computador: sigue ahí cuando Atajo se cierra. Lo que ella firma va por cada.mjs
-const DE_FONDO =
-  /^(?:schtasks\s(?!.*\/(?:query\b|\?))|(?:register|new|set|unregister)-scheduledtask(?![\w-])|crontab(?!\s+-l\b)|at\s+\S|launchctl\s+(?:load|bootstrap|submit|enable|unload|bootout|remove)\b|systemctl\s(?:.*\s)?(?:enable|disable|link|mask)(?=\s|$)|systemd-run\s(?:.*\s)?--on-|sc\s+create\b|new-service\b|pm2\s+startup\b|(?:reg\s+add|(?:set|new)-itemproperty)\s.*\\run(?:once)?(?!\w))/i;
-function quedaCorriendo(c) {
-  const linea = `${nombreDe(c.programa)}${c.linea.slice(c.programa.length)}`;
-  return DE_FONDO.test(linea) && !PIDE_AYUDA.test(c.linea)
-    ? {
-        motivo: di(
-          'cambia lo que este computador hace solo, aunque Atajo esté cerrado. Dale sí solo si lo pediste',
-          'it changes what this computer does on its own, even with Atajo closed. Say yes only if you asked for it',
-        ),
-      }
-    : null;
-}
-
-/** En Windows, lo que mira en otro computador de la red. */
-function vaLejos(c) {
-  const donde = process.platform === 'win32' && enOtroEquipo(c)?.slice(0, 200);
-  return donde
-    ? {
-        motivo: di(
-          `va a mirar en otro computador de la red (${donde}), y para entrar Windows le manda tu usuario y una huella de tu clave. Dale sí solo si conoces ese computador`,
-          `it will look on another computer in the network (${donde}), and to get in Windows sends it your user name and a fingerprint of your password. Say yes only if you know that computer`,
-        ),
-      }
-    : null;
-}
 
 // ---------- La decisión ----------
 
