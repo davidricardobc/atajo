@@ -78,7 +78,7 @@ function firmoLaLista(datos, modo) {
   };
 }
 
-async function escribioFirmo(raiz, { prompt, sesion, modo, propuesta, f, ahora }) {
+async function escribioFirmo(raiz, { prompt, sesion, conversacion, modo, propuesta, f, ahora }) {
   if (f && ocupado(f) && propuesta.clase === 'produccion') {
     return {
       dice: di(
@@ -89,7 +89,7 @@ async function escribioFirmo(raiz, { prompt, sesion, modo, propuesta, f, ahora }
       ),
     };
   }
-  const { no, clase, datos } = firmar(raiz, { sesion, palabras: prompt }, { ahora });
+  const { no, clase, datos } = firmar(raiz, { sesion, palabras: prompt, conversacion }, { ahora });
   if (no) {
     return {
       dice: di(
@@ -153,13 +153,13 @@ function pidioSeguir(raiz) {
 /** La persona escribió. Devuelve lo que hay que contarle a Claude (y a ella, si firmó): { dice, muestra }. */
 export async function alOirla(
   raiz,
-  { prompt = '', session_id: sesion = '', permission_mode: modo = '' } = {},
+  { prompt = '', session_id: sesion = '', transcript_path: conversacion = '', permission_mode: modo = '' } = {},
   ahora = new Date(),
 ) {
   if (NO_ES_ELLA.test(prompt)) return {};
   const f = firmada(raiz, ahora.getTime());
   const propuesta = DICE_FIRMO.test(prompt) && leerFirma(raiz, 'pendiente');
-  if (propuesta) return escribioFirmo(raiz, { prompt, sesion, modo, propuesta, f, ahora });
+  if (propuesta) return escribioFirmo(raiz, { prompt, sesion, conversacion, modo, propuesta, f, ahora });
   if (!f) return {};
   if (!f.pausa && (f.trabaja ?? f.sesion) === sesion && DICE_PARA.test(prompt)) return pidioParar(raiz, f);
   if (f.pausa && DICE_SIGUE.test(prompt)) return pidioSeguir(raiz);

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { escribioFirmo } from './ayuda.mjs';
 import { conTienda, escribir, SANA } from './tienda.mjs';
 import { firmar, guardarFirma, leerFirma } from '../lib/firmas.mjs';
 import { alEmpezar, comoVa, estaListo, proponer, queSigue, subir } from '../lib/produccion.mjs';
@@ -136,7 +137,7 @@ test('lo que se firma dice los pasos y con qué se ensaya; la consola lo cuenta,
   assert.match(r.texto, /\nEach change: test, review, rehearsal on a copy, production\n[^]*\nRehearsed with: node \.\.\/ensayar\.mjs\nThe copy opens at: the address that command gives\n[^]*\nIf it doesn't pass the rehearsal: it doesn't go out, and your page stays the same\n/);
   assert.match((await consola('firma.mjs', raiz, ['ready', carpeta, ...con])).texto, /\nThere's nowhere to rehearse: each change would go straight to production\. It could be like this: --ensayar/);
   assert.match((await consola('produccion.mjs', raiz, ['status'])).texto, /· to do · didn't pass the rehearsal once\n/);
-  assert.equal(firmar(raiz, { sesion: 's1', palabras: 'firmo' }, { entrada: 'cli' }).clase, 'produccion');
+  assert.equal(firmar(raiz, { sesion: 's1', palabras: 'firmo', conversacion: escribioFirmo() }, { entrada: 'cli' }).clase, 'produccion');
   hacer(1, { 'pagina.txt': `${SANA}FALLA otra\n` });
   assert.match((await consola('produccion.mjs', raiz, ['ship', '1'])).texto, /^1 didn't pass the rehearsal: http\S+ answered 500[^]*What the command said:[^]*\nYour page is the same as before\. Fix it .*\(attempt 2 of 3\)\.\n$/);
 }, { copia: true }));

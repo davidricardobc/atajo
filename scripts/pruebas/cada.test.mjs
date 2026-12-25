@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { abrirSesion, borrarKit, carpetaTemporal, correr, crearKit } from './ayuda.mjs';
+import { abrirSesion, borrarKit, carpetaTemporal, correr, crearKit, escribioFirmo } from './ayuda.mjs';
 import { ultima } from '../lib/cuando.mjs';
 import { leerFirma, guardarFirma } from '../lib/firmas.mjs';
 import { alAbrir, andando, comoVan, elEncargo, hacerLoQueToca, loQueToca, losEncargos, marcar, mientrasHablan, novedades, paraSuTablero, pausar, ponerseAlDia, proponer, quitar } from '../lib/encargos.mjs';
@@ -44,7 +44,7 @@ process.exitCode = r.codigo ?? 0;\n`);
     const firma = async (nombre = 'Quién me debe', o = {}, ahora = JUEVES) => {
       const bloque = proponer(raiz, { nombre, pide: PIDE, dias: 'lunes', horas: '8', ...o }, { sesion: 's1', ahora });
       const { alOirla } = await import('../lib/produccion.mjs');
-      return { bloque, ...await alOirla(raiz, { prompt: 'firmo', session_id: 's1' }, ahora) };
+      return { bloque, ...await alOirla(raiz, { prompt: 'firmo', session_id: 's1', transcript_path: escribioFirmo({ ahora }) }, ahora) };
     };
     const hacerlo = (ahora = LUNES, o = {}) => hacerLoQueToca(raiz, { claude: [process.execPath, programa], ahora: () => ahora, ...o });
     try { await hacer({ raiz, casa, programa, contesta, elReloj, ordenes, llamadas, firma, hacerlo, lee: (rel) => fs.readFileSync(path.join(raiz, rel), 'utf8') }); } finally {
@@ -266,7 +266,7 @@ test('en inglés, lo mismo: el bloque, lo que se le dice a Claude, dónde queda 
     const bloque = proponer(raiz, { nombre: 'Who owes me', pide: 'Look in my-stuff/clients/ for who owes me and since when. Total first.', dias: 'monday', horas: '8 am' }, { sesion: 's1', ahora: JUEVES });
     assert.match(bloque, /^Every Monday at 8:00 AM: Who owes me\n/); assert.match(bloque, /Type "I sign" and it's running\.$/);
     const { alOirla } = await import('../lib/produccion.mjs');
-    assert.equal((await alOirla(raiz, { prompt: 'I sign', session_id: 's1' }, JUEVES)).muestra, 'It\'s running: "Who owes me", every Monday at 8:00 AM. First time, Monday, December 28 at 8:00 AM.');
+    assert.equal((await alOirla(raiz, { prompt: 'I sign', session_id: 's1', transcript_path: escribioFirmo({ ahora: JUEVES, dice: 'I sign' }) }, JUEVES)).muestra, 'It\'s running: "Who owes me", every Monday at 8:00 AM. First time, Monday, December 28 at 8:00 AM.');
     assert.match(lee('my-stuff/journal/on-its-own/scheduled.md'), /^# What Atajo does on its own\n[\s\S]*## Who owes me\n\nEvery Monday at 8:00 AM\n/);
     contesta(BIEN('You are owed 330.'));
     const [r] = await hacerlo();
@@ -315,7 +315,7 @@ test('en la consola y en inglés: la lista, pausar, seguir, hacerlo ya y quitarl
   else fs.writeFileSync(path.join(casa, 'claude'), `#!/bin/sh\nexec '${process.execPath}' '${programa.replace(/'/g, "'\\''")}' "$@"\n`, { mode: 0o755 });
   const corre = (...argumentos) => correr('cada.mjs', { raiz, argumentos, entorno: { PATH: `${casa}${path.delimiter}${process.env.PATH}` } });
   assert.match(corre('proponer', 'Quién me debe', '--dias', 'lunes', '--a-las', '8:00', '--pide', PIDE).salida, /^Muéstrale esto tal cual.*\n\nCada lunes a las 8:00 a\. m\.: Quién me debe\n/);
-  const firmo = JSON.parse(correr('al-escribir.mjs', { raiz, entrada: { prompt: 'Firmo.', session_id: 's1', cwd: raiz }, entorno: { CLAUDE_CODE_ENTRYPOINT: 'cli' } }).salida);
+  const firmo = JSON.parse(correr('al-escribir.mjs', { raiz, entrada: { prompt: 'Firmo.', session_id: 's1', cwd: raiz, transcript_path: escribioFirmo({ dice: 'Firmo.' }) }, entorno: { CLAUDE_CODE_ENTRYPOINT: 'cli' } }).salida);
   assert.match(firmo.systemMessage, /^Queda andando: «Quién me debe», cada lunes/); assert.match(firmo.hookSpecificOutput.additionalContext, /^Firmó: /);
   assert.match(corre('lista').salida, /^- Quién me debe: cada lunes a las 8:00 a\. m\. · sigue el lunes \d+ de \S+ a las 8:00 a\. m\.\n$/);
   assert.match(corre('pausar').salida, /^En pausa: «Quién me debe»\./); assert.match(corre().salida, / · En pausa\n$/);
@@ -334,7 +334,7 @@ test('un paso más: se firma corto, corre completo, «esta no» no vuelve, y dos
   const { alOirla } = await import('../lib/produccion.mjs');
   const bloque = proponer(raiz, { plantilla: 'paso', dias: 'lunes', horas: '7' }, { sesion: 's1', ahora: JUEVES });
   assert.match(bloque, /^Cada lunes a las 7:00 a\. m\.: Un paso más\nBusco algo más grande para una de tus metas, que no me has pedido, y te dejo hecho el primer pedazo\./);
-  await alOirla(raiz, { prompt: 'firmo', session_id: 's1' }, JUEVES);
+  await alOirla(raiz, { prompt: 'firmo', session_id: 's1', transcript_path: escribioFirmo({ ahora: JUEVES }) }, JUEVES);
   contesta(BIEN('Puedes cobrarles a los cinco esta tarde: te dejé los mensajes.'));
   const [r] = await hacerlo();
   const [{ pide }] = llamadas();

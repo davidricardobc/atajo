@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { borrarKit, carpetaTemporal, correr, crearKit } from './ayuda.mjs';
+import { borrarKit, carpetaTemporal, correr, crearKit, escribioFirmo } from './ayuda.mjs';
 import { copiarCarpeta, crearDatosFaltantes, KIT } from '../lib/comun.mjs';
 import { decidir } from '../guardia.mjs';
 import { leerFirma } from '../lib/firmas.mjs';
@@ -35,7 +35,7 @@ function conNube(hacer, { privado = 'privado' } = {}) {
       raiz, github, casa, estado, pon: pone(raiz), lee: lee(raiz), hay: hay(raiz),
       alla: (rama) => git('-C', casa, 'ls-tree', '-r', '--name-only', '-z', rama).split('\0').filter(Boolean),
       de: (rama, rel) => git('-C', casa, 'show', `${rama}:${rel}`),
-      firma: async () => { const bloque = preparar(raiz, REPO); return { bloque, ...await alOirla(raiz, { prompt: 'firmo', session_id: 's1' }) }; },
+      firma: async () => { const bloque = preparar(raiz, REPO); return { bloque, ...await alOirla(raiz, { prompt: 'firmo', session_id: 's1', transcript_path: escribioFirmo() }) }; },
       /** Abre una sesión en la nube: un clon nuevo, y lo que se haga adentro corre allá. */
       sesion: () => {
         const clon = path.join(otros, `sesion ${++n}`);
@@ -199,7 +199,7 @@ test('la primera vez que se juntan dos lados con cosas distintas, pregunta cuál
     const pon2 = (rel, x) => { fs.mkdirSync(path.dirname(path.join(otro, rel)), { recursive: true }); fs.writeFileSync(path.join(otro, rel), x); };
     const lee2 = (rel) => fs.readFileSync(path.join(otro, rel), 'utf8');
     pon2('mis-cosas/clientes/a.md', 'del segundo'); pon2('mis-cosas/clientes/b.md', 'solo del segundo');
-    preparar(otro, REPO); await alOirla(otro, { prompt: 'firmo', session_id: 's1' });
+    preparar(otro, REPO); await alOirla(otro, { prompt: 'firmo', session_id: 's1', transcript_path: escribioFirmo() });
     const r = alDia(otro);
     assert.deepEqual(r.distintos, ['mis-cosas/clientes/a.md'], 'quien-soy.md sin llenar no cuenta');
     assert.equal(lee2('mis-cosas/clientes/a.md'), 'del segundo', 'mientras no conteste, no cambia nada');
@@ -272,7 +272,7 @@ test('la rama main que ella lleva con git no se toca, y la de Atajo se actualiza
 test('en inglés: las carpetas, el aviso y la firma; y pasarse de idioma no cuenta como borrar todo', conNube(async ({ raiz, pon, sesion, alla }) => {
   for (let k = 0; k < 20; k++) pon(`mis-cosas/clientes/c${k}.md`, `client ${k}`);
   pon('mis-cosas/recipes/bread.md', 'their own folder');
-  preparar(raiz, REPO); await alOirla(raiz, { prompt: 'firmo', session_id: 's1' }); alDia(raiz);
+  preparar(raiz, REPO); await alOirla(raiz, { prompt: 'firmo', session_id: 's1', transcript_path: escribioFirmo() }); alDia(raiz);
   // Lo que hace idioma.mjs, en corto
   pon('.claude/skills/kickoff/SKILL.md', '---\nname: kickoff\n---\n');
   fs.renameSync(path.join(raiz, 'mis-cosas'), path.join(raiz, 'my-stuff')); fs.renameSync(path.join(raiz, 'my-stuff/clientes'), path.join(raiz, 'my-stuff/clients')); fs.renameSync(path.join(raiz, 'my-stuff/perfil'), path.join(raiz, 'my-stuff/profile')); fs.renameSync(path.join(raiz, 'my-stuff/bitacora'), path.join(raiz, 'my-stuff/journal'));

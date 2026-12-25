@@ -103,6 +103,6 @@ test('los ganchos corren sin pasar por la consola y apuntan a programas que exis
     'SessionStart scripts/sesion-inicio.mjs', 'SessionStart scripts/sesion-inicio.mjs --archivos', 'UserPromptSubmit scripts/al-escribir.mjs', 'Stop scripts/cierre.mjs', 'StopFailure scripts/cierre.mjs', 'SubagentStop scripts/cierre.mjs', 'PermissionRequest scripts/cierre.mjs', 'Notification scripts/cierre.mjs', 'PreCompact scripts/cierre.mjs',
     'PostToolUse scripts/indice.mjs (sin frenar)', 'PostToolUse scripts/cierre.mjs Bash(*--ya-conteste*)', 'PostToolUse scripts/cierre.mjs PowerShell(*--ya-conteste*)', 'PreToolUse scripts/guardia.mjs', 'PreToolUse scripts/guardia.mjs',
   ]);
-  assert.deepEqual(ajustes.hooks.PreToolUse.map((h) => h.matcher), ['Bash|PowerShell|Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup', 'mcp__.*'], 'los comandos, los recordatorios y los conectores');
+  assert.deepEqual(ajustes.hooks.PreToolUse.map((h) => h.matcher), ['Bash|PowerShell|Read|Grep|Write|Edit|MultiEdit|WebSearch|WebFetch|CronCreate|ScheduleWakeup', 'mcp__.*'], 'los comandos, los recordatorios y los conectores');
   for (const [tool_name, tool_input] of [['WebSearch', { query: 'claves del éxito .env' }], ['WebFetch', { url: 'https://ejemplo.org/.env', prompt: 'x' }]]) assert.equal(decidir({ tool_name, tool_input, cwd: KIT }), null, 'la guardia solo mira que está buscando');
 });

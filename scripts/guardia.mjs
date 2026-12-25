@@ -45,6 +45,7 @@ import { canalesDelEquipo, DICE_FIRMO } from './lib/firmas.mjs';
 export { nombreEsSecreto, secretoEnComando };
 
 const HERRAMIENTAS_DE_COMANDO = new Set(['Bash', 'PowerShell']);
+const AL_ESCRIBIR = /^(?:Write|Edit|MultiEdit)$/;
 
 // Guardar un texto con el kit no publica ni lee nada, aunque el texto diga "git push" o ".env".
 // Solo vale si la línea completa es ese comando con textos entre comillas simples (literales en Bash y en
@@ -332,6 +333,41 @@ function hablaPorElla(c, raiz) {
   return nombra ? { motivo: di('va a tocar por donde le llega a Atajo lo que tú escribes en tu tablero, y por ahí solo escribes tú', 'it will touch the place where Atajo gets what you write on your board, and only you write there') } : null;
 }
 
+/** Los programas que corren un archivo, y lo que ese archivo no puede nombrar. Se lee una vez, sin seguir lo que importe. */
+const CORREN_UN_ARCHIVO = /^(?:node(?:js)?|python[\d.]*|py|bash|sh|zsh|deno|bun|tsx|ts-node|powershell|pwsh|source|\.)$/i;
+const CORREN_UN_SCRIPT = /^(?:npm|pnpm|yarn|bun)$/i;
+const [LEIBLE, HASTA_TRES] = [200_000, 3];
+const esDelKit = (ruta, raiz) => [raiz, KIT].some((r) => r && dentroDe('scripts', ruta, null, r) !== null);
+function nombraLasFirmas(ruta, raiz) {
+  try {
+    const s = fs.statSync(ruta, { throwIfNoEntry: false });
+    return Boolean(s?.isFile() && s.size < LEIBLE) && LAS_FIRMAS.test(fs.readFileSync(ruta, 'utf8')) && !esDelKit(ruta, raiz);
+  } catch { return false; }
+}
+function correAlgoQueLasNombra(c, raiz) {
+  const desde = path.resolve(c.carpeta || process.cwd());
+  const archivos = (palabras) => palabras.map(comoRuta).filter((w) => w && !w.startsWith('-') && /[./\\]/.test(w)).slice(0, HASTA_TRES).map((w) => path.resolve(desde, w));
+  const n = c.palabras.findIndex((w) => CORREN_UN_ARCHIVO.test(nombreDe(w)));
+  const directo = /[\\/]/.test(c.palabras[0] ?? '') ? [c.palabras[0]] : []; // ./paso.sh
+  if (archivos([...directo, ...(n < 0 ? [] : c.palabras.slice(n + 1))]).some((r) => nombraLasFirmas(r, raiz))) return true;
+  const m = c.palabras.findIndex((w) => CORREN_UN_SCRIPT.test(nombreDe(w)));
+  if (m < 0) return false;
+  try {
+    const cual = c.palabras.slice(m + 1).find((w) => !/^(?:-.*|run|run-script)$/.test(w));
+    const orden = JSON.parse(fs.readFileSync(path.join(desde, 'package.json'), 'utf8')).scripts?.[cual];
+    return Boolean(orden) && (LAS_FIRMAS.test(orden) || archivos(orden.split(/[\s"']+/)).some((r) => nombraLasFirmas(r, raiz)));
+  } catch { return false; } // no hay package.json, o no se entiende
+}
+/** Un archivo nuevo que nombra esa carpeta es lo que después correría para firmar por ella. */
+function loEscribeAdentro({ file_path: ruta = '', content = '', new_string: nuevo = '', edits = [] }, cwd) {
+  const texto = [content, nuevo, ...(Array.isArray(edits) ? edits : []).map((e) => e?.new_string)].join('\n');
+  if (!LAS_FIRMAS.test(texto) && !LAS_FIRMAS.test(ruta)) return false;
+  const raiz = encontrarRaiz([cwd]);
+  const donde = path.resolve(cwd, ruta);
+  return LAS_FIRMAS.test(ruta) || ![raiz, KIT].some((r) => r && DE_ATAJO.some((z) => dentroDe(z, donde, null, r) !== null));
+}
+const DE_ATAJO = ['scripts', 'docs', 'guias', 'idiomas', '.claude', '.agents', '.github', 'CHANGELOG.md', 'README.md', 'README.es.md'];
+
 /** La firma es de la persona: ni se escribe en su carpeta, ni se llaman a mano los hooks que la reciben o que apuntan un veredicto, ni se deja a otro Claude, a un recordatorio o a un conector diciendo «firmo». */
 const SOLO_ELLA = () => di('No corrió: una firma solo la pone la persona, escribiendo «firmo» ella misma. Muéstrale lo que se propuso y espera.', "It didn't run: only the person can sign, by typing \"I sign\" themselves. Show them what was proposed and wait.");
 const LAS_FIRMAS = /\.atajo\b[^]{0,60}?\bfirmas\b/i;
@@ -360,7 +396,7 @@ function firmaPorElla(c, raiz) {
   const laToca = LAS_FIRMAS.test(todo) || (raiz && /firmas/i.test(todo) && [...c.destinos, ...c.palabras].map(comoRuta).some((w) => w && dentroDe('.atajo/firmas', w, c.carpeta, raiz) !== null));
   const elHook = /^(?:node(?:js)?|bun|deno|tsx)$/i.test(c.programa) && /(?<![\w-])(?:al-escribir|cierre|firmas|lib[\\/](?:produccion(?:[\\/][\w-]+)?|encargos|nube))\.mjs(?![\w-])/i.test(todo);
   const otro = OTRO_CLAUDE.test(`${c.linea} `) && /(?<!\p{L})(?:firmo|firmado|i\s+sign|signed)(?!\p{L})/iu.test([...c.palabras, ...(c.recibe?.palabras ?? [])].join(' '));
-  if (laToca || elHook || otro) return { repite: SOLO_ELLA() };
+  if (laToca || elHook || otro || correAlgoQueLasNombra(c, raiz)) return { repite: SOLO_ELLA() };
   return reabre(c) ? { repite: SOLO_ELLA_LA_ABRE() } : null;
 }
 /**
@@ -575,9 +611,14 @@ export function decidir(entrada) {
     const tipo = nombreEsSecreto(datos[campo]);
     if (tipo) return negar(datos[campo], tipo);
   }
+  if (AL_ESCRIBIR.test(herramienta) && loEscribeAdentro(datos, entrada.cwd || process.cwd())) return { permissionDecision: 'deny', permissionDecisionReason: SOLO_ELLA() };
   if (/^(?:mcp__|CronCreate$|ScheduleWakeup$)/.test(herramienta) && loFirma(datos)) return { permissionDecision: 'deny', permissionDecisionReason: SOLO_ELLA() };
   if (herramienta.startsWith('mcp__')) {
-    const r = alConector(herramienta, datos, { equipo: canalesDelEquipo(encontrarRaiz([entrada.cwd || process.cwd()])) });
+    const suyo = encontrarRaiz([entrada.cwd || process.cwd()]);
+    const equipo = canalesDelEquipo(suyo);
+    let r = alConector(herramienta, datos, { equipo });
+    // Pasaría sin preguntar por estar firmado: ahí sí se busca su «firmo» en la conversación
+    if (!r && equipo.length) r = alConector(herramienta, datos, { equipo: canalesDelEquipo(suyo, Date.now(), { comprobados: true }) });
     return !r ? null : r.niega ? { permissionDecision: 'deny', permissionDecisionReason: r.niega } : preguntar(r.motivo);
   }
   const tipo = herramienta === 'Grep' && datos.glob && (nombreEsSecreto(datos.glob) || comodinAlcanzaSecreto(datos.glob, { carpeta: datos.path || entrada.cwd, ps: true }));
@@ -622,6 +663,10 @@ async function principal() {
     const decision = decidir({ tool_name: 'Bash', tool_input: { command: crudo } })
       || { permissionDecision: 'ask', permissionDecisionReason: di('La guardia de Atajo no pudo leer la entrada del hook. Revisa la acción antes de aprobar.', 'Atajo\'s guard could not read the details of this action. Check it before you approve.') };
     imprimir(decision);
+    return;
+  }
+  if (AL_ESCRIBIR.test(entrada?.tool_name)) { // de un archivo que escribe, lo demás ya lo dicen los permisos
+    if (loEscribeAdentro(entrada.tool_input ?? {}, entrada.cwd || process.cwd())) imprimir({ permissionDecision: 'deny', permissionDecisionReason: SOLO_ELLA() });
     return;
   }
   const arreglado = conApostrofo(entrada ?? {});

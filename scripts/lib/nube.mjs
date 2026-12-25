@@ -20,7 +20,7 @@ import { deWindows, enLaNube, lanzar } from './abrir.mjs';
 import { esSuelto } from './bandeja.mjs';
 import { deAUno, escribirEncima, fechaHoy, horaAhora, leerKit, leerTexto, ponerZona } from './comun.mjs';
 import { aDonde, corre, esPlantilla, loSuyo, notasDe, sinLlenar } from './copia.mjs';
-import { leerFirma, proponerFirma, quitarFirma } from './firmas.mjs';
+import { leerFirma, proponerFirma, quitarFirma, sinSuFirmo } from './firmas.mjs';
 import { di, enLista, hablarComo } from './idiomas.mjs';
 import { conNombresDeAqui, EN_LA_RAIZ, EN_LA_RAIZ_ANTES, lugar, porDentro } from './lugares.mjs';
 import { zonaDeAqui } from './paises.mjs';
@@ -402,6 +402,8 @@ export function alDia(raiz, { gana = '', conProgramas = false, callado = false, 
   if (!va) throw new Error(di('Atajo todavía no está en la nube. Se propone con `node scripts/nube.mjs preparar dueño/repositorio` y lo firma ella', "Atajo isn't in the cloud yet. It's proposed with `node scripts/nube.mjs setup owner/repository` and they sign it"));
   const r = conTurno(raiz, () => {
     try {
+      const no = enLaNube() ? '' : sinSuFirmo(leerFirma(raiz, 'nube')); // allá, el sí es haber abierto la sesión desde su repositorio
+      if (no) throw new Error(no);
       queSeaPrivado(raiz, va, ahora);
       casa(raiz);
       const atajo = conAtajo ? subirAtajo(raiz, va, callado) : undefined;

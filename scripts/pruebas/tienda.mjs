@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { borrarKit, carpetaTemporal, crearKit } from './ayuda.mjs';
+import { borrarKit, carpetaTemporal, crearKit, escribioFirmo } from './ayuda.mjs';
 import { copiarCarpeta } from '../lib/comun.mjs';
 import { firmar, leerFirma } from '../lib/firmas.mjs';
 import { apuntarVeredicto, empezar, proponer, revisar } from '../lib/produccion.mjs';
@@ -83,7 +83,7 @@ export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 
     publicaciones: () => { try { return fs.readFileSync(path.join(base, 'publicaciones.txt'), 'utf8').length; } catch { return 0; } },
     enRemoto: () => spawnSync('git', ['--git-dir', remoto, 'show', 'main:pagina.txt'], { encoding: 'utf8' }).stdout,
     lista: () => leerFirma(raiz, 'produccion'),
-    async firma(cuales = cosas, mas = {}) { const r = await proponer(raiz, carpeta, cuales, { sana, desplegar: 'node publicar.mjs', pruebas: 'node prueba.mjs', sesion: 's1', ...pide, ...mas }); assert.ok(r.bloque, r.falta?.join('\n')); assert.equal(firmar(raiz, { sesion: 's1', palabras: 'firmo' }, { entrada: 'cli' }).clase, 'produccion'); return r.bloque; },
+    async firma(cuales = cosas, mas = {}) { const r = await proponer(raiz, carpeta, cuales, { sana, desplegar: 'node publicar.mjs', pruebas: 'node prueba.mjs', sesion: 's1', ...pide, ...mas }); assert.ok(r.bloque, r.falta?.join('\n')); assert.equal(firmar(raiz, { sesion: 's1', palabras: 'firmo', conversacion: escribioFirmo() }, { entrada: 'cli' }).clase, 'produccion'); return r.bloque; },
     /** Lo que hace Claude: rama, cambio, commit, y el guardián lo mira. */
     hacer(n, archivos, veredicto = 'pasa', dice = 'Miré todo.') {
       empezar(raiz, n);

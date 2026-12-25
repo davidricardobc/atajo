@@ -115,6 +115,14 @@ process.on('exit', () => {
   for (const x of [...hechas, path.join(os.tmpdir(), `atajo-pruebas-${process.pid}.txt`)]) try { fs.rmSync(x, { recursive: true, force: true }); } catch { /* otro programa la tiene abierta */ }
 });
 
+/** Lo que deja Claude Code cuando ella escribe «firmo»: un renglón en la conversación. Devuelve dónde quedó (transcript_path). */
+export function escribioFirmo({ sesion = 's1', ahora = new Date(), dice = 'firmo', antes = [], ...campos } = {}) {
+  const ruta = path.join(carpetaTemporal(), `${sesion}.jsonl`);
+  const suyo = { type: 'user', message: { role: 'user', content: dice }, sessionId: sesion, isSidechain: false, entrypoint: 'cli', timestamp: ahora.toISOString(), ...campos };
+  fs.writeFileSync(ruta, [...antes, suyo].map((x) => `${typeof x === 'string' ? x : JSON.stringify(x)}\n`).join(''));
+  return ruta;
+}
+
 export function correr(script, { raiz, entrada = null, argumentos = [], entorno = {} } = {}) {
   const resultado = spawnSync(process.execPath, [path.join(RAIZ_SCRIPTS, script), ...argumentos], {
     input: entrada === null ? '' : (typeof entrada === 'string' ? entrada : JSON.stringify(entrada)),

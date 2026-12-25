@@ -8,7 +8,7 @@
 // Claude propone y la persona firma escribiendo «firmo». Lo registra el hook que recibe lo que ella escribe
 // (al-escribir.mjs), no Claude: vale para lo que se le mostró, en la conversación donde se le mostró y por dos horas.
 // La guardia no deja que un comando toque esta carpeta, ni que llame ese hook a mano, ni que abra otro Claude para
-// que firme.
+// que firme. Y quien usa una firma busca antes el «firmo» en esa conversación (lib/su-firmo.mjs).
 //
 // Se quita con una palabra y eso sí lo puede hacer Claude: cerrar una puerta nunca pide permiso.
 //
@@ -16,11 +16,12 @@
 // four: a closed list of changes for production, the team channels Atajo may write to, a job that runs every so
 // often, and the private repository that keeps a copy. Claude proposes and the person signs by typing "I sign". The
 // hook that receives their message records it, not Claude: it counts for what they were shown, in that conversation,
-// for two hours.
+// for two hours. Whoever uses a signature first looks for the "I sign" in that conversation.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { escribirEncima, leerTexto } from './comun.mjs';
+import { loDijoAhi, loEscribioUnaPersona } from './su-firmo.mjs';
 import { di, enLista } from './idiomas.mjs';
 
 const CASA = path.join('.atajo', 'firmas');
@@ -78,7 +79,9 @@ export function proponerFirma(
 /** Por qué ese «firmo» no vale, o ''. */
 function porQueNoVale(p, { sesion, ahora, entrada }) {
   if (!p) return di('no hay nada por firmar', "there's nothing waiting for a signature");
-  if (/^sdk/.test(entrada)) return di('aquí no hay una persona escribiendo', "there's no person typing here");
+  if (!loEscribioUnaPersona({ entrypoint: entrada })) {
+    return di('aquí no hay una persona escribiendo', "there's no person typing here");
+  }
   if (p.sesion !== sesion) {
     return di('eso se propuso en otra conversación', 'that was proposed in another conversation');
   }
@@ -111,17 +114,46 @@ function loQueQueda(raiz, { clase, datos }, firma) {
  */
 export function firmar(
   raiz,
-  { sesion, palabras = '' } = {},
+  { sesion, palabras = '', conversacion = '' } = {},
   { ahora = new Date(), entrada = process.env.CLAUDE_CODE_ENTRYPOINT ?? '' } = {},
 ) {
   const propuesta = leerFirma(raiz, 'pendiente');
   const no = porQueNoVale(propuesta, { sesion, ahora, entrada });
   if (no) return { no };
-  const firma = { sesion, firmada: ahora.getTime(), palabras: String(palabras).trim().slice(0, 40) };
+  const firma = { sesion, conversacion, firmada: ahora.getTime(), palabras: String(palabras).trim().slice(0, 40) };
   const datos = loQueQueda(raiz, propuesta, firma);
   guardarFirma(raiz, propuesta.clase, datos);
   quitarFirma(raiz, 'pendiente');
   return { clase: propuesta.clase, datos };
+}
+
+// ---------- Antes de usarla ----------
+
+/** '' si el «firmo» está en la conversación donde se firmó; si no, qué decir. */
+export function sinSuFirmo(firma) {
+  const { conversacion, sesion, firmada } = firma ?? {};
+  if (loDijoAhi(conversacion, { sesion, cuando: firmada, patron: DICE_FIRMO })) return '';
+  return di(
+    'esa firma no vale: no encuentro el «firmo» de la persona en la conversación donde se firmó (se borró, o no lo ' +
+      'escribió ella). Díselo en una frase y proponlo otra vez para que lo firme',
+    "that signature doesn't count: I can't find the person's \"I sign\" in the conversation where it was signed " +
+      "(it was deleted, or they didn't type it). Tell them in one sentence and propose it again so they can sign",
+  );
+}
+
+/**
+ * Lo de cada tanto dura más que la conversación, que se borra a los 30 días: se comprueba una vez, al dejarlo andando,
+ * y queda apuntado. Devuelve los de la lista que no tienen su «firmo».
+ */
+export function sinComprobar(raiz) {
+  const lista = leerFirma(raiz, 'cada')?.lista ?? [];
+  const ya = leerFirma(raiz, 'programados') ?? {};
+  const nuevos = lista.filter((e) => ya[e.id] !== e.firmada);
+  const conFirmo = nuevos.filter((e) => !sinSuFirmo(e));
+  if (conFirmo.length) {
+    guardarFirma(raiz, 'programados', { ...ya, ...Object.fromEntries(conFirmo.map((e) => [e.id, e.firmada])) });
+  }
+  return nuevos.filter((e) => !conFirmo.includes(e));
 }
 
 // ---------- El equipo ----------
@@ -160,12 +192,13 @@ export function leerCanal(texto) {
  * Los canales donde puede escribir sin preguntar: los que firmó para siempre y los de la lista que está llevando a
  * producción.
  */
-export function canalesDelEquipo(raiz, ahora = Date.now()) {
+export function canalesDelEquipo(raiz, ahora = Date.now(), { comprobados = false } = {}) {
   if (!raiz) return [];
-  const paraSiempre = leerFirma(raiz, 'equipo')?.canales ?? [];
+  const equipo = leerFirma(raiz, 'equipo');
   const lista = leerFirma(raiz, 'produccion');
   const abierta = lista && !lista.cerrada && ahora < lista.hasta;
-  return abierta ? [...paraSiempre, ...(lista.equipo ?? [])] : paraSiempre;
+  const vale = (canales, firma) => (canales?.length && !(comprobados && sinSuFirmo(firma)) ? canales : []);
+  return [...vale(equipo?.canales, equipo), ...(abierta ? vale(lista.equipo, lista) : [])];
 }
 
 /** Lo que Claude le muestra antes de que firme. */

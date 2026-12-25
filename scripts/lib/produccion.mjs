@@ -19,7 +19,7 @@
 //   como-va, textos         cómo se cuenta (how it is told)
 //   apuntes, comandos       lo que queda escrito, y cómo se corre un comando (the log, running commands)
 
-import { leerFirma } from './firmas.mjs';
+import { leerFirma, sinSuFirmo } from './firmas.mjs';
 import { di } from './idiomas.mjs';
 import { apuntarSi } from './produccion/apuntes.mjs';
 import { alDia, elCambio, laRama } from './produccion/cambio.mjs';
@@ -73,6 +73,8 @@ export async function subir(raiz, n, { rama } = {}) {
   } catch (e) {
     return { no: e.message };
   }
+  const no = sinSuFirmo(f);
+  if (no) return { no };
   const c = laQue(f, n);
   return ocupando(raiz, f, c, async () => {
     try {
@@ -379,6 +381,8 @@ export async function volver(raiz, n, { corregir = false } = {}) {
       ),
     };
   }
+  const no = sinSuFirmo(f);
+  if (no) return { no };
   if (c.volviendo) return ocupando(raiz, f, c, () => terminarDeVolver(raiz, f, c));
   if (c.estado !== 'arriba') {
     return { no: di(`el ${c.n} no está arriba: ${enPalabras(c)}`, `${c.n} is not live: ${enPalabras(c)}`) };
