@@ -15,7 +15,20 @@ const DE_LA_PERSONA = ['mis-cosas', 'bandeja', 'entregas', 'LEEME.txt', 'lo que 
 /** Una carpeta como la que abre la persona. */
 function carpeta() {
   const raiz = carpetaTemporal(true);
-  for (const x of ['kit.json', 'CLAUDE.md', 'AGENTS.md', 'README.md', 'LEEME.txt', 'Atajo.cmd', '.claude/skills', '.agents/skills', 'idiomas', 'plantillas/datos', 'plantillas/manual.plantilla.md']) copiarCarpeta(path.join(KIT, x), path.join(raiz, x));
+  for (const x of [
+    'kit.json',
+    'CLAUDE.md',
+    'AGENTS.md',
+    'README.md',
+    'LEEME.txt',
+    'Atajo.cmd',
+    '.claude/skills',
+    '.agents/skills',
+    'idiomas',
+    'plantillas/datos',
+    'plantillas/manual.plantilla.md',
+  ])
+    copiarCarpeta(path.join(KIT, x), path.join(raiz, x));
   for (const x of ['scripts', 'mis-cosas', 'bandeja', 'entregas']) fs.mkdirSync(path.join(raiz, x));
   fs.writeFileSync(path.join(raiz, 'lo que yo puse aquí.txt'), 'mío\n');
   return raiz;
@@ -24,10 +37,21 @@ function carpeta() {
 /** Lo que no se ve al abrir la carpeta, en el sistema de quien corre la prueba. */
 function escondidos(raiz) {
   const todo = fs.readdirSync(raiz);
-  if (process.platform === 'win32') return todo.filter((x) => /^[A-Z ]*H/.test(spawnSync('attrib', [path.join(raiz, x)], { encoding: 'latin1' }).stdout.slice(0, 12)));
-  if (process.platform === 'darwin') return todo.filter((x) => x.startsWith('.') || /\bhidden\b/.test(spawnSync('ls', ['-ldO', path.join(raiz, x)], { encoding: 'utf8' }).stdout));
+  if (process.platform === 'win32')
+    return todo.filter((x) =>
+      /^[A-Z ]*H/.test(spawnSync('attrib', [path.join(raiz, x)], { encoding: 'latin1' }).stdout.slice(0, 12)),
+    );
+  if (process.platform === 'darwin')
+    return todo.filter(
+      (x) =>
+        x.startsWith('.') ||
+        /\bhidden\b/.test(spawnSync('ls', ['-ldO', path.join(raiz, x)], { encoding: 'utf8' }).stdout),
+    );
   const lista = path.join(raiz, '.hidden');
-  return [...todo.filter((x) => x.startsWith('.')), ...(fs.existsSync(lista) ? fs.readFileSync(lista, 'utf8').trim().split('\n') : [])];
+  return [
+    ...todo.filter((x) => x.startsWith('.')),
+    ...(fs.existsSync(lista) ? fs.readFileSync(lista, 'utf8').trim().split('\n') : []),
+  ];
 }
 
 test('al abrir la carpeta se ve lo de la persona; el programa queda escondido y no se mueve', () => {
@@ -41,8 +65,13 @@ test('al abrir la carpeta se ve lo de la persona; el programa queda escondido y 
     for (const x of DEL_PROGRAMA) assert.ok(no.includes(x), `${x} se ve`);
     for (const x of DE_LA_PERSONA) assert.ok(!no.includes(x), `${x} no se ve`);
     assert.equal(no.includes('Atajo.cmd'), process.platform !== 'win32', 'Atajo.cmd solo sirve en Windows');
-    assert.deepEqual(fs.readdirSync(raiz).filter((x) => x !== '.atajo' && x !== '.hidden'), antes);
-  } finally { borrarKit(raiz); }
+    assert.deepEqual(
+      fs.readdirSync(raiz).filter((x) => x !== '.atajo' && x !== '.hidden'),
+      antes,
+    );
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('si pide verlo todo, así se queda; y se puede volver a la vista sencilla', async () => {
@@ -60,9 +89,15 @@ test('si pide verlo todo, así se queda; y se puede volver a la vista sencilla',
     assert.ok(escondidos(raiz).includes('scripts'));
     marcarVista(raiz, 's1');
     assert.equal(await repasar(raiz), false, 'conversar no hace que el ícono repase todo cada vez que abre');
-    assert.equal(cambiaron(raiz, 's1', new Date(Date.now() + 864e5)), true, 'y esconder no borra lo que Claude ya había visto');
+    assert.equal(
+      cambiaron(raiz, 's1', new Date(Date.now() + 864e5)),
+      true,
+      'y esconder no borra lo que Claude ya había visto',
+    );
     assert.equal(correr('vista.mjs', { raiz, argumentos: ['otra'] }).codigo, 1);
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('se repasa solo si algo cambió: lo que trae una actualización también se esconde', async () => {
@@ -91,7 +126,9 @@ test('se repasa solo si algo cambió: lo que trae una actualización también se
       assert.equal(correr('vista.mjs', { raiz }).codigo, 0);
       assert.ok(escondidos(raiz).includes('README.md'), 'el instalador sí lo esconde');
     }
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('con el programa escondido se puede cambiar de idioma, y el LEEME cambia con él', () => {
@@ -110,6 +147,10 @@ test('con el programa escondido se puede cambiar de idioma, y el LEEME cambia co
     correr('idioma.mjs', { raiz, argumentos: ['es'] });
     assert.equal(fs.readFileSync(path.join(raiz, 'CLAUDE.md'), 'utf8'), manual);
     assert.equal(fs.readFileSync(path.join(raiz, 'LEEME.txt'), 'utf8'), leeme);
-    assert.ok(!fs.existsSync(path.join(raiz, 'Start here.txt')) && !fs.existsSync(path.join(raiz, '.atajo', 'idioma-es')));
-  } finally { borrarKit(raiz); }
+    assert.ok(
+      !fs.existsSync(path.join(raiz, 'Start here.txt')) && !fs.existsSync(path.join(raiz, '.atajo', 'idioma-es')),
+    );
+  } finally {
+    borrarKit(raiz);
+  }
 });

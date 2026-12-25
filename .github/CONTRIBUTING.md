@@ -1,6 +1,6 @@
 # Contribuir y mantener Atajo
 
-**In English:** issues and pull requests in English are welcome. The kit is written in Spanish and everything the person sees exists in both languages, so a new text always comes in a pair: `di('español', 'English')`. Steps 1 to 3 below are the whole checklist; the commands are the same.
+**In English:** issues and pull requests in English are welcome. The kit is written in Spanish and everything the person sees exists in both languages, so a new text always comes in a pair: `di('español', 'English')`. Steps 1 to 3 below are the whole checklist, plus `npx prettier@3 --write "**/*.{js,mjs}"` if you touched code; the commands are the same.
 
 Para quien mantiene el kit o quiere proponer cambios. Si solo usas Atajo, no necesitas esto.
 
@@ -21,6 +21,7 @@ Para quien mantiene el kit o quiere proponer cambios. Si solo usas Atajo, no nec
 6. Lo que lee la persona va en los dos idiomas: `di('español', 'English')` en los programas, y su par en `idiomas/en/` si es una skill, una guía o una plantilla. Sin rayas largas, sin términos ajenos (ver abajo), español de tú, frases cortas.
 7. Si cambiaste un número, la orden de instalar o una foto de los README, cámbialo también en la página web (`docs/index.html` y `docs/en/index.html`): `sitio.test.mjs` avisa si dicen cosas distintas. La página y las fotos no van en el zip que baja la gente (`.gitattributes`).
 8. Nada de datos personales ni secretos en el repositorio: `git ls-files` no debe listar nada de la lista de datos.
+9. El código lleva el formato de Prettier (`.prettierrc.json`): `npx prettier@3 --write "**/*.{js,mjs}"`. No es una dependencia del kit y nada lo exige al instalar. Los textos, el HTML y el CSS se escriben a mano.
 
 ## Chequeo de originalidad (solo mantenedor)
 

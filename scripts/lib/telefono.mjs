@@ -16,12 +16,18 @@ const DE_ADENTRO = {
 };
 
 const DEL_PAIS = () => PAISES[paisDe()]?.[1];
-const limpio = (t) => String(t ?? '').normalize('NFKC').replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-').replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g, ''); // un número copiado de una página trae guiones raros y signos que no se ven
+const limpio = (t) =>
+  String(t ?? '')
+    .normalize('NFKC')
+    .replace(/[\u2010-\u2015\u2212\uFE58\uFE63]/g, '-')
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069]/g, ''); // un número copiado de una página trae guiones raros y signos que no se ven
 
 /** Con su indicativo ya puesto: '5491123456789', o '' si no tiene las cifras de ese país. De un país que no está en la lista, se cree. */
 function deAfuera(n) {
   if (/^54(?!9)/.test(n)) return CIFRAS[549].includes(n.length - 2) ? `549${n.slice(2)}` : '';
-  const pais = Object.keys(CIFRAS).filter((p) => n.startsWith(p)).sort((a, b) => b.length - a.length)[0];
+  const pais = Object.keys(CIFRAS)
+    .filter((p) => n.startsWith(p))
+    .sort((a, b) => b.length - a.length)[0];
   if (pais === '52' && /^521\d{10}$/.test(n)) return `52${n.slice(3)}`;
   return pais ? (CIFRAS[pais].includes(n.length - pais.length) ? n : '') : n.length >= 8 && n.length <= 15 ? n : '';
 }
@@ -45,12 +51,24 @@ function armado(crudo, indicativo) {
 /** '300 123 4567' → '573001234567'. Con + o 00 adelante ya trae su indicativo. */
 export function numero(texto, indicativo = DEL_PAIS()) {
   const crudo = limpio(texto).trim();
-  if (/[a-z]/i.test(crudo) || crudo.replace(/\D/g, '').length < 7) throw new Error(di(`"${crudo}" no es un número de teléfono`, `"${crudo}" isn't a phone number`));
+  if (/[a-z]/i.test(crudo) || crudo.replace(/\D/g, '').length < 7)
+    throw new Error(di(`"${crudo}" no es un número de teléfono`, `"${crudo}" isn't a phone number`));
   const listo = armado(crudo, indicativo);
   if (listo) return listo;
-  if (!indicativo) throw new Error(di('escribe el número con su indicativo, así: +57 300 123 4567', 'write the number with its country code, like this: +1 305 123 4567'));
+  if (!indicativo)
+    throw new Error(
+      di(
+        'escribe el número con su indicativo, así: +57 300 123 4567',
+        'write the number with its country code, like this: +1 305 123 4567',
+      ),
+    );
   const son = CIFRAS[indicativo === '54' ? '549' : indicativo]?.at(0);
-  throw new Error(di(`${crudo} no parece un celular completo${son ? `: aquí son ${son} cifras` : ''}. Si es de otro país, va con su indicativo, así: +34 600 11 22 33`, `${crudo} doesn't look like a complete phone number${son ? `: here they have ${son} digits` : ''}. If it's from another country, write its country code, like this: +34 600 11 22 33`));
+  throw new Error(
+    di(
+      `${crudo} no parece un celular completo${son ? `: aquí son ${son} cifras` : ''}. Si es de otro país, va con su indicativo, así: +34 600 11 22 33`,
+      `${crudo} doesn't look like a complete phone number${son ? `: here they have ${son} digits` : ''}. If it's from another country, write its country code, like this: +34 600 11 22 33`,
+    ),
+  );
 }
 
 /**

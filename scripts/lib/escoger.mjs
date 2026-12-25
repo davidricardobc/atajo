@@ -43,12 +43,36 @@ export function pedirArchivos(titulo) {
     simulado(`Escogería: «${titulo}» ${rutas.join(', ') || 'nada'}`);
     return rutas;
   }
-  if (desdeElCelular()) throw new Error(di('la persona no está frente a este computador y no ve esta ventana. Que adjunte el archivo ahí mismo, en el chat', "the person isn't at this computer and can't see this window. Have them attach the file right there, in the chat"));
-  const correr = (programa, args, input) => spawnSync(programa, args, { input, encoding: 'utf8', env: { ...process.env, ATAJO_TITULO: titulo }, windowsHide: true, maxBuffer: 1024 * 1024 });
-  const lineas = (t) => t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  if (desdeElCelular())
+    throw new Error(
+      di(
+        'la persona no está frente a este computador y no ve esta ventana. Que adjunte el archivo ahí mismo, en el chat',
+        "the person isn't at this computer and can't see this window. Have them attach the file right there, in the chat",
+      ),
+    );
+  const correr = (programa, args, input) =>
+    spawnSync(programa, args, {
+      input,
+      encoding: 'utf8',
+      env: { ...process.env, ATAJO_TITULO: titulo },
+      windowsHide: true,
+      maxBuffer: 1024 * 1024,
+    });
+  const lineas = (t) =>
+    t
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
   if (process.platform === 'win32') {
-    const r = correr(deWindows('powershell.exe'), ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', Buffer.from(EN_WINDOWS, 'utf16le').toString('base64')]);
-    if (r.error || r.status !== 0) throw new Error(di('no pude abrir la ventana de archivos', "I couldn't open the file window"));
+    const r = correr(deWindows('powershell.exe'), [
+      '-NoProfile',
+      '-NonInteractive',
+      '-STA',
+      '-EncodedCommand',
+      Buffer.from(EN_WINDOWS, 'utf16le').toString('base64'),
+    ]);
+    if (r.error || r.status !== 0)
+      throw new Error(di('no pude abrir la ventana de archivos', "I couldn't open the file window"));
     return lineas(r.stdout);
   }
   if (process.platform === 'darwin') {
@@ -57,19 +81,31 @@ export function pedirArchivos(titulo) {
     if (/-128/.test(r.stderr ?? '')) return []; // cerró la ventana
     throw new Error(di('no pude abrir la ventana de archivos', "I couldn't open the file window"));
   }
-  for (const [programa, args] of [['zenity', ['--file-selection', '--multiple', '--separator=\n', `--title=${titulo}`]], ['kdialog', ['--title', titulo, '--multiple', '--separate-output', '--getopenfilename', process.env.HOME ?? '.']]]) {
+  for (const [programa, args] of [
+    ['zenity', ['--file-selection', '--multiple', '--separator=\n', `--title=${titulo}`]],
+    ['kdialog', ['--title', titulo, '--multiple', '--separate-output', '--getopenfilename', process.env.HOME ?? '.']],
+  ]) {
     const r = correr(programa, args);
     if (!r.error) return r.status === 0 ? lineas(r.stdout) : [];
   }
-  throw new Error(di('este computador no tiene con qué abrir la ventana de archivos', 'this computer has no way to open the file window'));
+  throw new Error(
+    di(
+      'este computador no tiene con qué abrir la ventana de archivos',
+      'this computer has no way to open the file window',
+    ),
+  );
 }
 
 /** Deja en la bandeja una copia de un archivo (una ruta o su contenido). No pisa: si ya hay uno con ese nombre, le pone (2). */
 export function dejarEnBandeja(raiz, nombre, contenido) {
   // El nombre puede venir de afuera: sin carpetas, sin signos que Windows no acepta y sin los nombres que reserva
   const [crudo, limpio] = [path.basename(String(nombre).replace(/\\/g, '/')), nombreLimpio(nombre)];
-  if (!limpio || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(limpio)) throw new Error(di('ese archivo tiene un nombre que no se puede guardar', "that file has a name that can't be saved"));
-  if (nombreEsSecreto(crudo) || nombreEsSecreto(limpio)) throw new Error(di('ese archivo guarda claves: no lo copio', "that file holds passwords or keys: I won't copy it"));
+  if (!limpio || /^(?:con|prn|aux|nul|com\d|lpt\d)(?:\.|$)/i.test(limpio))
+    throw new Error(
+      di('ese archivo tiene un nombre que no se puede guardar', "that file has a name that can't be saved"),
+    );
+  if (nombreEsSecreto(crudo) || nombreEsSecreto(limpio))
+    throw new Error(di('ese archivo guarda claves: no lo copio', "that file holds passwords or keys: I won't copy it"));
   const ext = path.extname(limpio);
   const base = rutaDe(raiz, 'bandeja');
   fs.mkdirSync(base, { recursive: true });

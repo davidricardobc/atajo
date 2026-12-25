@@ -5,21 +5,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { borrarKit, correr, crearKit, RAIZ_SCRIPTS } from './ayuda.mjs';
 
-const archivos = (carpeta) => fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((e) => {
-  const ruta = path.join(carpeta, e.name);
-  if (e.isDirectory()) return e.name === 'pruebas' ? [] : archivos(ruta);
-  return e.name.endsWith('.mjs') ? [ruta] : [];
-});
+const archivos = (carpeta) =>
+  fs.readdirSync(carpeta, { withFileTypes: true }).flatMap((e) => {
+    const ruta = path.join(carpeta, e.name);
+    if (e.isDirectory()) return e.name === 'pruebas' ? [] : archivos(ruta);
+    return e.name.endsWith('.mjs') ? [ruta] : [];
+  });
 
 /** El código en pedazos: nombres, signos y textos enteros. Los comentarios no cuentan. */
 function pedazos(codigo) {
   const lista = [];
   let i = 0;
-  const pegajosa = (forma) => { forma.lastIndex = i; const m = forma.exec(codigo); if (m) i = forma.lastIndex; return m?.[0]; };
+  const pegajosa = (forma) => {
+    forma.lastIndex = i;
+    const m = forma.exec(codigo);
+    if (m) i = forma.lastIndex;
+    return m?.[0];
+  };
   const plantilla = () => {
     for (i++; i < codigo.length && codigo[i] !== '`'; i++) {
       if (codigo[i] === '\\') i++;
-      else if (codigo.startsWith('${', i)) { i += 2; leer(true); }
+      else if (codigo.startsWith('${', i)) {
+        i += 2;
+        leer(true);
+      }
     }
     i++;
   };
@@ -32,11 +41,19 @@ function pedazos(codigo) {
       if (hastaLlave && c === '}' && !abiertas) return;
       let p = pegajosa(/'(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"/y);
       // Una barra empieza una expresión regular si antes no hay algo que se pueda dividir
-      if (!p && c === '/' && (!antes || /^(?:return|typeof|[(,=:[!&|?{};+\-*%<>~^}])$/.test(antes))) p = pegajosa(/\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y);
+      if (!p && c === '/' && (!antes || /^(?:return|typeof|[(,=:[!&|?{};+\-*%<>~^}])$/.test(antes)))
+        p = pegajosa(/\/(?:\\.|\[(?:\\.|[^\]\\\n])*\]|[^/\\\n[])+\/[a-z]*/y);
       // Una plantilla queda como ( lo de sus ${ } ): así un di() de adentro también se revisa
-      if (!p && c === '`') { lista.push('('); plantilla(); p = ')'; }
+      if (!p && c === '`') {
+        lista.push('(');
+        plantilla();
+        p = ')';
+      }
       p ??= pegajosa(/\.\.\.|[\p{L}\p{N}_$]+/uy);
-      if (!p) { p = c; i++; }
+      if (!p) {
+        p = c;
+        i++;
+      }
       if (p === '{') abiertas++;
       if (p === '}') abiertas--;
       lista.push(p);
@@ -69,18 +86,28 @@ test('toda llamada di() lleva sus dos textos', () => {
   for (const archivo of archivos(RAIZ_SCRIPTS)) {
     for (const { argumentos, repartido } of llamadas(fs.readFileSync(archivo, 'utf8'))) {
       vistas++;
-      assert.equal(argumentos, repartido ? 1 : 2, `${path.relative(RAIZ_SCRIPTS, archivo)}: un di() con ${argumentos} argumentos`);
+      assert.equal(
+        argumentos,
+        repartido ? 1 : 2,
+        `${path.relative(RAIZ_SCRIPTS, archivo)}: un di() con ${argumentos} argumentos`,
+      );
     }
   }
   assert.ok(vistas > 200, `solo vio ${vistas} llamadas`);
-  assert.deepEqual(llamadas("di('a, b'); di(`x ${f(1, 2)}`, /[,)]/.source); di(...par); `${di('solo')}`").map((x) => x.argumentos), [1, 2, 1, 1]);
+  assert.deepEqual(
+    llamadas("di('a, b'); di(`x ${f(1, 2)}`, /[,)]/.source); di(...par); `${di('solo')}`").map((x) => x.argumentos),
+    [1, 2, 1, 1],
+  );
 });
 
 test('con el kit en inglés, los comandos de todos los días contestan en inglés', () => {
   const raiz = crearKit();
   try {
     fs.rmSync(path.join(raiz, 'mis-cosas'), { recursive: true });
-    for (const [rel, contenido] of [['.claude/skills/kickoff/SKILL.md', '---\nname: kickoff\ndescription: test\n---\n'], ['my-stuff/clients/acme/quote.md', '# Quote\n\nThe price is $100 for the work.\n']]) {
+    for (const [rel, contenido] of [
+      ['.claude/skills/kickoff/SKILL.md', '---\nname: kickoff\ndescription: test\n---\n'],
+      ['my-stuff/clients/acme/quote.md', '# Quote\n\nThe price is $100 for the work.\n'],
+    ]) {
       fs.mkdirSync(path.dirname(path.join(raiz, rel)), { recursive: true });
       fs.writeFileSync(path.join(raiz, rel), contenido, 'utf8');
     }
@@ -97,7 +124,13 @@ test('con el kit en inglés, los comandos de todos los días contestan en inglé
       const r = correr(programa, { raiz, argumentos });
       const dicho = `${r.salida}${r.error}`;
       assert.ok(dicho.trim(), `${programa} no dijo nada`);
-      assert.doesNotMatch(dicho, /(?<!\p{L})(?:persona|carpeta|archivo|falta|quedó|abrí|no pude)(?!\p{L})/iu, `${programa} ${argumentos.join(' ')}:\n${dicho}`);
+      assert.doesNotMatch(
+        dicho,
+        /(?<!\p{L})(?:persona|carpeta|archivo|falta|quedó|abrí|no pude)(?!\p{L})/iu,
+        `${programa} ${argumentos.join(' ')}:\n${dicho}`,
+      );
     }
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });

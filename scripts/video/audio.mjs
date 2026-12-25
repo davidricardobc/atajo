@@ -34,7 +34,13 @@ function leerMedida(texto) {
   if (!bloque) throw new Error('ffmpeg no devolvió la medida de volumen (filtro loudnorm)');
   const d = JSON.parse(bloque[0]);
   const n = (v) => (/inf/.test(String(v)) ? -Infinity : Number(v));
-  return { integrado: n(d.input_i), pico: n(d.input_tp), rango: n(d.input_lra), umbral: n(d.input_thresh), desfase: n(d.target_offset) };
+  return {
+    integrado: n(d.input_i),
+    pico: n(d.input_tp),
+    rango: n(d.input_lra),
+    umbral: n(d.input_thresh),
+    desfase: n(d.target_offset),
+  };
 }
 
 /** Mide el volumen integrado, el pico verdadero y el rango de un archivo. */
@@ -48,13 +54,15 @@ export function medir(ruta, { lufs = -14, pico = -1.5, rango = 11, previo = '' }
 
 /** Normaliza y devuelve { antes, despues }. */
 export function normalizar(entrada, salida, { lufs = -14, pico = -1.5, rango = 11, limpiar = false } = {}) {
-  if (path.resolve(entrada) === path.resolve(salida)) throw new Error('la salida debe ser un archivo distinto de la entrada');
+  if (path.resolve(entrada) === path.resolve(salida))
+    throw new Error('la salida debe ser un archivo distinto de la entrada');
   const previo = limpiar ? LIMPIEZA : '';
   const antes = medir(entrada, { lufs, pico, rango, previo });
   if (antes.integrado === -Infinity) throw new Error('el audio está en silencio total: no hay nada que normalizar');
-  const filtro = `${previo ? `${previo},` : ''}loudnorm=I=${lufs}:TP=${pico}:LRA=${rango}`
-    + `:measured_I=${antes.integrado}:measured_TP=${antes.pico}:measured_LRA=${antes.rango}`
-    + `:measured_thresh=${antes.umbral}:offset=${antes.desfase}:linear=true,aresample=48000`;
+  const filtro =
+    `${previo ? `${previo},` : ''}loudnorm=I=${lufs}:TP=${pico}:LRA=${rango}` +
+    `:measured_I=${antes.integrado}:measured_TP=${antes.pico}:measured_LRA=${antes.rango}` +
+    `:measured_thresh=${antes.umbral}:offset=${antes.desfase}:linear=true,aresample=48000`;
   const esWav = path.extname(salida).toLowerCase() === '.wav';
   const audio = esWav ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'aac', '-b:a', '192k'];
   const video = esWav ? ['-vn'] : ['-map', '0:v?', '-c:v', 'copy'];
@@ -82,7 +90,9 @@ arrancar(import.meta.url, AYUDA, ({ banderas, posicionales }) => {
   console.log(`Antes:   ${texto(r.antes)}`);
   console.log(`Después: ${texto(r.despues)}`);
   const fuera = Math.abs(r.despues.integrado - opciones.lufs) > 1;
-  console.log(fuera
-    ? `Aviso: quedó a más de 1 LU del objetivo (${opciones.lufs}). Suele pasar si el pico no deja subir más: revisa --pico o usa --limpiar.`
-    : `Listo: ${salida}`);
+  console.log(
+    fuera
+      ? `Aviso: quedó a más de 1 LU del objetivo (${opciones.lufs}). Suele pasar si el pico no deja subir más: revisa --pico o usa --limpiar.`
+      : `Listo: ${salida}`,
+  );
 });

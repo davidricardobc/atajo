@@ -10,7 +10,10 @@ import { spawnSync } from 'node:child_process';
 /** ¿Es el git de aviso de un Mac sin las herramientas? */
 export function soloAvisa(sistema = process.platform, ruta = process.env.PATH ?? '') {
   if (sistema !== 'darwin') return false;
-  const cual = ruta.split(':').map((d) => path.posix.join(d || '.', 'git')).find((x) => fs.existsSync(x));
+  const cual = ruta
+    .split(':')
+    .map((d) => path.posix.join(d || '.', 'git'))
+    .find((x) => fs.existsSync(x));
   if (cual !== '/usr/bin/git') return false;
   const r = spawnSync('/usr/bin/xcode-select', ['-p'], { stdio: 'ignore', timeout: 4000 });
   return r.status !== 0;
@@ -19,8 +22,16 @@ export function soloAvisa(sistema = process.platform, ruta = process.env.PATH ??
 /** Lo que contesta git en esa carpeta, o null si no hay git, no es un repositorio o algo falló. */
 export function preguntarAGit(raiz, argumentos) {
   let d = path.resolve(raiz);
-  while (!fs.existsSync(path.join(d, '.git'))) { if (path.dirname(d) === d) return null; d = path.dirname(d); }
+  while (!fs.existsSync(path.join(d, '.git'))) {
+    if (path.dirname(d) === d) return null;
+    d = path.dirname(d);
+  }
   if (soloAvisa()) return null;
-  const r = spawnSync('git', ['-C', raiz, ...argumentos], { encoding: 'utf8', timeout: 4000, windowsHide: true, maxBuffer: 64e6 });
+  const r = spawnSync('git', ['-C', raiz, ...argumentos], {
+    encoding: 'utf8',
+    timeout: 4000,
+    windowsHide: true,
+    maxBuffer: 64e6,
+  });
   return r.status === 0 ? r.stdout : null;
 }

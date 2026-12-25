@@ -11,7 +11,8 @@ import { palabras, limpiarMarkdown, tejas, analizarArchivo, buscarTerminos, fech
 const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'originalidad.mjs');
 
 // Texto en inglés del "corpus" de prueba (inventado para la prueba).
-const CORPUS_TXT = 'The quick brown fox jumps over the lazy dog while the farmer watches from the old red barn near the river every single morning before breakfast is served.';
+const CORPUS_TXT =
+  'The quick brown fox jumps over the lazy dog while the farmer watches from the old red barn near the river every single morning before breakfast is served.';
 
 function carpetaTemporal() {
   return fs.mkdtempSync(path.join(os.tmpdir(), 'atajo-originalidad-'));

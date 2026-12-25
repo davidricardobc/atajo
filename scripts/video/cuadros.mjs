@@ -49,13 +49,17 @@ export function elegirTiempos(total, { tiempos = null, cada = null, cantidad = 1
 
 /** Lee el archivo de grados: "nombre | filtro" por línea; las líneas vacías o con # al inicio se saltan. */
 export function leerGrados(texto) {
-  return texto.split(/\r?\n/).map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((linea, i) => {
-    const corte = linea.indexOf('|');
-    const nombre = corte >= 0 ? linea.slice(0, corte).trim() : `grado-${i + 1}`;
-    const filtro = corte >= 0 ? linea.slice(corte + 1).trim() : linea;
-    if (!filtro) throw new Error(`la línea ${i + 1} del archivo de grados no tiene filtro`);
-    return { nombre, filtro };
-  });
+  return texto
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((linea, i) => {
+      const corte = linea.indexOf('|');
+      const nombre = corte >= 0 ? linea.slice(0, corte).trim() : `grado-${i + 1}`;
+      const filtro = corte >= 0 ? linea.slice(corte + 1).trim() : linea;
+      if (!filtro) throw new Error(`la línea ${i + 1} del archivo de grados no tiene filtro`);
+      return { nombre, filtro };
+    });
 }
 
 function filtroZonas() {
@@ -69,7 +73,23 @@ function filtroZonas() {
 
 function sacarCuadro(video, t, destino, filtros) {
   // Para ffmpeg, un % en el nombre de una imagen es un número por llenar: por eso va el nombre solo, desde su carpeta.
-  ffmpeg(['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', path.resolve(video), '-frames:v', '1', '-vf', filtros, path.basename(destino)], { en: path.dirname(destino) });
+  ffmpeg(
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      '-ss',
+      t.toFixed(3),
+      '-i',
+      path.resolve(video),
+      '-frames:v',
+      '1',
+      '-vf',
+      filtros,
+      path.basename(destino),
+    ],
+    { en: path.dirname(destino) },
+  );
   if (!fs.existsSync(destino)) throw new Error(`ffmpeg no sacó el cuadro del segundo ${seg(t)}`);
 }
 
@@ -77,12 +97,16 @@ function sacarCuadro(video, t, destino, filtros) {
  * Saca los cuadros y arma la hoja. Devuelve { cuadros: [{ archivo, t, grado }], hoja, columnas, filas }.
  * Con grados, cada fila es un tiempo y cada columna un grado (la primera, el original).
  */
-export function hacerCuadros(video, { tiempos, salida = 'cuadros', columnas = 4, ancho = 360, zonas = false, grados = [] } = {}) {
+export function hacerCuadros(
+  video,
+  { tiempos, salida = 'cuadros', columnas = 4, ancho = 360, zonas = false, grados = [] } = {},
+) {
   const info = sondear(video);
   if (!(info.streams || []).some((s) => s.codec_type === 'video')) throw new Error(`${video} no tiene video`);
   fs.mkdirSync(salida, { recursive: true });
   // Cuadros de una vuelta anterior se borran: si no, se colarían en la hoja.
-  for (const viejo of fs.readdirSync(salida).filter((f) => /^cuadro-\d{3}\.png$/.test(f))) fs.rmSync(path.join(salida, viejo));
+  for (const viejo of fs.readdirSync(salida).filter((f) => /^cuadro-\d{3}\.png$/.test(f)))
+    fs.rmSync(path.join(salida, viejo));
   const base = `scale=${Math.round(ancho)}:-2`;
   const extra = zonas ? `,${filtroZonas()}` : '';
   const variantes = grados.length ? [{ nombre: 'original', filtro: '' }, ...grados] : [{ nombre: '', filtro: '' }];
@@ -99,9 +123,30 @@ export function hacerCuadros(video, { tiempos, salida = 'cuadros', columnas = 4,
   const cols = grados.length ? variantes.length : Math.min(Math.max(1, Math.round(columnas)), cuadros.length);
   const filas = Math.ceil(cuadros.length / cols);
   const hoja = path.join(salida, grados.length ? 'comparacion.png' : 'hoja.png');
-  ffmpeg(['-y', '-loglevel', 'error', '-framerate', '1', '-start_number', '1', '-i', 'cuadro-%03d.png',
-    '-vf', `tile=${cols}x${filas}:padding=4:color=black`, '-frames:v', '1', path.basename(hoja)], { en: salida });
-  fs.writeFileSync(path.join(salida, 'cuadros.json'), `${JSON.stringify({ video, cuadros, hoja, columnas: cols, filas }, null, 2)}\n`, 'utf8');
+  ffmpeg(
+    [
+      '-y',
+      '-loglevel',
+      'error',
+      '-framerate',
+      '1',
+      '-start_number',
+      '1',
+      '-i',
+      'cuadro-%03d.png',
+      '-vf',
+      `tile=${cols}x${filas}:padding=4:color=black`,
+      '-frames:v',
+      '1',
+      path.basename(hoja),
+    ],
+    { en: salida },
+  );
+  fs.writeFileSync(
+    path.join(salida, 'cuadros.json'),
+    `${JSON.stringify({ video, cuadros, hoja, columnas: cols, filas }, null, 2)}\n`,
+    'utf8',
+  );
   return { cuadros, hoja, columnas: cols, filas };
 }
 
@@ -110,7 +155,12 @@ arrancar(import.meta.url, AYUDA, ({ banderas, posicionales }) => {
   if (!video) throw new Error('falta el video. Usa --ayuda para ver cómo se llama.');
   const total = duracion(video);
   const tiempos = elegirTiempos(total, {
-    tiempos: banderas.tiempos && banderas.tiempos !== true ? String(banderas.tiempos).split(',').map((x) => numero(x.trim(), 'tiempos')) : null,
+    tiempos:
+      banderas.tiempos && banderas.tiempos !== true
+        ? String(banderas.tiempos)
+            .split(',')
+            .map((x) => numero(x.trim(), 'tiempos'))
+        : null,
     cada: banderas.cada ? numero(banderas.cada, 'cada', null) : null,
     cantidad: numero(banderas.cantidad, 'cantidad', 12),
   });

@@ -16,7 +16,10 @@ test('anota en el diario de hoy y --hora solo imprime la fecha y hora', () => {
   try {
     const r = correr('diario.mjs', { raiz, argumentos: ['Perfil llenado: quien-soy'] });
     assert.equal(r.codigo, 0, r.error);
-    assert.match(r.salida, /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · anotado en mis-cosas\/bitacora\/diario\/\d{4}-\d{2}-\d{2}\.md/);
+    assert.match(
+      r.salida,
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2} · anotado en mis-cosas\/bitacora\/diario\/\d{4}-\d{2}-\d{2}\.md/,
+    );
     const diario = fs.readdirSync(path.join(raiz, 'mis-cosas', 'bitacora', 'diario'));
     assert.equal(diario.length, 1);
     const texto = fs.readFileSync(path.join(raiz, 'mis-cosas', 'bitacora', 'diario', diario[0]), 'utf8');

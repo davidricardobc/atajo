@@ -39,20 +39,46 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
   if (hechos.length) {
     const { anotar, avisoDeMeta } = await import('./anotar.mjs');
     const cuales = hechos.map((x) => x.texto).join('; ');
-    deAUno(raiz, () => anotar(raiz, { que: [`${di('Hecho', 'Done')}: ${cuales}`], cierra: hechos.map((x) => x.escrito), frentes: [] }, ahora));
-    dice.push(di(`Acaba de decir que esto ya está, y Atajo ya lo cerró en su lista: ${cuales}. No lo cierres otra vez ni se lo vuelvas a nombrar como pendiente. Si no era eso: \`node scripts/anotar.mjs --deshacer\`.`,
-      `They just said this is done, and Atajo already closed it in their list: ${cuales}. Don't close it again or bring it up as pending. If that's not what they meant: \`node scripts/anotar.mjs --deshacer\`.`));
+    deAUno(raiz, () =>
+      anotar(
+        raiz,
+        { que: [`${di('Hecho', 'Done')}: ${cuales}`], cierra: hechos.map((x) => x.escrito), frentes: [] },
+        ahora,
+      ),
+    );
+    dice.push(
+      di(
+        `Acaba de decir que esto ya está, y Atajo ya lo cerró en su lista: ${cuales}. No lo cierres otra vez ni se lo vuelvas a nombrar como pendiente. Si no era eso: \`node scripts/anotar.mjs --deshacer\`.`,
+        `They just said this is done, and Atajo already closed it in their list: ${cuales}. Don't close it again or bring it up as pending. If that's not what they meant: \`node scripts/anotar.mjs --deshacer\`.`,
+      ),
+    );
     const meta = avisoDeMeta(`${prompt}; ${cuales}`, leerPrioridades(raiz));
     if (meta) dice.push(`${meta[0].toUpperCase()}${meta.slice(1)}.`);
   } else if (diceQueYa(prompt)) {
-    dice.push(di('Parece decir que algo ya está. Si es de su lista o de lo que acaban de hablar, ciérralo en este turno con `--cierra` y no se lo vuelvas a nombrar.', "They seem to be saying something is done. If it's on their list or what you were just talking about, close it this turn with `--cierra` and don't bring it up again."));
+    dice.push(
+      di(
+        'Parece decir que algo ya está. Si es de su lista o de lo que acaban de hablar, ciérralo en este turno con `--cierra` y no se lo vuelvas a nombrar.',
+        "They seem to be saying something is done. If it's on their list or what you were just talking about, close it this turn with `--cierra` and don't bring it up again.",
+      ),
+    );
   }
   if (hechos.length || cambio) dice.push(comoVan(raiz, ahora));
   const suyos = await archivosQueCambiaron(raiz, sesion);
   if (suyos) dice.push(suyos);
-  if (pideMas(prompt)) dice.push(di('Pide que lo pienses más: haz la cuenta o la comprobación dos veces y mira qué puede salir mal, antes de contestar. Si dice que siempre lo quiere así: `node scripts/esfuerzo.mjs mucho`.',
-    "They're asking you to think harder: run the numbers or the check twice and look at what could go wrong, before you answer. If they say they always want it like that: `node scripts/esfuerzo.mjs deep`."));
-  else if (pideMenos(prompt) && comoPiensa(raiz) !== 'justo') dice.push(di('Tiene a Atajo pensando de más en todo. Para que vuelva a contestar rápido: `node scripts/esfuerzo.mjs justo`.', 'They have Atajo thinking hard about everything. To make it quick again: `node scripts/esfuerzo.mjs light`.'));
+  if (pideMas(prompt))
+    dice.push(
+      di(
+        'Pide que lo pienses más: haz la cuenta o la comprobación dos veces y mira qué puede salir mal, antes de contestar. Si dice que siempre lo quiere así: `node scripts/esfuerzo.mjs mucho`.',
+        "They're asking you to think harder: run the numbers or the check twice and look at what could go wrong, before you answer. If they say they always want it like that: `node scripts/esfuerzo.mjs deep`.",
+      ),
+    );
+  else if (pideMenos(prompt) && comoPiensa(raiz) !== 'justo')
+    dice.push(
+      di(
+        'Tiene a Atajo pensando de más en todo. Para que vuelva a contestar rápido: `node scripts/esfuerzo.mjs justo`.',
+        'They have Atajo thinking hard about everything. To make it quick again: `node scripts/esfuerzo.mjs light`.',
+      ),
+    );
   if (pideSubirSola(prompt)) dice.push(avisoDeLaFirma());
   marcarVista(raiz, sesion, ahora);
   apuntarPedidos(raiz, prompt);
@@ -60,9 +86,15 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
 }
 
 /** Pidió un largo («en 3 renglones», «con detalle») o llamó una skill: eso manda. A un «gracias» tampoco le hace falta. */
-const OTRO_LARGO = /^\s*\/|(?<!\p{L})(?:(?:con|m[aá]s) detalles?|detallad[oa]|paso a paso|expl[ií]came|a fondo|m[aá]s larg[oa]|rengl[oó]n(?:es)?|p[aá]rrafos?|(?:\d+|un[oa]s?|dos|tres|cinco|diez) (?:l[ií]neas?|frases?|palabras)|step by step|(?:in|more) detail|explain|longer|paragraphs?|(?:\d+|one|two|three|five|ten) (?:lines?|sentences?|words?))(?!\p{L})/iu;
-export const comoContestar = (prompt) => (typeof prompt !== 'string' || prompt.trim().split(/\s+/, 3).length < 3 || OTRO_LARGO.test(prompt.slice(0, 4000)) ? '' : di('Si no te ha pedido otra cosa: unas 40 palabras, hasta 80 si son varias preguntas; aparte va lo que escribas para otra persona o en un documento. Primero la respuesta. Enseguida, de dónde sale, con sus números: «4 noches de 75.000», «5 días hábiles, según la política». Un solo aviso.',
-  'Unless they asked for something else: about 40 words, up to 80 if they asked several things, not counting what you write for someone else or in a document. The answer first. Right after it, where it comes from, with its numbers: "4 nights at 75", "5 working days, per the policy". One heads-up at most.'));
+const OTRO_LARGO =
+  /^\s*\/|(?<!\p{L})(?:(?:con|m[aá]s) detalles?|detallad[oa]|paso a paso|expl[ií]came|a fondo|m[aá]s larg[oa]|rengl[oó]n(?:es)?|p[aá]rrafos?|(?:\d+|un[oa]s?|dos|tres|cinco|diez) (?:l[ií]neas?|frases?|palabras)|step by step|(?:in|more) detail|explain|longer|paragraphs?|(?:\d+|one|two|three|five|ten) (?:lines?|sentences?|words?))(?!\p{L})/iu;
+export const comoContestar = (prompt) =>
+  typeof prompt !== 'string' || prompt.trim().split(/\s+/, 3).length < 3 || OTRO_LARGO.test(prompt.slice(0, 4000))
+    ? ''
+    : di(
+        'Si no te ha pedido otra cosa: unas 40 palabras, hasta 80 si son varias preguntas; aparte va lo que escribas para otra persona o en un documento. Primero la respuesta. Enseguida, de dónde sale, con sus números: «4 noches de 75.000», «5 días hábiles, según la política». Un solo aviso.',
+        'Unless they asked for something else: about 40 words, up to 80 if they asked several things, not counting what you write for someone else or in a document. The answer first. Right after it, where it comes from, with its numbers: "4 nights at 75", "5 working days, per the policy". One heads-up at most.',
+      );
 
 async function principal() {
   if (process.env.ATAJO_SOLO) return; // lo hace solo a la hora que ella firmó: este mensaje no lo escribió ella
@@ -70,16 +102,38 @@ async function principal() {
   const raiz = encontrarRaiz([entrada.cwd]);
   if (!raiz) return;
   const firma = await loDeLasFirmas(raiz, entrada); // de primero: es lo único de aquí que no puede fallar por culpa de otra cosa
-  try { oir(raiz, { sesion: entrada.session_id, texto: entrada.prompt }); } catch { /* es una ayuda */ }
-  const solo = fs.existsSync(path.join(raiz, '.atajo', 'cada.json')) ? await import('./lib/encargos.mjs').then((m) => m.mientrasHablan(raiz)).catch(() => '') : '';
-  const dice = [firma.dice, solo, await alEscribir(raiz, entrada).catch(() => ''), comoContestar(entrada.prompt)].filter(Boolean).join('\n');
-  if (dice) console.log(JSON.stringify({ ...(firma.muestra ? { systemMessage: firma.muestra } : { suppressOutput: true }), hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: dice } }));
+  try {
+    oir(raiz, { sesion: entrada.session_id, texto: entrada.prompt });
+  } catch {
+    /* es una ayuda */
+  }
+  const solo = fs.existsSync(path.join(raiz, '.atajo', 'cada.json'))
+    ? await import('./lib/encargos.mjs').then((m) => m.mientrasHablan(raiz)).catch(() => '')
+    : '';
+  const dice = [firma.dice, solo, await alEscribir(raiz, entrada).catch(() => ''), comoContestar(entrada.prompt)]
+    .filter(Boolean)
+    .join('\n');
+  if (dice)
+    console.log(
+      JSON.stringify({
+        ...(firma.muestra ? { systemMessage: firma.muestra } : { suppressOutput: true }),
+        hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: dice },
+      }),
+    );
 }
 
 /** Casi nunca hay nada firmado: solo entonces se carga lo demás. */
 async function loDeLasFirmas(raiz, entrada) {
-  if (!leerFirma(raiz, 'produccion') && !(DICE_FIRMO.test(entrada.prompt ?? '') && leerFirma(raiz, 'pendiente'))) return {};
-  try { return await (await import('./lib/produccion.mjs')).alOirla(raiz, entrada); } catch { return {}; }
+  if (!leerFirma(raiz, 'produccion') && !(DICE_FIRMO.test(entrada.prompt ?? '') && leerFirma(raiz, 'pendiente')))
+    return {};
+  try {
+    return await (await import('./lib/produccion.mjs')).alOirla(raiz, entrada);
+  } catch {
+    return {};
+  }
 }
 
-if (esEjecucionDirecta(import.meta.url)) principal().catch(() => { /* es una ayuda: nunca frena lo que ella escribe */ });
+if (esEjecucionDirecta(import.meta.url))
+  principal().catch(() => {
+    /* es una ayuda: nunca frena lo que ella escribe */
+  });

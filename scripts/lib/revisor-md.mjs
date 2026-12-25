@@ -14,7 +14,10 @@ const PENDIENTE = /\[(?:por confirmar|confirmar|to confirm|tbc)[^\]\n]*\]/gi;
 
 /** Escapa un texto para ponerlo dentro de HTML (contenido o atributo con comillas dobles). */
 export function escapar(texto) {
-  return String(texto ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  return String(texto ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 }
 
 /**
@@ -24,11 +27,14 @@ export function escapar(texto) {
 function resaltar(crudo, alertas) {
   const tramos = [];
   const buscar = (regex, clase) => {
-    for (const m of crudo.matchAll(regex)) if (m[0]) tramos.push({ desde: m.index, hasta: m.index + m[0].length, clase });
+    for (const m of crudo.matchAll(regex))
+      if (m[0]) tramos.push({ desde: m.index, hasta: m.index + m[0].length, clase });
   };
   buscar(PENDIENTE, 'pendiente');
   for (const alerta of alertas || []) {
-    const limpia = String(alerta ?? '').replace(MARCAS, '').trim();
+    const limpia = String(alerta ?? '')
+      .replace(MARCAS, '')
+      .trim();
     if (!limpia) continue;
     buscar(new RegExp(limpia.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), 'alerta');
   }
@@ -53,8 +59,10 @@ function formato(seguro) {
 
 function cerrarMarcas(html) {
   return html
-    .replaceAll(ABRE_ALERTA, '<mark class="alerta">').replaceAll(CIERRA_ALERTA, '</mark>')
-    .replaceAll(ABRE_PENDIENTE, '<mark class="pendiente">').replaceAll(CIERRA_PENDIENTE, '</mark>');
+    .replaceAll(ABRE_ALERTA, '<mark class="alerta">')
+    .replaceAll(CIERRA_ALERTA, '</mark>')
+    .replaceAll(ABRE_PENDIENTE, '<mark class="pendiente">')
+    .replaceAll(CIERRA_PENDIENTE, '</mark>');
 }
 
 /** Una línea de Markdown a HTML seguro: código, enlaces http(s), negrita, cursiva y alertas. */
@@ -77,12 +85,19 @@ export function enLinea(texto, alertas = []) {
   return cerrarMarcas(salida);
 }
 
-const celdas = (linea) => linea.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+const celdas = (linea) =>
+  linea
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((c) => c.trim());
 const INICIO_BLOQUE = /^(#{1,4}\s|```|~~~|\s*\||\s*[-*+]\s+|\s*\d+[.)]\s+|>|\s*(?:-{3,}|\*{3,})\s*$)/;
 
 /** Un texto Markdown completo a HTML seguro. */
 export function aHtml(texto, alertas = []) {
-  const L = String(texto ?? '').replace(/\r/g, '').split('\n');
+  const L = String(texto ?? '')
+    .replace(/\r/g, '')
+    .split('\n');
   let h = '';
   let i = 0;
   while (i < L.length) {
@@ -103,12 +118,26 @@ export function aHtml(texto, alertas = []) {
       i++;
       continue;
     }
-    if (/^\s*(?:-{3,}|\*{3,})\s*$/.test(l)) { h += '<hr>'; i++; continue; }
+    if (/^\s*(?:-{3,}|\*{3,})\s*$/.test(l)) {
+      h += '<hr>';
+      i++;
+      continue;
+    }
     if (/^\s*\|/.test(l) && i + 1 < L.length && /^\s*\|?\s*:?-{3,}/.test(L[i + 1])) {
-      h += '<div class="tabla"><table><thead><tr>' + celdas(l).map((c) => `<th>${enLinea(c, alertas)}</th>`).join('') + '</tr></thead><tbody>';
+      h +=
+        '<div class="tabla"><table><thead><tr>' +
+        celdas(l)
+          .map((c) => `<th>${enLinea(c, alertas)}</th>`)
+          .join('') +
+        '</tr></thead><tbody>';
       i += 2;
       while (i < L.length && /^\s*\|/.test(L[i])) {
-        h += '<tr>' + celdas(L[i]).map((c) => `<td>${enLinea(c, alertas)}</td>`).join('') + '</tr>';
+        h +=
+          '<tr>' +
+          celdas(L[i])
+            .map((c) => `<td>${enLinea(c, alertas)}</td>`)
+            .join('') +
+          '</tr>';
         i++;
       }
       h += '</tbody></table></div>';
@@ -116,13 +145,15 @@ export function aHtml(texto, alertas = []) {
     }
     if (/^\s*[-*+]\s+/.test(l)) {
       h += '<ul>';
-      while (i < L.length && /^\s*[-*+]\s+/.test(L[i])) h += `<li>${enLinea(L[i++].replace(/^\s*[-*+]\s+/, ''), alertas)}</li>`;
+      while (i < L.length && /^\s*[-*+]\s+/.test(L[i]))
+        h += `<li>${enLinea(L[i++].replace(/^\s*[-*+]\s+/, ''), alertas)}</li>`;
       h += '</ul>';
       continue;
     }
     if (/^\s*\d+[.)]\s+/.test(l)) {
       h += '<ol>';
-      while (i < L.length && /^\s*\d+[.)]\s+/.test(L[i])) h += `<li>${enLinea(L[i++].replace(/^\s*\d+[.)]\s+/, ''), alertas)}</li>`;
+      while (i < L.length && /^\s*\d+[.)]\s+/.test(L[i]))
+        h += `<li>${enLinea(L[i++].replace(/^\s*\d+[.)]\s+/, ''), alertas)}</li>`;
       h += '</ol>';
       continue;
     }
@@ -132,7 +163,10 @@ export function aHtml(texto, alertas = []) {
       h += `<blockquote>${aHtml(bloque.join('\n'), alertas)}</blockquote>`;
       continue;
     }
-    if (!l.trim()) { i++; continue; }
+    if (!l.trim()) {
+      i++;
+      continue;
+    }
     const parrafo = [];
     while (i < L.length && L[i].trim() && !INICIO_BLOQUE.test(L[i])) parrafo.push(L[i++]);
     if (!parrafo.length) parrafo.push(L[i++]);

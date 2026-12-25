@@ -28,16 +28,28 @@ function existe(raiz, rel) {
 /** Kit de prueba con dos pares (uno con el mismo nombre en los dos idiomas), uno sin traducir y una skill propia. */
 function kitConIdiomas() {
   const raiz = crearKit();
-  escribir(raiz, 'idiomas/en/mapa.json', JSON.stringify({
-    idioma: 'en',
-    marca: MARCA,
-    skills: { retomar: 'pickup', codex: 'codex', arranque: 'kickoff' },
-    guias: {},
-  }));
+  escribir(
+    raiz,
+    'idiomas/en/mapa.json',
+    JSON.stringify({
+      idioma: 'en',
+      marca: MARCA,
+      skills: { retomar: 'pickup', codex: 'codex', arranque: 'kickoff' },
+      guias: {},
+    }),
+  );
   escribir(raiz, '.claude/skills/codex/SKILL.md', '---\nname: codex\ndescription: prueba\n---\n# Codex en español\n');
-  escribir(raiz, 'idiomas/en/skills/pickup/SKILL.md', `---\nname: pickup\ndescription: test\n---\n# Pickup\n\n${MARCA}\n`);
+  escribir(
+    raiz,
+    'idiomas/en/skills/pickup/SKILL.md',
+    `---\nname: pickup\ndescription: test\n---\n# Pickup\n\n${MARCA}\n`,
+  );
   escribir(raiz, 'idiomas/en/skills/pickup/apoyo.md', '# Support file\n');
-  escribir(raiz, 'idiomas/en/skills/codex/SKILL.md', `---\nname: codex\ndescription: test\n---\n# Codex in English\n\n${MARCA}\n`);
+  escribir(
+    raiz,
+    'idiomas/en/skills/codex/SKILL.md',
+    `---\nname: codex\ndescription: test\n---\n# Codex in English\n\n${MARCA}\n`,
+  );
   escribir(raiz, '.claude/skills/mi-propia/SKILL.md', '---\nname: mi-propia\ndescription: mía\n---\n# Mía\n');
   escribir(raiz, '.agents/skills/mi-propia/SKILL.md', '---\nname: mi-propia\ndescription: mía\n---\n# Mía\n');
   escribir(raiz, 'mis-cosas/perfil/manual.md', '# Mi manual\n');
@@ -139,7 +151,17 @@ test('nunca toca las skills mi- ni lo que dicen los datos de la persona', () => 
 function kitDeVerdad() {
   const raiz = carpetaTemporal();
   const de = path.resolve(RAIZ_SCRIPTS, '..');
-  for (const x of ['kit.json', 'CLAUDE.md', 'AGENTS.md', '.claude-plugin', '.claude/skills', '.agents/skills', 'idiomas', 'plantillas/datos', 'plantillas/manual.plantilla.md']) {
+  for (const x of [
+    'kit.json',
+    'CLAUDE.md',
+    'AGENTS.md',
+    '.claude-plugin',
+    '.claude/skills',
+    '.agents/skills',
+    'idiomas',
+    'plantillas/datos',
+    'plantillas/manual.plantilla.md',
+  ]) {
     copiarCarpeta(path.join(de, x), path.join(raiz, x));
   }
   return raiz;
@@ -161,7 +183,23 @@ test('al inglés y de vuelta: cambia el nombre de cada carpeta y no se pierde na
   const raiz = kitDeVerdad();
   try {
     correr('sesion-inicio.mjs', { raiz, argumentos: ['--solo-datos'] });
-    correr('perfil.mjs', { raiz, argumentos: ['--nombre', 'Ana Ruiz', '--oficio', 'vende postres', '--trato', 'usted', '--meta', 'Conseguir 3 clientes', '--va', '1 de 3', '--semana', 'Llamar a Luis'] });
+    correr('perfil.mjs', {
+      raiz,
+      argumentos: [
+        '--nombre',
+        'Ana Ruiz',
+        '--oficio',
+        'vende postres',
+        '--trato',
+        'usted',
+        '--meta',
+        'Conseguir 3 clientes',
+        '--va',
+        '1 de 3',
+        '--semana',
+        'Llamar a Luis',
+      ],
+    });
     escribir(raiz, 'mis-cosas/clientes/optica/propuesta-v1.md', '# Propuesta\n');
     escribir(raiz, 'mis-cosas/conocimiento/hornos.md', '# Hornos\n\nVer [[quien-soy]] y [[prioridades]].\n');
     escribir(raiz, 'mis-cosas/perfil/voz.md', '# Mi voz\n\nHola, ¿cómo va todo?\n');
@@ -172,33 +210,61 @@ test('al inglés y de vuelta: cambia el nombre de cada carpeta y no se pierde na
 
     const r = correr('idioma.mjs', { raiz, argumentos: ['en'] });
     assert.equal(r.codigo, 0, r.error);
-    for (const x of ['mis-cosas', 'bandeja', 'entregas', 'my-stuff/perfil', 'my-stuff/profile/quien-soy.md', 'deliverables/anteriores']) assert.ok(!existe(raiz, x), `${x} sigue en español`);
+    for (const x of [
+      'mis-cosas',
+      'bandeja',
+      'entregas',
+      'my-stuff/perfil',
+      'my-stuff/profile/quien-soy.md',
+      'deliverables/anteriores',
+    ])
+      assert.ok(!existe(raiz, x), `${x} sigue en español`);
     assert.match(leer(raiz, 'CLAUDE.md'), /^# Atajo: operating manual/);
-    assert.match(leer(raiz, 'AGENTS.md'), /Before your first answer, read all of that file, `my-stuff\/journal\/now\.md`/);
+    assert.match(
+      leer(raiz, 'AGENTS.md'),
+      /Before your first answer, read all of that file, `my-stuff\/journal\/now\.md`/,
+    );
     assert.match(leer(raiz, 'my-stuff/profile/about-me.md'), /Ana Ruiz/);
-    assert.match(leer(raiz, 'my-stuff/profile/business.md'), /^# My business or work/m, 'una plantilla sin tocar queda en inglés');
+    assert.match(
+      leer(raiz, 'my-stuff/profile/business.md'),
+      /^# My business or work/m,
+      'una plantilla sin tocar queda en inglés',
+    );
     assert.match(leer(raiz, 'inbox/README.txt'), /INBOX/);
     assert.ok(!existe(raiz, 'inbox/LEEME.txt'));
     assert.match(leer(raiz, 'my-stuff/knowledge/index.md'), /^# Knowledge index/);
-    assert.doesNotMatch(leer(raiz, 'my-stuff/knowledge/index.md').split('## Broken links')[1].split('\n## ')[0], /quien-soy|prioridades/, 'los enlaces de antes siguen sirviendo');
+    assert.doesNotMatch(
+      leer(raiz, 'my-stuff/knowledge/index.md').split('## Broken links')[1].split('\n## ')[0],
+      /quien-soy|prioridades/,
+      'los enlaces de antes siguen sirviendo',
+    );
     const enIngles = loSuyo(raiz);
-    for (const [cual, dice] of Object.entries(antes)) if (/optica|hornos|voz|menú|quien-soy|manual|pendientes|diario/.test(cual)) assert.equal(enIngles[cual], dice, cual);
+    for (const [cual, dice] of Object.entries(antes))
+      if (/optica|hornos|voz|menú|quien-soy|manual|pendientes|diario/.test(cual))
+        assert.equal(enIngles[cual], dice, cual);
 
     // Y los programas siguen encontrando lo que estaba en español
     const plan = correr('perfil.mjs', { raiz });
     assert.match(plan.salida, /Your week.*\n[\s\S]*Conseguir 3 clientes[\s\S]*Llamar a Luis/);
-    const nota = correr('anotar.mjs', { raiz, argumentos: ['Luis dijo que sí', '--cierra', 'Llamar a Luis', '--avance', '1'] });
+    const nota = correr('anotar.mjs', {
+      raiz,
+      argumentos: ['Luis dijo que sí', '--cierra', 'Llamar a Luis', '--avance', '1'],
+    });
     assert.match(nota.salida, /Closed: Llamar a Luis/);
     assert.match(nota.salida, /Van 2 de 3/);
     correr('anotar.mjs', { raiz, argumentos: ['--deshacer'] });
 
     const v = correr('idioma.mjs', { raiz, argumentos: ['es'] });
     assert.equal(v.codigo, 0, v.error);
-    for (const x of ['my-stuff', 'inbox', 'deliverables', '.atajo/idioma-es']) assert.ok(!existe(raiz, x), `${x} quedó`);
+    for (const x of ['my-stuff', 'inbox', 'deliverables', '.atajo/idioma-es'])
+      assert.ok(!existe(raiz, x), `${x} quedó`);
     const quitarIndice = (t) => Object.fromEntries(Object.entries(t).filter(([k]) => !/indice|LEEME/.test(k)));
     assert.deepEqual(quitarIndice(loSuyo(raiz)), quitarIndice(antes));
-    for (const x of ['CLAUDE.md', 'AGENTS.md']) assert.equal(leer(raiz, x), fs.readFileSync(path.resolve(RAIZ_SCRIPTS, '..', x), 'utf8'), x);
-  } finally { borrarKit(raiz); }
+    for (const x of ['CLAUDE.md', 'AGENTS.md'])
+      assert.equal(leer(raiz, x), fs.readFileSync(path.resolve(RAIZ_SCRIPTS, '..', x), 'utf8'), x);
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('en inglés, regresar a la versión vieja deja todo con los nombres que ella conoce', () => {
@@ -210,28 +276,102 @@ test('en inglés, regresar a la versión vieja deja todo con los nombres que ell
     const r = correr('mudanza.mjs', { raiz, argumentos: ['--volver'] });
     assert.equal(r.codigo, 0, r.error);
     assert.match(r.salida, /^Your things are loose[\s\S]*idioma\.mjs en brings your skills back to English/);
-    for (const x of ['perfil/quien-soy.md', 'perfil/manual.md', 'bitacora/ahora.md', 'bitacora/pendientes.md', 'decisiones/registro.md', 'clientes/bakery/notes.md', 'conexiones.md', '.claude/skills/arranque/SKILL.md']) assert.ok(existe(raiz, x), `falta ${x}`);
-    for (const x of ['my-stuff', 'mis-cosas/perfil', '.claude/skills/kickoff']) assert.ok(!existe(raiz, x), `${x} quedó`);
-    assert.match(leer(raiz, 'perfil/quien-soy.md') + leer(raiz, 'bitacora/pendientes.md'), /Emily Carter[\s\S]*Send 3 sketches/);
-  } finally { borrarKit(raiz); }
+    for (const x of [
+      'perfil/quien-soy.md',
+      'perfil/manual.md',
+      'bitacora/ahora.md',
+      'bitacora/pendientes.md',
+      'decisiones/registro.md',
+      'clientes/bakery/notes.md',
+      'conexiones.md',
+      '.claude/skills/arranque/SKILL.md',
+    ])
+      assert.ok(existe(raiz, x), `falta ${x}`);
+    for (const x of ['my-stuff', 'mis-cosas/perfil', '.claude/skills/kickoff'])
+      assert.ok(!existe(raiz, x), `${x} quedó`);
+    assert.match(
+      leer(raiz, 'perfil/quien-soy.md') + leer(raiz, 'bitacora/pendientes.md'),
+      /Emily Carter[\s\S]*Send 3 sketches/,
+    );
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('un kit nuevo en inglés no tiene ni un nombre ni un título en español', () => {
   const raiz = kitDeVerdad();
   try {
     correr('idioma.mjs', { raiz, argumentos: ['en'] });
-    assert.deepEqual(revisarJsonYVersiones(raiz).filter((x) => /SKILL\.md/.test(x)), [], 'verificar no da por perdidas las skills que están guardadas en español');
-    const r = correr('perfil.mjs', { raiz, argumentos: ['--nombre', 'Emily Carter', '--oficio', 'freelance illustrator', '--meta', 'Land book contracts', '--va', '0 of 2', '--semana', 'Send 3 sketches', '--despues', 'Redo the logo', '--quita-tiempo', 'Shipping emails', '--nunca', 'Email a customer without me knowing', '--autonomia', 'independent'] });
+    assert.deepEqual(
+      revisarJsonYVersiones(raiz).filter((x) => /SKILL\.md/.test(x)),
+      [],
+      'verificar no da por perdidas las skills que están guardadas en español',
+    );
+    const r = correr('perfil.mjs', {
+      raiz,
+      argumentos: [
+        '--nombre',
+        'Emily Carter',
+        '--oficio',
+        'freelance illustrator',
+        '--meta',
+        'Land book contracts',
+        '--va',
+        '0 of 2',
+        '--semana',
+        'Send 3 sketches',
+        '--despues',
+        'Redo the logo',
+        '--quita-tiempo',
+        'Shipping emails',
+        '--nunca',
+        'Email a customer without me knowing',
+        '--autonomia',
+        'independent',
+      ],
+    });
     assert.equal(r.codigo, 0, r.error);
-    correr('anotar.mjs', { raiz, argumentos: ['The publisher loved the sketches', '--cierra', '1', '--avance', '1', '--cola', 'Send the contract', '--usuario', 'Sign it', '--espera', 'Which paper', '--decision', 'Print on cotton paper', '--porque', 'it lasts', '--parqueadero', 'Sell prints', '--frente', 'Book one', '--siguiente', 'wait for the contract'] });
-    const ESPANOL = /\b(?:Cola|Parqueadero|Frentes|Pendientes|Diario|Prioridad(?:es)?|Trimestre|Fecha|Siguiente|último paso|Decisión|Por qué|hasta|nivel|Nada|Anotado|Hecho|mis-cosas|perfil|bitacora|clientes|conocimiento|entregas|bandeja|LEEME)\b/;
+    correr('anotar.mjs', {
+      raiz,
+      argumentos: [
+        'The publisher loved the sketches',
+        '--cierra',
+        '1',
+        '--avance',
+        '1',
+        '--cola',
+        'Send the contract',
+        '--usuario',
+        'Sign it',
+        '--espera',
+        'Which paper',
+        '--decision',
+        'Print on cotton paper',
+        '--porque',
+        'it lasts',
+        '--parqueadero',
+        'Sell prints',
+        '--frente',
+        'Book one',
+        '--siguiente',
+        'wait for the contract',
+      ],
+    });
+    const ESPANOL =
+      /\b(?:Cola|Parqueadero|Frentes|Pendientes|Diario|Prioridad(?:es)?|Trimestre|Fecha|Siguiente|último paso|Decisión|Por qué|hasta|nivel|Nada|Anotado|Hecho|mis-cosas|perfil|bitacora|clientes|conocimiento|entregas|bandeja|LEEME)\b/;
     for (const [cual, dice] of Object.entries(loSuyo(raiz))) {
       const rel = lugar(raiz, cual);
-      assert.doesNotMatch(rel, /perfil|bitacora|decisiones|clientes|conocimiento|proyectos|revisiones|LEEME|indice/, rel);
+      assert.doesNotMatch(
+        rel,
+        /perfil|bitacora|decisiones|clientes|conocimiento|proyectos|revisiones|LEEME|indice/,
+        rel,
+      );
       const linea = dice.split('\n').find((l) => ESPANOL.test(l.replace(/node scripts\/\w+\.mjs/g, '')));
       assert.equal(linea, undefined, `${rel}: ${linea}`);
     }
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('si quedó a medias, al abrir se termina de cambiar', () => {
@@ -244,7 +384,9 @@ test('si quedó a medias, al abrir se termina de cambiar', () => {
     correr('sesion-inicio.mjs', { raiz, argumentos: ['--solo-datos'] });
     assert.ok(!existe(raiz, 'mis-cosas'));
     assert.match(leer(raiz, 'my-stuff/clients/optica/notas.md'), /# Notas/);
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('no pisa una carpeta con el nombre en inglés que no es del kit', () => {
@@ -281,7 +423,11 @@ test('si le copian encima una versión nueva, o una actualización se corta, vue
   const raiz = kitConIdiomas();
   try {
     escribir(raiz, 'idiomas/en/CLAUDE.md', '# Atajo: operating manual\n');
-    escribir(raiz, 'idiomas/en/skills/kickoff/SKILL.md', `---\nname: kickoff\ndescription: test\n---\n# Kickoff\n\n${MARCA}\n`);
+    escribir(
+      raiz,
+      'idiomas/en/skills/kickoff/SKILL.md',
+      `---\nname: kickoff\ndescription: test\n---\n# Kickoff\n\n${MARCA}\n`,
+    );
     escribir(raiz, 'CLAUDE.md', '# Atajo: manual operativo\n');
     assert.equal(repararIdioma(raiz), false, 'en español no hay nada que reparar');
     correr('idioma.mjs', { raiz, argumentos: ['en'] });
@@ -303,7 +449,9 @@ test('si le copian encima una versión nueva, o una actualización se corta, vue
     // Y si pide el español, se queda en español
     correr('idioma.mjs', { raiz, argumentos: ['es'] });
     assert.equal(repararIdioma(raiz), false);
-  } finally { borrarKit(raiz); }
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('sin argumento dice en qué idioma está, y con uno desconocido falla', () => {
@@ -311,7 +459,11 @@ test('sin argumento dice en qué idioma está, y con uno desconocido falla', () 
   try {
     assert.match(correr('idioma.mjs', { raiz }).salida, /^Atajo está en español\./);
     correr('idioma.mjs', { raiz, argumentos: ['en'] });
-    assert.match(correr('idioma.mjs', { raiz }).salida, /half English/, 'a este kit de prueba le falta una skill en inglés');
+    assert.match(
+      correr('idioma.mjs', { raiz }).salida,
+      /half English/,
+      'a este kit de prueba le falta una skill en inglés',
+    );
     const malo = correr('idioma.mjs', { raiz, argumentos: ['fr'] });
     assert.equal(malo.codigo, 1);
     assert.match(malo.error, /solo en o es, no "fr" \(only en or es\)/);
@@ -323,28 +475,40 @@ test('sin argumento dice en qué idioma está, y con uno desconocido falla', () 
 test('el mapa real del kit es válido y cada skill en español tiene su par', () => {
   const raiz = path.resolve(RAIZ_SCRIPTS, '..');
   const mapa = leerMapa(raiz, 'en');
-  const espanol = fs.readdirSync(path.join(raiz, '.claude', 'skills'), { withFileTypes: true })
+  const espanol = fs
+    .readdirSync(path.join(raiz, '.claude', 'skills'), { withFileTypes: true })
     .filter((e) => e.isDirectory() && !e.name.startsWith('mi-'))
     .map((e) => e.name)
     .filter((n) => !fs.readFileSync(path.join(raiz, '.claude', 'skills', n, 'SKILL.md'), 'utf8').includes(mapa.marca));
   for (const nombre of espanol) assert.ok(mapa.skills[nombre], `${nombre} no está en idiomas/en/mapa.json`);
-  assert.equal(new Set(Object.values(mapa.skills)).size, Object.keys(mapa.skills).length, 'dos skills con el mismo nombre en inglés');
+  assert.equal(
+    new Set(Object.values(mapa.skills)).size,
+    Object.keys(mapa.skills).length,
+    'dos skills con el mismo nombre en inglés',
+  );
 });
 
 // Quien no habla español no puede seguir una instrucción que le nombra una carpeta que en su Atajo se llama distinto.
 test('lo que viene en inglés no nombra carpetas ni títulos en español, y lo que cita existe', () => {
   const kit = path.resolve(RAIZ_SCRIPTS, '..');
   const en = path.join(kit, 'idiomas', 'en');
-  const EN_ESPANOL = /(?<![\w/-])(?:mis-cosas|bandeja|entregas|bitacora|perfil)\/|\b(?:Cola|Parqueadero|Frentes abiertos|Del usuario|Cerrados recientes|Espera decisión|Última actualización|Si se corta aquí|Reglas propias|Cómo hablarme|Prioridades del trimestre|Señal de éxito|Rumbo|Alcance|En curso|Arranque|Recomendada)\b/;
+  const EN_ESPANOL =
+    /(?<![\w/-])(?:mis-cosas|bandeja|entregas|bitacora|perfil)\/|\b(?:Cola|Parqueadero|Frentes abiertos|Del usuario|Cerrados recientes|Espera decisión|Última actualización|Si se corta aquí|Reglas propias|Cómo hablarme|Prioridades del trimestre|Señal de éxito|Rumbo|Alcance|En curso|Arranque|Recomendada)\b/;
   const fallas = [];
-  for (const rel of fs.readdirSync(en, { recursive: true }).map((x) => x.replaceAll('\\', '/')).filter((x) => /\.(?:md|txt)$/.test(x))) {
-    fs.readFileSync(path.join(en, rel), 'utf8').split(/\r?\n/).forEach((linea, i) => {
-      const [malo] = EN_ESPANOL.exec(linea) ?? [];
-      if (malo) fallas.push(`${rel}:${i + 1} dice "${malo}"`);
-      for (const [cita] of linea.matchAll(/(?<![\w/.-])(?:idiomas\/en|scripts|plantillas)\/[\w./-]*[\w]/g)) {
-        if (!/^scripts\/(?:pruebas\/)?mi-|\/mi-?$/.test(cita) && !fs.existsSync(path.join(kit, cita))) fallas.push(`${rel}:${i + 1} cita ${cita}, que no existe`);
-      }
-    });
+  for (const rel of fs
+    .readdirSync(en, { recursive: true })
+    .map((x) => x.replaceAll('\\', '/'))
+    .filter((x) => /\.(?:md|txt)$/.test(x))) {
+    fs.readFileSync(path.join(en, rel), 'utf8')
+      .split(/\r?\n/)
+      .forEach((linea, i) => {
+        const [malo] = EN_ESPANOL.exec(linea) ?? [];
+        if (malo) fallas.push(`${rel}:${i + 1} dice "${malo}"`);
+        for (const [cita] of linea.matchAll(/(?<![\w/.-])(?:idiomas\/en|scripts|plantillas)\/[\w./-]*[\w]/g)) {
+          if (!/^scripts\/(?:pruebas\/)?mi-|\/mi-?$/.test(cita) && !fs.existsSync(path.join(kit, cita)))
+            fallas.push(`${rel}:${i + 1} cita ${cita}, que no existe`);
+        }
+      });
   }
   assert.deepEqual(fallas, []);
 });

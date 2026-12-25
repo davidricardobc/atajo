@@ -11,10 +11,28 @@ const GUION = new vm.Script('globalThis[Symbol.for("atajo.reloj")]()'); // el re
 export function conReloj(ms, fn) {
   const antes = globalThis[LLAVE];
   globalThis[LLAVE] = fn;
-  try { return GUION.runInThisContext({ timeout: Math.max(1, Math.round(ms)) }); } catch (error) {
+  try {
+    return GUION.runInThisContext({ timeout: Math.max(1, Math.round(ms)) });
+  } catch (error) {
     if (error?.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw error;
-    throw Object.assign(new Error(di('trae algo mal hecho por dentro y no termina de abrir: que lo manden otra vez, o en PDF', "something inside it is broken and it never finishes opening: ask for it again, or as a PDF")), { pegado: true });
-  } finally { globalThis[LLAVE] = antes; }
+    throw Object.assign(
+      new Error(
+        di(
+          'trae algo mal hecho por dentro y no termina de abrir: que lo manden otra vez, o en PDF',
+          'something inside it is broken and it never finishes opening: ask for it again, or as a PDF',
+        ),
+      ),
+      { pegado: true },
+    );
+  } finally {
+    globalThis[LLAVE] = antes;
+  }
 }
 /** Lo mismo, y si se pasa o falla devuelve `si_no`: para lo que ayuda pero no puede frenar a nadie. */
-export const conRelojO = (ms, si_no, fn) => { try { return conReloj(ms, fn); } catch { return si_no; } };
+export const conRelojO = (ms, si_no, fn) => {
+  try {
+    return conReloj(ms, fn);
+  } catch {
+    return si_no;
+  }
+};

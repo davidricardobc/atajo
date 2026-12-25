@@ -41,22 +41,47 @@ export const TERMINOS_PROHIBIDOS = [
 
 // Frases inevitables: si una racha compartida queda corta al quitarlas, no cuenta.
 export const LISTA_BLANCA = [
-  'claude code', 'codex', 'visual studio code', 'claude md', 'agents md', 'skill md',
-  'slash command', 'mcp server', 'mit license', 'github', 'git',
+  'claude code',
+  'codex',
+  'visual studio code',
+  'claude md',
+  'agents md',
+  'skill md',
+  'slash command',
+  'mcp server',
+  'mit license',
+  'github',
+  'git',
 ];
 
 // Archivos del corpus que se usan por defecto (si existen). Si ninguno existe, se usa todo .md.
 export const CORPUS_CONOCIDO = [
-  'README.md', 'EXPANSIONS.md', 'AGENTS.md', 'CLAUDE.md', 'aios-intake.md',
-  'references/3ms-framework.md', 'references/pricing-ai-solutions.md', 'references/first-client-sop.md',
+  'README.md',
+  'EXPANSIONS.md',
+  'AGENTS.md',
+  'CLAUDE.md',
+  'aios-intake.md',
+  'references/3ms-framework.md',
+  'references/pricing-ai-solutions.md',
+  'references/first-client-sop.md',
 ];
 export const CORPUS_CARPETAS = [
-  '.claude/skills/onboard', '.claude/skills/audit', '.claude/skills/grill-me',
-  '.claude/skills/link', '.claude/skills/3d-brain', '.claude/skills/level-up',
+  '.claude/skills/onboard',
+  '.claude/skills/audit',
+  '.claude/skills/grill-me',
+  '.claude/skills/link',
+  '.claude/skills/3d-brain',
+  '.claude/skills/level-up',
 ];
 
 // Carpetas que no se revisan: lo de la persona y la copia para Codex.
-export const EXCLUIR_KIT = new Set(['.git', 'node_modules', '.agents', ...EN_LA_RAIZ, ...Object.keys(EN_LA_RAIZ_ANTES)]);
+export const EXCLUIR_KIT = new Set([
+  '.git',
+  'node_modules',
+  '.agents',
+  ...EN_LA_RAIZ,
+  ...Object.keys(EN_LA_RAIZ_ANTES),
+]);
 
 // ---------- Normalización ----------
 
@@ -77,7 +102,9 @@ export function limpiarMarkdown(texto) {
 
 // Minúsculas, sin acentos, sin puntuación, espacios colapsados. Devuelve la lista de palabras.
 export function palabras(texto) {
-  const t = quitarAcentos(texto.toLowerCase()).replace(/[^a-z0-9ñ]+/g, ' ').trim();
+  const t = quitarAcentos(texto.toLowerCase())
+    .replace(/[^a-z0-9ñ]+/g, ' ')
+    .trim();
   return t ? t.split(' ') : [];
 }
 
@@ -95,7 +122,11 @@ function listarMd(raiz, excluir = new Set()) {
   while (pila.length) {
     const dir = pila.pop();
     let entradas;
-    try { entradas = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+    try {
+      entradas = fs.readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue;
+    }
     for (const e of entradas) {
       const ruta = path.join(dir, e.name);
       if (e.isDirectory()) {
@@ -173,7 +204,10 @@ export function analizarArchivo(texto, corpusSet, rutaRel) {
   const rachas = [];
   let i = 0;
   while (i < comparte.length) {
-    if (!comparte[i]) { i++; continue; }
+    if (!comparte[i]) {
+      i++;
+      continue;
+    }
     let j = i;
     while (j + 1 < comparte.length && comparte[j + 1]) j++;
     const largo = j - i + TAMANO_TEJA; // palabras seguidas compartidas
@@ -195,13 +229,25 @@ export function analizarArchivo(texto, corpusSet, rutaRel) {
   }
   for (const t of terminos) if (!t.permitido) fallos.push(`término prohibido: "${t.termino}"`);
 
-  return { ruta: rutaRel, palabras: lista.length, tejas: ts.length, compartidas, porcentaje, rachas, terminos, fallos, avisos };
+  return {
+    ruta: rutaRel,
+    palabras: lista.length,
+    tejas: ts.length,
+    compartidas,
+    porcentaje,
+    rachas,
+    terminos,
+    fallos,
+    avisos,
+  };
 }
 
 export function revisar({ kit, corpus, todo = false }) {
   const rutasCorpus = archivosCorpus(corpus, todo);
   const corpusSet = construirCorpus(rutasCorpus);
-  const resultados = archivosKit(kit).map((r) => analizarArchivo(fs.readFileSync(r, 'utf8'), corpusSet, relativa(kit, r)));
+  const resultados = archivosKit(kit).map((r) =>
+    analizarArchivo(fs.readFileSync(r, 'utf8'), corpusSet, relativa(kit, r)),
+  );
   const fallo = resultados.some((r) => r.fallos.length > 0);
   return { rutasCorpus: rutasCorpus.map((r) => relativa(corpus, r)), tejasCorpus: corpusSet.size, resultados, fallo };
 }
@@ -218,8 +264,12 @@ export function informe(res, { kit, corpus, fecha }) {
   l.push(`# Chequeo de originalidad ${fecha}`, '');
   l.push(`- Veredicto: **${res.fallo ? 'FALLA' : 'EN VERDE'}**`);
   l.push(`- Kit revisado: \`${kit}\` (${res.resultados.length} archivos .md)`);
-  l.push(`- Corpus: \`${corpus}\` (${res.rutasCorpus.length} archivos, ${res.tejasCorpus} tejas de ${TAMANO_TEJA} palabras)`);
-  l.push(`- Umbrales: racha de ${RACHA_FALLO} palabras o más; más de ${PORCENTAJE_FALLO} % de tejas en archivos de más de ${PALABRAS_MINIMAS_PORCENTAJE} palabras; cualquier término prohibido fuera de su lugar. Rachas de ${TAMANO_TEJA} a ${RACHA_FALLO - 1} palabras quedan como aviso.`);
+  l.push(
+    `- Corpus: \`${corpus}\` (${res.rutasCorpus.length} archivos, ${res.tejasCorpus} tejas de ${TAMANO_TEJA} palabras)`,
+  );
+  l.push(
+    `- Umbrales: racha de ${RACHA_FALLO} palabras o más; más de ${PORCENTAJE_FALLO} % de tejas en archivos de más de ${PALABRAS_MINIMAS_PORCENTAJE} palabras; cualquier término prohibido fuera de su lugar. Rachas de ${TAMANO_TEJA} a ${RACHA_FALLO - 1} palabras quedan como aviso.`,
+  );
   l.push('');
   l.push('## Archivos', '');
   l.push('| Archivo | Palabras | Tejas compartidas | % | Racha mayor | Estado |');
@@ -236,7 +286,8 @@ export function informe(res, { kit, corpus, fecha }) {
     l.push(`### ${r.ruta}`, '');
     for (const f of r.fallos) l.push(`- Falla: ${f}`);
     for (const a of r.avisos) l.push(`- Aviso: ${a}`);
-    for (const t of r.terminos.filter((x) => x.permitido)) l.push(`- Término permitido en este archivo: "${t.termino}"`);
+    for (const t of r.terminos.filter((x) => x.permitido))
+      l.push(`- Término permitido en este archivo: "${t.termino}"`);
     for (const ra of r.rachas.slice(0, 5)) l.push(`- Contexto (${ra.largo} palabras): "${ra.texto}"`);
     l.push('');
   }
@@ -262,12 +313,24 @@ export function leerArgumentos(argv) {
 export function main(argv = process.argv.slice(2)) {
   const a = leerArgumentos(argv);
   const uso = 'Uso: node scripts/originalidad.mjs --corpus <carpeta> [--kit <carpeta>] [--todo] [--sin-informe]';
-  if (a.ayuda) { console.log(uso); return 0; }
-  if (!a.corpus) { console.error(`Falta --corpus.\n${uso}`); return 2; }
+  if (a.ayuda) {
+    console.log(uso);
+    return 0;
+  }
+  if (!a.corpus) {
+    console.error(`Falta --corpus.\n${uso}`);
+    return 2;
+  }
   const corpus = path.resolve(a.corpus);
   const kit = path.resolve(a.kit || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
-  if (!fs.existsSync(corpus)) { console.error(`No existe la carpeta del corpus: ${corpus}`); return 2; }
-  if (!fs.existsSync(kit)) { console.error(`No existe la carpeta del kit: ${kit}`); return 2; }
+  if (!fs.existsSync(corpus)) {
+    console.error(`No existe la carpeta del corpus: ${corpus}`);
+    return 2;
+  }
+  if (!fs.existsSync(kit)) {
+    console.error(`No existe la carpeta del kit: ${kit}`);
+    return 2;
+  }
 
   const res = revisar({ kit, corpus, todo: a.todo });
   const fecha = fechaLocal();
@@ -282,9 +345,11 @@ export function main(argv = process.argv.slice(2)) {
     for (const f of r.fallos) console.log(`ROJO     ${r.ruta}: ${f}`);
     for (const av of r.avisos) console.log(`AMARILLO ${r.ruta}: ${av}`);
   }
-  console.log(res.fallo
-    ? `Falla: revisa los archivos en rojo (${res.resultados.length} revisados).`
-    : `En verde: ${res.resultados.length} archivos revisados contra ${res.rutasCorpus.length} del corpus.`);
+  console.log(
+    res.fallo
+      ? `Falla: revisa los archivos en rojo (${res.resultados.length} revisados).`
+      : `En verde: ${res.resultados.length} archivos revisados contra ${res.rutasCorpus.length} del corpus.`,
+  );
   return res.fallo ? 1 : 0;
 }
 

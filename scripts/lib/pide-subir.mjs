@@ -13,7 +13,9 @@ const AL_AIRE = new RegExp(
     String.raw`publ[ií]qu\p{L}*|publi(?:ca|cá|que|car|cado)\p{L}*|s[uú]b(?:e|a|í|ir|an)(?:l[oae]s?|melo)?`,
     String.raw`(?:el|la|los) de (?:los|las) (?:client|pap[aá]|usuari|alumn|pacient)\p{L}*`,
     String.raw`(?:tak|put|push|get|gett|mak|go|bring|ship)(?:e|es|ing)?(?![\p{L}])[^.?!\n]{0,60} live|to live|production|prod|deploy\p{L}*|ship(?:ped)?|publish\p{L}*`,
-  ].map((x) => `(?<!\\p{L})(?:${x})(?!\\p{L})`).join('|'),
+  ]
+    .map((x) => `(?<!\\p{L})(?:${x})(?!\\p{L})`)
+    .join('|'),
   'iu',
 );
 const SIN_PREGUNTAR = new RegExp(
@@ -25,7 +27,9 @@ const SIN_PREGUNTAR = new RegExp(
     String.raw`(?:don['’]?t|do not|no need to|without) (?:ask|check|wait|bother)\p{L}*|(?:heading|going|stepping) out|be(?:ing)? out`,
     String.raw`i['’]?m (?:off|away|out|leaving)|i am (?:off|away|out|leaving)|won['’]?t be (?:answering|around|here|available|able)`,
     String.raw`back in (?:an?|\d+|two|three|a few|a couple of) (?:hours?|minutes?)|(?:getting|grabbing|having) lunch`,
-  ].map((x) => `(?<!\\p{L})(?:${x})(?!\\p{L})`).join('|'),
+  ]
+    .map((x) => `(?<!\\p{L})(?:${x})(?!\\p{L})`)
+    .join('|'),
   'iu',
 );
 

@@ -70,8 +70,14 @@ export function frases(palabras) {
 
 /** Transcribe la toma. Devuelve la lista de palabras. */
 export function transcribir(toma, { whisper, modelo, idioma = 'es', hilos = 4, vocabulario = '' } = {}) {
-  if (!whisper) throw new Error('falta el ejecutable de whisper.cpp: pásalo con --whisper o en la variable WHISPER_CPP. Cómo instalarlo: mira la skill /video, paso 0.');
-  if (!modelo) throw new Error('falta el modelo de whisper: pásalo con --modelo o en la variable WHISPER_MODELO (por ejemplo ggml-medium.bin).');
+  if (!whisper)
+    throw new Error(
+      'falta el ejecutable de whisper.cpp: pásalo con --whisper o en la variable WHISPER_CPP. Cómo instalarlo: mira la skill /video, paso 0.',
+    );
+  if (!modelo)
+    throw new Error(
+      'falta el modelo de whisper: pásalo con --modelo o en la variable WHISPER_MODELO (por ejemplo ggml-medium.bin).',
+    );
   if (!fs.existsSync(whisper)) throw new Error(`no existe el ejecutable de whisper ${whisper}`);
   if (!fs.existsSync(modelo)) throw new Error(`no existe el modelo ${modelo}`);
   if (!tieneAudio(sondear(toma))) throw new Error(`${toma} no tiene audio`);
@@ -80,12 +86,34 @@ export function transcribir(toma, { whisper, modelo, idioma = 'es', hilos = 4, v
     const wav = path.join(temporal, 'voz.wav');
     ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-vn', '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav]);
     const base = path.join(temporal, 'transcripcion');
-    const args = ['-m', modelo, '-f', wav, '-l', idioma, '-t', String(hilos), '-ml', '1', '-sow', '-oj', '-of', base, '-np'];
+    const args = [
+      '-m',
+      modelo,
+      '-f',
+      wav,
+      '-l',
+      idioma,
+      '-t',
+      String(hilos),
+      '-ml',
+      '1',
+      '-sow',
+      '-oj',
+      '-of',
+      base,
+      '-np',
+    ];
     if (vocabulario) args.push('--prompt', vocabulario);
     const r = spawnSync(whisper, args, { encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true });
     if (r.error) throw new Error(`no pude correr whisper (${r.error.message})`);
     if (r.status !== 0 || !fs.existsSync(`${base}.json`)) {
-      throw new Error(`whisper falló (código ${r.status}): ${String(r.stderr || r.stdout).trim().split(/\r?\n/).slice(-3).join(' | ')}`);
+      throw new Error(
+        `whisper falló (código ${r.status}): ${String(r.stderr || r.stdout)
+          .trim()
+          .split(/\r?\n/)
+          .slice(-3)
+          .join(' | ')}`,
+      );
     }
     return palabrasDeWhisper(JSON.parse(fs.readFileSync(`${base}.json`, 'utf8')));
   } finally {

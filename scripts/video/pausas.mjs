@@ -6,7 +6,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  ffmpeg, duracion, detectarSilencios, codificadorVideo, carpetaTemporal, numero, leerRangos, seg, arrancar,
+  ffmpeg,
+  duracion,
+  detectarSilencios,
+  codificadorVideo,
+  carpetaTemporal,
+  numero,
+  leerRangos,
+  seg,
+  arrancar,
 } from './herramientas.mjs';
 
 const AYUDA = `
@@ -64,8 +72,10 @@ export function filtroToma(partes, { grado = '', fps = null } = {}) {
     const a = p.inicio.toFixed(3);
     const b = p.fin.toFixed(3);
     const salidaFundido = Math.max(0, p.fin - p.inicio - 0.015).toFixed(3);
-    return `[0:v]trim=start=${a}:end=${b},setpts=PTS-STARTPTS[v${i}];`
-      + `[0:a]atrim=start=${a}:end=${b},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st=${salidaFundido}:d=0.015[a${i}]`;
+    return (
+      `[0:v]trim=start=${a}:end=${b},setpts=PTS-STARTPTS[v${i}];` +
+      `[0:a]atrim=start=${a}:end=${b},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st=${salidaFundido}:d=0.015[a${i}]`
+    );
   });
   const union = `${partes.map((_, i) => `[v${i}][a${i}]`).join('')}concat=n=${partes.length}:v=1:a=1[vu][au]`;
   const video = [grado, fps ? `fps=${fps}` : '', 'format=yuv420p'].filter(Boolean).join(',');
@@ -78,7 +88,20 @@ export function filtroToma(partes, { grado = '', fps = null } = {}) {
  */
 export function armarToma(toma, salida, partes, { grado = '', fps = null, limiteEnLinea = 7000 } = {}) {
   const filtro = filtroToma(partes, { grado, fps });
-  const despues = ['-map', '[v]', '-map', '[a]', ...codificadorVideo(), '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', salida];
+  const despues = [
+    '-map',
+    '[v]',
+    '-map',
+    '[a]',
+    ...codificadorVideo(),
+    '-c:a',
+    'aac',
+    '-b:a',
+    '192k',
+    '-movflags',
+    '+faststart',
+    salida,
+  ];
   fs.mkdirSync(path.dirname(path.resolve(salida)), { recursive: true });
   if (filtro.length <= limiteEnLinea) {
     ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-filter_complex', filtro, ...despues]);
@@ -89,8 +112,11 @@ export function armarToma(toma, salida, partes, { grado = '', fps = null, limite
   try {
     fs.writeFileSync(archivo, filtro, 'utf8');
     // ffmpeg 7 o más nuevo lee el filtro de un archivo con "-/filter_complex"; los viejos, con -filter_complex_script.
-    const nuevo = ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-/filter_complex', archivo, ...despues], { permitirFallo: true });
-    if (nuevo.codigo !== 0) ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-filter_complex_script', archivo, ...despues]);
+    const nuevo = ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-/filter_complex', archivo, ...despues], {
+      permitirFallo: true,
+    });
+    if (nuevo.codigo !== 0)
+      ffmpeg(['-y', '-loglevel', 'error', '-i', toma, '-filter_complex_script', archivo, ...despues]);
   } finally {
     fs.rmSync(temporal, { recursive: true, force: true });
   }
@@ -124,10 +150,15 @@ arrancar(import.meta.url, AYUDA, ({ banderas, posicionales }) => {
     cortes: leerRangos(banderas.cortes),
   };
   const p = propuesta(toma, opciones);
-  console.log(`Toma: ${seg(p.duracion)} s. Pausas de ${p.minima} s o más (umbral ${p.umbral} dB): ${p.silencios.length}`);
+  console.log(
+    `Toma: ${seg(p.duracion)} s. Pausas de ${p.minima} s o más (umbral ${p.umbral} dB): ${p.silencios.length}`,
+  );
   for (const s of p.silencios) console.log(`  ${seg(s.inicio)} a ${seg(s.fin)} (${seg(s.dura)} s)`);
-  if (p.cortes.length) console.log(`Cortes pedidos: ${p.cortes.map((c) => `${seg(c.inicio)}-${seg(c.fin)}`).join(', ')}`);
-  console.log(`Propuesta: dejar ${p.deja} s en cada pausa. Quedan ${p.partes.length} partes y ${seg(p.duracionFinal)} s (se quitan ${seg(p.duracion - p.duracionFinal)} s).`);
+  if (p.cortes.length)
+    console.log(`Cortes pedidos: ${p.cortes.map((c) => `${seg(c.inicio)}-${seg(c.fin)}`).join(', ')}`);
+  console.log(
+    `Propuesta: dejar ${p.deja} s en cada pausa. Quedan ${p.partes.length} partes y ${seg(p.duracionFinal)} s (se quitan ${seg(p.duracion - p.duracionFinal)} s).`,
+  );
   console.log(`  Partes: ${p.partes.map((x) => `${seg(x.inicio)}-${seg(x.fin)}`).join(', ')}`);
   if (banderas.json && banderas.json !== true) {
     fs.writeFileSync(banderas.json, `${JSON.stringify(p, null, 2)}\n`, 'utf8');

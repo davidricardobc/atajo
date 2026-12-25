@@ -36,10 +36,14 @@ function igualesEnContenido(a, b) {
 export function paraCodex(textoClaude) {
   return textoClaude.replace(/(^|\s)@((?:[\w.\-]+\/)*[\w.\-]+\.md)\b/g, (todo, antes, ruta) => {
     const ingles = ruta.startsWith('my-stuff/');
-    const [ahora, cola] = ['bitacora/ahora.md', 'bitacora/pendientes.md'].map((r) => lugar('', r, ingles ? 'en' : 'es'));
-    return `${antes}\`${ruta}\` ${ingles
-      ? `(Codex: nothing loads by itself here. Before your first answer, read all of that file, \`${ahora}\` and \`${cola}\`, where "Up next" is)`
-      : `(Codex: aquí nada se carga solo. Antes de tu primera respuesta lee completos ese archivo, \`${ahora}\` y \`${cola}\`, donde está la Cola)`}`;
+    const [ahora, cola] = ['bitacora/ahora.md', 'bitacora/pendientes.md'].map((r) =>
+      lugar('', r, ingles ? 'en' : 'es'),
+    );
+    return `${antes}\`${ruta}\` ${
+      ingles
+        ? `(Codex: nothing loads by itself here. Before your first answer, read all of that file, \`${ahora}\` and \`${cola}\`, where "Up next" is)`
+        : `(Codex: aquí nada se carga solo. Antes de tu primera respuesta lee completos ese archivo, \`${ahora}\` y \`${cola}\`, donde está la Cola)`
+    }`;
   });
 }
 
@@ -49,7 +53,10 @@ export function sincronizar(raiz, { skill = null, verificar = false } = {}) {
   const informe = { copiadas: [], soloCodex: [], agentsMd: 'sin cambios', diferencias: [] };
 
   const skillsOrigen = fs.existsSync(origen)
-    ? fs.readdirSync(origen, { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    ? fs
+        .readdirSync(origen, { withFileTypes: true })
+        .filter((e) => e.isDirectory())
+        .map((e) => e.name)
     : [];
   const aSincronizar = skill ? skillsOrigen.filter((s) => s === skill) : skillsOrigen;
   if (skill && aSincronizar.length === 0) {
@@ -61,8 +68,11 @@ export function sincronizar(raiz, { skill = null, verificar = false } = {}) {
     const a = path.join(destino, nombre);
     const archivosDe = listarRelativos(de);
     const archivosA = listarRelativos(a);
-    const distinta = archivosDe.size !== archivosA.size
-      || [...archivosDe.keys()].some((rel) => !archivosA.has(rel) || !igualesEnContenido(archivosDe.get(rel), archivosA.get(rel)));
+    const distinta =
+      archivosDe.size !== archivosA.size ||
+      [...archivosDe.keys()].some(
+        (rel) => !archivosA.has(rel) || !igualesEnContenido(archivosDe.get(rel), archivosA.get(rel)),
+      );
     if (!distinta) continue;
     informe.diferencias.push(`skill ${nombre}`);
     if (verificar) continue;
@@ -118,7 +128,9 @@ function principal() {
     }
     return;
   }
-  console.log(`Skills copiadas a .agents/skills: ${informe.copiadas.length ? informe.copiadas.join(', ') : 'ninguna (ya estaban iguales)'}.`);
+  console.log(
+    `Skills copiadas a .agents/skills: ${informe.copiadas.length ? informe.copiadas.join(', ') : 'ninguna (ya estaban iguales)'}.`,
+  );
   if (informe.soloCodex.length) console.log(`Solo en .agents/skills (no se tocan): ${informe.soloCodex.join(', ')}.`);
   console.log(`AGENTS.md: ${informe.agentsMd}.`);
 }

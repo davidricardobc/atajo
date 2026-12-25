@@ -14,25 +14,91 @@ import path from 'node:path';
 
 const CAJON = 'mis-cosas';
 export const PUERTAS = ['bandeja', 'entregas'];
-const DEL_CAJON = ['perfil', 'bitacora', 'decisiones', 'entrevistas', 'revisiones', 'clientes', 'mensajes', 'conocimiento', 'estudio', 'proyectos', 'archivo', 'modelos-3d', 'conexiones.md', 'contactos.md', 'ajustes.json'];
+const DEL_CAJON = [
+  'perfil',
+  'bitacora',
+  'decisiones',
+  'entrevistas',
+  'revisiones',
+  'clientes',
+  'mensajes',
+  'conocimiento',
+  'estudio',
+  'proyectos',
+  'archivo',
+  'modelos-3d',
+  'conexiones.md',
+  'contactos.md',
+  'ajustes.json',
+];
 
 /** Las carpetas que se crean vacías si faltan, con su nombre de adentro. */
-export const CARPETAS_DATOS = [...PUERTAS, 'perfil', 'bitacora', 'bitacora/diario', 'decisiones', 'entrevistas', 'revisiones', 'clientes', 'conocimiento', 'proyectos', 'archivo'];
+export const CARPETAS_DATOS = [
+  ...PUERTAS,
+  'perfil',
+  'bitacora',
+  'bitacora/diario',
+  'decisiones',
+  'entrevistas',
+  'revisiones',
+  'clientes',
+  'conocimiento',
+  'proyectos',
+  'archivo',
+];
 
 /** Los datos que estaban sueltos en la raíz antes de la 1.0, y cómo se llaman ahora por dentro. */
 const NUEVOS = ['mensajes', 'estudio', 'contactos.md', 'ajustes.json']; // no existían entonces: una carpeta suya que se llame así no se toca
-export const EN_LA_RAIZ_ANTES = { ...Object.fromEntries(DEL_CAJON.filter((x) => !NUEVOS.includes(x)).map((x) => [x, x])), 'kit.local.json': 'ajustes.json' };
+export const EN_LA_RAIZ_ANTES = {
+  ...Object.fromEntries(DEL_CAJON.filter((x) => !NUEVOS.includes(x)).map((x) => [x, x])),
+  'kit.local.json': 'ajustes.json',
+};
 
 // Los nombres en inglés. Se usan si la carpeta de la persona se llama my-stuff (la pone node scripts/idioma.mjs en).
 // Lo que no está aquí se llama igual en los dos: las carpetas de sus clientes, sus notas.
 const EN_INGLES = {
-  [CAJON]: 'my-stuff', bandeja: 'inbox', entregas: 'deliverables', 'entregas/anteriores': 'previous', mensajes: 'messages',
-  perfil: 'profile', 'perfil/quien-soy.md': 'about-me.md', 'perfil/negocio.md': 'business.md', 'perfil/prioridades.md': 'priorities.md',
-  'perfil/voz.md': 'voice.md', 'perfil/marco.md': 'framework.md', 'perfil/en-pausa.md': 'paused.md', 'perfil/chequeos.json': 'checks.json',
-  bitacora: 'journal', 'bitacora/diario': 'daily', 'bitacora/charlas': 'chats', 'bitacora/solo': 'on-its-own', 'bitacora/solo/programado.md': 'scheduled.md', 'bitacora/ahora.md': 'now.md', 'bitacora/pendientes.md': 'to-do.md', 'bitacora/borradores.md': 'drafts.md', 'bitacora/aprobaciones.md': 'approvals.md',
-  decisiones: 'decisions', 'decisiones/registro.md': 'log.md', entrevistas: 'interviews', revisiones: 'reviews', 'revisiones/lotes': 'batches',
-  clientes: 'clients', 'clientes/LEEME.md': 'README.md', conocimiento: 'knowledge', 'conocimiento/datos.md': 'facts.md', 'conocimiento/aprendizajes.md': 'lessons.md', 'conocimiento/indice.md': 'index.md', 'conocimiento/cambios-en-archivos.md': 'changes-in-files.md',
-  estudio: 'study', proyectos: 'projects', 'proyectos/indice.md': 'index.md', archivo: 'archive', 'modelos-3d': '3d-models', 'conexiones.md': 'connections.md', 'contactos.md': 'contacts.md', 'ajustes.json': 'settings.json',
+  [CAJON]: 'my-stuff',
+  bandeja: 'inbox',
+  entregas: 'deliverables',
+  'entregas/anteriores': 'previous',
+  mensajes: 'messages',
+  perfil: 'profile',
+  'perfil/quien-soy.md': 'about-me.md',
+  'perfil/negocio.md': 'business.md',
+  'perfil/prioridades.md': 'priorities.md',
+  'perfil/voz.md': 'voice.md',
+  'perfil/marco.md': 'framework.md',
+  'perfil/en-pausa.md': 'paused.md',
+  'perfil/chequeos.json': 'checks.json',
+  bitacora: 'journal',
+  'bitacora/diario': 'daily',
+  'bitacora/charlas': 'chats',
+  'bitacora/solo': 'on-its-own',
+  'bitacora/solo/programado.md': 'scheduled.md',
+  'bitacora/ahora.md': 'now.md',
+  'bitacora/pendientes.md': 'to-do.md',
+  'bitacora/borradores.md': 'drafts.md',
+  'bitacora/aprobaciones.md': 'approvals.md',
+  decisiones: 'decisions',
+  'decisiones/registro.md': 'log.md',
+  entrevistas: 'interviews',
+  revisiones: 'reviews',
+  'revisiones/lotes': 'batches',
+  clientes: 'clients',
+  'clientes/LEEME.md': 'README.md',
+  conocimiento: 'knowledge',
+  'conocimiento/datos.md': 'facts.md',
+  'conocimiento/aprendizajes.md': 'lessons.md',
+  'conocimiento/indice.md': 'index.md',
+  'conocimiento/cambios-en-archivos.md': 'changes-in-files.md',
+  estudio: 'study',
+  proyectos: 'projects',
+  'proyectos/indice.md': 'index.md',
+  archivo: 'archive',
+  'modelos-3d': '3d-models',
+  'conexiones.md': 'connections.md',
+  'contactos.md': 'contacts.md',
+  'ajustes.json': 'settings.json',
 };
 
 /** Cómo están puestas sus carpetas: 'es', 'en' o 'antes' (sueltas en la raíz, hasta que pase scripts/mudanza.mjs). */
@@ -51,24 +117,35 @@ export function orden(raiz) {
  */
 export function otrosNombres(a) {
   const hondo = (x) => (x === CAJON ? 0 : x.split('/').length);
-  return Object.keys(EN_INGLES).sort((x, y) => hondo(x) - hondo(y)).map((es) => {
-    const adentroDe = es === CAJON || PUERTAS.includes(es) ? '' : `${path.posix.dirname(lugar('', es, a))}/`;
-    const nombres = [es.split('/').at(-1), EN_INGLES[es]];
-    return (a === 'en' ? nombres : nombres.reverse()).map((n) => adentroDe + n);
-  }).filter(([de, hasta]) => de !== hasta);
+  return Object.keys(EN_INGLES)
+    .sort((x, y) => hondo(x) - hondo(y))
+    .map((es) => {
+      const adentroDe = es === CAJON || PUERTAS.includes(es) ? '' : `${path.posix.dirname(lugar('', es, a))}/`;
+      const nombres = [es.split('/').at(-1), EN_INGLES[es]];
+      return (a === 'en' ? nombres : nombres.reverse()).map((n) => adentroDe + n);
+    })
+    .filter(([de, hasta]) => de !== hasta);
 }
 
-const SIN_EXTENSION = Object.entries(EN_INGLES).filter(([es]) => es.endsWith('.md')).map(([es, en]) => [es.split('/').at(-1), en].map((x) => x.slice(0, -3)));
+const SIN_EXTENSION = Object.entries(EN_INGLES)
+  .filter(([es]) => es.endsWith('.md'))
+  .map(([es, en]) => [es.split('/').at(-1), en].map((x) => x.slice(0, -3)));
 /** Cómo se llama en el otro idioma una nota del perfil o de la bitácora ('quien-soy' ↔ 'about-me'): así sus enlaces [[…]] siguen sirviendo. */
-export const otroNombre = (nombre) => SIN_EXTENSION.find((par) => par.includes(nombre))?.find((x) => x !== nombre) ?? '';
+export const otroNombre = (nombre) =>
+  SIN_EXTENSION.find((par) => par.includes(nombre))?.find((x) => x !== nombre) ?? '';
 
 /** 'perfil/manual.md' → 'mis-cosas/perfil/manual.md'. Lo que no es de la persona se queda igual. */
 export function lugar(raiz, rel, idioma = orden(raiz)) {
   const pedazos = rel.split('/');
   const puerta = PUERTAS.includes(pedazos[0]);
   if (!puerta && !DEL_CAJON.includes(pedazos[0])) return rel;
-  if (idioma === 'antes') return rel === 'ajustes.json' ? 'kit.local.json' : ['mensajes', 'estudio', 'contactos.md'].includes(pedazos[0]) ? `conocimiento/${rel}` : rel;
-  const enSuIdioma = (es, nombre) => (idioma === 'en' ? EN_INGLES[es] ?? nombre : nombre);
+  if (idioma === 'antes')
+    return rel === 'ajustes.json'
+      ? 'kit.local.json'
+      : ['mensajes', 'estudio', 'contactos.md'].includes(pedazos[0])
+        ? `conocimiento/${rel}`
+        : rel;
+  const enSuIdioma = (es, nombre) => (idioma === 'en' ? (EN_INGLES[es] ?? nombre) : nombre);
   const ruta = pedazos.map((p, i) => enSuIdioma(pedazos.slice(0, i + 1).join('/'), p));
   return (puerta ? ruta : [enSuIdioma(CAJON, CAJON), ...ruta]).join('/');
 }
@@ -86,7 +163,9 @@ export function porDentro(rel) {
   const dicho = [];
   for (const p of pedazos) {
     const antes = dicho.length ? `${dicho.join('/')}/` : '';
-    const es = Object.keys(EN_INGLES).find((k) => EN_INGLES[k] === p && k.startsWith(antes) && !k.slice(antes.length).includes('/'));
+    const es = Object.keys(EN_INGLES).find(
+      (k) => EN_INGLES[k] === p && k.startsWith(antes) && !k.slice(antes.length).includes('/'),
+    );
     dicho.push(es ? es.slice(antes.length) : p);
   }
   return dicho.join('/') || CAJON;
@@ -96,12 +175,18 @@ export function porDentro(rel) {
 export function conNombresDeAqui(raiz, rel) {
   const dentro = porDentro(rel);
   const aqui = lugar(raiz, dentro);
-  return aqui === dentro && [CAJON, EN_INGLES[CAJON]].includes(rel.split('/')[0]) ? `${orden(raiz) === 'en' ? EN_INGLES[CAJON] : CAJON}/${dentro}` : aqui;
+  return aqui === dentro && [CAJON, EN_INGLES[CAJON]].includes(rel.split('/')[0])
+    ? `${orden(raiz) === 'en' ? EN_INGLES[CAJON] : CAJON}/${dentro}`
+    : aqui;
 }
 
 /** Una carpeta como la escribe alguien: 'clientes/optica', 'clients/optica' y 'my-stuff/clients/optica' son la misma. */
 export function carpetaDicha(texto) {
-  const dicha = porDentro(String(texto ?? '').replace(/\\/g, '/').replace(/^\.?\/+|\/+$/g, ''));
+  const dicha = porDentro(
+    String(texto ?? '')
+      .replace(/\\/g, '/')
+      .replace(/^\.?\/+|\/+$/g, ''),
+  );
   return [...PUERTAS, ...DEL_CAJON].includes(dicha.split('/')[0]) ? dicha : porDentro(`${EN_INGLES[CAJON]}/${dicha}`);
 }
 

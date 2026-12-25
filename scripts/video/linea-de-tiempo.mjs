@@ -29,7 +29,11 @@ que se dijo de verdad. Con --toma necesita ffmpeg y ffprobe; sin ella, solo Node
 
 /** Palabra en minúsculas, sin acentos ni signos, para comparar. */
 export function normal(texto) {
-  return String(texto).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+  return String(texto)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/g, '');
 }
 
 function distancia(a, b) {
@@ -78,7 +82,9 @@ export function pegarASilencios(palabras, silencios, holgura = 0.02) {
 export function alinear(objetivo, oidas, total) {
   const n = objetivo.length;
   const m = oidas.length;
-  const tabla = Array.from({ length: n + 1 }, (_, i) => new Float64Array(m + 1).fill(0).map((_, j) => (i === 0 ? j : j === 0 ? i : 0)));
+  const tabla = Array.from({ length: n + 1 }, (_, i) =>
+    new Float64Array(m + 1).fill(0).map((_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
   for (let i = 1; i <= n; i++) {
     for (let j = 1; j <= m; j++) {
       tabla[i][j] = Math.min(
@@ -135,7 +141,8 @@ export function alinear(objetivo, oidas, total) {
 
 /** Valida escenas.json. */
 export function leerEscenas(datos) {
-  if (!Array.isArray(datos) || !datos.length) throw new Error('escenas.json debe ser una lista con al menos una escena');
+  if (!Array.isArray(datos) || !datos.length)
+    throw new Error('escenas.json debe ser una lista con al menos una escena');
   const vistos = new Set();
   return datos.map((e, i) => {
     if (!e || typeof e.id !== 'string' || !e.id.trim()) throw new Error(`la escena ${i + 1} no tiene "id"`);
@@ -194,8 +201,11 @@ arrancar(import.meta.url, AYUDA, ({ banderas }) => {
   });
   fs.mkdirSync(path.dirname(path.resolve(banderas.salida)), { recursive: true });
   fs.writeFileSync(banderas.salida, `${JSON.stringify(linea, null, 1)}\n`, 'utf8');
-  console.log(`Coincidencia con el texto corregido: ${Math.round(linea.coincidencia * 100)} % de ${linea.palabras.length} palabras.`);
-  if (linea.coincidencia < 0.85) console.log('Aviso: menos de 85 %. Revisa que escenas.json diga lo que se dijo de verdad.');
+  console.log(
+    `Coincidencia con el texto corregido: ${Math.round(linea.coincidencia * 100)} % de ${linea.palabras.length} palabras.`,
+  );
+  if (linea.coincidencia < 0.85)
+    console.log('Aviso: menos de 85 %. Revisa que escenas.json diga lo que se dijo de verdad.');
   console.log(`Escenas: ${linea.escenas.map((e) => `${e.id} ${seg(e.inicio)}-${seg(e.fin)}`).join(' | ')}`);
   console.log(`Línea de tiempo: ${banderas.salida} (${seg(linea.duracion)} s)`);
 });

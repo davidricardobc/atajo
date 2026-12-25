@@ -13,20 +13,49 @@ import { fechasEn } from './fechas.mjs';
 /** Títulos, campos y marcas que algún programa busca. En una sola parte, para que quien escribe y quien lee digan lo mismo. */
 const EN = {
   // bitacora/pendientes.md
-  Cola: 'Up next', 'Del usuario': 'Only you can do', Parqueadero: 'For later', 'Cerrados recientes': 'Done lately',
+  Cola: 'Up next',
+  'Del usuario': 'Only you can do',
+  Parqueadero: 'For later',
+  'Cerrados recientes': 'Done lately',
   // bitacora/ahora.md
-  'Frentes abiertos': 'In progress', 'Espera decisión': 'Waiting on your decision', 'Última actualización': 'Last update', 'Si se corta aquí': 'If this stops here',
+  'Frentes abiertos': 'In progress',
+  'Espera decisión': 'Waiting on your decision',
+  'Última actualización': 'Last update',
+  'Si se corta aquí': 'If this stops here',
   // perfil/manual.md
-  'Quién es la persona': 'About you', 'Cómo hablarme': 'How to talk to me', 'Prioridades del trimestre': 'Goals for this quarter', Autonomía: 'Autonomy',
-  'Nunca sin preguntar': 'Never without asking', 'Reglas propias': 'My rules', 'Instintos promovidos': 'Lessons turned into rules',
-  'Idioma y trato': 'Language', 'Ya sabe qué es': 'Already knows',
+  'Quién es la persona': 'About you',
+  'Cómo hablarme': 'How to talk to me',
+  'Prioridades del trimestre': 'Goals for this quarter',
+  Autonomía: 'Autonomy',
+  'Nunca sin preguntar': 'Never without asking',
+  'Reglas propias': 'My rules',
+  'Instintos promovidos': 'Lessons turned into rules',
+  'Idioma y trato': 'Language',
+  'Ya sabe qué es': 'Already knows',
   // perfil/prioridades.md
-  Prioridad: 'Goal', Trimestre: 'Quarter', Qué: 'What', 'Fecha límite': 'Due', Fecha: 'Date', 'Señal de éxito': 'Sign of success', 'Siguiente paso': 'Next step', Lograda: 'Reached',
+  Prioridad: 'Goal',
+  Trimestre: 'Quarter',
+  Qué: 'What',
+  'Fecha límite': 'Due',
+  Fecha: 'Date',
+  'Señal de éxito': 'Sign of success',
+  'Siguiente paso': 'Next step',
+  Lograda: 'Reached',
   // perfil/quien-soy.md
-  'Nombre y cómo quiero que me llamen': 'My name and what to call me', 'A qué me dedico': 'What I do',
-  'Nombre completo': 'Full name', Nombre: 'Name', 'Cómo me llama': 'What to call me', 'En una frase': 'In one sentence', 'Cómo prefiero las respuestas': 'How I like answers',
+  'Nombre y cómo quiero que me llamen': 'My name and what to call me',
+  'A qué me dedico': 'What I do',
+  'Nombre completo': 'Full name',
+  Nombre: 'Name',
+  'Cómo me llama': 'What to call me',
+  'En una frase': 'In one sentence',
+  'Cómo prefiero las respuestas': 'How I like answers',
   // conocimiento, proyectos, conexiones
-  Lecciones: 'Lessons', 'Cómo aplicarla': 'How to use it', Herramientas: 'Tools', Proyecto: 'Project', Cuándo: 'When', Ruta: 'Path',
+  Lecciones: 'Lessons',
+  'Cómo aplicarla': 'How to use it',
+  Herramientas: 'Tools',
+  Proyecto: 'Project',
+  Cuándo: 'When',
+  Ruta: 'Path',
 };
 
 /** ¿Se le habla en inglés? Lo dicen sus skills: las cambia node scripts/idioma.mjs en. */
@@ -34,7 +63,11 @@ export const enIngles = (raiz) => fs.existsSync(path.join(raiz, '.claude', 'skil
 
 let ingles = false;
 /** Desde aquí, di() contesta en el idioma de esta persona y las fechas se leen como ella las escribe. Cada programa lo llama al saber en qué carpeta está. */
-export function hablarComo(raiz) { ingles = typeof raiz === 'boolean' ? raiz : enIngles(raiz); fechasEn(ingles); return ingles; }
+export function hablarComo(raiz) {
+  ingles = typeof raiz === 'boolean' ? raiz : enIngles(raiz);
+  fechasEn(ingles);
+  return ingles;
+}
 /** El texto que le toca. Uno solo de los dos sería un olvido, y una prueba lo revisa. */
 export const di = (es, en) => (ingles ? en : es);
 
@@ -62,4 +95,8 @@ export function idiomaDe(texto) {
 export const rotuloPara = (texto, rotulo) => enLosDos(rotulo).at(idiomaDe(texto) === 'en' ? -1 : 0);
 
 /** Para armar expresiones: 'Cola' → '(?:Cola|Up next)'. */
-export const cualquiera = (...rotulos) => `(?:${rotulos.flatMap(enLosDos).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`;
+export const cualquiera = (...rotulos) =>
+  `(?:${rotulos
+    .flatMap(enLosDos)
+    .map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')})`;

@@ -33,15 +33,26 @@ const COMUNES = {
 /** Los archivos fijos de una página: los comunes, los tres de su carpeta en plantillas/ y otros .js que tenga ahí. */
 export const estaticosDe = (carpeta, otros = []) => ({
   ...COMUNES,
-  ...Object.fromEntries(otros.map((f) => [`/${f}`, [path.join(PLANTILLAS, carpeta, f), 'text/javascript; charset=utf-8']])),
+  ...Object.fromEntries(
+    otros.map((f) => [`/${f}`, [path.join(PLANTILLAS, carpeta, f), 'text/javascript; charset=utf-8']]),
+  ),
   '/': [path.join(PLANTILLAS, carpeta, 'pagina.html'), 'text/html; charset=utf-8'],
   '/pagina.css': [path.join(PLANTILLAS, carpeta, 'pagina.css'), 'text/css; charset=utf-8'],
   '/pagina.js': [path.join(PLANTILLAS, carpeta, 'pagina.js'), 'text/javascript; charset=utf-8'],
 });
 
 export const CSP_PAGINA = [
-  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "media-src 'self'",
-  "font-src 'self'", "connect-src 'self'", "frame-src 'self'", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'",
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "media-src 'self'",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "frame-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
 ].join('; ');
 
 export const CABECERAS = {
@@ -59,7 +70,9 @@ export function hostPermitido(host, puerto) {
 
 /** Origin aceptado para un POST: el del propio servidor. */
 export function origenPermitido(origen, puerto) {
-  return [`http://127.0.0.1:${puerto}`, `http://localhost:${puerto}`, `http://[::1]:${puerto}`].includes(String(origen || '').toLowerCase());
+  return [`http://127.0.0.1:${puerto}`, `http://localhost:${puerto}`, `http://[::1]:${puerto}`].includes(
+    String(origen || '').toLowerCase(),
+  );
 }
 
 export function enviar(res, codigo, tipo, cuerpo, extra = {}) {
@@ -67,7 +80,8 @@ export function enviar(res, codigo, tipo, cuerpo, extra = {}) {
   res.writeHead(codigo, { ...CABECERAS, 'Content-Type': tipo, 'Content-Length': datos.length, ...extra });
   res.end(datos);
 }
-export const enviarJson = (res, codigo, objeto) => enviar(res, codigo, 'application/json; charset=utf-8', JSON.stringify(objeto));
+export const enviarJson = (res, codigo, objeto) =>
+  enviar(res, codigo, 'application/json; charset=utf-8', JSON.stringify(objeto));
 export const enviarTexto = (res, codigo, texto) => enviar(res, codigo, 'text/plain; charset=utf-8', texto);
 
 function leerCuerpo(req, max = MAX_CUERPO) {
@@ -76,7 +90,21 @@ function leerCuerpo(req, max = MAX_CUERPO) {
     let total = 0;
     req.on('data', (parte) => {
       total += parte.length;
-      if (total > max) { rechazar(Object.assign(new Error(di('es demasiado para pegarlo aquí. Guardado en un archivo y soltado en esta página sí cabe', 'it is too much to paste here. Save it as a file and drop it on this page instead')), { codigo: 413 })); req.destroy(); return; }
+      if (total > max) {
+        rechazar(
+          Object.assign(
+            new Error(
+              di(
+                'es demasiado para pegarlo aquí. Guardado en un archivo y soltado en esta página sí cabe',
+                'it is too much to paste here. Save it as a file and drop it on this page instead',
+              ),
+            ),
+            { codigo: 413 },
+          ),
+        );
+        req.destroy();
+        return;
+      }
       partes.push(parte);
     });
     req.on('end', () => resolver(Buffer.concat(partes)));
@@ -85,7 +113,8 @@ function leerCuerpo(req, max = MAX_CUERPO) {
 }
 
 /** Lo que contesta a un reto quien tiene la llave. Con el puerto adentro: no sirve traer la respuesta de otra página. */
-export const pruebaDe = (llave, reto, puerto, quien) => crypto.createHmac('sha256', llave).update([reto, puerto, quien].join('|')).digest('hex');
+export const pruebaDe = (llave, reto, puerto, quien) =>
+  crypto.createHmac('sha256', llave).update([reto, puerto, quien].join('|')).digest('hex');
 
 /**
  * Crea un servidor local (sin escuchar todavía).
@@ -103,7 +132,11 @@ export function crearServidorLocal({ estaticos, publicar = {}, recibir = {}, lee
       if (!hostPermitido(req.headers.host, puerto)) return enviarTexto(res, 403, 'Host no permitido');
       let ruta;
       let opciones;
-      try { ({ pathname: ruta, searchParams: opciones } = new URL(req.url, 'http://local')); } catch { return enviarTexto(res, 400, 'Ruta no válida'); }
+      try {
+        ({ pathname: ruta, searchParams: opciones } = new URL(req.url, 'http://local'));
+      } catch {
+        return enviarTexto(res, 400, 'Ruta no válida');
+      }
 
       if (req.method === 'POST') {
         const archivo = Object.hasOwn(recibir, ruta) && recibir[ruta];
@@ -111,14 +144,23 @@ export function crearServidorLocal({ estaticos, publicar = {}, recibir = {}, lee
         if (!origenPermitido(req.headers.origin, puerto)) return enviarTexto(res, 403, 'Origen no permitido');
         if (sinLlave(req)) return enviarJson(res, 403, { error: llave.falta });
         if (archivo) {
-          if (!/^application\/octet-stream\b/i.test(req.headers['content-type'] || '')) return enviarTexto(res, 415, 'Solo un archivo');
+          if (!/^application\/octet-stream\b/i.test(req.headers['content-type'] || ''))
+            return enviarTexto(res, 415, 'Solo un archivo');
           let nombre;
-          try { nombre = decodeURIComponent(req.headers['x-atajo-nombre'] || ''); } catch { return enviarTexto(res, 400, 'Nombre no válido'); }
+          try {
+            nombre = decodeURIComponent(req.headers['x-atajo-nombre'] || '');
+          } catch {
+            return enviarTexto(res, 400, 'Nombre no válido');
+          }
           return enviarJson(res, 200, await archivo.hacer(await leerCuerpo(req, archivo.max), nombre));
         }
         if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return enviarTexto(res, 415, 'Solo JSON');
         let datos;
-        try { datos = JSON.parse((await leerCuerpo(req)).toString('utf8')); } catch (e) { return enviarTexto(res, e.codigo || 400, e.codigo ? 'Cuerpo muy grande' : 'JSON no válido'); }
+        try {
+          datos = JSON.parse((await leerCuerpo(req)).toString('utf8'));
+        } catch (e) {
+          return enviarTexto(res, e.codigo || 400, e.codigo ? 'Cuerpo muy grande' : 'JSON no válido');
+        }
         if (!datos || typeof datos !== 'object') return enviarTexto(res, 400, 'JSON no válido');
         return enviarJson(res, 200, await publicar[ruta](datos));
       }
@@ -129,7 +171,10 @@ export function crearServidorLocal({ estaticos, publicar = {}, recibir = {}, lee
         if (!fs.existsSync(archivo)) return enviarTexto(res, 404, 'No existe');
         return enviar(res, 200, tipo, fs.readFileSync(archivo), { 'Content-Security-Policy': CSP_PAGINA });
       }
-      if (ruta === '/api/aqui' && llave?.quien) return enviarJson(res, 200, { prueba: pruebaDe(llave.valor, String(opciones.get('reto')).slice(0, 64), puerto, llave.quien) });
+      if (ruta === '/api/aqui' && llave?.quien)
+        return enviarJson(res, 200, {
+          prueba: pruebaDe(llave.valor, String(opciones.get('reto')).slice(0, 64), puerto, llave.quien),
+        });
       if (sinLlave(req)) return enviarJson(res, 403, { error: llave.falta });
       if (!leer(ruta, res)) enviarTexto(res, 404, 'No existe');
     } catch (e) {
@@ -152,10 +197,17 @@ export function escuchar(servidor, puerto = 8770, { intentos = 10 } = {}) {
     const probar = () => {
       const alFallar = (error) => {
         servidor.off('listening', alEscuchar);
-        if (error.code === 'EADDRINUSE' && actual !== 0 && --quedan > 0) { actual++; probar(); return; }
+        if (error.code === 'EADDRINUSE' && actual !== 0 && --quedan > 0) {
+          actual++;
+          probar();
+          return;
+        }
         rechazar(error);
       };
-      const alEscuchar = () => { servidor.off('error', alFallar); resolver(servidor.address().port); };
+      const alEscuchar = () => {
+        servidor.off('error', alFallar);
+        resolver(servidor.address().port);
+      };
       servidor.once('error', alFallar);
       servidor.once('listening', alEscuchar);
       servidor.listen(actual, '127.0.0.1');

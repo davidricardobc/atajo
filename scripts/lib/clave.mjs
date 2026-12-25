@@ -19,35 +19,76 @@ const DURA = 12 * 3600_000;
 const ESPERA = 10 * 60_000; // una ventana olvidada se cierra sola
 const carpeta = (raiz) => path.join(raiz, '.atajo', 'abiertos');
 /** Dónde queda lo que dice ese archivo. Si el archivo cambia, es otro. */
-const suCopia = (raiz, ruta) => { const { size, mtimeMs } = fs.statSync(ruta); return path.join(carpeta(raiz), `${crypto.createHash('sha1').update(`${rutaRelativa(raiz, ruta)}|${size}|${Math.round(mtimeMs)}`).digest('hex').slice(0, 20)}.json`); };
+const suCopia = (raiz, ruta) => {
+  const { size, mtimeMs } = fs.statSync(ruta);
+  return path.join(
+    carpeta(raiz),
+    `${crypto
+      .createHash('sha1')
+      .update(`${rutaRelativa(raiz, ruta)}|${size}|${Math.round(mtimeMs)}`)
+      .digest('hex')
+      .slice(0, 20)}.json`,
+  );
+};
 
 /** Lo que dice un PDF con clave que ya se abrió hace poco: { tipo, nota, texto }, o null. */
 export function yaAbierto(raiz, ruta) {
-  try { const f = suCopia(raiz, ruta); return Date.now() - fs.statSync(f).mtimeMs < DURA ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; } catch { return null; }
+  try {
+    const f = suCopia(raiz, ruta);
+    return Date.now() - fs.statSync(f).mtimeMs < DURA ? JSON.parse(fs.readFileSync(f, 'utf8')) : null;
+  } catch {
+    return null;
+  }
 }
 /** Borra lo que quedó abierto hace más de doce horas; con `todo`, lo que haya. */
 export function cerrarAbiertos(raiz, { todo = false } = {}) {
   let l = [];
-  try { l = fs.readdirSync(carpeta(raiz)); } catch { return; }
-  for (const x of l) { const f = path.join(carpeta(raiz), x); try { if (todo || Date.now() - fs.statSync(f).mtimeMs >= DURA) fs.rmSync(f, { force: true }); } catch { /* otro la borró */ } }
+  try {
+    l = fs.readdirSync(carpeta(raiz));
+  } catch {
+    return;
+  }
+  for (const x of l) {
+    const f = path.join(carpeta(raiz), x);
+    try {
+      if (todo || Date.now() - fs.statSync(f).mtimeMs >= DURA) fs.rmSync(f, { force: true });
+    } catch {
+      /* otro la borró */
+    }
+  }
 }
 
 const suNota = (raiz) => path.join(raiz, '.atajo', 'clave.json');
 export const olvidarNota = (raiz) => fs.rmSync(suNota(raiz), { force: true });
 /** Cómo terminó la ventana: 'abierto', 'cerro' o 'sin-ventana'. '' si sigue abierta. */
-export const comoVa = (raiz) => { try { return JSON.parse(fs.readFileSync(suNota(raiz), 'utf8')).va; } catch { return ''; } };
+export const comoVa = (raiz) => {
+  try {
+    return JSON.parse(fs.readFileSync(suNota(raiz), 'utf8')).va;
+  } catch {
+    return '';
+  }
+};
 
 /** Pide la clave y deja lo que dice el PDF donde `yaAbierto` lo encuentra. Corre aparte: la persona se toma su tiempo. */
 export async function abrirConClave(raiz, ruta) {
   const sirve = (clave) => {
     let d;
-    try { d = leerDoc(ruta, { clave }); } catch (e) { if (!e.seVe) return false; throw e; }
+    try {
+      d = leerDoc(ruta, { clave });
+    } catch (e) {
+      if (!e.seVe) return false;
+      throw e;
+    }
     fs.mkdirSync(carpeta(raiz), { recursive: true });
     fs.writeFileSync(suCopia(raiz, ruta), JSON.stringify(d), { encoding: 'utf8', mode: 0o600 });
     return true;
   };
   let va;
-  try { va = await preguntar(loQueDice(raiz, path.basename(ruta)), sirve); } catch { va = 'sin-ventana'; }
+  try {
+    va = await preguntar(loQueDice(raiz, path.basename(ruta)), sirve);
+  } catch {
+    va = 'sin-ventana';
+  }
   fs.mkdirSync(path.dirname(suNota(raiz)), { recursive: true });
   fs.writeFileSync(`${suNota(raiz)}.tmp`, JSON.stringify({ va }), 'utf8');
   fs.renameSync(`${suNota(raiz)}.tmp`, suNota(raiz));
@@ -56,14 +97,41 @@ export async function abrirConClave(raiz, ruta) {
 /** Lo que se lee en la ventana, en el trato de la persona. */
 function loQueDice(raiz, archivo) {
   const [pista, mal, ver, abrir, cancelar] = enSuTrato(raiz, {
-    es: ['Muchos bancos ponen tu número de documento, sin puntos.', 'Con esa no abrió. Revísala y prueba otra vez.', 'Ver lo que escribo', 'Abrir', 'Cancelar'],
-    usted: ['Muchos bancos ponen su número de documento, sin puntos.', 'Con esa no abrió. Revísela y pruebe otra vez.', 'Ver lo que escribo', 'Abrir', 'Cancelar'],
-    en: ['Banks often use your date of birth or part of your account number.', "That one didn't open it. Check it and try again.", 'Show what I type', 'Open', 'Cancel'],
+    es: [
+      'Muchos bancos ponen tu número de documento, sin puntos.',
+      'Con esa no abrió. Revísala y prueba otra vez.',
+      'Ver lo que escribo',
+      'Abrir',
+      'Cancelar',
+    ],
+    usted: [
+      'Muchos bancos ponen su número de documento, sin puntos.',
+      'Con esa no abrió. Revísela y pruebe otra vez.',
+      'Ver lo que escribo',
+      'Abrir',
+      'Cancelar',
+    ],
+    en: [
+      'Banks often use your date of birth or part of your account number.',
+      "That one didn't open it. Check it and try again.",
+      'Show what I type',
+      'Open',
+      'Cancel',
+    ],
   });
   return {
-    titulo: di('Este PDF pide una clave', 'This PDF needs a password'), archivo, pista, mal, ver, abrir, cancelar,
+    titulo: di('Este PDF pide una clave', 'This PDF needs a password'),
+    archivo,
+    pista,
+    mal,
+    ver,
+    abrir,
+    cancelar,
     icono: path.join(raiz, 'plantillas', 'icono', 'atajo.ico'),
-    nota: di('La clave se queda en este computador: Claude no la ve y no se guarda.', "The password stays on this computer: Claude doesn't see it and it isn't saved."),
+    nota: di(
+      'La clave se queda en este computador: Claude no la ve y no se guarda.',
+      "The password stays on this computer: Claude doesn't see it and it isn't saved.",
+    ),
   };
 }
 
@@ -130,20 +198,42 @@ $sale.WriteLine('lista')
 function enWindows(textos, sirve) {
   return new Promise((listo) => {
     let [van, visto, abrio] = ['', false, false];
-    const p = spawn(deWindows('powershell.exe'), ['-NoProfile', '-NonInteractive', '-STA', '-EncodedCommand', Buffer.from(EN_WINDOWS, 'utf16le').toString('base64')], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'], env: { ...process.env, ATAJO_TEXTOS: JSON.stringify(textos) } });
+    const p = spawn(
+      deWindows('powershell.exe'),
+      [
+        '-NoProfile',
+        '-NonInteractive',
+        '-STA',
+        '-EncodedCommand',
+        Buffer.from(EN_WINDOWS, 'utf16le').toString('base64'),
+      ],
+      {
+        windowsHide: true,
+        stdio: ['pipe', 'pipe', 'ignore'],
+        env: { ...process.env, ATAJO_TEXTOS: JSON.stringify(textos) },
+      },
+    );
     const reloj = setTimeout(() => p.kill(), ESPERA);
-    p.stdin.on('error', () => { /* cerró la ventana mientras se le contestaba */ });
+    p.stdin.on('error', () => {
+      /* cerró la ventana mientras se le contestaba */
+    });
     p.stdout.setEncoding('utf8').on('data', (x) => {
       van += x;
       for (let k; (k = van.indexOf('\n')) >= 0;) {
         const l = van.slice(0, k).trim();
         van = van.slice(k + 1);
-        if (l === 'lista') { visto = true; continue; }
+        if (l === 'lista') {
+          visto = true;
+          continue;
+        }
         abrio = sirve(Buffer.from(l, 'base64').toString('utf8'));
         p.stdin.write(abrio ? 'si\n' : 'no\n');
       }
     });
-    const fin = () => { clearTimeout(reloj); listo(abrio ? 'abierto' : visto ? 'cerro' : 'sin-ventana'); };
+    const fin = () => {
+      clearTimeout(reloj);
+      listo(abrio ? 'abierto' : visto ? 'cerro' : 'sin-ventana');
+    };
     p.on('error', fin);
     p.on('close', fin);
   });
@@ -161,8 +251,25 @@ function enOtros({ titulo, archivo, pista, mal, abrir, cancelar, nota }, sirve) 
   for (let vez = 1; vez <= 5; vez++) {
     const dice = [vez > 1 ? mal : titulo, archivo, pista, nota].join('\n\n');
     const con = { encoding: 'utf8', timeout: ESPERA, input: EN_MAC };
-    const r = process.platform === 'darwin' ? spawnSync('osascript', ['-', dice, cancelar, abrir], con)
-      : [['zenity', ['--entry', '--hide-text', '--title=Atajo', `--text=${dice.replace(/[&<>]/g, ' ')}`, `--ok-label=${abrir}`, `--cancel-label=${cancelar}`]], ['kdialog', ['--title', 'Atajo', '--password', dice]]].map(([x, a]) => spawnSync(x, a, con)).find((x) => !x.error);
+    const r =
+      process.platform === 'darwin'
+        ? spawnSync('osascript', ['-', dice, cancelar, abrir], con)
+        : [
+            [
+              'zenity',
+              [
+                '--entry',
+                '--hide-text',
+                '--title=Atajo',
+                `--text=${dice.replace(/[&<>]/g, ' ')}`,
+                `--ok-label=${abrir}`,
+                `--cancel-label=${cancelar}`,
+              ],
+            ],
+            ['kdialog', ['--title', 'Atajo', '--password', dice]],
+          ]
+            .map(([x, a]) => spawnSync(x, a, con))
+            .find((x) => !x.error);
     if (!r || r.error || /display/i.test(r.stderr ?? '')) return 'sin-ventana';
     if (r.status !== 0) return 'cerro';
     const dijo = r.stdout.replace(/\r?\n$/, '').slice(process.platform === 'darwin' ? 1 : 0);

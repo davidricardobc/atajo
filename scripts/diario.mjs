@@ -11,12 +11,21 @@
 // (PowerShell) antes de escribir la hora a mano.
 
 import {
-  encontrarRaiz, anotarEnDiario, fechaHoy, horaAhora, leerArgumentos, esEjecucionDirecta, rutaRelativa,
+  encontrarRaiz,
+  anotarEnDiario,
+  fechaHoy,
+  horaAhora,
+  leerArgumentos,
+  esEjecucionDirecta,
+  rutaRelativa,
 } from './lib/comun.mjs';
 import { di } from './lib/idiomas.mjs';
 
 export function lineaDeDiario(texto, ahora = new Date()) {
-  const limpio = String(texto).trim().replace(/^-\s*/, '').replace(/^\d{1,2}:\d{2}\s*·\s*/, '');
+  const limpio = String(texto)
+    .trim()
+    .replace(/^-\s*/, '')
+    .replace(/^\d{1,2}:\d{2}\s*·\s*/, '');
   return `- ${horaAhora(ahora)} · ${limpio}`;
 }
 
@@ -25,7 +34,10 @@ function principal() {
   const ahora = new Date();
   if (banderas.hora || posicionales.length === 0) {
     console.log(`${fechaHoy(ahora)} ${horaAhora(ahora)}`);
-    if (posicionales.length === 0 && !banderas.hora) console.log(di('Uso: node scripts/diario.mjs "texto de la línea"', 'Use: node scripts/diario.mjs "the text of the line"'));
+    if (posicionales.length === 0 && !banderas.hora)
+      console.log(
+        di('Uso: node scripts/diario.mjs "texto de la línea"', 'Use: node scripts/diario.mjs "the text of the line"'),
+      );
     return;
   }
   const raiz = encontrarRaiz([banderas.raiz]);

@@ -12,17 +12,63 @@ import { trato } from './persona.mjs';
 import { deVos } from './voseo.mjs';
 
 const HASTA = 25; // más grande que esto, desde una pantalla, a la cámara le cuesta
-const escapar = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const escapar = (t) =>
+  String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 /** El cuadro de un texto como SVG: { lado, d }. Lanza un error si es muy largo para una cámara. */
 export function cuadro(texto) {
-  try { return comoTrazo(qr(texto, { hasta: HASTA })); } catch { throw new Error(di('es muy largo para pasarlo con la cámara. Más corto cabe; si no, por correo llega completo', "it's too long to send through the camera. A shorter one fits; if not, send it to your own email")); }
+  try {
+    return comoTrazo(qr(texto, { hasta: HASTA }));
+  } catch {
+    throw new Error(
+      di(
+        'es muy largo para pasarlo con la cámara. Más corto cabe; si no, por correo llega completo',
+        "it's too long to send through the camera. A shorter one fits; if not, send it to your own email",
+      ),
+    );
+  }
 }
 
 export const TEXTOS_CELULAR = {
-  es: { titulo: 'Pásalo a tu celular', pasos: ['Abre la <b>cámara</b> del celular, como para tomar una foto.', 'Apúntala al cuadro. Sale un aviso o un enlace: <b>tócalo</b>.'], android: 'Android', iphone: 'iPhone', van: (k, n) => `${k} de ${n}`, antes: '← Anterior', sigue: 'Ya lo guardé, sigue →', pie: 'Este cuadro se hizo en tu computador. Si lo cierras, no pasa nada: pídelo otra vez.' },
-  usted: { titulo: 'Páselo a su celular', pasos: ['Abra la <b>cámara</b> del celular, como para tomar una foto.', 'Apúntela al cuadro. Sale un aviso o un enlace: <b>tóquelo</b>.'], android: 'Android', iphone: 'iPhone', van: (k, n) => `${k} de ${n}`, antes: '← Anterior', sigue: 'Ya lo guardé, sigue →', pie: 'Este cuadro se hizo en su computador. Si lo cierra, no pasa nada: pídalo otra vez.' },
-  en: { titulo: 'Send it to your phone', pasos: ['Open the <b>camera</b> on your phone, as if to take a picture.', 'Point it at the square. A notice or a link comes up: <b>tap it</b>.'], android: 'Android', iphone: 'iPhone', van: (k, n) => `${k} of ${n}`, antes: '← Back', sigue: 'Got it, next →', pie: 'This square was made on your computer. If you close it, nothing is lost: just ask again.' },
+  es: {
+    titulo: 'Pásalo a tu celular',
+    pasos: [
+      'Abre la <b>cámara</b> del celular, como para tomar una foto.',
+      'Apúntala al cuadro. Sale un aviso o un enlace: <b>tócalo</b>.',
+    ],
+    android: 'Android',
+    iphone: 'iPhone',
+    van: (k, n) => `${k} de ${n}`,
+    antes: '← Anterior',
+    sigue: 'Ya lo guardé, sigue →',
+    pie: 'Este cuadro se hizo en tu computador. Si lo cierras, no pasa nada: pídelo otra vez.',
+  },
+  usted: {
+    titulo: 'Páselo a su celular',
+    pasos: [
+      'Abra la <b>cámara</b> del celular, como para tomar una foto.',
+      'Apúntela al cuadro. Sale un aviso o un enlace: <b>tóquelo</b>.',
+    ],
+    android: 'Android',
+    iphone: 'iPhone',
+    van: (k, n) => `${k} de ${n}`,
+    antes: '← Anterior',
+    sigue: 'Ya lo guardé, sigue →',
+    pie: 'Este cuadro se hizo en su computador. Si lo cierra, no pasa nada: pídalo otra vez.',
+  },
+  en: {
+    titulo: 'Send it to your phone',
+    pasos: [
+      'Open the <b>camera</b> on your phone, as if to take a picture.',
+      'Point it at the square. A notice or a link comes up: <b>tap it</b>.',
+    ],
+    android: 'Android',
+    iphone: 'iPhone',
+    van: (k, n) => `${k} of ${n}`,
+    antes: '← Back',
+    sigue: 'Got it, next →',
+    pie: 'This square was made on your computer. If you close it, nothing is lost: just ask again.',
+  },
 };
 
 const ESTILO = `
@@ -59,7 +105,10 @@ input { position: absolute; opacity: 0; }
 export function paginaCelular(raiz, cosas, { como = 'es', primero = 'android' } = {}) {
   const t = como === 'es' && trato(raiz).vos ? deVos(TEXTOS_CELULAR.es) : TEXTOS_CELULAR[como];
   const n = cosas.length;
-  const dibujo = (d, clase) => { const { lado, d: trazo } = cuadro(d); return `<div class="cuadro ${clase}"><svg viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#000" d="${trazo}"/></svg></div>`; };
+  const dibujo = (d, clase) => {
+    const { lado, d: trazo } = cuadro(d);
+    return `<div class="cuadro ${clase}"><svg viewBox="0 0 ${lado} ${lado}" shape-rendering="crispEdges" role="img" aria-label="QR"><path fill="#000" d="${trazo}"/></svg></div>`;
+  };
   const paso = ({ destino, dos, abre, texto }, k) => `<main class="p${k}">
 <div>${dibujo(destino, dos ? 'a' : '')}${dos ? dibujo(dos, 'b') : ''}</div>
 <div>${n > 1 ? `<p class="van">${t.van(k + 1, n)}</p>` : ''}<h1>${t.titulo}</h1>${dos ? `<div class="cual"><label for="a">${t.android}</label><label for="b">${t.iphone}</label></div>` : ''}<ol>${t.pasos.map((p) => `<li>${p}</li>`).join('')}</ol>

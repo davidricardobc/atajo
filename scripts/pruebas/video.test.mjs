@@ -20,10 +20,21 @@ import { armarLinea, pegarASilencios, leerEscenas, costo } from '../video/linea-
 import { revisarProyecto } from '../video/requisitos.mjs';
 
 const CARPETA = path.join(RAIZ_SCRIPTS, 'video');
-const SCRIPTS = ['requisitos', 'revisar-toma', 'pausas', 'energia', 'cuadros', 'audio', 'transcribir', 'linea-de-tiempo'];
+const SCRIPTS = [
+  'requisitos',
+  'revisar-toma',
+  'pausas',
+  'energia',
+  'cuadros',
+  'audio',
+  'transcribir',
+  'linea-de-tiempo',
+];
 const FFMPEG = buscarHerramienta('ffmpeg');
 const HAY_FFMPEG = Boolean(FFMPEG && buscarHerramienta('ffprobe'));
-const conFfmpeg = { skip: HAY_FFMPEG ? false : 'ffmpeg y ffprobe no están en el PATH: instala ffmpeg para correr estas pruebas' };
+const conFfmpeg = {
+  skip: HAY_FFMPEG ? false : 'ffmpeg y ffprobe no están en el PATH: instala ffmpeg para correr estas pruebas',
+};
 const HAY_WHISPER = Boolean(process.env.WHISPER_CPP && process.env.WHISPER_MODELO);
 
 let dir;
@@ -31,13 +42,34 @@ let clip;
 
 function generarClip(destino) {
   const base = [
-    '-hide_banner', '-loglevel', 'error', '-y',
-    '-f', 'lavfi', '-i', 'testsrc2=size=360x640:rate=30:duration=6',
-    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=48000:duration=6',
-    '-filter_complex', "[1:a]volume=0:enable='between(t,2.5,3.7)'[a]",
-    '-map', '0:v', '-map', '[a]', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-shortest',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=360x640:rate=30:duration=6',
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:sample_rate=48000:duration=6',
+    '-filter_complex',
+    "[1:a]volume=0:enable='between(t,2.5,3.7)'[a]",
+    '-map',
+    '0:v',
+    '-map',
+    '[a]',
+    '-pix_fmt',
+    'yuv420p',
+    '-c:a',
+    'aac',
+    '-shortest',
   ];
-  for (const video of [['-c:v', 'libx264', '-preset', 'ultrafast'], ['-c:v', 'mpeg4']]) {
+  for (const video of [
+    ['-c:v', 'libx264', '-preset', 'ultrafast'],
+    ['-c:v', 'mpeg4'],
+  ]) {
     const r = spawnSync(FFMPEG, [...base, ...video, destino], { encoding: 'utf8', windowsHide: true });
     if (r.status === 0) return;
   }
@@ -45,7 +77,12 @@ function generarClip(destino) {
 }
 
 function correr(script, args = [], env = process.env) {
-  const r = spawnSync(process.execPath, [path.join(CARPETA, `${script}.mjs`), ...args], { encoding: 'utf8', cwd: dir, env, windowsHide: true });
+  const r = spawnSync(process.execPath, [path.join(CARPETA, `${script}.mjs`), ...args], {
+    encoding: 'utf8',
+    cwd: dir,
+    env,
+    windowsHide: true,
+  });
   return { codigo: r.status, salida: r.stdout || '', error: r.stderr || '' };
 }
 
@@ -62,7 +99,8 @@ function entornoSin(...prefijos) {
   return env;
 }
 
-const cerca = (valor, esperado, tolerancia, texto) => assert.ok(Math.abs(valor - esperado) <= tolerancia, `${texto}: ${valor} y se esperaba ${esperado} ± ${tolerancia}`);
+const cerca = (valor, esperado, tolerancia, texto) =>
+  assert.ok(Math.abs(valor - esperado) <= tolerancia, `${texto}: ${valor} y se esperaba ${esperado} ± ${tolerancia}`);
 
 before(() => {
   dir = carpetaTemporal();
@@ -102,12 +140,25 @@ test('sin ffmpeg en el PATH, los scripts fallan con un mensaje claro', () => {
 });
 
 test('proponerPartes deja la pausa justa a cada lado y quita los cortes pedidos', () => {
-  const silencios = [{ inicio: 0, fin: 0.5 }, { inicio: 4, fin: 5 }, { inicio: 6, fin: 6.2 }, { inicio: 9.6, fin: 10 }];
-  assert.deepEqual(proponerPartes(10, silencios), [{ inicio: 0.38, fin: 4.12 }, { inicio: 4.88, fin: 9.72 }]);
-  assert.deepEqual(proponerPartes(10, silencios, { cortes: [[2, 3]] }), [
-    { inicio: 0.38, fin: 2 }, { inicio: 3, fin: 4.12 }, { inicio: 4.88, fin: 9.72 },
+  const silencios = [
+    { inicio: 0, fin: 0.5 },
+    { inicio: 4, fin: 5 },
+    { inicio: 6, fin: 6.2 },
+    { inicio: 9.6, fin: 10 },
+  ];
+  assert.deepEqual(proponerPartes(10, silencios), [
+    { inicio: 0.38, fin: 4.12 },
+    { inicio: 4.88, fin: 9.72 },
   ]);
-  assert.deepEqual(leerRangos('1-2.5, 3.1-4'), [[1, 2.5], [3.1, 4]]);
+  assert.deepEqual(proponerPartes(10, silencios, { cortes: [[2, 3]] }), [
+    { inicio: 0.38, fin: 2 },
+    { inicio: 3, fin: 4.12 },
+    { inicio: 4.88, fin: 9.72 },
+  ]);
+  assert.deepEqual(leerRangos('1-2.5, 3.1-4'), [
+    [1, 2.5],
+    [3.1, 4],
+  ]);
   assert.throws(() => leerRangos('5-2'), /fin debe ser mayor/);
 });
 
@@ -116,7 +167,8 @@ test('elegirTiempos y leerGrados', () => {
   assert.deepEqual(elegirTiempos(10, { cada: 4 }), [0, 4, 8]);
   assert.deepEqual(elegirTiempos(10, { tiempos: [2, 50] }), [2, 9.9]);
   assert.deepEqual(leerGrados('# comentario\nfrio | eq=saturation=0.8\n\neq=gamma=1.1\n'), [
-    { nombre: 'frio', filtro: 'eq=saturation=0.8' }, { nombre: 'grado-2', filtro: 'eq=gamma=1.1' },
+    { nombre: 'frio', filtro: 'eq=saturation=0.8' },
+    { nombre: 'grado-2', filtro: 'eq=gamma=1.1' },
   ]);
 });
 
@@ -138,9 +190,14 @@ test('palabrasDeWhisper pega la puntuación suelta y quita etiquetas', () => {
   };
   const palabras = palabrasDeWhisper(json);
   assert.deepEqual(palabras, [
-    { texto: 'Hola,', inicio: 0, fin: 0.45 }, { texto: 'mundo.', inicio: 0.5, fin: 0.9 }, { texto: 'Sigue', inicio: 0.9, fin: 1.3 },
+    { texto: 'Hola,', inicio: 0, fin: 0.45 },
+    { texto: 'mundo.', inicio: 0.5, fin: 0.9 },
+    { texto: 'Sigue', inicio: 0.9, fin: 1.3 },
   ]);
-  assert.deepEqual(frases(palabras), [{ inicio: 0, texto: 'Hola, mundo.' }, { inicio: 0.9, texto: 'Sigue' }]);
+  assert.deepEqual(frases(palabras), [
+    { inicio: 0, texto: 'Hola, mundo.' },
+    { inicio: 0.9, texto: 'Sigue' },
+  ]);
 });
 
 test('transcribir sin whisper falla con un mensaje claro', () => {
@@ -153,11 +210,19 @@ test('transcribir sin whisper falla con un mensaje claro', () => {
 });
 
 test('linea de tiempo: texto corregido con los tiempos oídos, interpolación y escenas', () => {
-  const escenas = [{ id: 'gancho', texto: 'Hola, esto es una prueba.' }, { id: 'metodo', texto: 'Cortamos las pausas largas.' }];
+  const escenas = [
+    { id: 'gancho', texto: 'Hola, esto es una prueba.' },
+    { id: 'metodo', texto: 'Cortamos las pausas largas.' },
+  ];
   const oidas = [
-    { texto: 'Ola,', inicio: 0.2, fin: 0.5 }, { texto: 'esto', inicio: 0.6, fin: 0.8 }, { texto: 'es', inicio: 0.8, fin: 0.9 },
-    { texto: 'una', inicio: 0.9, fin: 1.0 }, { texto: 'prueba.', inicio: 1.0, fin: 1.5 },
-    { texto: 'cortamos', inicio: 2.0, fin: 2.4 }, { texto: 'pausas', inicio: 2.7, fin: 3.1 }, { texto: 'largas.', inicio: 3.1, fin: 3.6 },
+    { texto: 'Ola,', inicio: 0.2, fin: 0.5 },
+    { texto: 'esto', inicio: 0.6, fin: 0.8 },
+    { texto: 'es', inicio: 0.8, fin: 0.9 },
+    { texto: 'una', inicio: 0.9, fin: 1.0 },
+    { texto: 'prueba.', inicio: 1.0, fin: 1.5 },
+    { texto: 'cortamos', inicio: 2.0, fin: 2.4 },
+    { texto: 'pausas', inicio: 2.7, fin: 3.1 },
+    { texto: 'largas.', inicio: 3.1, fin: 3.6 },
   ];
   const l = armarLinea(escenas, oidas, { total: 4 });
   assert.equal(l.palabras.length, 9);
@@ -165,16 +230,35 @@ test('linea de tiempo: texto corregido con los tiempos oídos, interpolación y 
   assert.equal(l.palabras[0].inicio, 0.2, 'una palabra parecida toma el tiempo de lo oído');
   const las = l.palabras[6];
   assert.equal(las.texto, 'las');
-  assert.ok(las.inicio >= 2.4 && las.fin <= 2.7, `la palabra que no se oyó se interpola entre sus vecinas: ${JSON.stringify(las)}`);
-  assert.deepEqual(l.escenas, [{ id: 'gancho', inicio: 0, fin: 1.85 }, { id: 'metodo', inicio: 1.85, fin: 4 }]);
+  assert.ok(
+    las.inicio >= 2.4 && las.fin <= 2.7,
+    `la palabra que no se oyó se interpola entre sus vecinas: ${JSON.stringify(las)}`,
+  );
+  assert.deepEqual(l.escenas, [
+    { id: 'gancho', inicio: 0, fin: 1.85 },
+    { id: 'metodo', inicio: 1.85, fin: 4 },
+  ]);
   cerca(l.coincidencia, 7 / 9, 0.001, 'coincidencia');
   assert.equal(costo('Prueba.', 'prueba'), 0);
-  assert.throws(() => leerEscenas([{ id: 'a', texto: 'x' }, { id: 'a', texto: 'y' }]), /repetido/);
+  assert.throws(
+    () =>
+      leerEscenas([
+        { id: 'a', texto: 'x' },
+        { id: 'a', texto: 'y' },
+      ]),
+    /repetido/,
+  );
 });
 
 test('pegarASilencios mueve el inicio al final del silencio y el fin a su comienzo', () => {
   const silencios = [{ inicio: 1, fin: 2 }];
-  const [a, b] = pegarASilencios([{ texto: 'antes', inicio: 0.5, fin: 1.4 }, { texto: 'despues', inicio: 1.6, fin: 2.5 }], silencios);
+  const [a, b] = pegarASilencios(
+    [
+      { texto: 'antes', inicio: 0.5, fin: 1.4 },
+      { texto: 'despues', inicio: 1.6, fin: 2.5 },
+    ],
+    silencios,
+  );
   assert.equal(a.fin, 1);
   assert.equal(b.inicio, 2);
 });
@@ -186,7 +270,10 @@ function proyectoBueno() {
   fs.mkdirSync(path.join(bueno, 'src'), { recursive: true });
   fs.mkdirSync(path.join(bueno, 'public'));
   fs.mkdirSync(path.join(bueno, 'node_modules', 'remotion'), { recursive: true });
-  fs.writeFileSync(path.join(bueno, 'package.json'), JSON.stringify({ dependencies: { remotion: '4.0.0', '@remotion/cli': '4.0.0' } }));
+  fs.writeFileSync(
+    path.join(bueno, 'package.json'),
+    JSON.stringify({ dependencies: { remotion: '4.0.0', '@remotion/cli': '4.0.0' } }),
+  );
   fs.writeFileSync(path.join(bueno, 'node_modules', 'remotion', 'package.json'), JSON.stringify({ version: '4.0.0' }));
   fs.writeFileSync(path.join(bueno, 'src', 'index.ts'), '');
   return bueno;
@@ -214,7 +301,11 @@ test('revisar-toma: duración, orientación, audio y rotación', conFfmpeg, (t) 
   assert.equal(JSON.parse(cli.salida).video.alto, 640);
 
   const girado = path.join(dir, 'girado.mp4');
-  const g = spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-display_rotation:v:0', '90', '-i', clip, '-c', 'copy', girado], { encoding: 'utf8' });
+  const g = spawnSync(
+    FFMPEG,
+    ['-hide_banner', '-loglevel', 'error', '-y', '-display_rotation:v:0', '90', '-i', clip, '-c', 'copy', girado],
+    { encoding: 'utf8' },
+  );
   if (g.status !== 0) {
     t.diagnostic('este ffmpeg no acepta -display_rotation: se salta la parte de rotación');
     return;
@@ -241,7 +332,9 @@ test('pausas: encuentra el silencio, propone el recorte y arma la toma limpia', 
   assert.match(r.salida, /Toma limpia:/);
   assert.equal(JSON.parse(fs.readFileSync(json, 'utf8')).partes.length, 2);
   cerca(duracion(salida), p.duracionFinal, 0.15, 'duración de la toma limpia');
-  const tipos = sondear(salida).streams.map((s) => s.codec_type).sort();
+  const tipos = sondear(salida)
+    .streams.map((s) => s.codec_type)
+    .sort();
   assert.deepEqual(tipos, ['audio', 'video']);
 
   // Con muchos cortes el filtro va en un archivo: se fuerza ese camino.
@@ -253,9 +346,15 @@ test('pausas: encuentra el silencio, propone el recorte y arma la toma limpia', 
 test('energia: mide silencio en la pausa y voz fuera de ella', conFfmpeg, () => {
   const enPausa = medirEnergia(clip, 3.1, { ventana: 0.3 });
   assert.ok(enPausa.length >= 10, `pocas medidas: ${enPausa.length}`);
-  assert.ok(enPausa.every((m) => m.db < -50), 'en la pausa todo debería estar en silencio');
+  assert.ok(
+    enPausa.every((m) => m.db < -50),
+    'en la pausa todo debería estar en silencio',
+  );
   const conTono = medirEnergia(clip, 1, { ventana: 0.3 });
-  assert.ok(conTono.every((m) => m.db > -30), 'con el tono la energía es alta');
+  assert.ok(
+    conTono.every((m) => m.db > -30),
+    'con el tono la energía es alta',
+  );
   const corte = puntoDeCorte(medirEnergia(clip, 2.5, { ventana: 0.3 }), 2.5);
   assert.ok(corte.t >= 2.45 && corte.t <= 2.65, `el punto de corte debería caer al empezar el silencio: ${corte.t}`);
   const cli = correr('energia', [clip, '2.5', '--ventana', '0.2']);
@@ -265,7 +364,18 @@ test('energia: mide silencio en la pausa y voz fuera de ella', conFfmpeg, () => 
 
 test('cuadros: hoja de contacto con zonas y comparación de grados', conFfmpeg, () => {
   const salida = path.join(dir, 'cuadros');
-  const r = correr('cuadros', [clip, '--tiempos', '1,2,4,5', '--columnas', '2', '--ancho', '180', '--zonas', '--salida', salida]);
+  const r = correr('cuadros', [
+    clip,
+    '--tiempos',
+    '1,2,4,5',
+    '--columnas',
+    '2',
+    '--ancho',
+    '180',
+    '--zonas',
+    '--salida',
+    salida,
+  ]);
   assert.equal(r.codigo, 0, r.error);
   const pngs = fs.readdirSync(salida).filter((f) => /^cuadro-\d{3}\.png$/.test(f));
   assert.equal(pngs.length, 4);
@@ -278,7 +388,11 @@ test('cuadros: hoja de contacto con zonas y comparación de grados', conFfmpeg, 
   const c = correr('cuadros', [clip, '--tiempos', '1,4', '--ancho', '180', '--grados', grados, '--salida', comp]);
   assert.equal(c.codigo, 0, c.error);
   const imagen = sondear(path.join(comp, 'comparacion.png')).streams[0];
-  assert.deepEqual([imagen.width, imagen.height], [180 * 3 + 8, 320 * 2 + 4], 'tres columnas (original y dos grados) y dos filas');
+  assert.deepEqual(
+    [imagen.width, imagen.height],
+    [180 * 3 + 8, 320 * 2 + 4],
+    'tres columnas (original y dos grados) y dos filas',
+  );
   assert.equal(JSON.parse(fs.readFileSync(path.join(comp, 'cuadros.json'), 'utf8')).cuadros[1].grado, 'gris');
 });
 
@@ -303,12 +417,33 @@ test('linea-de-tiempo con la toma ajusta las palabras al silencio real', conFfmp
   const escenas = path.join(dir, 'escenas.json');
   const palabras = path.join(dir, 'palabras.json');
   const salida = path.join(dir, 'public', 'linea-de-tiempo.json');
-  fs.writeFileSync(escenas, JSON.stringify([{ id: 'uno', texto: 'Antes de la pausa.' }, { id: 'dos', texto: 'Después.' }]));
-  fs.writeFileSync(palabras, JSON.stringify([
-    { texto: 'Antes', inicio: 0.3, fin: 0.8 }, { texto: 'de', inicio: 0.8, fin: 1 }, { texto: 'la', inicio: 1, fin: 1.2 },
-    { texto: 'pausa.', inicio: 1.2, fin: 2.9 }, { texto: 'Después.', inicio: 3.2, fin: 4.2 },
-  ]));
-  const r = correr('linea-de-tiempo', ['--escenas', escenas, '--palabras', palabras, '--toma', clip, '--salida', salida]);
+  fs.writeFileSync(
+    escenas,
+    JSON.stringify([
+      { id: 'uno', texto: 'Antes de la pausa.' },
+      { id: 'dos', texto: 'Después.' },
+    ]),
+  );
+  fs.writeFileSync(
+    palabras,
+    JSON.stringify([
+      { texto: 'Antes', inicio: 0.3, fin: 0.8 },
+      { texto: 'de', inicio: 0.8, fin: 1 },
+      { texto: 'la', inicio: 1, fin: 1.2 },
+      { texto: 'pausa.', inicio: 1.2, fin: 2.9 },
+      { texto: 'Después.', inicio: 3.2, fin: 4.2 },
+    ]),
+  );
+  const r = correr('linea-de-tiempo', [
+    '--escenas',
+    escenas,
+    '--palabras',
+    palabras,
+    '--toma',
+    clip,
+    '--salida',
+    salida,
+  ]);
   assert.equal(r.codigo, 0, r.error);
   const l = JSON.parse(fs.readFileSync(salida, 'utf8'));
   cerca(l.duracion, 6, 0.1, 'duración tomada de la toma');
@@ -333,9 +468,18 @@ test('requisitos con ffmpeg y un proyecto de Remotion válido', conFfmpeg, () =>
   assert.match(malo.salida, /\[falta\] Remotion: no existe la carpeta/);
 });
 
-test('transcribir con whisper.cpp real', { skip: !HAY_FFMPEG || !HAY_WHISPER ? 'pon WHISPER_CPP y WHISPER_MODELO (y ten ffmpeg) para correr la transcripción real' : false }, () => {
-  const salida = path.join(dir, 'palabras-whisper.json');
-  const r = correr('transcribir', [clip, '--salida', salida]);
-  assert.equal(r.codigo, 0, r.error);
-  assert.ok(Array.isArray(JSON.parse(fs.readFileSync(salida, 'utf8'))));
-});
+test(
+  'transcribir con whisper.cpp real',
+  {
+    skip:
+      !HAY_FFMPEG || !HAY_WHISPER
+        ? 'pon WHISPER_CPP y WHISPER_MODELO (y ten ffmpeg) para correr la transcripción real'
+        : false,
+  },
+  () => {
+    const salida = path.join(dir, 'palabras-whisper.json');
+    const r = correr('transcribir', [clip, '--salida', salida]);
+    assert.equal(r.codigo, 0, r.error);
+    assert.ok(Array.isArray(JSON.parse(fs.readFileSync(salida, 'utf8'))));
+  },
+);

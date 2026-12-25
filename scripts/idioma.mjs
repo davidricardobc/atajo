@@ -17,7 +17,18 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { crearDatosFaltantes, encontrarRaiz, escribirEncima, escribirSiCambio, leerTexto, leerArgumentos, listarArchivos, rutaRelativa, esEjecucionDirecta, copiarCarpeta } from './lib/comun.mjs';
+import {
+  crearDatosFaltantes,
+  encontrarRaiz,
+  escribirEncima,
+  escribirSiCambio,
+  leerTexto,
+  leerArgumentos,
+  listarArchivos,
+  rutaRelativa,
+  esEjecucionDirecta,
+  copiarCarpeta,
+} from './lib/comun.mjs';
 import { enIngles, hablarComo } from './lib/idiomas.mjs';
 import { orden, otrosNombres, rutaDe } from './lib/lugares.mjs';
 import { generarIndice } from './indice.mjs';
@@ -114,7 +125,10 @@ export function activarOtroIdioma(raiz, idioma = 'en') {
   const informe = { cambiadas: [], yaEstaban: [], sinTraduccion: [], choques: [] };
   for (const [es, otro] of Object.entries(mapa.skills)) {
     const fuente = path.join(raiz, 'idiomas', idioma, 'skills', otro);
-    if (!fs.existsSync(path.join(fuente, 'SKILL.md'))) { informe.sinTraduccion.push(es); continue; }
+    if (!fs.existsSync(path.join(fuente, 'SKILL.md'))) {
+      informe.sinTraduccion.push(es);
+      continue;
+    }
     const r = rutas(raiz, es, otro);
     // Una carpeta con el nombre en inglés que no es del kit (sin la marca) no se pisa.
     if (es !== otro && [r.claudeOtro, r.agentsOtro].some((c) => fs.existsSync(c) && !tieneMarca(c, mapa.marca))) {
@@ -122,7 +136,10 @@ export function activarOtroIdioma(raiz, idioma = 'en') {
       continue;
     }
     let cambio = false;
-    if (fs.existsSync(r.claudeEs) && !tieneMarca(r.claudeEs, mapa.marca)) { mover(r.claudeEs, r.guardada); cambio = true; }
+    if (fs.existsSync(r.claudeEs) && !tieneMarca(r.claudeEs, mapa.marca)) {
+      mover(r.claudeEs, r.guardada);
+      cambio = true;
+    }
     if (fs.existsSync(r.agentsEs) && !tieneMarca(r.agentsEs, mapa.marca)) {
       // La copia para Codex se regenera al volver; solo se guarda si no hay otra copia.
       if (fs.existsSync(r.guardada)) fs.rmSync(r.agentsEs, { recursive: true, force: true });
@@ -152,7 +169,10 @@ export function activarEspanol(raiz, idioma = 'en') {
     if (fs.existsSync(r.guardada)) {
       // Si el kit ya trae la skill en español (por ejemplo, tras actualizar), esa es la más nueva.
       if (fs.existsSync(r.claudeEs)) fs.rmSync(r.guardada, { recursive: true, force: true });
-      else { mover(r.guardada, r.claudeEs); cambio = true; }
+      else {
+        mover(r.guardada, r.claudeEs);
+        cambio = true;
+      }
     }
     if (fs.existsSync(r.claudeEs)) {
       if (copiarSiCambia(r.claudeEs, r.agentsEs)) cambio = true;
@@ -182,17 +202,34 @@ export function cambiarLeeme(raiz, a) {
 const DEL_INGLES = /^# Atajo: operating manual/;
 /** El manual del sistema y su copia para Codex. Mientras está el de inglés, el de español espera en .atajo/idioma-es/. */
 export function cambiarManual(raiz, a) {
-  const [manual, guardado, ingles] = [path.join(raiz, 'CLAUDE.md'), path.join(carpetaGuardada(raiz), 'CLAUDE.md'), path.join(raiz, 'idiomas', 'en', 'CLAUDE.md')];
+  const [manual, guardado, ingles] = [
+    path.join(raiz, 'CLAUDE.md'),
+    path.join(carpetaGuardada(raiz), 'CLAUDE.md'),
+    path.join(raiz, 'idiomas', 'en', 'CLAUDE.md'),
+  ];
   const estaElIngles = fs.existsSync(manual) && DEL_INGLES.test(leerTexto(manual));
   if (a === 'en') {
     if (!fs.existsSync(ingles)) return;
-    if (fs.existsSync(manual) && !estaElIngles) { fs.mkdirSync(path.dirname(guardado), { recursive: true }); fs.copyFileSync(manual, guardado); }
+    if (fs.existsSync(manual) && !estaElIngles) {
+      fs.mkdirSync(path.dirname(guardado), { recursive: true });
+      fs.copyFileSync(manual, guardado);
+    }
     escribirEncima(manual, fs.readFileSync(ingles));
   } else {
-    if (estaElIngles && !fs.existsSync(guardado)) throw new Error('no encontré el CLAUDE.md en español. Recupéralo con git checkout -- CLAUDE.md o corre otra vez el instalador');
+    if (estaElIngles && !fs.existsSync(guardado))
+      throw new Error(
+        'no encontré el CLAUDE.md en español. Recupéralo con git checkout -- CLAUDE.md o corre otra vez el instalador',
+      );
     if (estaElIngles) {
-      if (fs.existsSync(ingles) && leerTexto(manual) !== leerTexto(ingles)) { // lo había cambiado: su versión no se pierde
-        const suyo = path.join(raiz, '.atajo', 'de-antes', `programa-${new Date().toISOString().replace(/[:.]/g, '-')}`, 'CLAUDE.md');
+      if (fs.existsSync(ingles) && leerTexto(manual) !== leerTexto(ingles)) {
+        // lo había cambiado: su versión no se pierde
+        const suyo = path.join(
+          raiz,
+          '.atajo',
+          'de-antes',
+          `programa-${new Date().toISOString().replace(/[:.]/g, '-')}`,
+          'CLAUDE.md',
+        );
         fs.mkdirSync(path.dirname(suyo), { recursive: true });
         fs.copyFileSync(manual, suyo);
       }
@@ -206,7 +243,11 @@ export function cambiarManual(raiz, a) {
 /** Los nombres de las carpetas van con el idioma de las skills. Si no, le hablaría de carpetas que no existen. */
 export const carpetasAlReves = (raiz) => {
   const a = enIngles(raiz) ? 'en' : 'es';
-  return orden(raiz) !== a || quedoEsperando(raiz) || otrosNombres(a).some(([de]) => !de.includes('/') && fs.existsSync(path.join(raiz, de)));
+  return (
+    orden(raiz) !== a ||
+    quedoEsperando(raiz) ||
+    otrosNombres(a).some(([de]) => !de.includes('/') && fs.existsSync(path.join(raiz, de)))
+  );
 };
 
 /** Le cambia el nombre a las carpetas de la persona. Devuelve lo que estaba abierto en otro programa y lo que tenía dos versiones. */
@@ -245,8 +286,14 @@ export function ponerIdioma(raiz, a, { soloKit = false } = {}) {
 export function repararIdioma(raiz) {
   const marca = path.join(raiz, '.atajo', 'en-ingles'); // la ponen los instaladores mientras actualizan
   const manual = path.join(raiz, 'CLAUDE.md');
-  const llegoElEspanol = () => fs.existsSync(path.join(raiz, '.claude/skills/arranque/SKILL.md')) || (fs.existsSync(manual) && !DEL_INGLES.test(leerTexto(manual)));
-  if (!fs.existsSync(marca) && !(fs.existsSync(carpetaGuardada(raiz)) && fs.existsSync(path.join(raiz, 'my-stuff')) && llegoElEspanol())) return false;
+  const llegoElEspanol = () =>
+    fs.existsSync(path.join(raiz, '.claude/skills/arranque/SKILL.md')) ||
+    (fs.existsSync(manual) && !DEL_INGLES.test(leerTexto(manual)));
+  if (
+    !fs.existsSync(marca) &&
+    !(fs.existsSync(carpetaGuardada(raiz)) && fs.existsSync(path.join(raiz, 'my-stuff')) && llegoElEspanol())
+  )
+    return false;
   ponerIdioma(raiz, 'en');
   fs.rmSync(marca, { force: true });
   return true;
@@ -277,11 +324,14 @@ function principal() {
   const pedido = (posicionales[0] || '').toLowerCase();
   if (!pedido) {
     const activo = idiomaActivo(raiz);
-    console.log({
-      es: 'Atajo está en español. Para pasarlo a inglés: node scripts/idioma.mjs en',
-      en: 'Atajo is in English. To switch to Spanish: node scripts/idioma.mjs es',
-      mixto: 'Atajo está mitad en inglés y mitad en español (half English, half Spanish). Para dejarlo parejo: node scripts/idioma.mjs en | es',
-    }[activo]);
+    console.log(
+      {
+        es: 'Atajo está en español. Para pasarlo a inglés: node scripts/idioma.mjs en',
+        en: 'Atajo is in English. To switch to Spanish: node scripts/idioma.mjs es',
+        mixto:
+          'Atajo está mitad en inglés y mitad en español (half English, half Spanish). Para dejarlo parejo: node scripts/idioma.mjs en | es',
+      }[activo],
+    );
     return;
   }
   if (pedido !== 'en' && pedido !== 'es') {
@@ -296,16 +346,32 @@ function principal() {
     if (i.dobles.length) console.log(`${di[1]}: ${i.dobles.map((x) => x.join(' / ')).join('; ')}.`);
   };
   if (pedido === 'en') {
-    if (!banderas['solo-kit']) console.log(`Atajo now speaks English (${i.cambiadas.length} skills switched, ${i.yaEstaban.length} already were). Folders: my-stuff, inbox and deliverables. What the person wrote is untouched. To see it everywhere, close Atajo and open it again. Back to Spanish: node scripts/idioma.mjs es`);
-    carpetas(['Open in another program, so a copy was made in the new place', 'There were two versions of these, and both were kept']);
-    if (i.sinTraduccion.length) console.log(`Still in Spanish (no English version yet): ${i.sinTraduccion.join(', ')}.`);
-    if (i.choques.length) console.log(`Not touched (a folder with that name is not from the kit): ${i.choques.join(', ')}.`);
+    if (!banderas['solo-kit'])
+      console.log(
+        `Atajo now speaks English (${i.cambiadas.length} skills switched, ${i.yaEstaban.length} already were). Folders: my-stuff, inbox and deliverables. What the person wrote is untouched. To see it everywhere, close Atajo and open it again. Back to Spanish: node scripts/idioma.mjs es`,
+      );
+    carpetas([
+      'Open in another program, so a copy was made in the new place',
+      'There were two versions of these, and both were kept',
+    ]);
+    if (i.sinTraduccion.length)
+      console.log(`Still in Spanish (no English version yet): ${i.sinTraduccion.join(', ')}.`);
+    if (i.choques.length)
+      console.log(`Not touched (a folder with that name is not from the kit): ${i.choques.join(', ')}.`);
     return;
   }
-  if (!banderas['solo-kit']) console.log(`Atajo habla otra vez en español (${i.cambiadas.length} skills cambiadas, ${i.yaEstaban.length} ya estaban). Lo que la persona escribió no se tocó. Para verlo en todas partes, que cierre Atajo y lo vuelva a abrir.`);
-  carpetas(['Abierto en otro programa (ya hay copia en su sitio nuevo)', 'De esto había dos versiones y se guardaron las dos']);
+  if (!banderas['solo-kit'])
+    console.log(
+      `Atajo habla otra vez en español (${i.cambiadas.length} skills cambiadas, ${i.yaEstaban.length} ya estaban). Lo que la persona escribió no se tocó. Para verlo en todas partes, que cierre Atajo y lo vuelva a abrir.`,
+    );
+  carpetas([
+    'Abierto en otro programa (ya hay copia en su sitio nuevo)',
+    'De esto había dos versiones y se guardaron las dos',
+  ]);
   if (i.faltan.length) {
-    console.log(`No encontré en español: ${i.faltan.join(', ')}. Recupéralas con git checkout -- .claude/skills/<nombre> o corre otra vez el instalador.`);
+    console.log(
+      `No encontré en español: ${i.faltan.join(', ')}. Recupéralas con git checkout -- .claude/skills/<nombre> o corre otra vez el instalador.`,
+    );
     process.exitCode = 1;
   }
 }

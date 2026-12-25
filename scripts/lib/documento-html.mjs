@@ -3,7 +3,11 @@
 import { VERDE, soloTexto, tituloEnDos, tonos } from './documento.mjs';
 import { deTitulo, MARGEN, PARTES } from './cartel.mjs';
 
-const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = (t) =>
+  String(t ?? '').replace(
+    /[&<>"']/g,
+    (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c],
+  );
 
 /** Lo que cambia en normas APA: letra, doble espacio, sangrías, títulos por posición y el número arriba a la derecha. */
 const APA = (hoja) => `
@@ -36,9 +40,23 @@ const LETRA_MINIMA = 7;
  * y nadie avisa, así que primero se achica la letra, después se acuesta la hoja y al final se parten las palabras.
  */
 export function comoCabe(doc, hoja, apa = false, normal = apa ? 12 : 10.5) {
-  const [parada, acostada] = [[612, 792], [595, 842]][hoja === 'a4' ? 1 : 0].map((x) => x - (apa ? 144 : 131));
+  const [parada, acostada] = [
+    [612, 792],
+    [595, 842],
+  ][hoja === 'a4' ? 1 : 0].map((x) => x - (apa ? 144 : 131));
   const cabe = (b, ancho) => {
-    const palabras = b.filas[0].map((_, k) => b.filas.reduce((m, f) => Math.max(m, ...soloTexto(f[k] ?? []).split(/\s+/).map((p) => Math.min(p.length, 28))), 1));
+    const palabras = b.filas[0].map((_, k) =>
+      b.filas.reduce(
+        (m, f) =>
+          Math.max(
+            m,
+            ...soloTexto(f[k] ?? [])
+              .split(/\s+/)
+              .map((p) => Math.min(p.length, 28)),
+          ),
+        1,
+      ),
+    );
     return Math.min(normal, (ancho - 12 * palabras.length) / (palabras.reduce((s, x) => s + x, 0) * 0.56));
   };
   const tablas = doc.bloques.filter((b) => b.t === 'tabla' && !b.firmas);
@@ -48,24 +66,47 @@ export function comoCabe(doc, hoja, apa = false, normal = apa ? 12 : 10.5) {
 }
 
 /** imagen(ruta) → { datos, tipo } o null. */
-export function aPagina(doc, { hoja = 'carta', color = VERDE, pie = '', logo = null, idioma = 'es-CO', dice = { pagina: 'Página', de: 'de' }, imagen = () => null, apa = false, cartel = null, escala = 1 } = {}) {
-  const incrustada = (img, alt, clase = '') => (img ? `<img${clase} alt="${esc(alt)}" src="data:image/${img.tipo};base64,${img.datos.toString('base64')}">` : esc(alt ? `[${alt}]` : ''));
+export function aPagina(
+  doc,
+  {
+    hoja = 'carta',
+    color = VERDE,
+    pie = '',
+    logo = null,
+    idioma = 'es-CO',
+    dice = { pagina: 'Página', de: 'de' },
+    imagen = () => null,
+    apa = false,
+    cartel = null,
+    escala = 1,
+  } = {},
+) {
+  const incrustada = (img, alt, clase = '') =>
+    img
+      ? `<img${clase} alt="${esc(alt)}" src="data:image/${img.tipo};base64,${img.datos.toString('base64')}">`
+      : esc(alt ? `[${alt}]` : '');
   const { acostada, letras, normal } = comoCabe(doc, hoja, apa, apa ? 12 : 10.5 * escala);
   const { fuerte, claro } = tonos(color);
-  const linea = (en) => en.map((x) => {
-    if (x.salto) return '<br>';
-    if (x.imagen) return incrustada(imagen(x.imagen), x.alt);
-    if (x.raya) return '<span class="raya"></span>';
-    let t = esc(x.texto);
-    if (x.c) t = `<code>${t}</code>`;
-    if (x.b) t = `<strong>${t}</strong>`;
-    if (x.i) t = `<em>${t}</em>`;
-    if (x.t) t = `<s>${t}</s>`;
-    if (x.falta) t = `<mark>${t}</mark>`;
-    return x.url ? `<a href="${esc(x.url)}">${t}</a>` : t;
-  }).join('');
+  const linea = (en) =>
+    en
+      .map((x) => {
+        if (x.salto) return '<br>';
+        if (x.imagen) return incrustada(imagen(x.imagen), x.alt);
+        if (x.raya) return '<span class="raya"></span>';
+        let t = esc(x.texto);
+        if (x.c) t = `<code>${t}</code>`;
+        if (x.b) t = `<strong>${t}</strong>`;
+        if (x.i) t = `<em>${t}</em>`;
+        if (x.t) t = `<s>${t}</s>`;
+        if (x.falta) t = `<mark>${t}</mark>`;
+        return x.url ? `<a href="${esc(x.url)}">${t}</a>` : t;
+      })
+      .join('');
   const bloque = (b) => {
-    if (b.t === 'titulo') { const { antes, en } = b.nivel === 1 && !apa ? tituloEnDos(b.en) : b; return `<h${Math.min(b.nivel, 4)}${cartel && b.nivel === 1 ? ` style="font-size: ${deTitulo(en, cartel.base, cartel.cabe).toFixed(1)}pt"` : ''}>${antes ? `<span class="antes">${esc(antes)}</span> ` : ''}${linea(en)}</h${Math.min(b.nivel, 4)}>`; }
+    if (b.t === 'titulo') {
+      const { antes, en } = b.nivel === 1 && !apa ? tituloEnDos(b.en) : b;
+      return `<h${Math.min(b.nivel, 4)}${cartel && b.nivel === 1 ? ` style="font-size: ${deTitulo(en, cartel.base, cartel.cabe).toFixed(1)}pt"` : ''}>${antes ? `<span class="antes">${esc(antes)}</span> ` : ''}${linea(en)}</h${Math.min(b.nivel, 4)}>`;
+    }
     if (b.t === 'parrafo') return `<p>${linea(b.en)}</p>`;
     if (b.t === 'lista') {
       const e = b.orden ? 'ol' : 'ul';
@@ -74,11 +115,12 @@ export function aPagina(doc, { hoja = 'carta', color = VERDE, pie = '', logo = n
     if (b.t === 'tabla') {
       const fila = (f, j) => {
         const c = b.titulos && j === 0 ? 'th' : 'td';
-        const total = c === 'td' && !b.firmas && j === b.filas.length - 1 && /^(?:sub)?total\b/i.test(soloTexto(f[0]).trim());
+        const total =
+          c === 'td' && !b.firmas && j === b.filas.length - 1 && /^(?:sub)?total\b/i.test(soloTexto(f[0]).trim());
         return `<tr${total ? ' class="total"' : ''}>${f.map((en, k) => `<${c} class="${b.lados[k]}">${linea(en)}</${c}>`).join('')}</tr>`;
       };
       const filas = b.filas.map(fila);
-      const letra = cartel ? normal : letras.get(b) ?? normal;
+      const letra = cartel ? normal : (letras.get(b) ?? normal);
       const larga = letra < LETRA_MINIMA || b.filas.some((f) => f.some((en) => /\S{29}/.test(soloTexto(en))));
       const estilo = `${letra < normal ? `font-size: ${Math.max(LETRA_MINIMA, Math.floor(letra * 10) / 10)}pt;` : ''}${larga ? ' overflow-wrap: anywhere;' : ''}`;
       return `<table${b.firmas ? ' class="firmas"' : ''}${estilo ? ` style="${estilo.trim()}"` : ''}>${b.titulos ? `<thead>${filas.shift()}</thead>` : ''}<tbody>${filas.join('')}</tbody></table>`;
@@ -90,7 +132,8 @@ export function aPagina(doc, { hoja = 'carta', color = VERDE, pie = '', logo = n
     if (b.t === 'hoja') return '<div class="hoja"></div>';
     if (b.t === 'rotulo') return `<div class="rotulo">${linea(b.en)}</div>`;
     if (b.t === 'referencia') return `<p class="referencia">${linea(b.en)}</p>`;
-    if (b.t === 'portada') return `<div class="portada"><p><strong>${linea(b.titulo)}</strong></p><p><br></p>${b.renglones.map((en) => `<p>${linea(en)}</p>`).join('')}</div><div class="hoja"></div>`;
+    if (b.t === 'portada')
+      return `<div class="portada"><p><strong>${linea(b.titulo)}</strong></p><p><br></p>${b.renglones.map((en) => `<p>${linea(en)}</p>`).join('')}</div><div class="hoja"></div>`;
     return '';
   };
   const enCss = (t) => `"${String(t).replace(/[\\"\n\r<>]/g, ' ')}"`;

@@ -9,12 +9,23 @@ import { region } from './region.mjs';
 import { leerListas } from './semana.mjs';
 
 const conMayuscula = (x) => `${x[0]?.toUpperCase() ?? ''}${x.slice(1)}`;
-const cabeEnUnCuadro = (enlace) => { try { cuadro(enlace); return true; } catch { return false; } };
+const cabeEnUnCuadro = (enlace) => {
+  try {
+    cuadro(enlace);
+    return true;
+  } catch {
+    return false;
+  }
+};
 
 /** Cuándo es, si es ya: "Hoy", "Mañana" o "Se venció". Lo demás conserva el día en su texto. */
 function para({ dia }) {
   if (!dia || dia.faltan > 1 || dia.faltan < -14) return '';
-  return dia.faltan === 1 ? di('Mañana', 'Tomorrow') : dia.faltan === 0 ? di('Hoy', 'Today') : di('Se venció', 'Overdue');
+  return dia.faltan === 1
+    ? di('Mañana', 'Tomorrow')
+    : dia.faltan === 0
+      ? di('Hoy', 'Today')
+      : di('Se venció', 'Overdue');
 }
 
 /**
@@ -27,10 +38,20 @@ export function elDia(raiz, enlace = (t) => t, ahora = new Date()) {
   const listas = leerListas(raiz, ahora);
   // Lo que dicen sus archivos va primero en cada día: son las citas y las cuentas, con su hora
   const suyos = paraElla(raiz, listas, ahora).map((x) => ({ texto: x.texto, dia: { faltan: x.faltan } }));
-  const urge = (x) => ({ '': 3, [di('Hoy', 'Today')]: 0, [di('Mañana', 'Tomorrow')]: 1, [di('Se venció', 'Overdue')]: 2 })[para(x)];
-  const lineas = [...suyos, ...listas.cola, ...listas.suyas].sort((a, b) => urge(a) - urge(b)).map((x) => (para(x) ? `- *${para(x)}:* ${sinElDia(x.texto)}` : `- ${conMayuscula(x.texto)}`));
+  const urge = (x) =>
+    ({ '': 3, [di('Hoy', 'Today')]: 0, [di('Mañana', 'Tomorrow')]: 1, [di('Se venció', 'Overdue')]: 2 })[para(x)];
+  const lineas = [...suyos, ...listas.cola, ...listas.suyas]
+    .sort((a, b) => urge(a) - urge(b))
+    .map((x) => (para(x) ? `- *${para(x)}:* ${sinElDia(x.texto)}` : `- ${conMayuscula(x.texto)}`));
   if (!lineas.length) return { titulo, texto: '' };
-  const armar = (n) => [`*${titulo}*`, ...lineas.slice(0, n), ...(n < lineas.length ? [di(`- Y ${lineas.length - n} más en el tablero`, `- And ${lineas.length - n} more on the board`)] : [])].join('\n');
+  const armar = (n) =>
+    [
+      `*${titulo}*`,
+      ...lineas.slice(0, n),
+      ...(n < lineas.length
+        ? [di(`- Y ${lineas.length - n} más en el tablero`, `- And ${lineas.length - n} more on the board`)]
+        : []),
+    ].join('\n');
   let n = lineas.length;
   while (n > 1 && !cabeEnUnCuadro(enlace(armar(n)))) n -= 1;
   return { titulo, texto: armar(n) };

@@ -10,7 +10,15 @@ import { copiarCarpeta } from '../lib/comun.mjs';
 import { carpetaTemporal, RAIZ_SCRIPTS } from './ayuda.mjs';
 import { crearServidor } from '../lib/revisor-servidor.mjs';
 import { escuchar, hostPermitido, origenPermitido } from '../lib/servidor-local.mjs';
-import { guardarRevision, leerRevision, normalizarLote, partirMarkdown, rutaDentro, resumenMd, leerLote } from '../lib/revisor-lote.mjs';
+import {
+  guardarRevision,
+  leerRevision,
+  normalizarLote,
+  partirMarkdown,
+  rutaDentro,
+  resumenMd,
+  leerLote,
+} from '../lib/revisor-lote.mjs';
 import { aHtml, enLinea } from '../lib/revisor-md.mjs';
 import { idiomaDeLaPagina } from '../revisor.mjs';
 
@@ -22,14 +30,23 @@ const SECRETO = 'CLAVE-QUE-NUNCA-SALE';
 function pedir(puerto, ruta, { metodo = 'GET', cabeceras = {}, cuerpo = null } = {}) {
   return new Promise((resolver, rechazar) => {
     const datos = cuerpo === null ? null : Buffer.from(typeof cuerpo === 'string' ? cuerpo : JSON.stringify(cuerpo));
-    const req = http.request({
-      host: '127.0.0.1', port: puerto, path: ruta, method: metodo, agent: false,
-      headers: { host: `127.0.0.1:${puerto}`, ...(datos ? { 'content-length': datos.length } : {}), ...cabeceras },
-    }, (res) => {
-      const partes = [];
-      res.on('data', (p) => partes.push(p));
-      res.on('end', () => resolver({ estado: res.statusCode, cabeceras: res.headers, cuerpo: Buffer.concat(partes).toString('utf8') }));
-    });
+    const req = http.request(
+      {
+        host: '127.0.0.1',
+        port: puerto,
+        path: ruta,
+        method: metodo,
+        agent: false,
+        headers: { host: `127.0.0.1:${puerto}`, ...(datos ? { 'content-length': datos.length } : {}), ...cabeceras },
+      },
+      (res) => {
+        const partes = [];
+        res.on('data', (p) => partes.push(p));
+        res.on('end', () =>
+          resolver({ estado: res.statusCode, cabeceras: res.headers, cuerpo: Buffer.concat(partes).toString('utf8') }),
+        );
+      },
+    );
     req.on('error', rechazar);
     if (datos) req.write(datos);
     req.end();
@@ -74,9 +91,12 @@ after(() => {
   fs.rmSync(path.dirname(base), { recursive: true, force: true });
 });
 
-const post = (cuerpo, cabeceras = {}) => pedir(puerto, '/api/revision', {
-  metodo: 'POST', cuerpo, cabeceras: { 'content-type': 'application/json', origin: `http://127.0.0.1:${puerto}`, ...cabeceras },
-});
+const post = (cuerpo, cabeceras = {}) =>
+  pedir(puerto, '/api/revision', {
+    metodo: 'POST',
+    cuerpo,
+    cabeceras: { 'content-type': 'application/json', origin: `http://127.0.0.1:${puerto}`, ...cabeceras },
+  });
 
 test('escucha solo en 127.0.0.1 y sirve la página con CSP y sin scripts en línea', async () => {
   assert.equal(servidor.address().address, '127.0.0.1');
@@ -86,7 +106,8 @@ test('escucha solo en 127.0.0.1 y sirve la página con CSP y sin scripts en lín
   assert.match(r.cabeceras['content-security-policy'], /script-src 'self'/);
   assert.match(r.cabeceras['content-security-policy'], /frame-ancestors 'none'/);
   assert.equal(r.cabeceras['x-content-type-options'], 'nosniff');
-  for (const etiqueta of r.cuerpo.match(/<script\b[^>]*>/g) || []) assert.match(etiqueta, /\ssrc="/, 'ningún script en línea');
+  for (const etiqueta of r.cuerpo.match(/<script\b[^>]*>/g) || [])
+    assert.match(etiqueta, /\ssrc="/, 'ningún script en línea');
   assert.doesNotMatch(r.cuerpo, /\son[a-z]+\s*=/i, 'ningún manejador en línea');
   for (const ruta of ['/pagina.js', '/md.js']) {
     const js = await pedir(puerto, ruta);
@@ -102,15 +123,25 @@ test('carga el lote con las preguntas primero, avisos claros y nada de fuera de 
   assert.ok(!r.cuerpo.includes(SECRETO), 'el secreto de fuera no viaja');
   const datos = JSON.parse(r.cuerpo);
   for (const p of datos.grupos.flatMap((g) => g.piezas)) {
-    if (p.archivo) assert.ok(!path.isAbsolute(p.archivo) && !p.archivo.includes('..'), `la página solo ve rutas del lote: ${p.archivo}`);
+    if (p.archivo)
+      assert.ok(
+        !path.isAbsolute(p.archivo) && !p.archivo.includes('..'),
+        `la página solo ve rutas del lote: ${p.archivo}`,
+      );
   }
   assert.equal(datos.titulo, 'Campaña de diciembre · Café Brújula (negocio ficticio)');
-  assert.deepEqual(datos.grupos[0].piezas.map((p) => p.id), ['precio-combo', 'domicilios-24']);
+  assert.deepEqual(
+    datos.grupos[0].piezas.map((p) => p.id),
+    ['precio-combo', 'domicilios-24'],
+  );
   assert.equal(datos.textos.estados.aprobado, 'Aprobado');
   const correo = datos.grupos.flatMap((g) => g.piezas).find((p) => p.titulo.startsWith('Viernes'));
   assert.match(correo.texto, /Asunto: tu café de diciembre/, 'un .md del lote se muestra como texto');
   for (const titulo of ['Texto de fuera', 'Imagen de fuera', 'Ruta absoluta']) {
-    assert.ok(datos.problemas.some((p) => p.startsWith(titulo)), `aviso para ${titulo}`);
+    assert.ok(
+      datos.problemas.some((p) => p.startsWith(titulo)),
+      `aviso para ${titulo}`,
+    );
   }
 });
 
@@ -118,12 +149,22 @@ test('con el lote abierto en dos pestañas, cada una manda lo suyo y ninguna bor
   const lote = leerLote(carpeta, { idioma: 'es' });
   const guardada = path.join(carpeta, 'revision.json');
   fs.rmSync(guardada, { force: true });
-  guardarRevision(carpeta, lote, { nota_general: 'Más corto.', piezas: { 'precio-combo': { estado: 'ajustar', nota: 'Subir a 45' } } });
+  guardarRevision(carpeta, lote, {
+    nota_general: 'Más corto.',
+    piezas: { 'precio-combo': { estado: 'ajustar', nota: 'Subir a 45' } },
+  });
   guardarRevision(carpeta, lote, { piezas: { 'domicilios-24': { estado: 'aprobado' } } });
   const { nota_general: general, piezas } = leerRevision(carpeta);
-  assert.deepEqual([general, piezas['precio-combo'].nota, piezas['domicilios-24'].estado], ['Más corto.', 'Subir a 45', 'aprobado']);
+  assert.deepEqual(
+    [general, piezas['precio-combo'].nota, piezas['domicilios-24'].estado],
+    ['Más corto.', 'Subir a 45', 'aprobado'],
+  );
   guardarRevision(carpeta, lote, { nota_general: '', piezas: { 'precio-combo': { estado: '', nota: '' } } });
-  assert.deepEqual([leerRevision(carpeta).nota_general, Object.keys(leerRevision(carpeta).piezas)], ['', ['domicilios-24']], 'y también se puede quitar una marca');
+  assert.deepEqual(
+    [leerRevision(carpeta).nota_general, Object.keys(leerRevision(carpeta).piezas)],
+    ['', ['domicilios-24']],
+    'y también se puede quitar una marca',
+  );
   fs.rmSync(guardada, { force: true });
 });
 
@@ -139,7 +180,11 @@ test('guarda las marcas en revision.json y revision.md y las relee', async () =>
   });
   assert.equal(r.estado, 200, r.cuerpo);
   const json = JSON.parse(fs.readFileSync(path.join(carpeta, 'revision.json'), 'utf8'));
-  assert.deepEqual(Object.keys(json.piezas).sort(), ['domicilios-24', 'precio-combo'], 'solo piezas que existen y marcas válidas');
+  assert.deepEqual(
+    Object.keys(json.piezas).sort(),
+    ['domicilios-24', 'precio-combo'],
+    'solo piezas que existen y marcas válidas',
+  );
   const md = fs.readFileSync(path.join(carpeta, 'revision.md'), 'utf8');
   assert.match(md, /^# Revisión · Campaña de diciembre/m);
   assert.match(md, /## Nota general\n\nTono más cercano en todo\./);
@@ -155,22 +200,41 @@ test('guarda las marcas en revision.json y revision.md y las relee', async () =>
 });
 
 test('los POST exigen el mismo origen y cuerpo JSON', async () => {
-  const antes = fs.existsSync(path.join(carpeta, 'revision.json')) ? fs.readFileSync(path.join(carpeta, 'revision.json'), 'utf8') : '';
+  const antes = fs.existsSync(path.join(carpeta, 'revision.json'))
+    ? fs.readFileSync(path.join(carpeta, 'revision.json'), 'utf8')
+    : '';
   const malo = { piezas: { 'precio-combo': { estado: 'rehacer' } } };
-  assert.equal((await pedir(puerto, '/api/revision', { metodo: 'POST', cuerpo: malo, cabeceras: { 'content-type': 'application/json' } })).estado, 403, 'sin Origin');
+  assert.equal(
+    (
+      await pedir(puerto, '/api/revision', {
+        metodo: 'POST',
+        cuerpo: malo,
+        cabeceras: { 'content-type': 'application/json' },
+      })
+    ).estado,
+    403,
+    'sin Origin',
+  );
   assert.equal((await post(malo, { origin: 'http://evil.example' })).estado, 403, 'otro sitio');
   assert.equal((await post(malo, { origin: `http://127.0.0.1:${puerto + 1}` })).estado, 403, 'otro puerto local');
   assert.equal((await post(malo, { origin: 'null' })).estado, 403, 'origen opaco (iframe en sandbox)');
   assert.equal((await post(JSON.stringify(malo), { 'content-type': 'text/plain' })).estado, 415, 'formulario simple');
   assert.equal((await post('{roto')).estado, 400);
   assert.equal((await pedir(puerto, '/api/revision', { metodo: 'PUT' })).estado, 405);
-  const despues = fs.existsSync(path.join(carpeta, 'revision.json')) ? fs.readFileSync(path.join(carpeta, 'revision.json'), 'utf8') : '';
+  const despues = fs.existsSync(path.join(carpeta, 'revision.json'))
+    ? fs.readFileSync(path.join(carpeta, 'revision.json'), 'utf8')
+    : '';
   assert.equal(despues, antes, 'nada rechazado tocó revision.json');
   assert.ok(origenPermitido(`http://localhost:${puerto}`, puerto));
 });
 
 test('rechaza un Host ajeno (rebinding de DNS)', async () => {
-  for (const host of ['evil.example', `evil.example:${puerto}`, `127.0.0.1:${puerto + 1}`, `127.0.0.1.evil.example:${puerto}`]) {
+  for (const host of [
+    'evil.example',
+    `evil.example:${puerto}`,
+    `127.0.0.1:${puerto + 1}`,
+    `127.0.0.1.evil.example:${puerto}`,
+  ]) {
     const r = await pedir(puerto, '/api/lote', { cabeceras: { host } });
     assert.equal(r.estado, 403, `Host "${host}"`);
     assert.ok(!r.cuerpo.includes('Café'), 'no entrega datos');
@@ -182,9 +246,15 @@ test('rechaza un Host ajeno (rebinding de DNS)', async () => {
 
 test('no sirve nada fuera de la carpeta del lote', async () => {
   const rutas = [
-    '/archivo/fuera-png', '/archivo/fuera-txt', '/archivo/absoluta',
-    '/archivo/..%2F..%2Fsecreto.txt', '/archivo/../../secreto.txt', '/..%2F..%2Fsecreto.txt',
-    '/%2e%2e/%2e%2e/secreto.txt', '/archivo/%2e%2e%5c%2e%2e%5csecreto.png', '/pagina.js/../../secreto.txt',
+    '/archivo/fuera-png',
+    '/archivo/fuera-txt',
+    '/archivo/absoluta',
+    '/archivo/..%2F..%2Fsecreto.txt',
+    '/archivo/../../secreto.txt',
+    '/..%2F..%2Fsecreto.txt',
+    '/%2e%2e/%2e%2e/secreto.txt',
+    '/archivo/%2e%2e%5c%2e%2e%5csecreto.png',
+    '/pagina.js/../../secreto.txt',
   ];
   for (const ruta of rutas) {
     const r = await pedir(puerto, ruta);
@@ -212,14 +282,28 @@ test('todo texto del lote sale escapado y la página no usa eval', () => {
   const comillas = aHtml('[a](https://x.example/"onmouseover=alert(1))');
   assert.ok(!comillas.includes('"onmouseover'), comillas);
   assert.match(aHtml('Costo $21.000 & más', ['$21.000']), /<mark class="alerta">\$21\.000<\/mark> &amp; más/);
-  assert.match(aHtml('**fuerte** y strong', ['strong']), /<strong>fuerte<\/strong> y <mark class="alerta">strong<\/mark>/, 'una alerta no rompe las etiquetas');
+  assert.match(
+    aHtml('**fuerte** y strong', ['strong']),
+    /<strong>fuerte<\/strong> y <mark class="alerta">strong<\/mark>/,
+    'una alerta no rompe las etiquetas',
+  );
   assert.match(aHtml('Precio [por confirmar]'), /<mark class="pendiente">\[por confirmar\]<\/mark>/);
   assert.doesNotMatch(enLinea('\u0001hola\u0002'), /<mark/, 'las marcas internas no se pueden inyectar');
-  assert.match(aHtml('[sitio](https://ejemplo.co)'), /<a href="https:\/\/ejemplo\.co" target="_blank" rel="noopener noreferrer">sitio<\/a>/);
+  assert.match(
+    aHtml('[sitio](https://ejemplo.co)'),
+    /<a href="https:\/\/ejemplo\.co" target="_blank" rel="noopener noreferrer">sitio<\/a>/,
+  );
   const pagina = fs.readFileSync(path.join(KIT, 'plantillas', 'revisor', 'pagina.js'), 'utf8');
-  for (const m of pagina.matchAll(/\bhtml:\s*([^\n]+)/g)) assert.match(m[1], /^(aHtml|enLinea)\(/, `html sin pasar por md.js: ${m[1]}`);
+  for (const m of pagina.matchAll(/\bhtml:\s*([^\n]+)/g))
+    assert.match(m[1], /^(aHtml|enLinea)\(/, `html sin pasar por md.js: ${m[1]}`);
   assert.doesNotMatch(pagina, /\.innerHTML\s*=(?!\s*v;)/, 'innerHTML solo dentro de h()');
-  for (const archivo of ['scripts/revisor.mjs', 'scripts/lib/revisor-lote.mjs', 'scripts/lib/revisor-servidor.mjs', 'scripts/lib/revisor-md.mjs', 'plantillas/revisor/pagina.js']) {
+  for (const archivo of [
+    'scripts/revisor.mjs',
+    'scripts/lib/revisor-lote.mjs',
+    'scripts/lib/revisor-servidor.mjs',
+    'scripts/lib/revisor-md.mjs',
+    'plantillas/revisor/pagina.js',
+  ]) {
     assert.doesNotMatch(fs.readFileSync(path.join(KIT, archivo), 'utf8'), /\beval\s*\(|new Function\s*\(/, archivo);
   }
 });
@@ -227,11 +311,18 @@ test('todo texto del lote sale escapado y la página no usa eval', () => {
 test('parte un Markdown en piezas por encabezado, sin cortar bloques de código', () => {
   const texto = '# Guía\n\n## Uno\n\nTexto uno.\n\n### Uno A\n\nDetalle.\n\n## Dos\n\n```\n## no es un corte\n```\n';
   const dos = partirMarkdown(texto, { nivel: 2 });
-  assert.deepEqual(dos.map((p) => p.titulo), ['Uno', 'Dos'], 'sin introducción si solo tiene el título');
+  assert.deepEqual(
+    dos.map((p) => p.titulo),
+    ['Uno', 'Dos'],
+    'sin introducción si solo tiene el título',
+  );
   assert.match(dos[0].texto, /### Uno A/, 'con nivel 2 el ### queda dentro');
   assert.match(dos[1].texto, /## no es un corte/);
   const tres = partirMarkdown(`Preámbulo útil.\n\n${texto}`, { nivel: 3, introduccion: 'Intro' });
-  assert.deepEqual(tres.map((p) => p.titulo), ['Intro', 'Uno', 'Uno · Uno A', 'Dos']);
+  assert.deepEqual(
+    tres.map((p) => p.titulo),
+    ['Intro', 'Uno', 'Uno · Uno A', 'Dos'],
+  );
 });
 
 test('partir y agregar arman lote.json sin duplicar grupos y copian los archivos al lote', () => {
@@ -240,7 +331,8 @@ test('partir y agregar arman lote.json sin duplicar grupos y copian los archivos
     const fuente = path.join(tmp, 'mensajes.md');
     fs.writeFileSync(fuente, '# Mensajes\n\n## Hola\n\nUno.\n\n## Chao\n\nDos.\n', 'utf8');
     const lote = path.join(tmp, 'mi lote');
-    const correr = (...a) => spawnSync(process.execPath, [path.join(RAIZ_SCRIPTS, 'revisor.mjs'), ...a], { encoding: 'utf8', cwd: tmp });
+    const correr = (...a) =>
+      spawnSync(process.execPath, [path.join(RAIZ_SCRIPTS, 'revisor.mjs'), ...a], { encoding: 'utf8', cwd: tmp });
     for (let i = 0; i < 2; i++) {
       const r = correr('partir', fuente, '--lote', lote, '--titulo', 'Lote de prueba');
       assert.equal(r.status, 0, r.stderr);
@@ -256,7 +348,13 @@ test('partir y agregar arman lote.json sin duplicar grupos y copian los archivos
     assert.match(r.stdout, /no se agregaron: programa\.exe/);
     const crudo = JSON.parse(fs.readFileSync(path.join(lote, 'lote.json'), 'utf8'));
     assert.equal(crudo.titulo, 'Lote de prueba');
-    assert.deepEqual(crudo.grupos.map((g) => [g.nombre, g.piezas.length]), [['Mensajes', 2], ['Archivos', 2]]);
+    assert.deepEqual(
+      crudo.grupos.map((g) => [g.nombre, g.piezas.length]),
+      [
+        ['Mensajes', 2],
+        ['Archivos', 2],
+      ],
+    );
     assert.ok(fs.existsSync(path.join(lote, 'archivos', 'foto.png')), 'la imagen se copió dentro del lote');
     const v = correr('validar', lote);
     assert.equal(v.status, 0, v.stdout);
@@ -270,18 +368,34 @@ test('el lote de ejemplo del kit no tiene avisos; las preguntas suben aunque ven
   const ejemplo = leerLote(EJEMPLO);
   assert.deepEqual(ejemplo.problemas, []);
   assert.equal(ejemplo.grupos.flatMap((g) => g.piezas).length, 8);
-  const l = normalizarLote({
-    titulo: 'Orden',
-    grupos: [
-      { nombre: 'A', piezas: [{ titulo: 'Uno' }, { titulo: 'Dos', pregunta: { texto: '¿Sí?', opciones: ['Sí', 'No'] } }] },
-      { nombre: 'B', piezas: [{ titulo: 'Tres', pregunta: '¿Libre?' }] },
-      { nombre: 'C', piezas: [{ titulo: 'Cuatro' }, { titulo: 'Cuatro' }] },
-    ],
-  }, EJEMPLO);
-  assert.deepEqual(l.grupos.map((g) => g.nombre), ['A', 'B', 'C']);
-  assert.deepEqual(l.grupos[0].piezas.map((p) => p.titulo), ['Dos', 'Uno']);
+  const l = normalizarLote(
+    {
+      titulo: 'Orden',
+      grupos: [
+        {
+          nombre: 'A',
+          piezas: [{ titulo: 'Uno' }, { titulo: 'Dos', pregunta: { texto: '¿Sí?', opciones: ['Sí', 'No'] } }],
+        },
+        { nombre: 'B', piezas: [{ titulo: 'Tres', pregunta: '¿Libre?' }] },
+        { nombre: 'C', piezas: [{ titulo: 'Cuatro' }, { titulo: 'Cuatro' }] },
+      ],
+    },
+    EJEMPLO,
+  );
+  assert.deepEqual(
+    l.grupos.map((g) => g.nombre),
+    ['A', 'B', 'C'],
+  );
+  assert.deepEqual(
+    l.grupos[0].piezas.map((p) => p.titulo),
+    ['Dos', 'Uno'],
+  );
   assert.deepEqual(l.grupos[1].piezas[0].pregunta, { texto: '¿Libre?', opciones: [] });
-  assert.deepEqual(l.grupos[2].piezas.map((p) => p.id), ['cuatro', 'cuatro-2'], 'ids únicos');
+  assert.deepEqual(
+    l.grupos[2].piezas.map((p) => p.id),
+    ['cuatro', 'cuatro-2'],
+    'ids únicos',
+  );
   const roto = normalizarLote({ grupos: [{ nombre: 'X', piezas: [null, { texto: 'sin título' }] }] }, EJEMPLO);
   assert.equal(roto.problemas.length, 2);
 });
@@ -290,16 +404,25 @@ test('idioma: español por defecto, inglés con --idioma en o con las skills en 
   assert.equal(idiomaDeLaPagina(null), 'es');
   assert.equal(idiomaDeLaPagina(null, 'en'), 'en');
   assert.equal(idiomaDeLaPagina(EJEMPLO), 'es', 'sin mapa de idiomas, español');
-  const md = resumenMd(leerLote(EJEMPLO), { nota_general: '', piezas: { 'precio-combo': { estado: 'rehacer', nota: 'otra vez' } } }, { idioma: 'en' });
+  const md = resumenMd(
+    leerLote(EJEMPLO),
+    { nota_general: '', piezas: { 'precio-combo': { estado: 'rehacer', nota: 'otra vez' } } },
+    { idioma: 'en' },
+  );
   assert.match(md, /^# Review · /);
   assert.match(md, /## Redo \(1\)/);
   assert.match(md, /## Not reviewed \(7\)/);
 });
 
 test('el comando abrir levanta el servidor sin abrir el navegador', async () => {
-  const hijo = spawn(process.execPath, [path.join(RAIZ_SCRIPTS, 'revisor.mjs'), 'abrir', carpeta, '--puerto', '0', '--sin-abrir'], {
-    env: { ...process.env, ATAJO_ABRIR_SIMULAR: '1' }, stdio: ['ignore', 'pipe', 'pipe'],
-  });
+  const hijo = spawn(
+    process.execPath,
+    [path.join(RAIZ_SCRIPTS, 'revisor.mjs'), 'abrir', carpeta, '--puerto', '0', '--sin-abrir'],
+    {
+      env: { ...process.env, ATAJO_ABRIR_SIMULAR: '1' },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    },
+  );
   try {
     const url = await new Promise((resolver, rechazar) => {
       let salida = '';
@@ -307,9 +430,15 @@ test('el comando abrir levanta el servidor sin abrir el navegador', async () => 
       hijo.stdout.on('data', (d) => {
         salida += d;
         const m = /http:\/\/127\.0\.0\.1:(\d+)\//.exec(salida);
-        if (m) { clearTimeout(reloj); resolver({ puerto: Number(m[1]), salida }); }
+        if (m) {
+          clearTimeout(reloj);
+          resolver({ puerto: Number(m[1]), salida });
+        }
       });
-      hijo.on('exit', () => { clearTimeout(reloj); rechazar(new Error(`terminó: ${salida}`)); });
+      hijo.on('exit', () => {
+        clearTimeout(reloj);
+        rechazar(new Error(`terminó: ${salida}`));
+      });
     });
     assert.match(url.salida, /8 piezas|12 piezas/);
     assert.doesNotMatch(url.salida, /Abriría/, '--sin-abrir no intenta abrir nada');

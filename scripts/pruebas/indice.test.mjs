@@ -13,10 +13,16 @@ test('separa frontmatter con listas y fechas', () => {
 });
 
 test('saca título, primera frase y enlaces, ignorando código', () => {
-  const nota = analizarNota('# Mi nota\n\n<!-- comentario -->\nEsta es la **primera** frase. Esta es la segunda.\n\n`[[no-cuenta]]` y [[si-cuenta|texto]] y [[otra#seccion]].\n\n```\n[[en-codigo]]\n```\n', 'mi-nota');
+  const nota = analizarNota(
+    '# Mi nota\n\n<!-- comentario -->\nEsta es la **primera** frase. Esta es la segunda.\n\n`[[no-cuenta]]` y [[si-cuenta|texto]] y [[otra#seccion]].\n\n```\n[[en-codigo]]\n```\n',
+    'mi-nota',
+  );
   assert.equal(nota.titulo, 'Mi nota');
   assert.equal(nota.frase, 'Esta es la primera frase.');
-  assert.deepEqual(nota.enlaces.map((e) => e.destino), ['si-cuenta', 'otra']);
+  assert.deepEqual(
+    nota.enlaces.map((e) => e.destino),
+    ['si-cuenta', 'otra'],
+  );
 });
 
 test('construye el índice con rotos, huérfanas y excluye mis-cosas/archivo/ y plantillas/', () => {
@@ -29,7 +35,10 @@ test('construye el índice con rotos, huérfanas y excluye mis-cosas/archivo/ y 
     assert.ok(rotos.some((r) => r.destino === 'nota-que-no-existe' && r.desde === 'mis-cosas/perfil/prioridades.md'));
     assert.ok(!rotos.some((r) => r.destino === 'enlace-de-plantilla'));
     assert.ok(huerfanos.some((n) => n.ruta === 'mis-cosas/conocimiento/huerfana.md'));
-    assert.match(contenido, /`mis-cosas\/perfil\/negocio\.md` · \*\*Negocio\*\* · Contabilidad para pymes\. · #negocio #ventas · sale 1 · llega 1 · act\. 2026-10-01/);
+    assert.match(
+      contenido,
+      /`mis-cosas\/perfil\/negocio\.md` · \*\*Negocio\*\* · Contabilidad para pymes\. · #negocio #ventas · sale 1 · llega 1 · act\. 2026-10-01/,
+    );
     assert.doesNotMatch(contenido, /Hecho con Atajo/);
   } finally {
     borrarKit(raiz);
@@ -39,10 +48,24 @@ test('construye el índice con rotos, huérfanas y excluye mis-cosas/archivo/ y 
 test('como hook PostToolUse solo regenera si se tocó un .md, y a mano siempre', () => {
   const raiz = crearKit();
   try {
-    let r = correr('indice.mjs', { raiz, entrada: { hook_event_name: 'PostToolUse', tool_name: 'Write', tool_input: { file_path: path.join(raiz, 'kit.json') } } });
+    let r = correr('indice.mjs', {
+      raiz,
+      entrada: {
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Write',
+        tool_input: { file_path: path.join(raiz, 'kit.json') },
+      },
+    });
     assert.equal(r.codigo, 0);
     assert.ok(!fs.existsSync(path.join(raiz, 'mis-cosas', 'conocimiento', 'indice.md')));
-    r = correr('indice.mjs', { raiz, entrada: { hook_event_name: 'PostToolUse', tool_name: 'Edit', tool_input: { file_path: path.join(raiz, 'mis-cosas', 'perfil', 'negocio.md') } } });
+    r = correr('indice.mjs', {
+      raiz,
+      entrada: {
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Edit',
+        tool_input: { file_path: path.join(raiz, 'mis-cosas', 'perfil', 'negocio.md') },
+      },
+    });
     assert.equal(r.codigo, 0);
     assert.equal(r.salida, '', 'el hook trabaja en silencio');
     assert.ok(fs.existsSync(path.join(raiz, 'mis-cosas', 'conocimiento', 'indice.md')));

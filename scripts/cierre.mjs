@@ -31,9 +31,21 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  leerStdinJson, encontrarRaiz, leerKit, listarArchivos, rutaRelativa,
-  perfilSinLlenar, fechaHoy, horaAhora, anotarEnDiario, leerArgumentos, esEjecucionDirecta,
-  leerMarcaSesion, terminaEnPregunta, terminaAhi, plano,
+  leerStdinJson,
+  encontrarRaiz,
+  leerKit,
+  listarArchivos,
+  rutaRelativa,
+  perfilSinLlenar,
+  fechaHoy,
+  horaAhora,
+  anotarEnDiario,
+  leerArgumentos,
+  esEjecucionDirecta,
+  leerMarcaSesion,
+  terminaEnPregunta,
+  terminaAhi,
+  plano,
 } from './lib/comun.mjs';
 import { enLaNube } from './lib/abrir.mjs';
 import { finalDe, partes } from './lib/conversacion.mjs';
@@ -48,8 +60,18 @@ import { revisarSesion, mensajeDeChequeos } from './chequeos.mjs';
 // Lo que no exige punto de retorno: la bitácora misma, lo que la persona edita a su ritmo
 // (perfil, decisiones, entrevistas, clientes), lo que deja o recoge, lo archivado, lo generado y la copia para Codex.
 export const FUERA_DEL_CHEQUEO = [
-  'bitacora', 'archivo', 'perfil', 'entrevistas', 'clientes', 'decisiones', 'bandeja', 'entregas',
-  'AGENTS.md', 'conocimiento/indice.md', 'ajustes.json', 'CLAUDE.local.md',
+  'bitacora',
+  'archivo',
+  'perfil',
+  'entrevistas',
+  'clientes',
+  'decisiones',
+  'bandeja',
+  'entregas',
+  'AGENTS.md',
+  'conocimiento/indice.md',
+  'ajustes.json',
+  'CLAUDE.local.md',
 ];
 
 // Carpetas de datos que sí se revisan aunque git las ignore (son trabajo de la sesión).
@@ -76,7 +98,11 @@ export function cambiosDespuesDelRetorno(raiz, { toleranciaMs = 5000, inicioSesi
   const rutaAhora = rutaDe(raiz, 'bitacora/ahora.md');
   if (!fs.existsSync(rutaAhora)) return { existeAhora: false, cambios: [] };
   if (inicioSesionMs === null) return { existeAhora: true, cambios: [] };
-  const limite = Math.max(fs.statSync(rutaAhora).mtimeMs + toleranciaMs, ultimoRastro(raiz).cuando + toleranciaMs, inicioSesionMs);
+  const limite = Math.max(
+    fs.statSync(rutaAhora).mtimeMs + toleranciaMs,
+    ultimoRastro(raiz).cuando + toleranciaMs,
+    inicioSesionMs,
+  );
   const fueraPorGit = ignorados || ignoradosPorGit(raiz);
   const cambios = [];
   for (const archivo of listarArchivos(raiz, { excluir: FUERA_DEL_CHEQUEO.map((c) => lugar(raiz, c)) })) {
@@ -92,16 +118,33 @@ export function cambiosDespuesDelRetorno(raiz, { toleranciaMs = 5000, inicioSesi
 }
 
 const SEGUIDOS = 3;
-const quedoGuardado = (cambios) => `${di('Se guardó', 'Saved')}: ${cambios.slice(0, 4).map((c) => c.ruta).join(', ')}${cambios.length > 4 ? di(` y ${cambios.length - 4} más`, ` and ${cambios.length - 4} more`) : ''}`;
+const quedoGuardado = (cambios) =>
+  `${di('Se guardó', 'Saved')}: ${cambios
+    .slice(0, 4)
+    .map((c) => c.ruta)
+    .join(', ')}${cambios.length > 4 ? di(` y ${cambios.length - 4} más`, ` and ${cambios.length - 4} more`) : ''}`;
 
 export function mensajeDeCierre(cambios, ahora = new Date()) {
-  const lista = cambios.slice(0, 6).map((c) => `  - ${c.ruta}`).join('\n');
-  const extra = cambios.length > 6 ? di(`\n  (y ${cambios.length - 6} más)`, `\n  (and ${cambios.length - 6} more)`) : '';
+  const lista = cambios
+    .slice(0, 6)
+    .map((c) => `  - ${c.ruta}`)
+    .join('\n');
+  const extra =
+    cambios.length > 6 ? di(`\n  (y ${cambios.length - 6} más)`, `\n  (and ${cambios.length - 6} more)`) : '';
   const hora = `${fechaHoy(ahora)} ${horaAhora(ahora)}`;
   return [
-    di(`Atajo: hubo cambios en esta sesión después del último punto de retorno. Hora real: ${hora} (usa esta, no una calculada).`, `Atajo: something changed in this session after the last return point. Real time: ${hora} (use this one, not a guess).`),
-    di("Antes de cerrar, anótalo: `node scripts/anotar.mjs 'qué pasó' --frente 'nombre' --siguiente 'lo que sigue'` (con `--cierra N` si terminó la línea N de la Cola). Actualiza de una vez el diario, el punto de retorno y la Cola.", "Before you finish, note it: `node scripts/anotar.mjs 'what happened' --frente 'name' --siguiente 'what comes next'` (with `--cierra N` if it finished line N of \"Up next\"). It updates the journal, the return point and the list in one go."),
-    di('Si estabas esperando una respuesta de la persona, después de actualizar vuelve a mostrar la pregunta pendiente completa.', 'If you were waiting for an answer from the person, show the whole pending question again after updating.'),
+    di(
+      `Atajo: hubo cambios en esta sesión después del último punto de retorno. Hora real: ${hora} (usa esta, no una calculada).`,
+      `Atajo: something changed in this session after the last return point. Real time: ${hora} (use this one, not a guess).`,
+    ),
+    di(
+      "Antes de cerrar, anótalo: `node scripts/anotar.mjs 'qué pasó' --frente 'nombre' --siguiente 'lo que sigue'` (con `--cierra N` si terminó la línea N de la Cola). Actualiza de una vez el diario, el punto de retorno y la Cola.",
+      "Before you finish, note it: `node scripts/anotar.mjs 'what happened' --frente 'name' --siguiente 'what comes next'` (with `--cierra N` if it finished line N of \"Up next\"). It updates the journal, the return point and the list in one go.",
+    ),
+    di(
+      'Si estabas esperando una respuesta de la persona, después de actualizar vuelve a mostrar la pregunta pendiente completa.',
+      'If you were waiting for an answer from the person, show the whole pending question again after updating.',
+    ),
     di('Archivos cambiados:', 'Files that changed:'),
     lista + extra,
   ].join('\n');
@@ -117,26 +160,58 @@ export function anotarCompactacion(raiz, entrada, ahora = new Date()) {
 // ---------- Lo que dijo antes de guardar ----------
 
 /** Lo que va desde el último mensaje de la persona. */
-const elTurno = (entradas) => entradas.slice(entradas.findLastIndex((x) => x.type === 'user' && !partes(x).some((c) => c.type === 'tool_result')) + 1);
+const elTurno = (entradas) =>
+  entradas.slice(
+    entradas.findLastIndex((x) => x.type === 'user' && !partes(x).some((c) => c.type === 'tool_result')) + 1,
+  );
 /** El mensaje donde está esa parte: lo que dice y las órdenes que lleva. */
 function mensajeCon(entradas, es) {
   const mia = entradas.findLast((x) => x.type === 'assistant' && partes(x).some(es));
-  const suyas = mia ? entradas.filter((x) => x.type === 'assistant' && x.message.id === mia.message.id).flatMap(partes) : [];
-  return { texto: suyas.filter((c) => c.type === 'text').map((c) => c.text.trim()).filter(Boolean).join('\n\n'), ordenes: suyas.filter((c) => c.type === 'tool_use') };
+  const suyas = mia
+    ? entradas.filter((x) => x.type === 'assistant' && x.message.id === mia.message.id).flatMap(partes)
+    : [];
+  return {
+    texto: suyas
+      .filter((c) => c.type === 'text')
+      .map((c) => c.text.trim())
+      .filter(Boolean)
+      .join('\n\n'),
+    ordenes: suyas.filter((c) => c.type === 'tool_use'),
+  };
 }
 /** «Anotado.» o «Voy a guardarlo» no es una respuesta. Después de un trabajo (una hoja, una cuenta) se pide más: ahí es donde se le olvida contar lo que hizo. */
-const esRespuesta = (texto, trabajo) => texto.length >= (trabajo ? 70 : 30) && !/:$/.test(texto) && !(texto.length < 90 && /^(?:voy a|d[eé]jame|ya lo (?:anoto|guardo)|lo (?:anoto|guardo)|let me|i'?ll|i am going to|i'm going to)(?!\p{L})/iu.test(texto));
+const esRespuesta = (texto, trabajo) =>
+  texto.length >= (trabajo ? 70 : 30) &&
+  !/:$/.test(texto) &&
+  !(
+    texto.length < 90 &&
+    /^(?:voy a|d[eé]jame|ya lo (?:anoto|guardo)|lo (?:anoto|guardo)|let me|i'?ll|i am going to|i'm going to)(?!\p{L})/iu.test(
+      texto,
+    )
+  );
 /** Lo que dijo en el mismo mensaje en que pidió guardar ('' si no contestó todavía), y si algo más de ese mensaje falló. */
 export function loQueYaDijo({ transcript_path: ruta, tool_use_id: id }) {
   const turno = elTurno(finalDe(ruta));
   const { texto, ordenes } = mensajeCon(turno, (c) => c.type === 'tool_use' && c.id === id);
-  const fallo = turno.some((x) => x.type === 'user' && partes(x).some((c) => c.is_error && ordenes.some((o) => o.id === c.tool_use_id)));
-  const trabajo = turno.some((x) => x.type === 'assistant' && partes(x).some((c) => c.type === 'tool_use' && !ordenes.some((o) => o.id === c.id)));
+  const fallo = turno.some(
+    (x) => x.type === 'user' && partes(x).some((c) => c.is_error && ordenes.some((o) => o.id === c.tool_use_id)),
+  );
+  const trabajo = turno.some(
+    (x) =>
+      x.type === 'assistant' && partes(x).some((c) => c.type === 'tool_use' && !ordenes.some((o) => o.id === c.id)),
+  );
   return { dijo: esRespuesta(texto, trabajo) ? texto : '', fallo };
 }
-const FALTA_CONTESTAR = ['Quedó guardado, pero todavía no le has contestado: dile ahora la respuesta completa, con lo que hiciste y dónde quedó.', "It's saved, but you haven't answered yet: give them the full answer now, with what you did and where it is."];
-const SOLO_LO_NUEVO = ['Tu respuesta ya la tiene en pantalla: no la repitas. Atiende el aviso. Si cambia algo de lo que le dijiste, dile solo eso, en una línea; si no, contesta «Listo» y nada más.', 'Your answer is already on their screen: do not repeat it. Deal with the note above. If it changes something you told them, tell them only that, in one line; if it does not, answer "Done" and nothing else.'];
-const NO_AGREGA = /^(?:¡?listo|hecho|anotad|apuntad|guardad|(?:ya )?qued[oó] (?:anotad|apuntad|guardad|list)|(?:para \S+ )?(?:no cambia nada|nada cambia)|done|saved|noted|all (?:set|done)|got it|nothing (?:else )?changes)/iu; // «Listo, anotado.»
+const FALTA_CONTESTAR = [
+  'Quedó guardado, pero todavía no le has contestado: dile ahora la respuesta completa, con lo que hiciste y dónde quedó.',
+  "It's saved, but you haven't answered yet: give them the full answer now, with what you did and where it is.",
+];
+const SOLO_LO_NUEVO = [
+  'Tu respuesta ya la tiene en pantalla: no la repitas. Atiende el aviso. Si cambia algo de lo que le dijiste, dile solo eso, en una línea; si no, contesta «Listo» y nada más.',
+  'Your answer is already on their screen: do not repeat it. Deal with the note above. If it changes something you told them, tell them only that, in one line; if it does not, answer "Done" and nothing else.',
+];
+const NO_AGREGA =
+  /^(?:¡?listo|hecho|anotad|apuntad|guardad|(?:ya )?qued[oó] (?:anotad|apuntad|guardad|list)|(?:para \S+ )?(?:no cambia nada|nada cambia)|done|saved|noted|all (?:set|done)|got it|nothing (?:else )?changes)/iu; // «Listo, anotado.»
 const GUARDA = /\bscripts[\\/](?:anotar|perfil|memoria)\.mjs/;
 const PARA_OTRO = /^\s*(?:>|```)/m; // lo que escribió para mandar
 /** Lo último que contestó antes de guardar, o el mensaje que ya dejó escrito para otra persona. «Voy a mirar la planilla» no cuenta. */
@@ -144,7 +219,12 @@ function loContestado(entradas) {
   for (const x of [...entradas].reverse()) {
     if (x.type !== 'assistant' || !partes(x).some((c) => c.type === 'text')) continue;
     const { texto, ordenes } = mensajeCon(entradas, (c) => partes(x).includes(c));
-    if (ordenes.length && (ordenes.some((c) => GUARDA.test(c.input?.command ?? '')) || PARA_OTRO.test(texto)) && esRespuesta(texto, true)) return texto;
+    if (
+      ordenes.length &&
+      (ordenes.some((c) => GUARDA.test(c.input?.command ?? '')) || PARA_OTRO.test(texto)) &&
+      esRespuesta(texto, true)
+    )
+      return texto;
   }
   return '';
 }
@@ -159,7 +239,6 @@ export function respuestaEntera({ transcript_path: ruta, last_assistant_message:
   return NO_AGREGA.test(final) && final.length < 60 ? texto : `${texto}\n\n${final}`;
 }
 
-
 const SOLO = Boolean(process.env.ATAJO_SOLO);
 
 async function principal() {
@@ -173,25 +252,60 @@ async function principal() {
     anotarCompactacion(raiz, entrada);
     return;
   }
-  if (evento === 'SubagentStop' || evento === 'PermissionRequest') { await conLoFirmado(raiz, evento, entrada); return; }
+  if (evento === 'SubagentStop' || evento === 'PermissionRequest') {
+    await conLoFirmado(raiz, evento, entrada);
+    return;
+  }
   const { ATAJO_CHARLA: charla } = process.env;
-  const alTablero = async (mas) => { if (charla) (await import('./lib/charla.mjs')).guardarRespuesta(raiz, { charla, sesion: entrada.session_id, texto: entrada.last_assistant_message, ...mas }); };
-  if (evento === 'Notification') { await alTablero({ estado: 'permiso', texto: '' }); return; }
-  if (evento === 'StopFailure') { await apuntarLoHablado(raiz, entrada); await alTablero({ estado: 'fallo' }); await alDiaConLaNube(raiz, entrada); return; }
+  const alTablero = async (mas) => {
+    if (charla)
+      (await import('./lib/charla.mjs')).guardarRespuesta(raiz, {
+        charla,
+        sesion: entrada.session_id,
+        texto: entrada.last_assistant_message,
+        ...mas,
+      });
+  };
+  if (evento === 'Notification') {
+    await alTablero({ estado: 'permiso', texto: '' });
+    return;
+  }
+  if (evento === 'StopFailure') {
+    await apuntarLoHablado(raiz, entrada);
+    await alTablero({ estado: 'fallo' });
+    await alDiaConLaNube(raiz, entrada);
+    return;
+  }
   const cerrar = async (dijo) => {
     comprobarLoFirmado(raiz);
-    try { exigirRetorno(raiz, { ...entrada, last_assistant_message: dijo }); if (evento === 'Stop') await seguirLaLista(raiz, entrada); } finally { await alTablero({ texto: dijo, sigue: process.exitCode === 2 }); }
+    try {
+      exigirRetorno(raiz, { ...entrada, last_assistant_message: dijo });
+      if (evento === 'Stop') await seguirLaLista(raiz, entrada);
+    } finally {
+      await alTablero({ texto: dijo, sigue: process.exitCode === 2 });
+    }
     await apuntarLoHablado(raiz, entrada, dijo);
     if (/^\s*(?:>|```)/m.test(dijo ?? '')) await guardarLoEscrito(raiz, dijo);
     if (process.exitCode !== 2) await alDiaConLaNube(raiz, entrada);
   };
-  if (evento !== 'PostToolUse') { await cerrar(charla ? respuestaEntera(entrada) : entrada.last_assistant_message); return; }
+  if (evento !== 'PostToolUse') {
+    await cerrar(charla ? respuestaEntera(entrada) : entrada.last_assistant_message);
+    return;
+  }
   if (!charla) return; // en la consola no: ahí Claude Code lo cuenta en inglés, como si algo hubiera fallado
   const { dijo, fallo } = loQueYaDijo(entrada);
   const falta = !dijo ? FALTA_CONTESTAR : fallo || !terminaAhi(entrada.tool_response?.stdout) ? SOLO_LO_NUEVO : null;
-  if (falta) { console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: di(...falta) } })); return; }
+  if (falta) {
+    console.log(
+      JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: di(...falta) } }),
+    );
+    return;
+  }
   await cerrar(dijo);
-  if (process.exitCode !== 2) console.log(JSON.stringify({ continue: false, suppressOutput: true, stopReason: di('Atajo contestó.', 'Atajo answered.') }));
+  if (process.exitCode !== 2)
+    console.log(
+      JSON.stringify({ continue: false, suppressOutput: true, stopReason: di('Atajo contestó.', 'Atajo answered.') }),
+    );
 }
 
 /** Si queda algo de lo que firmó para llevar a producción, Claude no se detiene: sigue. */
@@ -199,8 +313,13 @@ async function seguirLaLista(raiz, { session_id: sesion, background_tasks: tarea
   if (!leerFirma(raiz, 'produccion')) return;
   try {
     const sigue = (await import('./lib/produccion.mjs')).queSigue(raiz, sesion, tareas);
-    if (sigue) { process.stderr.write(`${sigue}\n`); process.exitCode = 2; }
-  } catch { /* no deja a la persona sin su respuesta */ }
+    if (sigue) {
+      process.stderr.write(`${sigue}\n`);
+      process.exitCode = 2;
+    }
+  } catch {
+    /* no deja a la persona sin su respuesta */
+  }
 }
 
 /** El veredicto del guardián, y un permiso que nadie contesta. */
@@ -209,64 +328,117 @@ async function conLoFirmado(raiz, evento, entrada) {
   const { apuntarVeredicto, siNadieContesta } = await import('./lib/produccion.mjs');
   if (evento === 'SubagentStop') {
     const falta = apuntarVeredicto(raiz, entrada)?.falta;
-    if (falta && entrada.stop_hook_active !== true) { process.stderr.write(`${falta}\n`); process.exitCode = 2; }
+    if (falta && entrada.stop_hook_active !== true) {
+      process.stderr.write(`${falta}\n`);
+      process.exitCode = 2;
+    }
     return;
   }
   const message = await siNadieContesta(raiz, entrada);
-  if (message) console.log(JSON.stringify({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message } } }));
+  if (message)
+    console.log(
+      JSON.stringify({
+        hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message } },
+      }),
+    );
 }
 
 /** Lo que acaba de firmar para rato: su «firmo» ya está en la conversación, y ahí se comprueba. Son milisegundos, y una sola vez. */
-function comprobarLoFirmado(raiz) { try { if (!SOLO) comprobarLoQueDura(raiz); } catch { /* se comprueba al usarlo */ } }
+function comprobarLoFirmado(raiz) {
+  try {
+    if (!SOLO) comprobarLoQueDura(raiz);
+  } catch {
+    /* se comprueba al usarlo */
+  }
+}
 
 /** Si usa la nube (lib/nube.mjs): allá se guarda antes de terminar, porque esa máquina se borra; en su computador, aparte y sin que espere. */
 async function alDiaConLaNube(raiz, { stop_hook_active: yaSiguio }) {
   if (SOLO || (!enLaNube() && !leerFirma(raiz, 'nube'))) return;
   try {
     const { alCerrar, alDiaAparte } = await import('./lib/nube.mjs');
-    if (!enLaNube()) { await alDiaAparte(raiz); return; }
+    if (!enLaNube()) {
+      await alDiaAparte(raiz);
+      return;
+    }
     const { ella, claude } = alCerrar(raiz);
-    if (claude && !yaSiguio) { process.stderr.write(`${claude}\n`); process.exitCode = 2; }
-    else if (ella) console.log(JSON.stringify({ systemMessage: ella }));
-  } catch { /* no deja a la persona sin su respuesta */ }
+    if (claude && !yaSiguio) {
+      process.stderr.write(`${claude}\n`);
+      process.exitCode = 2;
+    } else if (ella) console.log(JSON.stringify({ systemMessage: ella }));
+  } catch {
+    /* no deja a la persona sin su respuesta */
+  }
 }
 
 /** Lo que ella pidió y lo que Atajo contestó. */
 async function apuntarLoHablado(raiz, { session_id: sesion }, respuesta) {
-  if (!SOLO) try { (await import('./lib/hablado.mjs')).apuntar(raiz, { sesion, respuesta, sigue: process.exitCode === 2 }); } catch { /* es una ayuda */ }
+  if (!SOLO)
+    try {
+      (await import('./lib/hablado.mjs')).apuntar(raiz, { sesion, respuesta, sigue: process.exitCode === 2 });
+    } catch {
+      /* es una ayuda */
+    }
 }
 
 /** Lo que Atajo le escribió a otra gente. Solo se carga si la respuesta trae algo así, y si falla no daña el cierre. */
 async function guardarLoEscrito(raiz, respuesta) {
   try {
-    const [{ guardarBorradores }, { mensajes }] = await Promise.all([import('./lib/borradores.mjs'), import('./lib/tablero.mjs')]);
+    const [{ guardarBorradores }, { mensajes }] = await Promise.all([
+      import('./lib/borradores.mjs'),
+      import('./lib/tablero.mjs'),
+    ]);
     guardarBorradores(raiz, respuesta, { aprobados: mensajes(raiz).map((m) => m.texto) });
-  } catch { /* es una ayuda */ }
+  } catch {
+    /* es una ayuda */
+  }
 }
 
 // «Revisé la ley, y aquí está la respuesta.» Y ahí se acaba. Pasa muy poco (una de 1.742 en las semanas de prueba), pero deja a la persona en blanco
-const SOLO_ANUNCIA = /(?::|(?:aqu[ií] (?:est[aá]|va|tiene[sn]?) (?:la|tu|su) respuesta|esto es lo que (?:encontr[eé]|sali[oó]|dice)|te (?:lo )?(?:cuento|explico)|here(?:[’']s| is) (?:the|your) answer|here(?:[’']s| is) what (?:i found|it says)|let me (?:check|look|see)[^.]{0,60})[.…]?)$/iu;
+const SOLO_ANUNCIA =
+  /(?::|(?:aqu[ií] (?:est[aá]|va|tiene[sn]?) (?:la|tu|su) respuesta|esto es lo que (?:encontr[eé]|sali[oó]|dice)|te (?:lo )?(?:cuento|explico)|here(?:[’']s| is) (?:the|your) answer|here(?:[’']s| is) what (?:i found|it says)|let me (?:check|look|see)[^.]{0,60})[.…]?)$/iu;
 
 // «Listo.» y nada más: guardó, creyó que ya había contestado, y la persona se queda sin saber qué. Antes de guardar en el mismo mensaje no pasaba nunca
-const SOLO_LISTO = /^(?:listo|hecho|anotado|apuntado|guardado|ya qued[oó]|qued[oó] (?:anotado|apuntado|guardado|listo)|saved|noted|done|all (?:set|done)|got it)[.!…]*$/iu;
+const SOLO_LISTO =
+  /^(?:listo|hecho|anotado|apuntado|guardado|ya qued[oó]|qued[oó] (?:anotado|apuntado|guardado|listo)|saved|noted|done|all (?:set|done)|got it)[.!…]*$/iu;
 /** ¿Hay una respuesta en lo que va del turno? En la consola se queda a la vista aunque después diga «listo». */
-const contestoAntes = ({ transcript_path: ruta }) => elTurno(finalDe(ruta)).some((x) => x.type === 'assistant' && partes(x).some((c) => c.type === 'text' && esRespuesta(c.text.trim(), true)));
+const contestoAntes = ({ transcript_path: ruta }) =>
+  elTurno(finalDe(ruta)).some(
+    (x) => x.type === 'assistant' && partes(x).some((c) => c.type === 'text' && esRespuesta(c.text.trim(), true)),
+  );
 
 /** Si no terminó de contestar, falta anotar algo o se rompió una regla, sale con código 2 y lo dice. */
 function exigirRetorno(raiz, entrada) {
   if (entrada.stop_hook_active === true) return; // Ya pedimos el punto de retorno en esta vuelta.
   const final = String(entrada.last_assistant_message ?? '').trim();
-  const falta = SOLO_ANUNCIA.test(final) ? di('Atajo: anunciaste la respuesta y no la escribiste. Dísela ahora, completa.', 'Atajo: you announced the answer and never wrote it. Give it now, in full.')
-    : SOLO_LISTO.test(final) && (SOLO || process.env.ATAJO_CHARLA || !contestoAntes(entrada)) ? di(`Atajo: solo le dijiste «${final}». Dale ahora la respuesta completa: lo que te pidió, lo que hiciste y dónde quedó.`, `Atajo: all you told them was "${final}". Give them the full answer now: what they asked for, what you did and where it is.`) : '';
-  if (falta) { process.stderr.write(`${falta}\n`); process.exitCode = 2; }
+  const falta = SOLO_ANUNCIA.test(final)
+    ? di(
+        'Atajo: anunciaste la respuesta y no la escribiste. Dísela ahora, completa.',
+        'Atajo: you announced the answer and never wrote it. Give it now, in full.',
+      )
+    : SOLO_LISTO.test(final) && (SOLO || process.env.ATAJO_CHARLA || !contestoAntes(entrada))
+      ? di(
+          `Atajo: solo le dijiste «${final}». Dale ahora la respuesta completa: lo que te pidió, lo que hiciste y dónde quedó.`,
+          `Atajo: all you told them was "${final}". Give them the full answer now: what they asked for, what you did and where it is.`,
+        )
+      : '';
+  if (falta) {
+    process.stderr.write(`${falta}\n`);
+    process.exitCode = 2;
+  }
   if (SOLO || perfilSinLlenar(raiz)) return; // Kit recién instalado: /arranque se encarga.
 
   const marca = leerMarcaSesion(raiz);
   let reglas = '';
   try {
-    const fallas = revisarSesion(raiz, { inicioMs: marca ? marca.inicio_ms : null, respuesta: entrada.last_assistant_message });
+    const fallas = revisarSesion(raiz, {
+      inicioMs: marca ? marca.inicio_ms : null,
+      respuesta: entrada.last_assistant_message,
+    });
     if (fallas.length) reglas = mensajeDeChequeos(fallas);
-  } catch { /* un chequeo dañado no le quita al cierre su trabajo principal */ }
+  } catch {
+    /* un chequeo dañado no le quita al cierre su trabajo principal */
+  }
   if (reglas) {
     process.stderr.write(`${reglas}\n`);
     process.exitCode = 2;
@@ -280,14 +452,22 @@ function exigirRetorno(raiz, entrada) {
     inicioSesionMs: marca ? marca.inicio_ms : null,
   });
   if (!existeAhora) {
-    process.stderr.write(di(`Atajo: no existe \`${lugar(raiz, 'bitacora/ahora.md')}\`. Créalo con los cuatro bloques antes de cerrar.\n`, `Atajo: \`${lugar(raiz, 'bitacora/ahora.md')}\` doesn't exist. Create it with its four blocks before you finish.\n`));
+    process.stderr.write(
+      di(
+        `Atajo: no existe \`${lugar(raiz, 'bitacora/ahora.md')}\`. Créalo con los cuatro bloques antes de cerrar.\n`,
+        `Atajo: \`${lugar(raiz, 'bitacora/ahora.md')}\` doesn't exist. Create it with its four blocks before you finish.\n`,
+      ),
+    );
     process.exitCode = 2;
     return;
   }
   if (cambios.length === 0) return;
   const antes = ultimoRastro(raiz);
   const seguidos = antes.cuando > fs.statSync(rutaDe(raiz, 'bitacora/ahora.md')).mtimeMs ? antes.seguidos + 1 : 1;
-  if (seguidos < SEGUIDOS) { dejarRastro(raiz, quedoGuardado(cambios), { seguidos }); return; }
+  if (seguidos < SEGUIDOS) {
+    dejarRastro(raiz, quedoGuardado(cambios), { seguidos });
+    return;
+  }
   dejarRastro(raiz, quedoGuardado(cambios)); // lo cuenta de nuevo desde aquí: se lo pide una vez, no en cada respuesta
   process.stderr.write(`${mensajeDeCierre(cambios)}\n`);
   process.exitCode = 2;

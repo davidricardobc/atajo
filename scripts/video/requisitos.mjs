@@ -26,7 +26,8 @@ export function revisarProyecto(carpeta) {
   const faltan = [];
   const paquete = path.join(carpeta, 'package.json');
   if (!fs.existsSync(carpeta)) return { faltan: [`no existe la carpeta ${carpeta}`], version: null };
-  if (!fs.existsSync(paquete)) return { faltan: ['no tiene package.json: no parece un proyecto de Remotion'], version: null };
+  if (!fs.existsSync(paquete))
+    return { faltan: ['no tiene package.json: no parece un proyecto de Remotion'], version: null };
   let datos = {};
   try {
     datos = JSON.parse(fs.readFileSync(paquete, 'utf8').replace(/^﻿/, ''));
@@ -41,20 +42,23 @@ export function revisarProyecto(carpeta) {
   else faltan.push('faltan las dependencias: corre npm install dentro del proyecto');
   const entradas = ['index.ts', 'index.tsx', 'index.js', 'index.jsx'].map((f) => path.join(carpeta, 'src', f));
   if (!entradas.some((f) => fs.existsSync(f))) faltan.push('no tiene src/index.ts (el punto de entrada de Remotion)');
-  if (!fs.existsSync(path.join(carpeta, 'public'))) faltan.push('no tiene public/ (ahí van la toma limpia y la línea de tiempo)');
+  if (!fs.existsSync(path.join(carpeta, 'public')))
+    faltan.push('no tiene public/ (ahí van la toma limpia y la línea de tiempo)');
   return { faltan, version };
 }
 
 /** Revisa whisper.cpp y su modelo. Devuelve la lista de faltantes. */
 export function revisarWhisper(ejecutable, modelo) {
   const faltan = [];
-  if (!ejecutable || !fs.existsSync(ejecutable)) faltan.push(`no encontré el ejecutable de whisper.cpp${ejecutable ? ` en ${ejecutable}` : ''}`);
+  if (!ejecutable || !fs.existsSync(ejecutable))
+    faltan.push(`no encontré el ejecutable de whisper.cpp${ejecutable ? ` en ${ejecutable}` : ''}`);
   else {
     const r = spawnSync(ejecutable, ['--help'], { encoding: 'utf8', windowsHide: true, timeout: 20000 });
     if (r.error) faltan.push(`el ejecutable de whisper no arranca (${r.error.message})`);
   }
   if (!modelo || !fs.existsSync(modelo)) faltan.push(`no encontré el modelo${modelo ? ` en ${modelo}` : ''}`);
-  else if (fs.statSync(modelo).size < 1024 * 1024) faltan.push('el modelo pesa menos de 1 MB: la descarga quedó incompleta');
+  else if (fs.statSync(modelo).size < 1024 * 1024)
+    faltan.push('el modelo pesa menos de 1 MB: la descarga quedó incompleta');
   return faltan;
 }
 
@@ -62,7 +66,10 @@ arrancar(import.meta.url, AYUDA, ({ banderas }) => {
   const lineas = [];
   let fallas = 0;
   const ok = (texto) => lineas.push(`[ok] ${texto}`);
-  const falta = (texto) => { lineas.push(`[falta] ${texto}`); fallas++; };
+  const falta = (texto) => {
+    lineas.push(`[falta] ${texto}`);
+    fallas++;
+  };
 
   const mayor = Number(process.versions.node.split('.')[0]);
   if (mayor >= 18) ok(`Node ${process.versions.node}`);
@@ -93,6 +100,8 @@ arrancar(import.meta.url, AYUDA, ({ banderas }) => {
   }
 
   console.log(lineas.join('\n'));
-  console.log(fallas ? `\nFalta ${fallas} cosa(s). Mira el paso 0 de la skill /video.` : '\nTodo lo revisado está listo.');
+  console.log(
+    fallas ? `\nFalta ${fallas} cosa(s). Mira el paso 0 de la skill /video.` : '\nTodo lo revisado está listo.',
+  );
   process.exitCode = fallas ? 1 : 0;
 });

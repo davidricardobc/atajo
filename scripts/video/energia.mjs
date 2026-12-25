@@ -28,9 +28,19 @@ export function medirEnergia(ruta, centro, { ventana = 1, paso = 0.04 } = {}) {
   if (hasta <= desde) throw new Error(`el segundo ${centro} queda fuera de la toma (dura ${seg(total)} s)`);
   const muestras = Math.max(16, Math.round(16000 * paso));
   const { error } = ffmpeg([
-    '-nostats', '-ss', desde.toFixed(3), '-t', (hasta - desde).toFixed(3), '-i', ruta, '-vn',
-    '-af', `aresample=16000,asetnsamples=n=${muestras}:p=0,astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level`,
-    '-f', 'null', '-',
+    '-nostats',
+    '-ss',
+    desde.toFixed(3),
+    '-t',
+    (hasta - desde).toFixed(3),
+    '-i',
+    ruta,
+    '-vn',
+    '-af',
+    `aresample=16000,asetnsamples=n=${muestras}:p=0,astats=metadata=1:reset=1,ametadata=mode=print:key=lavfi.astats.Overall.RMS_level`,
+    '-f',
+    'null',
+    '-',
   ]);
   const medidas = [];
   let tiempo = null;
@@ -75,5 +85,8 @@ arrancar(import.meta.url, AYUDA, ({ banderas, posicionales }) => {
     console.log(`${seg(m.t).padStart(8)} s ${nivel}  ${barra(m.db)}`);
   }
   const corte = puntoDeCorte(medidas, centro);
-  if (corte) console.log(`Punto más silencioso cerca de ${seg(centro)} s: ${seg(corte.t)} s (${corte.db === -Infinity ? 'silencio total' : `${corte.db.toFixed(1)} dB`}).`);
+  if (corte)
+    console.log(
+      `Punto más silencioso cerca de ${seg(centro)} s: ${seg(corte.t)} s (${corte.db === -Infinity ? 'silencio total' : `${corte.db.toFixed(1)} dB`}).`,
+    );
 });

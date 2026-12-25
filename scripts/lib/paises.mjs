@@ -3,7 +3,12 @@
 
 export const PAISES = {
   CO: ['es', '57', [10], 'Bogota'],
-  MX: ['es', '52', [10], 'Mexico_City Cancun Merida Monterrey Matamoros Chihuahua Ciudad_Juarez Ojinaga Hermosillo Mazatlan Bahia_Banderas Tijuana'],
+  MX: [
+    'es',
+    '52',
+    [10],
+    'Mexico_City Cancun Merida Monterrey Matamoros Chihuahua Ciudad_Juarez Ojinaga Hermosillo Mazatlan Bahia_Banderas Tijuana',
+  ],
   GT: ['es', '502', [8], 'Guatemala'],
   SV: ['es', '503', [8], 'El_Salvador'],
   HN: ['es', '504', [8], 'Tegucigalpa'],
@@ -50,12 +55,24 @@ export const PAISES = {
 
 // Los que tienen el reloj en muchas ciudades
 const CON_VARIAS = [
-  [/^(?:US\/|Pacific\/Honolulu$|America\/(?:New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|North_Dakota|Menominee|Juneau|Nome|Sitka)(?:$|\/))/, 'US'],
-  [/^America\/Argentina\//, 'AR'], [/^Australia\//, 'AU'],
+  [
+    /^(?:US\/|Pacific\/Honolulu$|America\/(?:New_York|Detroit|Chicago|Denver|Phoenix|Los_Angeles|Anchorage|Boise|Indiana|Kentucky|North_Dakota|Menominee|Juneau|Nome|Sitka)(?:$|\/))/,
+    'US',
+  ],
+  [/^America\/Argentina\//, 'AR'],
+  [/^Australia\//, 'AU'],
 ];
-const DE_LA_CIUDAD = new Map(Object.entries(PAISES).flatMap(([pais, [, , , ciudades]]) => ciudades.split(' ').filter(Boolean).map((c) => [c, pais])));
+const DE_LA_CIUDAD = new Map(
+  Object.entries(PAISES).flatMap(([pais, [, , , ciudades]]) =>
+    ciudades
+      .split(' ')
+      .filter(Boolean)
+      .map((c) => [c, pais]),
+  ),
+);
 
 export const zonaDeAqui = () => Intl.DateTimeFormat().resolvedOptions().timeZone || '';
 
 /** 'CO', 'US'… o undefined, si es un lugar que no está en la lista. */
-export const paisDe = (zona = zonaDeAqui()) => CON_VARIAS.find(([son]) => son.test(zona))?.[1] ?? DE_LA_CIUDAD.get(zona.split('/').pop());
+export const paisDe = (zona = zonaDeAqui()) =>
+  CON_VARIAS.find(([son]) => son.test(zona))?.[1] ?? DE_LA_CIUDAD.get(zona.split('/').pop());

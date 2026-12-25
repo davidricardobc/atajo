@@ -18,20 +18,40 @@ const MAX_ALERTAS = 40;
 
 // Tipo de vista según la extensión del archivo de una pieza.
 export const TIPOS = {
-  '.md': 'texto', '.markdown': 'texto', '.txt': 'texto',
-  '.png': 'imagen', '.jpg': 'imagen', '.jpeg': 'imagen', '.webp': 'imagen', '.gif': 'imagen', '.svg': 'imagen',
-  '.mp4': 'video', '.webm': 'video',
-  '.mp3': 'audio', '.wav': 'audio', '.ogg': 'audio', '.m4a': 'audio',
+  '.md': 'texto',
+  '.markdown': 'texto',
+  '.txt': 'texto',
+  '.png': 'imagen',
+  '.jpg': 'imagen',
+  '.jpeg': 'imagen',
+  '.webp': 'imagen',
+  '.gif': 'imagen',
+  '.svg': 'imagen',
+  '.mp4': 'video',
+  '.webm': 'video',
+  '.mp3': 'audio',
+  '.wav': 'audio',
+  '.ogg': 'audio',
+  '.m4a': 'audio',
   '.pdf': 'pdf',
-  '.html': 'pagina', '.htm': 'pagina',
+  '.html': 'pagina',
+  '.htm': 'pagina',
 };
 
 const ID_VALIDO = /^[a-z0-9][a-z0-9-]{0,79}$/;
 
 /** Texto a id: minúsculas, sin acentos, solo letras, números y guiones. */
 export function aId(texto) {
-  return String(texto ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70).replace(/-+$/, '') || 'pieza';
+  return (
+    String(texto ?? '')
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 70)
+      .replace(/-+$/, '') || 'pieza'
+  );
 }
 
 /**
@@ -67,27 +87,44 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
   const problemas = [];
   const T = textos(idioma);
   if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
-    return { titulo: path.basename(carpeta), grupos: [], problemas: [di('lote.json no es un objeto JSON', "lote.json isn't a JSON object")] };
+    return {
+      titulo: path.basename(carpeta),
+      grupos: [],
+      problemas: [di('lote.json no es un objeto JSON', "lote.json isn't a JSON object")],
+    };
   }
   let crudos = datos.grupos;
   if (!Array.isArray(crudos)) {
     if (Array.isArray(datos.piezas)) crudos = [{ nombre: T.revision, piezas: datos.piezas }];
-    else { problemas.push(di('lote.json no tiene "grupos"', 'lote.json has no "grupos"')); crudos = []; }
+    else {
+      problemas.push(di('lote.json no tiene "grupos"', 'lote.json has no "grupos"'));
+      crudos = [];
+    }
   }
   const usados = new Set();
   const grupos = [];
   crudos.forEach((g, gi) => {
-    if (!g || typeof g !== 'object') { problemas.push(di(`grupo ${gi + 1}: no es un objeto`, `group ${gi + 1}: it isn't an object`)); return; }
+    if (!g || typeof g !== 'object') {
+      problemas.push(di(`grupo ${gi + 1}: no es un objeto`, `group ${gi + 1}: it isn't an object`));
+      return;
+    }
     const nombre = texto(g.nombre, 200).trim() || di(`Grupo ${gi + 1}`, `Group ${gi + 1}`);
     const piezas = [];
     (Array.isArray(g.piezas) ? g.piezas : []).forEach((p, pi) => {
       const donde = di(`${nombre} · pieza ${pi + 1}`, `${nombre} · piece ${pi + 1}`);
-      if (!p || typeof p !== 'object') { problemas.push(di(`${donde}: no es un objeto`, `${donde}: it isn't an object`)); return; }
+      if (!p || typeof p !== 'object') {
+        problemas.push(di(`${donde}: no es un objeto`, `${donde}: it isn't an object`));
+        return;
+      }
       let titulo = texto(p.titulo, 300).trim();
       const sinTitulo = !titulo;
-      if (sinTitulo) { titulo = di(`Pieza ${pi + 1}`, `Piece ${pi + 1}`); problemas.push(di(`${donde}: falta "titulo"`, `${donde}: "titulo" is missing`)); }
+      if (sinTitulo) {
+        titulo = di(`Pieza ${pi + 1}`, `Piece ${pi + 1}`);
+        problemas.push(di(`${donde}: falta "titulo"`, `${donde}: "titulo" is missing`));
+      }
       // Sin id propio, sale del título (no del grupo: si el grupo cambia de nombre, las marcas siguen valiendo).
-      const base = typeof p.id === 'string' && ID_VALIDO.test(p.id) ? p.id : aId(sinTitulo ? `Pieza ${pi + 1}` : titulo); // la marca no se pierde al cambiar de idioma
+      const base =
+        typeof p.id === 'string' && ID_VALIDO.test(p.id) ? p.id : aId(sinTitulo ? `Pieza ${pi + 1}` : titulo); // la marca no se pierde al cambiar de idioma
       let id = base;
       for (let n = 2; usados.has(id); n++) id = `${base}-${n}`;
       usados.add(id);
@@ -95,10 +132,23 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
       if (typeof p.archivo === 'string' && p.archivo.trim()) {
         const tipo = TIPOS[path.extname(p.archivo).toLowerCase()];
         const ruta = rutaDentro(carpeta, p.archivo);
-        if (!tipo) problemas.push(di(`${titulo}: no sé mostrar "${path.extname(p.archivo) || p.archivo}"`, `${titulo}: I can't show "${path.extname(p.archivo) || p.archivo}"`));
-        else if (!ruta) problemas.push(di(`${titulo}: el archivo "${p.archivo}" no existe dentro de la carpeta del lote`, `${titulo}: the file "${p.archivo}" isn't inside the batch folder`));
+        if (!tipo)
+          problemas.push(
+            di(
+              `${titulo}: no sé mostrar "${path.extname(p.archivo) || p.archivo}"`,
+              `${titulo}: I can't show "${path.extname(p.archivo) || p.archivo}"`,
+            ),
+          );
+        else if (!ruta)
+          problemas.push(
+            di(
+              `${titulo}: el archivo "${p.archivo}" no existe dentro de la carpeta del lote`,
+              `${titulo}: the file "${p.archivo}" isn't inside the batch folder`,
+            ),
+          );
         else if (tipo === 'texto') {
-          if (fs.statSync(ruta).size > MAX_TEXTO) problemas.push(di(`${titulo}: "${p.archivo}" pasa de 1 MB`, `${titulo}: "${p.archivo}" is over 1 MB`));
+          if (fs.statSync(ruta).size > MAX_TEXTO)
+            problemas.push(di(`${titulo}: "${p.archivo}" pasa de 1 MB`, `${titulo}: "${p.archivo}" is over 1 MB`));
           else pieza.texto = [pieza.texto, leerTexto(ruta)].filter(Boolean).join('\n\n');
         } else {
           pieza.tipo = tipo;
@@ -110,19 +160,31 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
         if (v.trim()) pieza[campo] = v;
       }
       if (Array.isArray(p.alertas)) {
-        const alertas = p.alertas.map((a) => texto(a, 200).trim()).filter(Boolean).slice(0, MAX_ALERTAS);
+        const alertas = p.alertas
+          .map((a) => texto(a, 200).trim())
+          .filter(Boolean)
+          .slice(0, MAX_ALERTAS);
         if (alertas.length) pieza.alertas = alertas;
       }
       const pregunta = typeof p.pregunta === 'string' ? { texto: p.pregunta } : p.pregunta;
       if (pregunta && typeof pregunta === 'object' && texto(pregunta.texto).trim()) {
-        const opciones = Array.isArray(pregunta.opciones) ? pregunta.opciones.map((o) => texto(o, 300).trim()).filter(Boolean).slice(0, 12) : [];
+        const opciones = Array.isArray(pregunta.opciones)
+          ? pregunta.opciones
+              .map((o) => texto(o, 300).trim())
+              .filter(Boolean)
+              .slice(0, 12)
+          : [];
         pieza.pregunta = { texto: texto(pregunta.texto, 2000).trim(), opciones };
       }
       piezas.push(pieza);
     });
     if (!piezas.length) problemas.push(di(`${nombre}: grupo sin piezas`, `${nombre}: group with no pieces`));
     const conPregunta = piezas.filter((p) => p.pregunta);
-    grupos.push({ nombre, piezas: [...conPregunta, ...piezas.filter((p) => !p.pregunta)], conPregunta: conPregunta.length > 0 });
+    grupos.push({
+      nombre,
+      piezas: [...conPregunta, ...piezas.filter((p) => !p.pregunta)],
+      conPregunta: conPregunta.length > 0,
+    });
   });
   const ordenados = [...grupos.filter((g) => g.conPregunta), ...grupos.filter((g) => !g.conPregunta)]
     .filter((g) => g.piezas.length)
@@ -135,7 +197,11 @@ export function leerLote(carpeta, opciones) {
   const ruta = path.join(carpeta, 'lote.json');
   if (!fs.existsSync(ruta)) throw new Error(di(`no hay lote.json en ${carpeta}`, `there's no lote.json in ${carpeta}`));
   let datos;
-  try { datos = JSON.parse(leerTexto(ruta)); } catch (e) { throw new Error(di(`lote.json no es JSON válido (${e.message})`, `lote.json isn't valid JSON (${e.message})`)); }
+  try {
+    datos = JSON.parse(leerTexto(ruta));
+  } catch (e) {
+    throw new Error(di(`lote.json no es JSON válido (${e.message})`, `lote.json isn't valid JSON (${e.message})`));
+  }
   return normalizarLote(datos, carpeta, opciones);
 }
 
@@ -147,9 +213,17 @@ export function leerRevision(carpeta) {
   if (!fs.existsSync(ruta)) return { nota_general: '', piezas: {} };
   try {
     const r = JSON.parse(leerTexto(ruta));
-    return { nota_general: texto(r.nota_general), piezas: r.piezas && typeof r.piezas === 'object' ? r.piezas : {}, guardado: texto(r.guardado, 40) };
+    return {
+      nota_general: texto(r.nota_general),
+      piezas: r.piezas && typeof r.piezas === 'object' ? r.piezas : {},
+      guardado: texto(r.guardado, 40),
+    };
   } catch {
-    try { fs.renameSync(ruta, path.join(carpeta, `revision.rota-${Date.now()}.json`)); } catch { /* se queda donde está */ }
+    try {
+      fs.renameSync(ruta, path.join(carpeta, `revision.rota-${Date.now()}.json`));
+    } catch {
+      /* se queda donde está */
+    }
     return { nota_general: '', piezas: {} };
   }
 }
@@ -180,14 +254,17 @@ const sangria = (t) => String(t).trim().replace(/\r/g, '').split('\n').join('\n 
 export function resumenMd(lote, revision, { idioma = 'es', fecha = fechaLocal() } = {}) {
   const T = textos(idioma);
   const piezas = todasLasPiezas(lote);
-  const marca = (p) => (revision.piezas[p.id] || {});
+  const marca = (p) => revision.piezas[p.id] || {};
   const cuenta = { aprobado: 0, ajustar: 0, rehacer: 0 };
   for (const p of piezas) if (cuenta[marca(p).estado] !== undefined) cuenta[marca(p).estado]++;
   const hechas = cuenta.aprobado + cuenta.ajustar + cuenta.rehacer;
   const lineas = [
-    `# ${formatear(T.md_titulo, { titulo: lote.titulo })}`, '',
-    formatear(T.md_resumen, { fecha, total: piezas.length, ...cuenta, pendientes: piezas.length - hechas }), '',
-    T.md_como_leer, '',
+    `# ${formatear(T.md_titulo, { titulo: lote.titulo })}`,
+    '',
+    formatear(T.md_resumen, { fecha, total: piezas.length, ...cuenta, pendientes: piezas.length - hechas }),
+    '',
+    T.md_como_leer,
+    '',
   ];
   if (revision.nota_general.trim()) lineas.push(`## ${T.nota_general}`, '', revision.nota_general.trim(), '');
   const fila = (p) => {
@@ -202,10 +279,18 @@ export function resumenMd(lote, revision, { idioma = 'es', fecha = fechaLocal() 
     const lista = piezas.filter((p) => marca(p).estado === estado);
     if (lista.length) lineas.push(`## ${T.estados[estado]} (${lista.length})`, '', ...lista.map(fila), '');
   }
-  const sueltas = piezas.filter((p) => !marca(p).estado && ((marca(p).nota || '').trim() || (marca(p).respuesta || '').trim()));
+  const sueltas = piezas.filter(
+    (p) => !marca(p).estado && ((marca(p).nota || '').trim() || (marca(p).respuesta || '').trim()),
+  );
   if (sueltas.length) lineas.push(`## ${T.md_sin_estado} (${sueltas.length})`, '', ...sueltas.map(fila), '');
   const pendientes = piezas.filter((p) => !marca(p).estado && !sueltas.includes(p));
-  if (pendientes.length) lineas.push(`## ${T.md_pendientes} (${pendientes.length})`, '', ...pendientes.map((p) => `- ${p.grupo} · ${p.titulo} (\`${p.id}\`)`), '');
+  if (pendientes.length)
+    lineas.push(
+      `## ${T.md_pendientes} (${pendientes.length})`,
+      '',
+      ...pendientes.map((p) => `- ${p.grupo} · ${p.titulo} (\`${p.id}\`)`),
+      '',
+    );
   return lineas.join('\n');
 }
 
@@ -223,7 +308,10 @@ function escribirSeguro(ruta, contenido) {
 /** Une lo que llegó de la página (solo las piezas que cambiaron) con lo ya guardado, y escribe revision.json y revision.md. Devuelve lo guardado. */
 export function guardarRevision(carpeta, lote, entrada, { idioma = 'es', ahora = new Date() } = {}) {
   const antes = leerRevision(carpeta);
-  const limpia = limpiarRevision({ nota_general: entrada?.nota_general ?? antes?.nota_general, piezas: { ...antes?.piezas, ...entrada?.piezas } }, lote);
+  const limpia = limpiarRevision(
+    { nota_general: entrada?.nota_general ?? antes?.nota_general, piezas: { ...antes?.piezas, ...entrada?.piezas } },
+    lote,
+  );
   const guardada = { version: 1, lote: lote.titulo, guardado: ahora.toISOString(), ...limpia };
   escribirSeguro(path.join(carpeta, 'revision.json'), `${JSON.stringify(guardada, null, 1)}\n`);
   escribirSeguro(path.join(carpeta, 'revision.md'), resumenMd(lote, limpia, { idioma, fecha: fechaLocal(ahora) }));
@@ -237,14 +325,22 @@ export function guardarRevision(carpeta, lote, entrada, { idioma = 'es', ahora =
 export function notasDeRevision(raiz, desde = '') {
   const base = rutaDe(raiz, 'revisiones/lotes');
   if (!fs.existsSync(base)) return [];
-  return fs.readdirSync(base).filter((l) => l !== 'ejemplo' && fs.existsSync(path.join(base, l, 'revision.json'))).flatMap((lote) => {
-    let r;
-    try { r = JSON.parse(leerTexto(path.join(base, lote, 'revision.json'))); } catch { return []; }
-    const fecha = texto(r.guardado, 40).slice(0, 10);
-    if (desde && fecha < desde) return [];
-    return Object.entries(r.piezas || {}).filter(([, m]) => m && ['ajustar', 'rehacer'].includes(m.estado) && texto(m.nota).trim())
-      .map(([pieza, m]) => ({ fecha, lote, pieza, nota: texto(m.nota).trim() }));
-  });
+  return fs
+    .readdirSync(base)
+    .filter((l) => l !== 'ejemplo' && fs.existsSync(path.join(base, l, 'revision.json')))
+    .flatMap((lote) => {
+      let r;
+      try {
+        r = JSON.parse(leerTexto(path.join(base, lote, 'revision.json')));
+      } catch {
+        return [];
+      }
+      const fecha = texto(r.guardado, 40).slice(0, 10);
+      if (desde && fecha < desde) return [];
+      return Object.entries(r.piezas || {})
+        .filter(([, m]) => m && ['ajustar', 'rehacer'].includes(m.estado) && texto(m.nota).trim())
+        .map(([pieza, m]) => ({ fecha, lote, pieza, nota: texto(m.nota).trim() }));
+    });
 }
 
 /**
@@ -254,7 +350,10 @@ export function notasDeRevision(raiz, desde = '') {
  */
 export function partirMarkdown(contenido, { nivel = 2, introduccion = di('Introducción', 'Introduction') } = {}) {
   const tope = Math.min(Math.max(Number(nivel) || 2, 2), 3);
-  const lineas = String(contenido ?? '').replace(/^﻿/, '').replace(/\r/g, '').split('\n');
+  const lineas = String(contenido ?? '')
+    .replace(/^﻿/, '')
+    .replace(/\r/g, '')
+    .split('\n');
   const partes = [];
   let actual = { titulo: introduccion, lineas: [], esIntro: true };
   let padre = '';
@@ -271,7 +370,11 @@ export function partirMarkdown(contenido, { nivel = 2, introduccion = di('Introd
       cerrar();
       const titulo = m[2].trim();
       if (m[1].length === 2) padre = titulo;
-      actual = { titulo: m[1].length === 3 && padre ? `${padre} · ${titulo}` : titulo, lineas: [linea], esIntro: false };
+      actual = {
+        titulo: m[1].length === 3 && padre ? `${padre} · ${titulo}` : titulo,
+        lineas: [linea],
+        esIntro: false,
+      };
     } else {
       actual.lineas.push(linea);
     }

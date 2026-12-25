@@ -34,7 +34,8 @@ function h(tag, atributos = {}, ...hijos) {
   return el;
 }
 
-const f = (plantilla, valores = {}) => String(plantilla).replace(/\{(\w+)\}/g, (_, k) => (k in valores ? String(valores[k]) : `{${k}}`));
+const f = (plantilla, valores = {}) =>
+  String(plantilla).replace(/\{(\w+)\}/g, (_, k) => (k in valores ? String(valores[k]) : `{${k}}`));
 const estadoDe = (id) => (rev.piezas[id] && rev.piezas[id].estado) || '';
 /** La marca de una pieza, para cambiarla: queda entre lo que falta mandar. */
 function marcaDe(id) {
@@ -68,19 +69,30 @@ function guardar(inmediato) {
 async function enviar() {
   clearTimeout(reloj);
   reloj = null;
-  if (enVuelo) { otraVez = true; return; }
+  if (enVuelo) {
+    otraVez = true;
+    return;
+  }
   enVuelo = true;
   otraVez = false;
   const van = porMandar;
   porMandar = { piezas: {} };
   try {
-    const r = await fetch('/api/revision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(van) });
+    const r = await fetch('/api/revision', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(van),
+    });
     if (!r.ok) throw new Error(String(r.status));
     const marcas = () => piezas.map((p) => estadoDe(p.id)).join();
     const habia = marcas();
     rev = juntar((await r.json()).revision, porMandar);
     if (marcas() !== habia) pintarLista(); // lo que se marcó en otra pestaña
-    avisar(f(T.guardado, { hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }));
+    avisar(
+      f(T.guardado, {
+        hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      }),
+    );
     if (todoRevisado()) avisar(T.todo_revisado, 'listo');
   } catch {
     porMandar = juntar(van, porMandar);
@@ -94,7 +106,12 @@ async function enviar() {
 // Si se cierra la pestaña con una nota a medio guardar, se manda igual.
 window.addEventListener('pagehide', () => {
   if (!hayAlgo()) return;
-  fetch('/api/revision', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(porMandar) });
+  fetch('/api/revision', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(porMandar),
+  });
 });
 
 // ---------- Lista ----------
@@ -109,10 +126,21 @@ function pasa(p) {
 const todoRevisado = () => piezas.length > 0 && piezas.every((p) => estadoDe(p.id));
 
 function pintarFiltros() {
-  $('filtros').replaceChildren(...FILTROS.map((clave) => h('button', {
-    type: 'button', 'aria-pressed': String(clave === filtro), text: T.filtros[clave],
-    onclick: () => { filtro = clave; pintarFiltros(); pintarLista(); if (visibles.length && !visibles.includes(actual)) abrir(visibles[0]); },
-  })));
+  $('filtros').replaceChildren(
+    ...FILTROS.map((clave) =>
+      h('button', {
+        type: 'button',
+        'aria-pressed': String(clave === filtro),
+        text: T.filtros[clave],
+        onclick: () => {
+          filtro = clave;
+          pintarFiltros();
+          pintarLista();
+          if (visibles.length && !visibles.includes(actual)) abrir(visibles[0]);
+        },
+      }),
+    ),
+  );
 }
 
 function pintarLista() {
@@ -124,25 +152,50 @@ function pintarLista() {
     if (!enFiltro.length) continue;
     const hechas = g.piezas.filter((p) => estadoDe(p.id)).length;
     const pendientes = g.piezas.length - hechas;
-    const cabeza = h('div', { class: 'grupo' },
+    const cabeza = h(
+      'div',
+      { class: 'grupo' },
       h('h2', { text: g.nombre }),
       h('span', { class: 'grupo-cuenta', text: `${hechas}/${g.piezas.length}` }),
-      pendientes ? h('button', {
-        type: 'button', class: 'aprobar-grupo', title: f(T.aprobar_grupo_ayuda, { n: pendientes }),
-        'aria-label': `${f(T.aprobar_grupo_ayuda, { n: pendientes })}: ${g.nombre}`, text: f(T.aprobar_grupo, { n: pendientes }),
-        onclick: () => unaVez(() => aprobarGrupo(g.nombre)),
-      }) : null);
-    const lista = h('ul', {}, enFiltro.map((p) => {
-      const e = estadoDe(p.id);
-      return h('li', {}, h('button', {
-        type: 'button', class: 'item', dataset: { id: p.id }, 'aria-current': p.id === actual ? 'true' : false,
-        onclick: () => abrir(p.id),
-      },
-      h('span', { class: `punto${e ? ` p-${e}` : ''}`, 'aria-hidden': 'true' }),
-      h('span', { class: 'item-titulo', text: p.titulo }),
-      p.pregunta ? h('span', { class: 'q', 'aria-hidden': 'true', text: '?' }) : null,
-      h('span', { class: 'sr', text: [p.pregunta ? T.pregunta : '', e ? T.estados[e] : T.filtros.pendientes].filter(Boolean).join(', ') })));
-    }));
+      pendientes
+        ? h('button', {
+            type: 'button',
+            class: 'aprobar-grupo',
+            title: f(T.aprobar_grupo_ayuda, { n: pendientes }),
+            'aria-label': `${f(T.aprobar_grupo_ayuda, { n: pendientes })}: ${g.nombre}`,
+            text: f(T.aprobar_grupo, { n: pendientes }),
+            onclick: () => unaVez(() => aprobarGrupo(g.nombre)),
+          })
+        : null,
+    );
+    const lista = h(
+      'ul',
+      {},
+      enFiltro.map((p) => {
+        const e = estadoDe(p.id);
+        return h(
+          'li',
+          {},
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'item',
+              dataset: { id: p.id },
+              'aria-current': p.id === actual ? 'true' : false,
+              onclick: () => abrir(p.id),
+            },
+            h('span', { class: `punto${e ? ` p-${e}` : ''}`, 'aria-hidden': 'true' }),
+            h('span', { class: 'item-titulo', text: p.titulo }),
+            p.pregunta ? h('span', { class: 'q', 'aria-hidden': 'true', text: '?' }) : null,
+            h('span', {
+              class: 'sr',
+              text: [p.pregunta ? T.pregunta : '', e ? T.estados[e] : T.filtros.pendientes].filter(Boolean).join(', '),
+            }),
+          ),
+        );
+      }),
+    );
     cont.append(h('section', { class: 'bloque', 'aria-label': g.nombre }, cabeza, lista));
   }
   if (!visibles.length) cont.append(h('p', { class: 'vacio', text: piezas.length ? T.vacio_filtro : T.vacio_lote }));
@@ -151,7 +204,10 @@ function pintarLista() {
 
 function pintarAvance() {
   const c = { aprobado: 0, ajustar: 0, rehacer: 0 };
-  for (const p of piezas) { const e = estadoDe(p.id); if (e) c[e]++; }
+  for (const p of piezas) {
+    const e = estadoDe(p.id);
+    if (e) c[e]++;
+  }
   const total = piezas.length || 1;
   const hechas = c.aprobado + c.ajustar + c.rehacer;
   const barra = $('barra');
@@ -170,12 +226,18 @@ function visor(p) {
   const src = urlArchivo(p);
   const aparte = h('a', { class: 'aparte', href: src, target: '_blank', rel: 'noopener', text: T.abrir_aparte });
   switch (p.tipo) {
-    case 'imagen': return h('figure', { class: 'visor' }, h('img', { src, alt: p.titulo }), aparte);
-    case 'video': return h('div', { class: 'visor' }, h('video', { src, controls: true, preload: 'metadata' }));
-    case 'audio': return h('div', { class: 'visor' }, h('audio', { src, controls: true, preload: 'metadata' }));
-    case 'pdf': return h('div', { class: 'visor' }, h('iframe', { src: `${src}#view=FitH`, title: p.titulo }), aparte);
-    case 'pagina': return h('div', { class: 'visor' }, h('iframe', { src, title: p.titulo, sandbox: '' }), aparte);
-    default: return null;
+    case 'imagen':
+      return h('figure', { class: 'visor' }, h('img', { src, alt: p.titulo }), aparte);
+    case 'video':
+      return h('div', { class: 'visor' }, h('video', { src, controls: true, preload: 'metadata' }));
+    case 'audio':
+      return h('div', { class: 'visor' }, h('audio', { src, controls: true, preload: 'metadata' }));
+    case 'pdf':
+      return h('div', { class: 'visor' }, h('iframe', { src: `${src}#view=FitH`, title: p.titulo }), aparte);
+    case 'pagina':
+      return h('div', { class: 'visor' }, h('iframe', { src, title: p.titulo, sandbox: '' }), aparte);
+    default:
+      return null;
   }
 }
 
@@ -201,9 +263,24 @@ function abrir(id) {
     h('h2', { class: 'titulo-pieza', text: p.titulo }),
   ];
   if (p.antes || p.despues) {
-    partes.push(h('div', { class: 'comparar' },
-      h('section', { class: 'antes' }, h('h3', { text: T.antes }), h('div', { class: 'contenido', html: aHtml(p.antes || '', p.alertas) })),
-      h('section', { class: 'despues' }, h('h3', { text: T.despues }), h('div', { class: 'contenido', html: aHtml(p.despues || '', p.alertas) }))));
+    partes.push(
+      h(
+        'div',
+        { class: 'comparar' },
+        h(
+          'section',
+          { class: 'antes' },
+          h('h3', { text: T.antes }),
+          h('div', { class: 'contenido', html: aHtml(p.antes || '', p.alertas) }),
+        ),
+        h(
+          'section',
+          { class: 'despues' },
+          h('h3', { text: T.despues }),
+          h('div', { class: 'contenido', html: aHtml(p.despues || '', p.alertas) }),
+        ),
+      ),
+    );
   }
   const vista = visor(p);
   if (vista) partes.push(vista);
@@ -217,44 +294,126 @@ function abrir(id) {
 function pintarPanel(p) {
   const m = rev.piezas[p.id] || {};
   const partes = [];
-  if (p.contexto) partes.push(h('section', { class: 'tarjeta' }, h('h3', { text: T.contexto }), h('div', { html: aHtml(p.contexto, p.alertas) })));
+  if (p.contexto)
+    partes.push(
+      h(
+        'section',
+        { class: 'tarjeta' },
+        h('h3', { text: T.contexto }),
+        h('div', { html: aHtml(p.contexto, p.alertas) }),
+      ),
+    );
   if (p.alertas && p.alertas.length) {
-    partes.push(h('section', { class: 'tarjeta' }, h('h3', { text: T.alertas }),
-      h('ul', { class: 'alertas-lista' }, p.alertas.map((a) => h('li', { text: a })))));
+    partes.push(
+      h(
+        'section',
+        { class: 'tarjeta' },
+        h('h3', { text: T.alertas }),
+        h(
+          'ul',
+          { class: 'alertas-lista' },
+          p.alertas.map((a) => h('li', { text: a })),
+        ),
+      ),
+    );
   }
   if (p.pregunta) {
     const opciones = p.pregunta.opciones || [];
-    const libre = opciones.includes(m.respuesta) ? '' : (m.respuesta || '');
-    partes.push(h('section', { class: 'pregunta', 'aria-labelledby': 'pregunta-texto' },
-      h('h3', { text: T.pregunta }),
-      h('p', { class: 'texto', id: 'pregunta-texto', html: enLinea(p.pregunta.texto) }),
-      opciones.length ? h('div', { class: 'opciones' }, opciones.map((o, k) => h('button', {
-        type: 'button', 'aria-pressed': String(m.respuesta === o), dataset: { opcion: String(k) }, text: o,
-        onclick: () => unaVez(() => responder(p, o, k)),
-      }))) : null,
-      h('label', { class: 'sr', for: 'libre', text: opciones.length ? T.otra_respuesta : T.tu_respuesta }),
-      h('input', { type: 'text', id: 'libre', value: libre, placeholder: opciones.length ? T.otra_respuesta : T.tu_respuesta, autocomplete: 'off' })));
+    const libre = opciones.includes(m.respuesta) ? '' : m.respuesta || '';
+    partes.push(
+      h(
+        'section',
+        { class: 'pregunta', 'aria-labelledby': 'pregunta-texto' },
+        h('h3', { text: T.pregunta }),
+        h('p', { class: 'texto', id: 'pregunta-texto', html: enLinea(p.pregunta.texto) }),
+        opciones.length
+          ? h(
+              'div',
+              { class: 'opciones' },
+              opciones.map((o, k) =>
+                h('button', {
+                  type: 'button',
+                  'aria-pressed': String(m.respuesta === o),
+                  dataset: { opcion: String(k) },
+                  text: o,
+                  onclick: () => unaVez(() => responder(p, o, k)),
+                }),
+              ),
+            )
+          : null,
+        h('label', { class: 'sr', for: 'libre', text: opciones.length ? T.otra_respuesta : T.tu_respuesta }),
+        h('input', {
+          type: 'text',
+          id: 'libre',
+          value: libre,
+          placeholder: opciones.length ? T.otra_respuesta : T.tu_respuesta,
+          autocomplete: 'off',
+        }),
+      ),
+    );
   }
-  partes.push(h('section', { 'aria-label': T.marca },
-    h('div', { class: 'estados', role: 'group', 'aria-label': T.marca }, ESTADOS.map((e, k) => h('button', {
-      type: 'button', class: `e-${e}`, 'aria-pressed': String(m.estado === e), 'aria-keyshortcuts': String(k + 1), dataset: { estado: e },
-      onclick: () => unaVez(() => marcar(e, true)), // sin esto, el segundo clic aprueba la pieza siguiente sin que la vea
-    }, h('kbd', { text: String(k + 1) }), T.estados[e])))));
-  partes.push(h('div', {},
-    h('label', { class: 'campo', for: 'nota', text: T.nota }),
-    h('textarea', { id: 'nota', rows: '5', placeholder: T.nota_ayuda, 'aria-keyshortcuts': 'n' })));
-  partes.push(h('div', { class: 'mover' },
-    h('button', { type: 'button', text: `← ${T.anterior}`, onclick: () => paso(-1) }),
-    h('button', { type: 'button', text: `${T.siguiente} →`, onclick: () => paso(1) })));
+  partes.push(
+    h(
+      'section',
+      { 'aria-label': T.marca },
+      h(
+        'div',
+        { class: 'estados', role: 'group', 'aria-label': T.marca },
+        ESTADOS.map((e, k) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: `e-${e}`,
+              'aria-pressed': String(m.estado === e),
+              'aria-keyshortcuts': String(k + 1),
+              dataset: { estado: e },
+              onclick: () => unaVez(() => marcar(e, true)), // sin esto, el segundo clic aprueba la pieza siguiente sin que la vea
+            },
+            h('kbd', { text: String(k + 1) }),
+            T.estados[e],
+          ),
+        ),
+      ),
+    ),
+  );
+  partes.push(
+    h(
+      'div',
+      {},
+      h('label', { class: 'campo', for: 'nota', text: T.nota }),
+      h('textarea', { id: 'nota', rows: '5', placeholder: T.nota_ayuda, 'aria-keyshortcuts': 'n' }),
+    ),
+  );
+  partes.push(
+    h(
+      'div',
+      { class: 'mover' },
+      h('button', { type: 'button', text: `← ${T.anterior}`, onclick: () => paso(-1) }),
+      h('button', { type: 'button', text: `${T.siguiente} →`, onclick: () => paso(1) }),
+    ),
+  );
   if (p.origen) partes.push(h('p', { class: 'origen' }, `${T.origen}: `, p.origen));
-  partes.push(h('section', { 'aria-label': T.atajos },
-    h('h3', { text: T.atajos }),
-    h('dl', { class: 'atajos' }, T.teclas.map(([tecla, que]) => [h('dt', {}, h('kbd', { text: tecla })), h('dd', { text: que })]))));
+  partes.push(
+    h(
+      'section',
+      { 'aria-label': T.atajos },
+      h('h3', { text: T.atajos }),
+      h(
+        'dl',
+        { class: 'atajos' },
+        T.teclas.map(([tecla, que]) => [h('dt', {}, h('kbd', { text: tecla })), h('dd', { text: que })]),
+      ),
+    ),
+  );
   $('panel').replaceChildren(...partes);
 
   const nota = $('nota');
   nota.value = m.nota || '';
-  nota.addEventListener('input', () => { marcaDe(p.id).nota = nota.value; guardar(false); });
+  nota.addEventListener('input', () => {
+    marcaDe(p.id).nota = nota.value;
+    guardar(false);
+  });
   const campo = $('libre');
   if (campo) {
     campo.addEventListener('input', () => {
@@ -302,7 +461,7 @@ function aprobarGrupo(nombre) {
   for (const p of pendientes) marcaDe(p.id).estado = 'aprobado';
   guardar(true);
   pintarLista();
-  abrir(estadoDe(actual) && !visibles.includes(actual) ? (siguientePendiente(actual) || actual) : actual);
+  abrir(estadoDe(actual) && !visibles.includes(actual) ? siguientePendiente(actual) || actual : actual);
 }
 
 function paso(d) {
@@ -357,22 +516,36 @@ async function copiar() {
 document.addEventListener('keydown', (e) => {
   const campo = e.target.closest && e.target.closest('input, textarea, select, [contenteditable]');
   if (campo) {
-    if (e.key === 'Escape' && !e.target.closest('dialog')) { e.preventDefault(); e.target.blur(); }
-    else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'nota') {
+    if (e.key === 'Escape' && !e.target.closest('dialog')) {
+      e.preventDefault();
+      e.target.blur();
+    } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.id === 'nota') {
       e.preventDefault();
       enviar();
       const sigue = siguientePendiente(actual);
-      if (sigue) abrir(sigue); else e.target.blur();
+      if (sigue) abrir(sigue);
+      else e.target.blur();
     }
     return;
   }
   if ($('general').open || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('video, audio')) return;
-  if (['1', '2', '3'].includes(e.key)) { e.preventDefault(); marcar(ESTADOS[Number(e.key) - 1]); }
-  else if (e.key === 'ArrowRight' || e.key === 'j') { e.preventDefault(); paso(1); }
-  else if (e.key === 'ArrowLeft' || e.key === 'k') { e.preventDefault(); paso(-1); }
-  else if (e.key === 'n') { e.preventDefault(); $('nota')?.focus(); }
-  else if (e.key === 'g') { e.preventDefault(); abrirGeneral(); }
+  if (['1', '2', '3'].includes(e.key)) {
+    e.preventDefault();
+    marcar(ESTADOS[Number(e.key) - 1]);
+  } else if (e.key === 'ArrowRight' || e.key === 'j') {
+    e.preventDefault();
+    paso(1);
+  } else if (e.key === 'ArrowLeft' || e.key === 'k') {
+    e.preventDefault();
+    paso(-1);
+  } else if (e.key === 'n') {
+    e.preventDefault();
+    $('nota')?.focus();
+  } else if (e.key === 'g') {
+    e.preventDefault();
+    abrirGeneral();
+  }
 });
 
 // ---------- Arranque ----------
@@ -396,9 +569,18 @@ function pintarAvisos() {
   const caja = $('avisos');
   caja.replaceChildren();
   if (!lote.problemas || !lote.problemas.length) return;
-  caja.append(h('details', { class: 'avisos' },
-    h('summary', { text: `${T.avisos} (${lote.problemas.length})` }),
-    h('ul', {}, lote.problemas.map((t) => h('li', { text: t })))));
+  caja.append(
+    h(
+      'details',
+      { class: 'avisos' },
+      h('summary', { text: `${T.avisos} (${lote.problemas.length})` }),
+      h(
+        'ul',
+        {},
+        lote.problemas.map((t) => h('li', { text: t })),
+      ),
+    ),
+  );
 }
 
 async function cargar() {
@@ -424,8 +606,12 @@ async function cargar() {
   pintarAvisos();
   if (todoRevisado()) avisar(T.todo_revisado, 'listo');
   let pedido = '';
-  try { pedido = decodeURIComponent(location.hash.slice(1)); } catch { /* ancla rota: se empieza por la primera */ }
-  const inicio = piezas.find((p) => p.id === pedido) ? pedido : (visibles[0] || (piezas[0] && piezas[0].id));
+  try {
+    pedido = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    /* ancla rota: se empieza por la primera */
+  }
+  const inicio = piezas.find((p) => p.id === pedido) ? pedido : visibles[0] || (piezas[0] && piezas[0].id);
   if (inicio) abrir(inicio);
   else abrir(null);
 }
@@ -433,6 +619,11 @@ async function cargar() {
 $('btn-general').addEventListener('click', abrirGeneral);
 $('btn-copiar').addEventListener('click', copiar);
 $('cerrar-general').addEventListener('click', () => $('general').close());
-$('nota-general').addEventListener('input', () => { porMandar.nota_general = rev.nota_general = $('nota-general').value; guardar(false); });
-$('general').addEventListener('close', () => { if (T && hayAlgo()) guardar(true); });
+$('nota-general').addEventListener('input', () => {
+  porMandar.nota_general = rev.nota_general = $('nota-general').value;
+  guardar(false);
+});
+$('general').addEventListener('close', () => {
+  if (T && hayAlgo()) guardar(true);
+});
 cargar();

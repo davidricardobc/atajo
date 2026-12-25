@@ -17,8 +17,10 @@ export class FaltaHerramienta extends Error {}
 
 /** Texto claro para cuando falta una herramienta. */
 export function mensajeFalta(nombre) {
-  return `No encontré ${nombre} en el PATH. Instala ffmpeg (trae ffmpeg y ffprobe; descargas en https://ffmpeg.org/download.html), `
-    + `cierra y abre la terminal y vuelve a intentar. Si ya lo tienes en otra carpeta, pon la ruta completa del ejecutable en la variable ${VARIABLES[nombre]}.`;
+  return (
+    `No encontré ${nombre} en el PATH. Instala ffmpeg (trae ffmpeg y ffprobe; descargas en https://ffmpeg.org/download.html), ` +
+    `cierra y abre la terminal y vuelve a intentar. Si ya lo tienes en otra carpeta, pon la ruta completa del ejecutable en la variable ${VARIABLES[nombre]}.`
+  );
 }
 
 /** Comando con que se llama a ffmpeg o ffprobe, o null si no está. */
@@ -34,7 +36,9 @@ export function versionDe(nombre) {
   const comando = buscarHerramienta(nombre);
   if (!comando) return null;
   const r = spawnSync(comando, ['-version'], { encoding: 'utf8', windowsHide: true });
-  return String(r.stdout || '').split(/\r?\n/)[0].trim();
+  return String(r.stdout || '')
+    .split(/\r?\n/)[0]
+    .trim();
 }
 
 /** Igual que buscarHerramienta, pero lanza FaltaHerramienta si no está. */
@@ -47,14 +51,24 @@ export function exigir(nombre) {
 }
 
 function ultimasLineas(texto, n = 4) {
-  return String(texto || '').trim().split(/\r?\n/).slice(-n).join(' | ');
+  return String(texto || '')
+    .trim()
+    .split(/\r?\n/)
+    .slice(-n)
+    .join(' | ');
 }
 
 /** Corre ffmpeg, si se pide, dentro de la carpeta `en`. Devuelve { codigo, salida, error }. Si falla, lanza con las últimas líneas del error. */
 export function ffmpeg(args, { permitirFallo = false, en } = {}) {
-  const r = spawnSync(exigir('ffmpeg'), ['-hide_banner', ...args], { cwd: en, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true });
+  const r = spawnSync(exigir('ffmpeg'), ['-hide_banner', ...args], {
+    cwd: en,
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+    windowsHide: true,
+  });
   if (r.error) throw r.error;
-  if (r.status !== 0 && !permitirFallo) throw new Error(`ffmpeg falló (código ${r.status}): ${ultimasLineas(r.stderr)}`);
+  if (r.status !== 0 && !permitirFallo)
+    throw new Error(`ffmpeg falló (código ${r.status}): ${ultimasLineas(r.stderr)}`);
   return { codigo: r.status, salida: r.stdout || '', error: r.stderr || '' };
 }
 
@@ -62,9 +76,15 @@ export function ffmpeg(args, { permitirFallo = false, en } = {}) {
 export function sondear(ruta) {
   if (!ruta) throw new Error('falta la ruta del archivo. Usa --ayuda para ver cómo se llama.');
   if (!fs.existsSync(ruta)) throw new Error(`no existe el archivo ${ruta}`);
-  const r = spawnSync(exigir('ffprobe'), ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', ruta], {
-    encoding: 'utf8', maxBuffer: 1 << 26, windowsHide: true,
-  });
+  const r = spawnSync(
+    exigir('ffprobe'),
+    ['-v', 'error', '-print_format', 'json', '-show_format', '-show_streams', ruta],
+    {
+      encoding: 'utf8',
+      maxBuffer: 1 << 26,
+      windowsHide: true,
+    },
+  );
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(`ffprobe no pudo leer ${ruta}: ${ultimasLineas(r.stderr)}`);
   return JSON.parse(r.stdout);
@@ -91,7 +111,17 @@ export function tieneAudio(info) {
 export function detectarSilencios(ruta, { umbral = -38, minima = 0.3 } = {}) {
   const info = sondear(ruta);
   if (!tieneAudio(info)) throw new Error(`${ruta} no tiene audio`);
-  const { error } = ffmpeg(['-nostats', '-i', ruta, '-vn', '-af', `highpass=f=80,silencedetect=noise=${umbral}dB:d=${minima}`, '-f', 'null', '-']);
+  const { error } = ffmpeg([
+    '-nostats',
+    '-i',
+    ruta,
+    '-vn',
+    '-af',
+    `highpass=f=80,silencedetect=noise=${umbral}dB:d=${minima}`,
+    '-f',
+    'null',
+    '-',
+  ]);
   const lista = [];
   let inicio = null;
   for (const linea of error.split(/\r?\n/)) {
@@ -105,13 +135,18 @@ export function detectarSilencios(ruta, { umbral = -38, minima = 0.3 } = {}) {
   }
   // Si la toma termina en silencio, ffmpeg no imprime el final: se cierra con la duración.
   if (inicio !== null) lista.push({ inicio, fin: Number(info.format.duration) || inicio });
-  return lista.map((s) => ({ inicio: +s.inicio.toFixed(3), fin: +s.fin.toFixed(3), dura: +(s.fin - s.inicio).toFixed(3) }));
+  return lista.map((s) => ({
+    inicio: +s.inicio.toFixed(3),
+    fin: +s.fin.toFixed(3),
+    dura: +(s.fin - s.inicio).toFixed(3),
+  }));
 }
 
 /** Argumentos de video para codificar: H.264 si ffmpeg lo trae; si no, MPEG-4 con aviso. */
 export function codificadorVideo({ crf = 17 } = {}) {
   const { salida } = ffmpeg(['-encoders'], { permitirFallo: true });
-  if (/\slibx264\s/.test(salida)) return ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(crf), '-pix_fmt', 'yuv420p'];
+  if (/\slibx264\s/.test(salida))
+    return ['-c:v', 'libx264', '-preset', 'medium', '-crf', String(crf), '-pix_fmt', 'yuv420p'];
   console.warn('Aviso: este ffmpeg no trae libx264; uso mpeg4. Para el video final instala una compilación con H.264.');
   return ['-c:v', 'mpeg4', '-q:v', '2', '-pix_fmt', 'yuv420p'];
 }
@@ -153,14 +188,18 @@ export function numero(valor, nombre, porDefecto) {
 /** Lee rangos "a-b,c-d" en segundos. Devuelve [[a, b], ...]. */
 export function leerRangos(texto) {
   if (!texto || texto === true) return [];
-  return String(texto).split(',').map((s) => s.trim()).filter(Boolean).map((tramo) => {
-    const m = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(tramo);
-    if (!m) throw new Error(`rango no válido "${tramo}": usa inicio-fin en segundos, por ejemplo 12.4-13.1`);
-    const a = Number(m[1]);
-    const b = Number(m[2]);
-    if (b <= a) throw new Error(`rango no válido "${tramo}": el fin debe ser mayor que el inicio`);
-    return [a, b];
-  });
+  return String(texto)
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((tramo) => {
+      const m = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(tramo);
+      if (!m) throw new Error(`rango no válido "${tramo}": usa inicio-fin en segundos, por ejemplo 12.4-13.1`);
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      if (b <= a) throw new Error(`rango no válido "${tramo}": el fin debe ser mayor que el inicio`);
+      return [a, b];
+    });
 }
 
 /** Segundos con dos decimales, para mostrar. */

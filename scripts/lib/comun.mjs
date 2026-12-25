@@ -31,9 +31,17 @@ export function leerStdin({ esperaMs = 5000 } = {}) {
     };
     // Con el computador ahogado, el reloj suena antes de que este proceso alcance a mirar lo que ya le había llegado, y se perdía. Al sonar se
     // mira otra vez, y si algo alcanzó a llegar se espera a que termine.
-    let reloj = setTimeout(() => { reloj = setTimeout(() => { if (llego) reloj = setTimeout(terminar, esperaMs); else terminar(); }, 200); }, esperaMs);
+    let reloj = setTimeout(() => {
+      reloj = setTimeout(() => {
+        if (llego) reloj = setTimeout(terminar, esperaMs);
+        else terminar();
+      }, 200);
+    }, esperaMs);
     process.stdin.setEncoding('utf8');
-    process.stdin.on('data', (parte) => { llego = true; texto += parte; });
+    process.stdin.on('data', (parte) => {
+      llego = true;
+      texto += parte;
+    });
     process.stdin.on('end', terminar);
     process.stdin.on('error', terminar);
   });
@@ -62,7 +70,11 @@ export function encontrarRaiz(pistas = []) {
   for (const candidato of candidatos) {
     let actual = path.resolve(String(candidato));
     for (;;) {
-      if (fs.existsSync(path.join(actual, 'kit.json'))) { if (process.env.CLAUDE_CODE_REMOTE === 'true') ponerZona(actual); hablarComo(actual); return actual; }
+      if (fs.existsSync(path.join(actual, 'kit.json'))) {
+        if (process.env.CLAUDE_CODE_REMOTE === 'true') ponerZona(actual);
+        hablarComo(actual);
+        return actual;
+      }
       const padre = path.dirname(actual);
       if (padre === actual) break;
       actual = padre;
@@ -85,9 +97,22 @@ const SOBRA = /"(?:\\.|[^"\\])*"|,(?=\s*(?:\/\/[^\n]*\s*)*[}\]])|\/\/[^\n]*|\/\*
 const SIN_COMA = /((?:"(?:\\.|[^"\\])*"|[\d}\]]|true|false|null)[ \t]*)(\r?\n\s*)(?=")/g;
 /** Un JSON que alguien cambió a mano: con una coma de más o de menos, comillas curvas o un comentario se entiende igual. null si no hay cómo. */
 export function jsonAMano(texto) {
-  const intentos = [(t) => t, (t) => t.replace(SOBRA, (x) => (x[0] === '"' ? x : '')), (t) => t.replace(/[“”„]/g, '"').replace(SOBRA, (x) => (x[0] === '"' ? x : '')).replace(SIN_COMA, '$1,$2')];
+  const intentos = [
+    (t) => t,
+    (t) => t.replace(SOBRA, (x) => (x[0] === '"' ? x : '')),
+    (t) =>
+      t
+        .replace(/[“”„]/g, '"')
+        .replace(SOBRA, (x) => (x[0] === '"' ? x : ''))
+        .replace(SIN_COMA, '$1,$2'),
+  ];
   for (const arreglar of intentos) {
-    try { const x = JSON.parse(arreglar(texto)); return x && typeof x === 'object' && !Array.isArray(x) ? x : null; } catch { /* sigue con el otro */ }
+    try {
+      const x = JSON.parse(arreglar(texto));
+      return x && typeof x === 'object' && !Array.isArray(x) ? x : null;
+    } catch {
+      /* sigue con el otro */
+    }
   }
   return null;
 }
@@ -99,19 +124,39 @@ const losBuenos = (raiz) => path.join(raiz, '.atajo', 'ajustes-buenos.json');
  */
 export function leerAjustes(raiz) {
   let texto = '';
-  try { texto = leerTexto(rutaDe(raiz, 'ajustes.json')); } catch { return { ajustes: {}, roto: false }; }
+  try {
+    texto = leerTexto(rutaDe(raiz, 'ajustes.json'));
+  } catch {
+    return { ajustes: {}, roto: false };
+  }
   const leidos = texto.trim() ? jsonAMano(texto) : null;
   if (leidos) return { ajustes: leidos, roto: false };
   let antes = null;
-  try { antes = jsonAMano(leerTexto(losBuenos(raiz))); } catch { /* nunca se guardó */ }
-  return antes ? { ajustes: antes, roto: true } : { ajustes: { charlas: false, inicio: { archivos: false } }, roto: true, sinAntes: true };
+  try {
+    antes = jsonAMano(leerTexto(losBuenos(raiz)));
+  } catch {
+    /* nunca se guardó */
+  }
+  return antes
+    ? { ajustes: antes, roto: true }
+    : { ajustes: { charlas: false, inicio: { archivos: false } }, roto: true, sinAntes: true };
 }
 /** Los archivos de la persona que se leen como ajustes y hoy no se entienden, con su lugar. */
-export const noSeEntienden = (raiz) => ['ajustes.json', 'perfil/chequeos.json'].filter((rel) => { try { return !jsonAMano(leerTexto(rutaDe(raiz, rel))); } catch { return false; } }).map((rel) => lugar(raiz, rel));
+export const noSeEntienden = (raiz) =>
+  ['ajustes.json', 'perfil/chequeos.json']
+    .filter((rel) => {
+      try {
+        return !jsonAMano(leerTexto(rutaDe(raiz, rel)));
+      } catch {
+        return false;
+      }
+    })
+    .map((rel) => lugar(raiz, rel));
 /** Guarda aparte los ajustes que se entienden, por si un día no. Se llama al abrir y cada vez que cambian. */
 export function recordarAjustes(raiz) {
   const { ajustes, roto } = leerAjustes(raiz);
-  if (!roto && (Object.keys(ajustes).length || fs.existsSync(losBuenos(raiz)))) escribirSiCambio(losBuenos(raiz), `${JSON.stringify(ajustes, null, 2)}\n`);
+  if (!roto && (Object.keys(ajustes).length || fs.existsSync(losBuenos(raiz))))
+    escribirSiCambio(losBuenos(raiz), `${JSON.stringify(ajustes, null, 2)}\n`);
 }
 /** Copia un archivo de la persona en .atajo/de-antes/, antes de escribirle encima. */
 export function dejarAparte(raiz, ruta) {
@@ -169,7 +214,12 @@ export function leerParaEscribir(ruta) {
     return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(fs.readFileSync(ruta));
   } catch (e) {
     if (e.code !== 'ERR_ENCODING_INVALID_ENCODED_DATA') throw e;
-    throw new Error(di(`${path.basename(ruta)} no está guardado en UTF-8 y se le dañarían las tildes: ábrelo, guárdalo como UTF-8 y repite`, `${path.basename(ruta)} isn't saved as UTF-8 and its accents would break: open it, save it as UTF-8 and try again`));
+    throw new Error(
+      di(
+        `${path.basename(ruta)} no está guardado en UTF-8 y se le dañarían las tildes: ábrelo, guárdalo como UTF-8 y repite`,
+        `${path.basename(ruta)} isn't saved as UTF-8 and its accents would break: open it, save it as UTF-8 and try again`,
+      ),
+    );
   }
 }
 
@@ -183,10 +233,17 @@ export function escribirSiCambio(ruta, contenido) {
 
 /** Windows no deja pisar un archivo escondido (vista.mjs), pero sí abrirlo y cambiarle lo de adentro: así sigue escondido. */
 export function escribirEncima(ruta, contenido) {
-  try { fs.writeFileSync(ruta, contenido); } catch (e) {
+  try {
+    fs.writeFileSync(ruta, contenido);
+  } catch (e) {
     if (e.code !== 'EPERM' || !fs.existsSync(ruta)) throw e;
     const abierto = fs.openSync(ruta, 'r+');
-    try { fs.ftruncateSync(abierto); fs.writeFileSync(abierto, contenido); } finally { fs.closeSync(abierto); }
+    try {
+      fs.ftruncateSync(abierto);
+      fs.writeFileSync(abierto, contenido);
+    } finally {
+      fs.closeSync(abierto);
+    }
   }
 }
 
@@ -207,17 +264,35 @@ export function copiarCarpeta(de, a, { salvo = () => false } = {}) {
 
 /** Sin tildes, en minúsculas, con un solo apóstrofo (Priya’s y Priya's) y sin espacios de sobra: para comparar textos escritos a mano. */
 export function plano(texto) {
-  return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u2018\u2019]/g, "'").toLowerCase().replace(/\s+/g, ' ').trim();
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\u2018\u2019]/g, "'")
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 /** Todo en una línea. Cuentan también los saltos que el editor no muestra: en un archivo de reglas, una línea de más es otra regla. */
 /** Sin el punto del final. El de una abreviatura se queda: "el martes a las 9 a. m.". */
-export const sinPuntoFinal = (t) => t.replace(/\.$/, '').replace(/(?<=(?:^|[\s\d])[ap]\.\s?m|\bS\.\s?A(?:\.\s?S)?|\betc)$/i, '.');
-export const enUnaLinea = (t) => String(t).split(/[\r\n\v\f\u0085\u2028\u2029]+/).map((l) => l.trim()).filter(Boolean).join(' ');
+export const sinPuntoFinal = (t) =>
+  t.replace(/\.$/, '').replace(/(?<=(?:^|[\s\d])[ap]\.\s?m|\bS\.\s?A(?:\.\s?S)?|\betc)$/i, '.');
+export const enUnaLinea = (t) =>
+  String(t)
+    .split(/[\r\n\v\f\u0085\u2028\u2029]+/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .join(' ');
 
 /** Con comillas dobles, la consola convierte $2.400.000 en .400.000 y $50.000 en 0.000: mejor no anotar que anotar mal. */
 export function revisarMonto(texto) {
-  if (/(?:^|[\s(:])(?:[.,]\d{3}(?!\d)|0[.,]000(?![\d]))/.test(texto)) throw new Error(di(`"${texto}" parece un monto al que la consola le comió el principio. Escríbelo entre comillas simples: 'cerré en $2.400.000'`, `"${texto}" looks like an amount that lost its beginning in the console. Write it in single quotes: 'closed at $2,400'`));
+  if (/(?:^|[\s(:])(?:[.,]\d{3}(?!\d)|0[.,]000(?![\d]))/.test(texto))
+    throw new Error(
+      di(
+        `"${texto}" parece un monto al que la consola le comió el principio. Escríbelo entre comillas simples: 'cerré en $2.400.000'`,
+        `"${texto}" looks like an amount that lost its beginning in the console. Write it in single quotes: 'closed at $2,400'`,
+      ),
+    );
 }
 
 /** Un título que parte la página en secciones: "## Cola". Escrito a mano también vale "# COLA" o "##Cola"; "#urgente" no. */
@@ -225,11 +300,14 @@ const TITULO = /^(?:#\s+|##(?!#)\s*)(?=\S)/;
 /** ¿Esa línea es el título que se busca, en cualquiera de los dos idiomas? Puede seguir algo más: "## Espera decisión de Ana". */
 function esTitulo(linea, titulo) {
   const dice = TITULO.test(linea) ? plano(linea.replace(TITULO, '')) : '';
-  return enLosDos(titulo).map(plano).some((t) => dice.startsWith(t) && !/^\w/.test(dice.slice(t.length)));
+  return enLosDos(titulo)
+    .map(plano)
+    .some((t) => dice.startsWith(t) && !/^\w/.test(dice.slice(t.length)));
 }
 
 /** Una lista pegada de Word (•, –) o numerada como se hace en español (1.- o 1-), escrita como las del kit. */
-const comoVineta = (l) => l.replace(/^(\s*)[•·●▪◦‣☐–—]\s+(?=\S)/, '$1- ').replace(/^(\d{1,3})(?:[.)]-|-)\s+(?=\S)/, '$1. ');
+const comoVineta = (l) =>
+  l.replace(/^(\s*)[•·●▪◦‣☐–—]\s+(?=\S)/, '$1- ').replace(/^(\d{1,3})(?:[.)]-|-)\s+(?=\S)/, '$1. ');
 
 /** Aplica `cambiar(lineas)` al cuerpo de la sección "## Título". Si la sección no existe, la crea al final. */
 export function enSeccion(texto, titulo, cambiar) {
@@ -242,7 +320,10 @@ export function enSeccion(texto, titulo, cambiar) {
   }
   let j = lineas.findIndex((l, k) => k > i && TITULO.test(l));
   if (j === -1) j = lineas.length;
-  const cuerpo = lineas.slice(i + 1, j).filter((l) => l.trim() !== '').map(comoVineta);
+  const cuerpo = lineas
+    .slice(i + 1, j)
+    .filter((l) => l.trim() !== '')
+    .map(comoVineta);
   return [...lineas.slice(0, i + 1), '', ...cambiar(cuerpo), '', ...lineas.slice(j)].join('\n');
 }
 
@@ -326,28 +407,67 @@ export function extraerSeccion(texto, titulo) {
 /** Lo que se escribe en una lista que quedó vacía. */
 export const nada = () => di('- Nada por ahora.', '- Nothing for now.');
 /** Cómo empiezan las líneas entre paréntesis que han traído las plantillas. "- (urgente) pagar la luz" la escribió la persona: esa no se esconde ni se borra. */
-const DE_PLANTILLA = new RegExp(`^\\((?:${[
-  'cosas que solo tu puedes', 'ideas sin prioridad hoy', 'los ultimos diez cerrados', 'lecciones que ya se volvieron', 'correcciones (?:repetidas )?que ', 'ahorra tiempo(?: al agente)?:', 'se agrega una linea cada vez',
-  'lo que (?:digas aqui|la persona agregue)', 'la primera sale de tu trabajo', 'pendiente: lo que diga', 'sin definir; por ahora',
-  'things only you can do', 'ideas that serve no goal', 'the last ten things you finished', 'lessons that already became', '(?:repeated )?corrections (?:that|they want)', 'saves (?:the agent )?time:', 'a line is added every time',
-  'what you say here adds', 'the first one comes out', 'pending: whatever they say', 'not set; for now',
-].join('|')})`);
+const DE_PLANTILLA = new RegExp(
+  `^\\((?:${[
+    'cosas que solo tu puedes',
+    'ideas sin prioridad hoy',
+    'los ultimos diez cerrados',
+    'lecciones que ya se volvieron',
+    'correcciones (?:repetidas )?que ',
+    'ahorra tiempo(?: al agente)?:',
+    'se agrega una linea cada vez',
+    'lo que (?:digas aqui|la persona agregue)',
+    'la primera sale de tu trabajo',
+    'pendiente: lo que diga',
+    'sin definir; por ahora',
+    'things only you can do',
+    'ideas that serve no goal',
+    'the last ten things you finished',
+    'lessons that already became',
+    '(?:repeated )?corrections (?:that|they want)',
+    'saves (?:the agent )?time:',
+    'a line is added every time',
+    'what you say here adds',
+    'the first one comes out',
+    'pending: whatever they say',
+    'not set; for now',
+  ].join('|')})`,
+);
 /** Líneas de ejemplo de las plantillas: "- (cosas que solo tú…)", "- Nada por ahora." o, en las de antes de la 1.0, la instalación y «Correr `/arranque`». */
-export const esLineaDeEjemplo = (l) => /^\s*(?:[-*]|\d+[.)])\s*(?:(?:Nada(?: por ahora)?|Nothing(?: for now)?)\.?\s*$|\*\*(?:Instalación de Atajo\*\*: último paso: kit instalado|Installing Atajo\*\*: last step: kit installed)|(?:Correr|Run) `\/(?:arranque|kickoff)`|Kit recién instalado|Just installed, no session)/i.test(l) || (/^\s*[-*]\s*\(/.test(l) && DE_PLANTILLA.test(plano(l.replace(/^\s*[-*]\s*/, ''))));
+export const esLineaDeEjemplo = (l) =>
+  /^\s*(?:[-*]|\d+[.)])\s*(?:(?:Nada(?: por ahora)?|Nothing(?: for now)?)\.?\s*$|\*\*(?:Instalación de Atajo\*\*: último paso: kit instalado|Installing Atajo\*\*: last step: kit installed)|(?:Correr|Run) `\/(?:arranque|kickoff)`|Kit recién instalado|Just installed, no session)/i.test(
+    l,
+  ) ||
+  (/^\s*[-*]\s*\(/.test(l) && DE_PLANTILLA.test(plano(l.replace(/^\s*[-*]\s*/, ''))));
 
 /** Con --ayuda, cualquier comando del kit muestra el comentario con que empieza su archivo y termina ahí, sin hacer nada. */
 export function ayudaSiLaPiden(argv = process.argv.slice(2)) {
   if (!argv.some((a) => /^(?:--help|--ayuda|-h|-\?|\/\?)$/.test(a))) return;
   const lineas = leerTexto(process.argv[1]).split(/\r?\n/).slice(1);
-  console.log(lineas.slice(0, lineas.findIndex((l) => !l.startsWith('//'))).map((l) => l.replace(/^\/\/ ?/, '')).join('\n'));
+  console.log(
+    lineas
+      .slice(
+        0,
+        lineas.findIndex((l) => !l.startsWith('//')),
+      )
+      .map((l) => l.replace(/^\/\/ ?/, ''))
+      .join('\n'),
+  );
   process.exit(0);
 }
 
 /** Una opción mal escrita se dice, no se adivina: --ejemplos por --ejemplo mostraría los datos de verdad. */
 export function opcionDesconocida(nombre, hay) {
-  const cerca = hay.find((h) => h.startsWith(nombre) || nombre.startsWith(h)) ?? hay.find((h) => h.length > 3 && [...h].filter((x, i) => x !== nombre[i]).length < 3);
+  const cerca =
+    hay.find((h) => h.startsWith(nombre) || nombre.startsWith(h)) ??
+    hay.find((h) => h.length > 3 && [...h].filter((x, i) => x !== nombre[i]).length < 3);
   const todas = hay.map((h) => `--${h}`).join(', ');
-  return new Error(di(`no conozco la opción --${nombre}. ${cerca ? `¿Querías --${cerca}?` : `Hay: ${todas || 'ninguna'}`}`, `there is no --${nombre} option. ${cerca ? `Did you mean --${cerca}?` : `There's: ${todas || 'none'}`}`));
+  return new Error(
+    di(
+      `no conozco la opción --${nombre}. ${cerca ? `¿Querías --${cerca}?` : `Hay: ${todas || 'ninguna'}`}`,
+      `there is no --${nombre} option. ${cerca ? `Did you mean --${cerca}?` : `There's: ${todas || 'none'}`}`,
+    ),
+  );
 }
 
 /**
@@ -362,12 +482,19 @@ export function leerArgumentos(argv = process.argv.slice(2), { sinValor = [], co
   const posicionales = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) { posicionales.push(a); continue; }
+    if (!a.startsWith('--')) {
+      posicionales.push(a);
+      continue;
+    }
     const [, nombre, pegado] = /^--([^=]*)(?:=([\s\S]*))?$/.exec(a); // --refina=x
-    if (sinValor.includes(nombre)) { banderas[nombre] = true; continue; }
+    if (sinValor.includes(nombre)) {
+      banderas[nombre] = true;
+      continue;
+    }
     if (!llevan.includes(nombre)) throw opcionDesconocida(nombre, [...sinValor, ...llevan]);
     const valor = pegado ?? argv[++i];
-    if (valor === undefined || (pegado === undefined && valor.startsWith('--'))) throw new Error(di(`--${nombre} necesita un texto`, `--${nombre} needs a text`));
+    if (valor === undefined || (pegado === undefined && valor.startsWith('--')))
+      throw new Error(di(`--${nombre} necesita un texto`, `--${nombre} needs a text`));
     banderas[nombre] = valor;
   }
   return { banderas, posicionales };
@@ -377,9 +504,22 @@ export function leerArgumentos(argv = process.argv.slice(2), { sinValor = [], co
 export function cambiarLocal(raiz, cambia) {
   const ruta = path.join(raiz, '.claude', 'settings.local.json');
   let hay = {};
-  if (fs.existsSync(ruta)) try { hay = JSON.parse(leerTexto(ruta)); } catch { throw new Error(di('no entiendo .claude/settings.local.json: le sobra o le falta un signo', "I can't read .claude/settings.local.json: it has a sign too many or one missing")); }
+  if (fs.existsSync(ruta))
+    try {
+      hay = JSON.parse(leerTexto(ruta));
+    } catch {
+      throw new Error(
+        di(
+          'no entiendo .claude/settings.local.json: le sobra o le falta un signo',
+          "I can't read .claude/settings.local.json: it has a sign too many or one missing",
+        ),
+      );
+    }
   const queda = cambia(hay);
-  if (Object.keys(queda).length) { fs.mkdirSync(path.dirname(ruta), { recursive: true }); escribirSiCambio(ruta, `${JSON.stringify(queda, null, 2)}\n`); } else fs.rmSync(ruta, { force: true });
+  if (Object.keys(queda).length) {
+    fs.mkdirSync(path.dirname(ruta), { recursive: true });
+    escribirSiCambio(ruta, `${JSON.stringify(queda, null, 2)}\n`);
+  } else fs.rmSync(ruta, { force: true });
 }
 
 /**
@@ -391,9 +531,19 @@ export function yaContesto(argv = process.argv) {
   if (k > 0) argv.splice(k, 1);
   return k > 0;
 }
-const TERMINA = ['Quedó guardado y ya le contestaste: aquí termina.', "It's saved and you already answered: this ends here."];
+const TERMINA = [
+  'Quedó guardado y ya le contestaste: aquí termina.',
+  "It's saved and you already answered: this ends here.",
+];
 export const aquiTermina = () => di(...TERMINA);
-export const terminaAhi = (salida) => TERMINA.includes(String(salida ?? '').trimEnd().split('\n').at(-1).trim());
+export const terminaAhi = (salida) =>
+  TERMINA.includes(
+    String(salida ?? '')
+      .trimEnd()
+      .split('\n')
+      .at(-1)
+      .trim(),
+  );
 
 let miTurno = false;
 /**
@@ -403,16 +553,44 @@ let miTurno = false;
 export function deAUno(raiz, hacer) {
   if (miTurno) return hacer();
   const turno = path.join(raiz, '.atajo', 'anotando');
-  const soltar = () => { if (miTurno) { miTurno = false; try { fs.rmdirSync(turno); } catch { /* ya no está */ } } };
-  try { fs.mkdirSync(path.dirname(turno), { recursive: true }); } catch { /* se sabrá al escribir */ }
+  const soltar = () => {
+    if (miTurno) {
+      miTurno = false;
+      try {
+        fs.rmdirSync(turno);
+      } catch {
+        /* ya no está */
+      }
+    }
+  };
+  try {
+    fs.mkdirSync(path.dirname(turno), { recursive: true });
+  } catch {
+    /* se sabrá al escribir */
+  }
   for (const hasta = Date.now() + 3000; ;) {
-    try { fs.mkdirSync(turno); miTurno = true; break; } catch { /* es de otro */ }
-    try { if (Date.now() - fs.statSync(turno).mtimeMs > 5000) fs.rmdirSync(turno); } catch { /* lo acaba de soltar */ }
+    try {
+      fs.mkdirSync(turno);
+      miTurno = true;
+      break;
+    } catch {
+      /* es de otro */
+    }
+    try {
+      if (Date.now() - fs.statSync(turno).mtimeMs > 5000) fs.rmdirSync(turno);
+    } catch {
+      /* lo acaba de soltar */
+    }
     if (Date.now() > hasta || !fs.existsSync(path.dirname(turno))) break;
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15);
   }
   process.once('exit', soltar);
-  try { return hacer(); } finally { soltar(); process.off('exit', soltar); }
+  try {
+    return hacer();
+  } finally {
+    soltar();
+    process.off('exit', soltar);
+  }
 }
 
 /** Con qué empieza el diario de un día. */
@@ -489,18 +667,28 @@ export function leerMarcaSesion(raiz) {
 /** Verdadero si el mensaje termina preguntando algo: el agente espera respuesta, no cierra. */
 export function terminaEnPregunta(mensaje) {
   if (typeof mensaje !== 'string') return false;
-  const limpio = mensaje.slice(-300).replace(/[\s*_`>)\]"'»]+$/g, '').trimEnd(); // solo el final: en un texto con miles de espacios, buscar en todo se demora
+  const limpio = mensaje
+    .slice(-300)
+    .replace(/[\s*_`>)\]"'»]+$/g, '')
+    .trimEnd(); // solo el final: en un texto con miles de espacios, buscar en todo se demora
   return /\?$/.test(limpio);
 }
 
 /** Verdadero si el módulo se ejecutó directamente con node (no importado por otro). */
 export function esEjecucionDirecta(metaUrl) {
   if (!process.argv[1]) return false;
-  const igual = (ruta) => { const propia = pathToFileURL(ruta).href; return process.platform === 'win32' ? propia.toLowerCase() === String(metaUrl).toLowerCase() : propia === metaUrl; };
+  const igual = (ruta) => {
+    const propia = pathToFileURL(ruta).href;
+    return process.platform === 'win32' ? propia.toLowerCase() === String(metaUrl).toLowerCase() : propia === metaUrl;
+  };
   const escrita = path.resolve(process.argv[1]);
   if (igual(escrita)) return true;
   // metaUrl ya trae la ruta de verdad, y la escrita puede pasar por un enlace (una carpeta en otro disco, /tmp en un Mac): sin esto, el programa no haría nada
-  try { return igual(fs.realpathSync(escrita)); } catch { return false; }
+  try {
+    return igual(fs.realpathSync(escrita));
+  } catch {
+    return false;
+  }
 }
 
 export { MARCA_PLANTILLA };

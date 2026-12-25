@@ -121,7 +121,9 @@ export function noLaSabeLeer(ruta, sesion) {
       .some((renglon) => {
         try {
           const r = JSON.parse(renglon);
-          return r.type === 'user' && r.sessionId === sesion && Date.parse(r.timestamp) > 0 && r.message?.content != null;
+          return (
+            r.type === 'user' && r.sessionId === sesion && Date.parse(r.timestamp) > 0 && r.message?.content != null
+          );
         } catch {
           return false;
         }

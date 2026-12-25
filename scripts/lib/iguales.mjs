@@ -3,12 +3,24 @@
 
 import { plano } from './comun.mjs';
 
-const VACIAS = new Set(`a al algo ante asi aun bien cada como con cual cuando cuanto de del desde donde dos el ella ellos en entre era es esa ese eso esta estan este esto fue ha hace hacer hacia hasta hay haz la las le les lo los mas me menos mi mis mucho muy nada ni no nos o otra otro para pero por porque pues que quien se sea ser si sido siempre nunca sin sobre solo son su sus tambien tan te tengo ti tiene toda todas todo todos tu tus un una unas uno unos usa usar uses usen use ya yo
-  the and for with not never always when what that this from your you are but because into onto have has had will would should don dont does do any all`.split(/\s+/));
+const VACIAS = new Set(
+  `a al algo ante asi aun bien cada como con cual cuando cuanto de del desde donde dos el ella ellos en entre era es esa ese eso esta estan este esto fue ha hace hacer hacia hasta hay haz la las le les lo los mas me menos mi mis mucho muy nada ni no nos o otra otro para pero por porque pues que quien se sea ser si sido siempre nunca sin sobre solo son su sus tambien tan te tengo ti tiene toda todas todo todos tu tus un una unas uno unos usa usar uses usen use ya yo
+  the and for with not never always when what that this from your you are but because into onto have has had will would should don dont does do any all`.split(
+    /\s+/,
+  ),
+);
 // "cortas" y "corto", "opción" y "opciones": sin plural ni género, las primeras cinco letras.
 const tronco = (p) => (p.length > 4 ? p.replace(/(?:es|s)$/, '').replace(/[aeo]$/, '') : p).slice(0, 5);
 /** Las raíces de las palabras de un texto. Para comparar muchos, se calculan una vez y se pasan en lugar del texto. */
-export const raices = (t) => (t instanceof Set ? t : new Set(plano(t).split(/[^\p{L}\p{N}]+/u).filter((p) => p.length > 2 && !VACIAS.has(p)).map(tronco)));
+export const raices = (t) =>
+  t instanceof Set
+    ? t
+    : new Set(
+        plano(t)
+          .split(/[^\p{L}\p{N}]+/u)
+          .filter((p) => p.length > 2 && !VACIAS.has(p))
+          .map(tronco),
+      );
 
 /** De 0 a 1: cuánto del texto más corto está en el otro. Compara raíces de palabras, no sinónimos. */
 export function parecido(a, b) {

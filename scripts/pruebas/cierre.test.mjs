@@ -14,7 +14,8 @@ test('Stop deja cerrar cuando ahora.md es lo más reciente', () => {
   const raiz = crearKit();
   try {
     marcarSesion(raiz, 60);
-    for (const rel of ['mis-cosas/perfil/negocio.md', 'mis-cosas/perfil/prioridades.md', 'CLAUDE.md']) tocar(path.join(raiz, rel), hace(30));
+    for (const rel of ['mis-cosas/perfil/negocio.md', 'mis-cosas/perfil/prioridades.md', 'CLAUDE.md'])
+      tocar(path.join(raiz, rel), hace(30));
     tocar(path.join(raiz, 'mis-cosas', 'bitacora', 'ahora.md'), new Date());
     const r = correr('cierre.mjs', { raiz, entrada: stop({ cwd: raiz }) });
     assert.equal(r.codigo, 0);
@@ -25,7 +26,13 @@ test('Stop deja cerrar cuando ahora.md es lo más reciente', () => {
 });
 
 /** Como si hubieran pasado unos minutos desde el último rastro, sin que nadie anotara. */
-const haceRato = (raiz, seguidos, minutos = 20) => { fs.mkdirSync(path.join(raiz, '.atajo'), { recursive: true }); fs.writeFileSync(path.join(raiz, '.atajo', 'rastro.json'), JSON.stringify({ cuando: hace(minutos).getTime(), seguidos })); };
+const haceRato = (raiz, seguidos, minutos = 20) => {
+  fs.mkdirSync(path.join(raiz, '.atajo'), { recursive: true });
+  fs.writeFileSync(
+    path.join(raiz, '.atajo', 'rastro.json'),
+    JSON.stringify({ cuando: hace(minutos).getTime(), seguidos }),
+  );
+};
 
 test('lo que Claude guardó y no anotó queda en el diario solo: nadie espera otra vuelta por eso', () => {
   const raiz = crearKit();
@@ -33,7 +40,10 @@ test('lo que Claude guardó y no anotó queda en el diario solo: nadie espera ot
     envejecer(raiz, 90);
     marcarSesion(raiz, 60);
     tocar(path.join(raiz, 'mis-cosas', 'bitacora', 'ahora.md'), hace(30));
-    fs.writeFileSync(path.join(raiz, 'mis-cosas', 'conocimiento', 'nota-nueva.md'), '# Nota\n\nEscrita en la sesión.\n');
+    fs.writeFileSync(
+      path.join(raiz, 'mis-cosas', 'conocimiento', 'nota-nueva.md'),
+      '# Nota\n\nEscrita en la sesión.\n',
+    );
     const r = correr('cierre.mjs', { raiz, entrada: stop() });
     assert.equal(r.codigo, 0, r.error);
     const { dia, lineas } = loUltimo(raiz);
@@ -46,7 +56,11 @@ test('lo que Claude guardó y no anotó queda en el diario solo: nadie espera ot
     assert.equal(ultimoRastro(raiz).seguidos, 2);
     haceRato(raiz, 2);
     tocar(path.join(raiz, 'mis-cosas', 'bitacora', 'ahora.md'), hace(10));
-    assert.equal(correr('cierre.mjs', { raiz, entrada: stop() }).codigo, 0, 'si Claude anotó hace poco, la cuenta empieza otra vez');
+    assert.equal(
+      correr('cierre.mjs', { raiz, entrada: stop() }).codigo,
+      0,
+      'si Claude anotó hace poco, la cuenta empieza otra vez',
+    );
     assert.equal(ultimoRastro(raiz).seguidos, 1);
   } finally {
     borrarKit(raiz);
@@ -60,11 +74,17 @@ test('Stop exige el punto de retorno con código 2 si ya van tres respuestas con
     tocar(path.join(raiz, 'mis-cosas', 'bitacora', 'ahora.md'), hace(30));
     haceRato(raiz, 2);
     fs.writeFileSync(path.join(raiz, 'CLAUDE.md'), '# Manual\n\nCambió.\n');
-    fs.writeFileSync(path.join(raiz, 'mis-cosas', 'conocimiento', 'nota-nueva.md'), '# Nota\n\nEscrita en la sesión.\n');
+    fs.writeFileSync(
+      path.join(raiz, 'mis-cosas', 'conocimiento', 'nota-nueva.md'),
+      '# Nota\n\nEscrita en la sesión.\n',
+    );
     const r = correr('cierre.mjs', { raiz, entrada: stop() });
     assert.equal(r.codigo, 2);
     assert.equal(correr('cierre.mjs', { raiz, entrada: stop() }).codigo, 0, 'lo pide una vez, no en cada respuesta');
-    assert.match(r.error, /anótalo: `node scripts\/anotar\.mjs 'qué pasó'[^`]*`.*Actualiza de una vez el diario, el punto de retorno y la Cola/);
+    assert.match(
+      r.error,
+      /anótalo: `node scripts\/anotar\.mjs 'qué pasó'[^`]*`.*Actualiza de una vez el diario, el punto de retorno y la Cola/,
+    );
     assert.match(r.error, /CLAUDE\.md/);
     assert.match(r.error, /conocimiento\/nota-nueva\.md/);
     assert.match(r.error, /Hora real: \d{4}-\d{2}-\d{2} \d{2}:\d{2}/, 'el mensaje trae la hora real');
@@ -113,7 +133,13 @@ test('Stop no bloquea si el último mensaje termina en pregunta', () => {
     tocar(path.join(raiz, 'mis-cosas', 'bitacora', 'ahora.md'), hace(30));
     haceRato(raiz, 2);
     fs.writeFileSync(path.join(raiz, 'CLAUDE.md'), '# Manual\n\nCambió.\n');
-    const r = correr('cierre.mjs', { raiz, entrada: stop({ last_assistant_message: 'Pregunta: ¿cuántos pedidos recibes a la semana?\nMi suposición: unos 200.\n\n¿Voy bien?' }) });
+    const r = correr('cierre.mjs', {
+      raiz,
+      entrada: stop({
+        last_assistant_message:
+          'Pregunta: ¿cuántos pedidos recibes a la semana?\nMi suposición: unos 200.\n\n¿Voy bien?',
+      }),
+    });
     assert.equal(r.codigo, 0, r.error);
     const r2 = correr('cierre.mjs', { raiz, entrada: stop({ last_assistant_message: 'Listo, actualicé el perfil.' }) });
     assert.equal(r2.codigo, 2);
@@ -225,22 +251,37 @@ test('funciona en una ruta con espacios', () => {
 
 test('si anunció la respuesta y no la escribió, se la pide; una vez', () => {
   const raiz = crearKit();
-  const cerrar = (dijo, mas = {}) => correr('cierre.mjs', { raiz, entrada: stop({ last_assistant_message: dijo, ...mas }) });
+  const cerrar = (dijo, mas = {}) =>
+    correr('cierre.mjs', { raiz, entrada: stop({ last_assistant_message: dijo, ...mas }) });
   try {
-    for (const a of ['Que no se los lleve hoy. Revisé la ley, y aquí está la respuesta.', "Don't let him take them. I checked the rules, and here is the answer.", 'Esto fue lo que encontré:']) {
+    for (const a of [
+      'Que no se los lleve hoy. Revisé la ley, y aquí está la respuesta.',
+      "Don't let him take them. I checked the rules, and here is the answer.",
+      'Esto fue lo que encontré:',
+    ]) {
       const r = cerrar(a);
       assert.equal(r.codigo, 2, a);
       assert.match(r.error, /anunciaste la respuesta y no la escribiste/);
       assert.equal(cerrar(a, { stop_hook_active: true }).codigo, 0);
     }
-    for (const a of ['Aquí está la respuesta: son 14 cajas.', 'Tu cotización quedó en Word y la abrí.', 'Here is the answer: 14 boxes, and she pays Friday.']) assert.equal(cerrar(a).codigo, 0, a);
-  } finally { borrarKit(raiz); }
+    for (const a of [
+      'Aquí está la respuesta: son 14 cajas.',
+      'Tu cotización quedó en Word y la abrí.',
+      'Here is the answer: 14 boxes, and she pays Friday.',
+    ])
+      assert.equal(cerrar(a).codigo, 0, a);
+  } finally {
+    borrarKit(raiz);
+  }
 });
 
 test('PreCompact anota la compactación en el diario del día y no bloquea', () => {
   const raiz = crearKit();
   try {
-    const r = correr('cierre.mjs', { raiz, entrada: { hook_event_name: 'PreCompact', trigger: 'auto', session_id: 'abc123def', cwd: raiz } });
+    const r = correr('cierre.mjs', {
+      raiz,
+      entrada: { hook_event_name: 'PreCompact', trigger: 'auto', session_id: 'abc123def', cwd: raiz },
+    });
     assert.equal(r.codigo, 0);
     const diario = fs.readdirSync(path.join(raiz, 'mis-cosas', 'bitacora', 'diario'));
     assert.equal(diario.length, 1);

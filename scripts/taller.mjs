@@ -18,13 +18,22 @@ import { cambiarLocal, encontrarRaiz, esEjecucionDirecta, leerArgumentos, leerTe
 import { di } from './lib/idiomas.mjs';
 
 const suyo = (raiz) => path.join(raiz, '.claude', 'settings.local.json');
-const leer = (ruta) => { try { return JSON.parse(leerTexto(ruta)); } catch { return {}; } };
+const leer = (ruta) => {
+  try {
+    return JSON.parse(leerTexto(ruta));
+  } catch {
+    return {};
+  }
+};
 const delKit = (raiz) => leer(path.join(raiz, '.claude', 'settings.json')).skillOverrides ?? {};
 const estan = (raiz) => (nombre) => fs.existsSync(path.join(raiz, '.claude', 'skills', nombre, 'SKILL.md')); // las del otro idioma no están
 
 /** Las que hoy están apagadas, por su nombre. */
 export function apagadas(raiz) {
-  return Object.entries({ ...delKit(raiz), ...leer(suyo(raiz)).skillOverrides }).filter(([, como]) => como === 'off').map(([nombre]) => nombre).filter(estan(raiz));
+  return Object.entries({ ...delKit(raiz), ...leer(suyo(raiz)).skillOverrides })
+    .filter(([, como]) => como === 'off')
+    .map(([nombre]) => nombre)
+    .filter(estan(raiz));
 }
 
 /** Prende las que el kit trae apagadas, o las deja como vienen. */
@@ -39,18 +48,36 @@ export function prenderTaller(raiz, si) {
 
 function principal() {
   encontrarRaiz();
-  const { banderas, posicionales: [orden = ''] } = leerArgumentos(process.argv.slice(2), {});
+  const {
+    banderas,
+    posicionales: [orden = ''],
+  } = leerArgumentos(process.argv.slice(2), {});
   const raiz = encontrarRaiz([banderas.raiz]);
-  if (!raiz) throw new Error(di('no encontré kit.json hacia arriba', "I couldn't find kit.json in this folder or above it"));
-  if (orden && !['si', 'sí', 'yes', 'no'].includes(orden)) throw new Error(di(`no conozco "${orden}". Hay: si y no`, `there is no "${orden}". There's: si (yes) and no`));
+  if (!raiz)
+    throw new Error(di('no encontré kit.json hacia arriba', "I couldn't find kit.json in this folder or above it"));
+  if (orden && !['si', 'sí', 'yes', 'no'].includes(orden))
+    throw new Error(di(`no conozco "${orden}". Hay: si y no`, `there is no "${orden}". There's: si (yes) and no`));
   if (orden) prenderTaller(raiz, orden !== 'no');
   const [las, sin] = [Object.keys(delKit(raiz)).filter(estan(raiz)), apagadas(raiz)];
   const nombres = las.map((x) => `/${x}`).join(', ');
-  console.log(las.some((x) => sin.includes(x))
-    ? di(`Apagadas: ${nombres}. Si la persona pide algo de eso, lee .claude/skills/<nombre>/SKILL.md y síguela.`, `Off: ${nombres}. If the person asks for any of that, read .claude/skills/<name>/SKILL.md and follow it.`)
-    : di(`Prendidas: ${nombres}. ${orden ? 'Salen en el menú desde la próxima conversación; en esta, lee .claude/skills/<nombre>/SKILL.md.' : ''}`, `On: ${nombres}. ${orden ? "They're in the menu from the next conversation; in this one, read .claude/skills/<name>/SKILL.md." : ''}`).trim());
+  console.log(
+    las.some((x) => sin.includes(x))
+      ? di(
+          `Apagadas: ${nombres}. Si la persona pide algo de eso, lee .claude/skills/<nombre>/SKILL.md y síguela.`,
+          `Off: ${nombres}. If the person asks for any of that, read .claude/skills/<name>/SKILL.md and follow it.`,
+        )
+      : di(
+          `Prendidas: ${nombres}. ${orden ? 'Salen en el menú desde la próxima conversación; en esta, lee .claude/skills/<nombre>/SKILL.md.' : ''}`,
+          `On: ${nombres}. ${orden ? "They're in the menu from the next conversation; in this one, read .claude/skills/<name>/SKILL.md." : ''}`,
+        ).trim(),
+  );
 }
 
 if (esEjecucionDirecta(import.meta.url)) {
-  try { principal(); } catch (error) { console.error(`Atajo: ${error.message}`); process.exitCode = 1; }
+  try {
+    principal();
+  } catch (error) {
+    console.error(`Atajo: ${error.message}`);
+    process.exitCode = 1;
+  }
 }

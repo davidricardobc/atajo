@@ -9,6 +9,14 @@ export const andando = () => ocupada;
 export async function unaVez(hacerlo) {
   if (ocupada) return false;
   ocupada = true;
-  const pasa = new Promise((r) => { setTimeout(r, DOBLE_CLIC); });
-  try { return await hacerlo(); } finally { pasa.then(() => { ocupada = false; }); }
+  const pasa = new Promise((r) => {
+    setTimeout(r, DOBLE_CLIC);
+  });
+  try {
+    return await hacerlo();
+  } finally {
+    pasa.then(() => {
+      ocupada = false;
+    });
+  }
 }

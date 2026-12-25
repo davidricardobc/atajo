@@ -31,8 +31,18 @@ export function trasContestar(e, como, { hoy, D, toca = true }) {
   if (!toca || (D !== null && D <= 0)) return e;
   const antes = e?.caja ?? 0;
   const caja = como === 'si' ? Math.min(4, antes + 1) : como === 'medias' ? Math.max(1, antes) : 1;
-  const dias = como === 'si' ? intervalo(caja, D) : como === 'medias' ? Math.max(1, Math.floor(intervalo(caja, D) / 2)) : 1;
-  return { caja, prox: sumarDias(hoy, dias), vez: hoy, primera: e?.primera ?? hoy, fue: como, ultima: como, vueltas: 0, si: como === 'si' ? [...(e?.si ?? []), hoy].slice(-3) : e?.si ?? [] };
+  const dias =
+    como === 'si' ? intervalo(caja, D) : como === 'medias' ? Math.max(1, Math.floor(intervalo(caja, D) / 2)) : 1;
+  return {
+    caja,
+    prox: sumarDias(hoy, dias),
+    vez: hoy,
+    primera: e?.primera ?? hoy,
+    fue: como,
+    ultima: como,
+    vueltas: 0,
+    si: como === 'si' ? [...(e?.si ?? []), hoy].slice(-3) : (e?.si ?? []),
+  };
 }
 
 /** Dos del mismo tema no van seguidas, si se puede: cambiar de tema obliga a pensar cuál es cuál. */
@@ -40,7 +50,10 @@ function intercalar(lista, antes = '') {
   const [quedan, van] = [[...lista], []];
   let tema = antes;
   while (quedan.length) {
-    const k = Math.max(0, quedan.findIndex((q) => !q.tema || q.tema !== tema));
+    const k = Math.max(
+      0,
+      quedan.findIndex((q) => !q.tema || q.tema !== tema),
+    );
     const [q] = quedan.splice(k, 1);
     van.push(q);
     tema = q.tema;
@@ -60,15 +73,29 @@ export function loDeHoy(preguntas, { hoy, D }) {
   const porVer = preguntas.filter((q) => !q.e?.primera);
   const vispera = D === 1;
 
-  const vencidas = vistas.filter((q) => q.e.vez !== hoy && (vispera || (q.e.prox ?? '') <= hoy))
+  const vencidas = vistas
+    .filter((q) => q.e.vez !== hoy && (vispera || (q.e.prox ?? '') <= hoy))
     .sort((a, b) => a.e.caja - b.e.caja || (a.e.prox ?? '').localeCompare(b.e.prox ?? '') || a.n - b.n)
     .slice(0, Math.max(0, TOPES.repaso - (deHoy.length - estrenadas)));
   const repaso = [];
-  for (const caja of [0, 1, 2, 3, 4]) repaso.push(...intercalar(vencidas.filter((q) => q.e.caja === caja), repaso.at(-1)?.tema));
+  for (const caja of [0, 1, 2, 3, 4])
+    repaso.push(
+      ...intercalar(
+        vencidas.filter((q) => q.e.caja === caja),
+        repaso.at(-1)?.tema,
+      ),
+    );
 
   // Las nuevas del día se cuentan con las que había al empezarlo: volver a abrir la página no trae más
   const habia = porVer.length + estrenadas;
-  const cupo = D === null ? TOPES.sinFecha : vispera ? (vistas.some((q) => q.e.primera !== hoy) ? 0 : TOPES.nuevas) : Math.min(TOPES.nuevas, Math.ceil(habia / (D - 1)));
+  const cupo =
+    D === null
+      ? TOPES.sinFecha
+      : vispera
+        ? vistas.some((q) => q.e.primera !== hoy)
+          ? 0
+          : TOPES.nuevas
+        : Math.min(TOPES.nuevas, Math.ceil(habia / (D - 1)));
   const nuevas = intercalar(porVer.slice(0, Math.max(0, cupo - estrenadas)), repaso.at(-1)?.tema);
   const sinVer = D === null ? 0 : vispera ? porVer.length - nuevas.length : Math.max(0, habia - TOPES.nuevas * (D - 1));
 
@@ -76,11 +103,19 @@ export function loDeHoy(preguntas, { hoy, D }) {
   const vienen = vistas.map((q) => q.e.prox).filter((x) => x > hoy);
   if (porVer.length > nuevas.length && !vispera) vienen.push(manana);
   if (D !== null && D > 1) vienen.push(sumarDias(hoy, D - 1)); // el día antes se repasan todas
-  return { repaso, nuevas, otraVez: vistas.filter((q) => pideOtra(q.e, hoy)), sinVer, sigue: vispera ? '' : vienen.sort()[0] ?? '' };
+  return {
+    repaso,
+    nuevas,
+    otraVez: vistas.filter((q) => pideOtra(q.e, hoy)),
+    sinVer,
+    sigue: vispera ? '' : (vienen.sort()[0] ?? ''),
+  };
 }
 
 /** Para practicar de más: las que ya vio, las más flojas primero. Si no ha visto ninguna, las primeras. */
 export const deMas = (preguntas, { cuantas = 20 } = {}) => {
-  const vistas = preguntas.filter((q) => q.e?.primera).sort((a, b) => a.e.caja - b.e.caja || (a.e.vez ?? '').localeCompare(b.e.vez ?? '') || a.n - b.n);
+  const vistas = preguntas
+    .filter((q) => q.e?.primera)
+    .sort((a, b) => a.e.caja - b.e.caja || (a.e.vez ?? '').localeCompare(b.e.vez ?? '') || a.n - b.n);
   return (vistas.length ? vistas : preguntas).slice(0, cuantas);
 };

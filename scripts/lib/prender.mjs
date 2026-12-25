@@ -12,9 +12,18 @@ import { esEjecucionDirecta, KIT, leerTexto } from './comun.mjs';
 export function prender(raiz) {
   const ruta = path.join(raiz, '.claude', 'settings.local.json');
   let hay;
-  try { hay = JSON.parse(leerTexto(ruta)); } catch { return false; }
+  try {
+    hay = JSON.parse(leerTexto(ruta));
+  } catch {
+    return false;
+  }
   if (JSON.stringify(hay) !== '{"disableAllHooks":true}' && !hay?.env?.ATAJO_SIN_NODE) return false; // lo primero, hasta la 0.5.1
-  const { disableAllHooks: _, env: { ATAJO_SIN_NODE: __, ...env } = {}, permissions: { ask = [], ...permisos } = {}, ...queda } = hay;
+  const {
+    disableAllHooks: _,
+    env: { ATAJO_SIN_NODE: __, ...env } = {},
+    permissions: { ask = [], ...permisos } = {},
+    ...queda
+  } = hay;
   const preguntan = ask.filter((x) => !/^(?:Bash|PowerShell)\(node \*\)$/.test(x));
   if (preguntan.length) permisos.ask = preguntan;
   if (Object.keys(env).length) queda.env = env;

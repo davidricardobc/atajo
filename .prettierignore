@@ -1,0 +1,16 @@
+# Solo se formatea el código. Lo demás se escribe a mano.
+*.md
+*.html
+*.css
+*.json
+*.yml
+# Viene armado de afuera
+plantillas/red/plantilla/red3d.min.js
+# Lo de cada persona
+bandeja/
+entregas/
+mis-cosas/
+inbox/
+deliverables/
+my-stuff/
+.atajo/

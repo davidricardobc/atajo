@@ -12,7 +12,22 @@ export function finalDe(ruta, tope = 600_000) {
     const desde = Math.max(0, size - tope); // una conversación larga pesa: lo que se busca está al final
     const f = fs.openSync(ruta, 'r');
     const b = Buffer.alloc(size - desde);
-    try { fs.readSync(f, b, 0, b.length, desde); } finally { fs.closeSync(f); }
-    return b.toString('utf8').split('\n').flatMap((l) => { try { return [JSON.parse(l)]; } catch { return []; } });
-  } catch { return []; }
+    try {
+      fs.readSync(f, b, 0, b.length, desde);
+    } finally {
+      fs.closeSync(f);
+    }
+    return b
+      .toString('utf8')
+      .split('\n')
+      .flatMap((l) => {
+        try {
+          return [JSON.parse(l)];
+        } catch {
+          return [];
+        }
+      });
+  } catch {
+    return [];
+  }
 }

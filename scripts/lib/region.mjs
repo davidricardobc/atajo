@@ -19,4 +19,10 @@ export function region(idioma = di('es', 'en'), zona = zonaDeAqui()) {
 export const decimalDeAqui = (donde = region()) => (1.5).toLocaleString(donde)[1];
 
 /** En casi toda América se imprime en carta; en el resto, en A4. */
-export const hojaDeAqui = (zona = zonaDeAqui()) => (paisDe(zona) === 'US' || /^(?:Asia\/Manila$|America\/(?!Argentina\/|(?:Buenos_Aires|Montevideo|Asuncion|La_Paz|Sao_Paulo|Fortaleza|Manaus|Bahia|Recife|Belem|Guayaquil|Lima)$))/.test(zona) ? 'carta' : 'a4');
+export const hojaDeAqui = (zona = zonaDeAqui()) =>
+  paisDe(zona) === 'US' ||
+  /^(?:Asia\/Manila$|America\/(?!Argentina\/|(?:Buenos_Aires|Montevideo|Asuncion|La_Paz|Sao_Paulo|Fortaleza|Manaus|Bahia|Recife|Belem|Guayaquil|Lima)$))/.test(
+    zona,
+  )
+    ? 'carta'
+    : 'a4';

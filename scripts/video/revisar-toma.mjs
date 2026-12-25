@@ -22,14 +22,17 @@ const normalizarGrados = (g) => ((Math.round(g) % 360) + 360) % 360;
 /** Rotación de la pista de video en grados (0, 90, 180 o 270). */
 export function rotacionDe(video) {
   for (const dato of video.side_data_list || []) {
-    if (dato.rotation !== undefined && Number.isFinite(Number(dato.rotation))) return normalizarGrados(Number(dato.rotation));
+    if (dato.rotation !== undefined && Number.isFinite(Number(dato.rotation)))
+      return normalizarGrados(Number(dato.rotation));
   }
   if (video.tags && video.tags.rotate !== undefined) return normalizarGrados(Number(video.tags.rotate));
   return 0;
 }
 
 function fraccion(texto) {
-  const [a, b] = String(texto || '0/1').split('/').map(Number);
+  const [a, b] = String(texto || '0/1')
+    .split('/')
+    .map(Number);
   return b ? a / b : 0;
 }
 
@@ -73,11 +76,20 @@ export function revisarToma(ruta) {
       transferencia,
       hdr,
     };
-    if (rotacion) r.avisos.push(`Trae rotación de ${rotacion} grados guardada aparte. ffmpeg la aplica al decodificar; si otro programa la muestra acostada, es por eso.`);
-    if (r.video.orientacion === 'horizontal') r.avisos.push('La toma es horizontal: para un video vertical hay que recortarla o ponerla dentro de un marco.');
-    if (hdr) r.avisos.push(`Viene en HDR (${transferencia}). Pásala a SDR con un mapa de tonos antes de comparar grados de color, o los tonos se ven lavados.`);
+    if (rotacion)
+      r.avisos.push(
+        `Trae rotación de ${rotacion} grados guardada aparte. ffmpeg la aplica al decodificar; si otro programa la muestra acostada, es por eso.`,
+      );
+    if (r.video.orientacion === 'horizontal')
+      r.avisos.push('La toma es horizontal: para un video vertical hay que recortarla o ponerla dentro de un marco.');
+    if (hdr)
+      r.avisos.push(
+        `Viene en HDR (${transferencia}). Pásala a SDR con un mapa de tonos antes de comparar grados de color, o los tonos se ven lavados.`,
+      );
     if (r.video.fps && r.video.fpsNominal && Math.abs(r.video.fps - r.video.fpsNominal) > 0.5) {
-      r.avisos.push(`Cuadros por segundo variables (${r.video.fps} de promedio). Al armar la toma limpia fija 30 con --fps 30.`);
+      r.avisos.push(
+        `Cuadros por segundo variables (${r.video.fps} de promedio). Al armar la toma limpia fija 30 con --fps 30.`,
+      );
     }
   }
 
@@ -100,10 +112,15 @@ export function resumen(r) {
   const l = [`Toma: ${r.archivo}`, `Duración: ${seg(r.duracion)} s · ${r.tamanoMB} MB`];
   if (r.video) {
     const v = r.video;
-    l.push(`Video: ${v.codec}${v.perfil ? ` (${v.perfil})` : ''} · se ve ${v.ancho}x${v.alto} ${v.orientacion} · guardado ${v.guardado} con rotación ${v.rotacion}`);
-    l.push(`Cuadros por segundo: ${v.fps} (nominal ${v.fpsNominal}) · ${v.bits} bits · ${v.pixeles}${v.hdr ? ' · HDR' : ''}`);
+    l.push(
+      `Video: ${v.codec}${v.perfil ? ` (${v.perfil})` : ''} · se ve ${v.ancho}x${v.alto} ${v.orientacion} · guardado ${v.guardado} con rotación ${v.rotacion}`,
+    );
+    l.push(
+      `Cuadros por segundo: ${v.fps} (nominal ${v.fpsNominal}) · ${v.bits} bits · ${v.pixeles}${v.hdr ? ' · HDR' : ''}`,
+    );
   }
-  if (r.audio) l.push(`Audio: ${r.audio.codec} · ${r.audio.canales} canal(es) ${r.audio.distribucion} · ${r.audio.muestreo} Hz`);
+  if (r.audio)
+    l.push(`Audio: ${r.audio.codec} · ${r.audio.canales} canal(es) ${r.audio.distribucion} · ${r.audio.muestreo} Hz`);
   l.push(r.avisos.length ? 'Avisos:' : 'Sin avisos.');
   for (const a of r.avisos) l.push(`- ${a}`);
   return l.join('\n');

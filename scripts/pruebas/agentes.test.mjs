@@ -11,7 +11,11 @@ const AGENTES = path.join(RAIZ, '.claude', 'agents');
 const BASE = ['investigador', 'constructor', 'redactor', 'revisor'];
 const PROHIBIDAS = ['WebSearch', 'WebFetch', 'Bash', 'PowerShell'];
 
-const agentesDelKit = () => fs.readdirSync(AGENTES).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
+const agentesDelKit = () =>
+  fs
+    .readdirSync(AGENTES)
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => f.slice(0, -3));
 
 test('el equipo de base está completo', () => {
   for (const nombre of BASE) assert.ok(agentesDelKit().includes(nombre), `falta .claude/agents/${nombre}.md`);
@@ -35,7 +39,8 @@ test('la skill equipo nombra solo agentes que existen', () => {
   const nombrados = [...texto.matchAll(/^\|\s*`([a-z-]+)`\s*\|/gm)].map((m) => m[1]);
   assert.ok(nombrados.length > 0, 'la tabla del equipo de base no nombra agentes');
   const existen = agentesDelKit();
-  for (const n of nombrados) assert.ok(existen.includes(n), `la skill nombra a ${n} y no existe .claude/agents/${n}.md`);
+  for (const n of nombrados)
+    assert.ok(existen.includes(n), `la skill nombra a ${n} y no existe .claude/agents/${n}.md`);
   for (const n of [...texto.matchAll(/al `([a-z-]+)`/g)].map((m) => m[1])) {
     assert.ok(existen.includes(n), `la skill lanza a ${n} y no existe .claude/agents/${n}.md`);
   }
