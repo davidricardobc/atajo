@@ -12,6 +12,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar
 - **Una página nueva**, con tres ejemplos de verdad: quien vende, quien programa y quien estudia. Y el README sale en inglés, con el español a un clic.
 - Lee las tablas de una presentación, cada fila en su renglón.
 - Hablando de vos, la página ya no dice «no se volvé a hacer».
+- En Windows, un cambio que empieza con «/», como «/precios carga más rápido», ya no llega con la ruta de Git pegada.
 
 ### Para quien programa
 

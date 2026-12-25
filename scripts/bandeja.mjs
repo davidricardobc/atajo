@@ -40,6 +40,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { enLaNube } from './lib/abrir.mjs';
 import {
+  argumentos,
   encontrarRaiz,
   leerArgumentos,
   leerTexto,
@@ -1626,7 +1627,7 @@ async function escoger(raiz, aparte, cual) {
 
 async function principal() {
   encontrarRaiz([process.cwd()]); // para que hasta un error en las opciones salga en su idioma
-  const { filas, pares, calcula, resto: argv } = loQuePide(process.argv.slice(2));
+  const { filas, pares, calcula, resto: argv } = loQuePide(argumentos());
   const donde = filas.flatMap((f) => f.donde);
   const { banderas, posicionales } = leerArgumentos(argv, {
     sinValor: ['aparte', 'todas', 'sabados', 'al-reves', 'formulas'],

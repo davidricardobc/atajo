@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import { crearKit, borrarKit, carpetaTemporal, correr, RAIZ_SCRIPTS } from './ayuda.mjs';
 import { spawnSync } from 'node:child_process';
 import {
+  argumentos,
   copiarCarpeta,
   encontrarRaiz,
   enSeccion,
@@ -200,4 +201,40 @@ test('con el computador ahogado, lo que ya le había llegado a un hook no se pie
     spawnSync(process.execPath, ['--input-type=module', '-e', programa], { input, encoding: 'utf8' }).stdout.trim();
   assert.equal(corre('{"prompt":"firmo"}'), '{"prompt":"firmo"}');
   assert.equal(corre(''), '{}', 'y sin nada que leer, sigue sin quedarse esperando');
+});
+
+test('un texto que empieza con «/» llega como se escribió, aunque Git Bash lo tome por una ruta suya', (t) => {
+  const git = { MSYSTEM: 'MINGW64', EXEPATH: 'C:\\Program Files\\Git\\bin' };
+  const llega = [
+    'C:/Program Files/Git/health dice la versión',
+    '--guardar=C:/Program Files/Git/precios',
+    'C:/Users/x',
+    'a /b',
+  ];
+  const escrito = ['/health dice la versión', '--guardar=/precios', 'C:/Users/x', 'a /b'];
+  assert.deepEqual(argumentos(llega, git), escrito);
+  assert.deepEqual(argumentos(llega, { ...git, EXEPATH: 'C:\\Program Files\\Git' }), escrito);
+  assert.deepEqual(argumentos(llega, {}), llega, 'fuera de Git Bash no se toca nada');
+
+  const bash = path.join(process.env.ProgramFiles ?? '', 'Git', 'bin', 'bash.exe');
+  if (process.platform !== 'win32' || !fs.existsSync(bash)) return t.diagnostic('aquí no hay Git Bash');
+  const base = carpetaTemporal();
+  try {
+    const comun = pathToFileURL(path.join(RAIZ_SCRIPTS, 'lib', 'comun.mjs')).href;
+    fs.writeFileSync(
+      path.join(base, 'dice.mjs'),
+      `import { leerArgumentos } from '${comun}';\nconsole.log(JSON.stringify(leerArgumentos(undefined, { conValor: ['guardar'] })));\n`,
+    );
+    const r = spawnSync(bash, ['-c', "node dice.mjs '/health dice la versión' --guardar '/precios, con tabla'"], {
+      cwd: base,
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+    assert.deepEqual(JSON.parse(r.stdout), {
+      banderas: { guardar: '/precios, con tabla' },
+      posicionales: ['/health dice la versión'],
+    });
+  } finally {
+    borrarKit(base);
+  }
 });

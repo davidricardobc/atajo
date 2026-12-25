@@ -35,6 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import {
+  argumentos,
   encontrarRaiz,
   fechaHoy,
   horaAhora,
@@ -874,7 +875,7 @@ if (esEjecucionDirecta(import.meta.url)) {
     ayudaSiLaPiden();
     encontrarRaiz(); // para que hasta un error en las opciones salga en su idioma
     const contesto = yaContesto();
-    const o = leerOpciones(process.argv.slice(2));
+    const o = leerOpciones(argumentos());
     const raiz = encontrarRaiz([o.raiz?.[0]]);
     if (!raiz) throw new Error('no encontré kit.json hacia arriba');
     const dice = deAUno(raiz, () => (o.deshacer ? deshacer(raiz) : anotar(raiz, o)));

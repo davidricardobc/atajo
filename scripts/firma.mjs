@@ -27,7 +27,7 @@
 //
 // Lo que se firmó lo lleva scripts/produccion.mjs.
 
-import { encontrarRaiz, esEjecucionDirecta, leerArgumentos } from './lib/comun.mjs';
+import { argumentos, encontrarRaiz, esEjecucionDirecta, leerArgumentos } from './lib/comun.mjs';
 import {
   bloqueDelEquipo,
   canalesDelEquipo,
@@ -173,7 +173,7 @@ function lasSanas(argv) {
 }
 
 function loQuePide(b) {
-  const sana = lasSanas(process.argv.slice(2));
+  const sana = lasSanas(argumentos());
   const rara = [...sana.map((s) => s.url), b.sale, b.copia].filter(Boolean).find((u) => !/^https?:\/\/\S+$/i.test(u));
   if (rara) {
     throw new Error(

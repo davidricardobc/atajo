@@ -24,6 +24,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {
+  argumentos,
   ayudaSiLaPiden,
   cambiarAjustes,
   crearDatosFaltantes,
@@ -419,7 +420,7 @@ if (esEjecucionDirecta(import.meta.url)) {
     ayudaSiLaPiden();
     encontrarRaiz(); // para que hasta un error en las opciones salga en su idioma
     const contesto = yaContesto();
-    const o = leerOpciones(process.argv.slice(2));
+    const o = leerOpciones(argumentos());
     const raiz = encontrarRaiz([o.raiz]);
     if (!raiz) throw new Error('no encontré kit.json hacia arriba');
     if (process.argv.length > (o.raiz ? 4 : 2)) console.log(deAUno(raiz, () => llenar(raiz, o)));

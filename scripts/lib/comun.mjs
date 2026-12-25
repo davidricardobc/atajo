@@ -440,6 +440,19 @@ export const esLineaDeEjemplo = (l) =>
   ) ||
   (/^\s*[-*]\s*\(/.test(l) && DE_PLANTILLA.test(plano(l.replace(/^\s*[-*]\s*/, ''))));
 
+/**
+ * Lo que se escribió después del nombre del programa. Git Bash, en Windows, toma por ruta suya un texto que empieza con «/»: «/health
+ * dice la versión» llega como «C:/Program Files/Git/health dice la versión». Aquí vuelve a quedar como se escribió.
+ */
+export function argumentos(argv = process.argv.slice(2), { MSYSTEM, EXEPATH } = process.env) {
+  if (!MSYSTEM || !EXEPATH) return argv;
+  const suya = `${EXEPATH.replace(/[\\/]+(?:(?:usr[\\/]+)?bin[\\/]*)?$/i, '').replace(/\\/g, '/')}/`.toLowerCase();
+  return argv.map((a) => {
+    const desde = /^--[^=/]*=/.exec(a)?.[0].length ?? 0; // --guardar=/health…
+    return a.slice(desde).toLowerCase().startsWith(suya) ? `${a.slice(0, desde)}/${a.slice(desde + suya.length)}` : a;
+  });
+}
+
 /** Con --ayuda, cualquier comando del kit muestra el comentario con que empieza su archivo y termina ahí, sin hacer nada. */
 export function ayudaSiLaPiden(argv = process.argv.slice(2)) {
   if (!argv.some((a) => /^(?:--help|--ayuda|-h|-\?|\/\?)$/.test(a))) return;
@@ -474,7 +487,8 @@ export function opcionDesconocida(nombre, hay) {
  * Argumentos simples: --clave valor, --bandera, y posicionales. Cada programa dice qué opciones tiene: las de `sinValor`
  * nunca toman el texto que sigue y las de `conValor` siempre. Una que no está en ninguna lista es un error.
  */
-export function leerArgumentos(argv = process.argv.slice(2), { sinValor = [], conValor = [] } = {}) {
+export function leerArgumentos(escrito = process.argv.slice(2), { sinValor = [], conValor = [] } = {}) {
+  const argv = argumentos(escrito);
   ayudaSiLaPiden(argv);
   const llevan = [...conValor, 'raiz'];
   const nadieMira = process.env.ATAJO_SOLO || process.env.CLAUDE_CODE_REMOTE === 'true'; // corre solo, o en la nube, que no tiene pantalla
