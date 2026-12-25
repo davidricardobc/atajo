@@ -10,7 +10,8 @@
 // 5. «Firmo», «para» y «sigue», sobre lo que Atajo lleva hasta producción o hace solo cada tanto (lib/firmas.mjs, lib/produccion.mjs y
 //    lib/encargos.mjs): lo atiende el programa y no Claude, porque un sí solo lo da ella. Lo que firmó se le muestra tal como quedó.
 // 6. Si algo de eso terminó mientras hablaban, se lo cuenta a Claude.
-// 7. «Llévalo a producción sin preguntarme, que me voy»: le recuerda que la firma va primero (lib/pide-subir.mjs).
+// 7. «Llévalo a producción sin preguntarme, que me voy», o varias cosas en vivo: le recuerda que la firma va primero, y lo apunta
+//    para la guardia (lib/pide-subir.mjs).
 // 8. Cómo contestar, en tres frases. El manual lo dice completo, pero se lee una vez, al empezar: pegado al mensaje se cumple.
 //
 // Lo demás casi siempre está callado. Nunca frena un mensaje: si algo falla, sigue como si no existiera.

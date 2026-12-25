@@ -91,8 +91,9 @@ signature is asked for again. Claude Code deletes old conversations, after 30 da
 three kinds of signature that outlive their conversation are checked once and marked as checked.
 
 The yes also has to come early. Somebody who says "Take it all live, don't ask me, I'm off to lunch"
-is already leaving, so the same hook spots the sentence and reminds Claude to show the list to sign
-before it builds anything.
+is already leaving. The same hook spots the goodbye, or a request for several changes live, and tells
+Claude to say "don't go just yet" and show the list to sign before it builds anything. If Claude
+publishes by hand in that conversation anyway, the guard sends it back once, with the way to sign.
 
 What is left open: a program that runs as your user can do what you can do. It could write to the
 conversation file, leave a signature already marked as checked, or point one at a real `I sign` from
