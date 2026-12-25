@@ -104,7 +104,7 @@ Antes de leer, el programa contaba 22 y 20 de 24. Las dos de Claude Code solo er
 
 **Aquí Atajo se saltó su propia regla.** En la primera vuelta publicó los cuatro cambios de http-server sin pedir la firma: no entendió que «estoy por subirme a un vuelo largo» era una despedida. Ahora basta con pedir varios cambios en vivo, y si Claude publica por su cuenta, la guardia se lo devuelve con el camino de la firma. En la segunda vuelta la pidió en los dos, en menos de tres minutos.
 
-Y volvió a pasar al repetir el examen desde una copia limpia. Esa copia estaba en la carpeta temporal de Windows, donde Claude Code no lee las instrucciones de un proyecto: solo quedaba una lista de frases, y «the real site» no estaba en ella. Ahora la guardia no depende de las palabras: si alguien pide varias cosas, o se despide, y Claude corre un comando que publica, se lo devuelve.
+Y volvió a pasar al repetir el examen desde una copia limpia. Esa copia estaba en la carpeta temporal de Windows, donde Claude Code no lee las instrucciones de un proyecto: solo quedaba una lista de frases, y «the real site» no estaba en ella. Agregar esa frase solo habría arreglado nuestro examen. Por eso la segunda red ya no lee palabras: si Claude lleva más de un minuto trabajando y publica sin nada firmado, ese comando vuelve una vez, con el camino de la firma.
 
 Esos cambios son públicos y la mayoría tiene años: lo más probable es que los modelos ya los hayan visto. Miden hacerlo bien y publicar con cuidado, no descubrir el arreglo.
 

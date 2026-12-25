@@ -1,15 +1,16 @@
 // «Llévalo todo hasta la página de verdad y no me preguntes en cada una, que me voy a comer». Quien lo pide así ya se está
 // yendo: la firma de /produccion tiene que salir en los primeros minutos. Si no, el trabajo queda a la mitad esperando un permiso
 // que nadie va a contestar. al-escribir.mjs se lo recuerda a Claude junto con el mensaje. Hay mil formas de despedirse, así que
-// también vale pedir varias cosas en vivo; y si aun así Claude publica por su cuenta, la guardia se lo devuelve una vez.
+// también vale pedir varias cosas en vivo. Y lo que se escape de estas listas de palabras lo ve la segunda red, que no las mira.
 //
 // EN: "Take it all live and don't ask me about each one, I'm off to lunch". Whoever says that is already leaving, so the
 // /production signature has to come up in the first minutes, or the work stops halfway waiting for a yes nobody will give.
-// There are a thousand ways to say goodbye, so asking for several changes live counts too; and if Claude still publishes on
-// its own, the guard sends it back once.
+// There are a thousand ways to say goodbye, so asking for several changes live counts too. And what slips past these lists of
+// words is seen by the second net, further down, which doesn't look at them.
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { deAUno, leerTexto } from './comun.mjs';
 import { leerFirma } from './firmas.mjs';
 import { di } from './idiomas.mjs';
 
@@ -77,70 +78,86 @@ export const pideSubirSola = (texto) => {
   return (AL_AIRE.test(t) && SIN_PREGUNTAR.test(t)) || (EN_VIVO.test(t) && VARIAS.test(t));
 };
 
-/** Son varias cosas, o se está yendo. No dice que las quiera en vivo: eso lo dirá el comando con que Claude las publique. */
-const pideVariasOSeVa = (texto) => {
-  const t = String(texto ?? '').slice(0, 8000);
-  return SIN_PREGUNTAR.test(t) || VARIAS.test(t);
-};
-
 // ---------- La segunda red: si Claude publica por su cuenta, la guardia se lo devuelve una vez ----------
 //
-// Siempre habrá una forma de decir «en vivo» que arriba no esté. Pero si Claude publica en el sitio, el comando ya lo dijo por ella:
-// ahí basta con que haya pedido varias cosas o se esté yendo. Eso (`quiza`) vale mientras le contesta ese mensaje; lo que pidió en
-// vivo con todas sus letras, todo el día.
+// Siempre habrá una forma de pedirlo que arriba no esté. Por eso aquí no cuentan las palabras: si lleva más de un minuto trabajando en
+// lo que le pidieron y publica en el sitio sin nada firmado, ese comando vuelve una vez, con el camino. Si era un solo cambio y la
+// persona está ahí, Claude lo repite y se le pregunta a ella. A un «publícalo» que sale enseguida no le estorba.
+//
+// EN: The second net. There will always be a way of asking that isn't on the lists above, so words don't count here: if Claude has been
+// working for over a minute on what was asked and then publishes to the site with nothing signed, that command goes back once, with the
+// way to sign. If it was a single change and the person is there, Claude runs it again and they get asked.
 
 const marca = (raiz) => path.join(raiz, '.atajo', 'va-por-firma.json');
 const DIA = 24 * 3600_000;
+const YA_LLEVA_RATO = 60_000;
 const deEsa = (sesion) => String(sesion).slice(0, 80);
 
 function leerMarcas(raiz, ahora) {
   try {
     const todas = Object.entries(JSON.parse(fs.readFileSync(marca(raiz), 'utf8')));
-    return Object.fromEntries(todas.filter(([, m]) => ahora - m?.cuando < DIA));
+    return Object.fromEntries(todas.filter(([, m]) => ahora - m?.hablo < DIA));
   } catch {
     return {};
   }
 }
-function guardarMarcas(raiz, marcas) {
-  if (!Object.keys(marcas).length) return fs.rmSync(marca(raiz), { force: true });
-  fs.mkdirSync(path.dirname(marca(raiz)), { recursive: true });
-  fs.writeFileSync(marca(raiz), `${JSON.stringify(marcas)}\n`);
+function marcar(raiz, sesion, como, ahora) {
+  deAUno(raiz, () => {
+    fs.mkdirSync(path.dirname(marca(raiz)), { recursive: true });
+    fs.writeFileSync(marca(raiz), `${JSON.stringify({ ...leerMarcas(raiz, ahora), [deEsa(sesion)]: como })}\n`);
+  });
 }
 
-/** Con cada mensaje suyo, lo que hay que recordar por si Claude publica por su cuenta. */
+/** Con cada mensaje suyo: a qué hora habló y si en esta conversación ya lo pidió en vivo con todas sus letras. */
 export function apuntarQueVaPorFirma(raiz, sesion, texto, ahora = Date.now()) {
   if (!sesion) return;
-  const marcas = leerMarcas(raiz, ahora);
-  const antes = marcas[deEsa(sesion)];
-  if (pideSubirSola(texto)) marcas[deEsa(sesion)] = { cuando: ahora };
-  else if (antes && !antes.quiza) return;
-  else if (pideVariasOSeVa(texto)) marcas[deEsa(sesion)] = { cuando: ahora, quiza: true };
-  else if (antes) delete marcas[deEsa(sesion)];
-  else return;
-  guardarMarcas(raiz, marcas);
+  const pidio = leerMarcas(raiz, ahora)[deEsa(sesion)]?.pidio || pideSubirSola(texto);
+  marcar(raiz, sesion, { hablo: ahora, ...(pidio && { pidio }) }, ahora);
 }
 
-/** true una sola vez, si lo pidió en esa conversación y no hay una lista firmada andando. `enVivo`: ese comando publica en el sitio. */
+/** true una sola vez por mensaje, si nada firmado está andando. `enVivo`: ese comando publica en el sitio, y no en una rama. */
 export function tocaLaFirma(raiz, sesion, enVivo = false, ahora = Date.now()) {
-  if (!raiz || !sesion || !fs.existsSync(marca(raiz))) return false;
-  const marcas = leerMarcas(raiz, ahora);
-  const suya = marcas[deEsa(sesion)];
-  if (!suya || (suya.quiza && !enVivo)) return false;
-  delete marcas[deEsa(sesion)];
-  guardarMarcas(raiz, marcas);
+  if (!raiz || !sesion) return false;
+  const suya = leerMarcas(raiz, ahora)[deEsa(sesion)];
+  const llevaRato = !suya || ahora - suya.hablo > YA_LLEVA_RATO;
+  if (suya?.devuelto || !(suya?.pidio || (enVivo && llevaRato))) return false;
   const f = leerFirma(raiz, 'produccion');
-  return !(f && !f.cerrada && ahora < f.hasta);
+  if (f && !f.cerrada && ahora < f.hasta) return false;
+  marcar(raiz, sesion, { hablo: ahora, devuelto: true }, ahora);
+  return true;
+}
+
+const RAMA_DE_PRODUCCION = /^(?:main|master|prod(?:uction)?|producci[oó]n)$/i;
+const SALEN_SOLOS = ['vercel.json', '.vercel', 'netlify.toml', '.netlify', 'render.yaml'];
+
+/** ¿Ese `git push` va a la rama de producción de un proyecto que sale solo con cada push? */
+export function saleConElPush({ palabras = [], carpeta }) {
+  const push = palabras.indexOf('push');
+  const C = palabras.indexOf('-C');
+  let repo = C > 0 && C < push ? path.resolve(carpeta ?? '', palabras[C + 1]) : carpeta;
+  while (repo && !fs.existsSync(path.join(repo, '.git'))) repo = path.dirname(repo) === repo ? '' : path.dirname(repo);
+  if (!repo) return false;
+  const abierta = /refs\/heads\/(\S+)/.exec(leerTexto(path.join(repo, '.git', 'HEAD')))?.[1];
+  const [, a = abierta] = palabras.slice(push + 1).filter((x) => !x.startsWith('-'));
+  if (!RAMA_DE_PRODUCCION.test(String(a).replace(/^.*:/, ''))) return false;
+  if (SALEN_SOLOS.some((x) => fs.existsSync(path.join(repo, x)))) return true;
+  try {
+    const acciones = path.join(repo, '.github', 'workflows');
+    return fs.readdirSync(acciones).some((x) => /\bdeploy|pages/i.test(leerTexto(path.join(acciones, x))));
+  } catch {
+    return false; // no tiene acciones
+  }
 }
 
 export const primeroLaFirma = () =>
   di(
-    'No corrió, y es a propósito: pidió varios cambios en vivo, o dijo que se va, y eso va por su firma. Publicando tú sale un permiso ' +
-      'por cada vez, y nadie lo va a contestar. Lee `.claude/skills/produccion/SKILL.md`, arma la lista con `node scripts/firma.mjs ' +
-      'produccion …`, muéstrale el bloque y termina el turno. Si es un solo cambio y está ahí para mirarlo, repite este comando: ' +
-      'ahora sí se le pregunta.',
-    "It didn't run, on purpose: they asked for several changes live, or said they're leaving, and that goes through their signature. " +
-      'If you publish by hand, each one is a permission prompt nobody will answer. Read `.claude/skills/production/SKILL.md`, build ' +
-      'the list with `node scripts/firma.mjs production …`, show them the block and end your turn. If it is a single change and ' +
+    'No corrió, y es a propósito: esto publica y no hay nada firmado. Si pidió varios cambios, o ya se fue, va por su firma: publicando ' +
+      'tú sale un permiso cada vez, y nadie lo va a contestar. Lee `.claude/skills/produccion/SKILL.md`, arma la lista con `node ' +
+      'scripts/firma.mjs produccion …`, muéstrale el bloque y termina el turno. Si es un solo cambio y está ahí para mirarlo, repite ' +
+      'este comando: ahora sí se le pregunta.',
+    "It didn't run, on purpose: this publishes and nothing is signed. If they asked for several changes, or have already left, it goes " +
+      'through their signature: by hand, each one is a permission prompt nobody will answer. Read `.claude/skills/production/SKILL.md`, ' +
+      'build the list with `node scripts/firma.mjs production …`, show them the block and end your turn. If it is a single change and ' +
       "they're there to look at it, run this command again: this time it asks them.",
   );
 

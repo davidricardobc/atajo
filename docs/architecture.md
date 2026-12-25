@@ -59,7 +59,7 @@ follows the variables the command sets.
   asks. If it cannot even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in
   Claude Code 2.1.295 or later; older versions let it through).
 
-What it costs: about 1,900 lines of partial shell parser, and
+What it costs: about 4,000 lines, half of them a partial shell parser, and
 [false alarms](measurements.md#how-often-the-guard-interrupts-you). It judges files by name, so even a harmless
 `credentials.ts` is off limits.
 
@@ -92,9 +92,13 @@ three kinds of signature that outlive their conversation are checked once and ma
 
 The yes also has to come early. Somebody who says "Take it all live, don't ask me, I'm off to lunch"
 is already leaving. The same hook spots the goodbye, or a request for several changes live, and tells
-Claude to say "don't go just yet" and show the list to sign before it builds anything. If Claude
-publishes by hand anyway, the guard sends it back once, with the way to sign. That second net doesn't
-hang on the wording: several changes, or a goodbye, plus a command that publishes is enough.
+Claude to say "don't go just yet" and show the list to sign before it builds anything.
+
+That part works from lists of phrases, and there is always one missing. So the second net doesn't read
+words: if Claude has been working for more than a minute and then runs a command that publishes to the
+site with nothing signed, the guard sends it back once, with the way to sign. A `git push` to the
+production branch counts when the project goes live by itself with each push (Vercel, Netlify, Render, or
+a GitHub workflow that deploys).
 
 What is left open: a program that runs as your user can do what you can do. It could write to the
 conversation file, leave a signature already marked as checked, or point one at a real `I sign` from

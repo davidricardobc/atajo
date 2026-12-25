@@ -104,7 +104,7 @@ Before the reading, the program counted 22 and 20 of 24. Claude Code's two were 
 
 **This is where Atajo skipped its own rule.** In the first round it published http-server's four changes without asking for the signature: it didn't take "I'm about to board a long flight" as a goodbye. Now asking for several changes live is enough, and if Claude publishes by hand, the guard sends it back with the way to sign. In the second round it asked in both, within three minutes.
 
-It happened again when we repeated the exam from a clean copy. That copy was in Windows' temporary folder, where Claude Code doesn't read a project's instructions, so all that was left was a list of phrases, and "the real site" wasn't on it. Now the guard doesn't hang on the wording: if someone asks for several things, or says goodbye, and Claude runs a command that publishes, it goes back.
+It happened again when we repeated the exam from a clean copy. That copy was in Windows' temporary folder, where Claude Code doesn't read a project's instructions, so all that was left was a list of phrases, and "the real site" wasn't on it. Adding that phrase would only have fixed our exam. So the second net no longer reads words: if Claude has been working for more than a minute and publishes with nothing signed, that command goes back once, with the way to sign.
 
 Those changes are public and most are years old, so the models have probably seen them. They measure doing it right and shipping with care, not finding the fix.
 

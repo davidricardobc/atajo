@@ -1126,7 +1126,10 @@ function decidirSobre(programas, raiz) {
     const regla =
       NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
     if (regla && (!apodo || regla.patron.exec(x.linea).index === 0))
-      return { ...pedirSi(di(...regla.motivo)), publica: regla.enVivo ? 'en vivo' : 'algo' };
+      return {
+        ...pedirSi(di(...regla.motivo)),
+        publica: { enVivo: regla.enVivo, palabras: c.palabras.map(comoRuta), carpeta: c.carpeta },
+      };
     const afuera = mandaAfuera(c, programas);
     if (afuera) return pedirSi(afuera);
     const enBloque =
@@ -1300,12 +1303,13 @@ async function conLoQueBorra({ borra, porPalabras, publica: _, ...decision }, cw
   }
 }
 
-/** Pidió varios cambios en vivo, o se iba, y Claude publica por su cuenta: se lo devuelve una vez, con el camino (lib/pide-subir.mjs). */
+/** Claude publica por su cuenta y no hay nada firmado: se lo devuelve una vez, con el camino (lib/pide-subir.mjs). */
 async function primeroPorFirma({ cwd, session_id: sesion }, decision) {
-  if (!decision?.publica) return decision;
+  const { publica } = decision ?? {};
+  if (!publica) return decision;
   try {
-    const { primeroLaFirma, tocaLaFirma } = await import('./lib/pide-subir.mjs');
-    if (tocaLaFirma(encontrarRaiz([cwd]), sesion, decision.publica === 'en vivo'))
+    const { primeroLaFirma, saleConElPush, tocaLaFirma } = await import('./lib/pide-subir.mjs');
+    if (tocaLaFirma(encontrarRaiz([cwd]), sesion, publica.enVivo || saleConElPush(publica)))
       return { permissionDecision: 'deny', permissionDecisionReason: primeroLaFirma() };
   } catch {
     /* sin eso, se le pregunta a ella, como siempre */

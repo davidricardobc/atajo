@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { crearKit, borrarKit, correr } from './ayuda.mjs';
 import { decidir, nombreEsSecreto, secretoEnComando } from '../guardia.mjs';
 import { lecturasDe } from '../lib/programas.mjs';
 import { enOtroEquipo } from '../lib/lecturas.mjs';
+import { saleConElPush } from '../lib/pide-subir.mjs';
 
 const bash = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
 const ps = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'PowerShell', tool_input: { command } });
@@ -1781,35 +1783,75 @@ test('pidió varias cosas en vivo y Claude publica por su cuenta: se devuelve un
   }
 });
 
-test('lo pidió con otras palabras: si son varias cosas o se va, publicar en el sitio también se devuelve una vez', () => {
+test('lo pidió con palabras que nadie previó: si Claude ya lleva rato trabajando y publica en el sitio, se devuelve una vez', () => {
   const raiz = crearKit();
+  const marcas = path.join(raiz, '.atajo', 'va-por-firma.json');
   try {
     const dice = (prompt, session_id = 's1') =>
       correr('al-escribir.mjs', { raiz, entrada: { prompt, session_id, cwd: raiz } }).salida;
-    const responde = (command, session_id = 's1') => {
-      const { salida } = correr('guardia.mjs', { raiz, entrada: { ...bash(command), session_id, cwd: raiz } });
+    const pasa = (segundos) => {
+      const todas = Object.entries(JSON.parse(fs.readFileSync(marcas, 'utf8')));
+      const antes = todas.map(([s, m]) => [s, { ...m, hablo: m.hablo - segundos * 1000 }]);
+      fs.writeFileSync(marcas, JSON.stringify(Object.fromEntries(antes)));
+    };
+    const responde = (command, session_id = 's1', cwd = raiz) => {
+      const { salida } = correr('guardia.mjs', { raiz, entrada: { ...bash(command), session_id, cwd } });
       return salida ? JSON.parse(salida).hookSpecificOutput : null;
     };
-    const RARO =
-      'Have the three of them where folks can order, I am elbow deep in flour:\n1. new hours\n2. the sourdough price';
-    assert.doesNotMatch(dice(RARO), /signature|firma/); // con esas palabras no se nota, y no se le dice nada a Claude
-    assert.equal(responde('git push origin main').permissionDecision, 'ask'); // puede ser una rama: se le pregunta, y no gasta el aviso
+    assert.doesNotMatch(
+      dice('Have the three of them where folks can order, I am elbow deep in flour'),
+      /signature|firma/,
+    );
+    pasa(90);
+    assert.equal(responde('git push origin main').permissionDecision, 'ask'); // aquí un push no pone nada en vivo, y no gasta el aviso
     const primera = responde('git commit -qam "hours" && python publish.py && curl -s http://127.0.0.1:8080/');
     assert.equal(primera.permissionDecision, 'deny');
-    assert.match(primera.permissionDecisionReason, /va por su firma/);
-    assert.equal(responde('python publish.py').permissionDecision, 'ask'); // una sola vez
-    // Vale mientras contesta ese mensaje: si después pide una sola cosa y está ahí, se le pregunta a ella
-    dice(RARO);
+    assert.match(primera.permissionDecisionReason, /no hay nada firmado[^]*firma\.mjs produccion/);
+    assert.equal(responde('python publish.py').permissionDecision, 'ask'); // si lo repite, se le pregunta a ella
+    // Con cada mensaje empieza de cero. El «publícalo» que sale enseguida se pregunta de una: ella está ahí
     dice('publica solo lo del horario');
     assert.equal(responde('npx vercel --prod').permissionDecision, 'ask');
-    // Lo que pidió en vivo con todas sus letras vale el resto de la conversación, y no se mezcla con otra
+    pasa(90);
+    assert.equal(responde('npx vercel --prod').permissionDecision, 'deny');
+    // Lo que pidió en vivo con todas sus letras vale el resto de la conversación, sin esperar, y no se mezcla con otra
     dice('Deja en vivo estos cuatro cambios, que me voy', 's2');
     dice('¿cómo va?', 's2');
-    dice(RARO, 's3');
-    assert.equal(responde('netlify deploy --prod', 's2').permissionDecision, 'deny');
-    assert.equal(responde('netlify deploy --prod', 's3').permissionDecision, 'deny');
-    assert.equal(fs.existsSync(path.join(raiz, '.atajo', 'va-por-firma.json')), false); // y no deja nada guardado
+    dice('¿cómo va?', 's3');
+    assert.equal(responde('git push origin main', 's2').permissionDecision, 'deny');
+    assert.equal(responde('netlify deploy --prod', 's3').permissionDecision, 'ask');
+    assert.equal(responde('netlify deploy --prod', 'nunca-habló').permissionDecision, 'deny'); // no se sabe hace cuánto: se cuida
+    assert.equal(responde('netlify deploy --prod', 'nunca-habló').permissionDecision, 'ask');
   } finally {
     borrarKit(raiz);
+  }
+});
+
+test('un push que pone la página en vivo cuenta como publicar; el de una rama, no', () => {
+  const carpeta = fs.mkdtempSync(path.join(os.tmpdir(), 'atajo-push-'));
+  const abre = (rama) => fs.writeFileSync(path.join(carpeta, '.git', 'HEAD'), `ref: refs/heads/${rama}\n`);
+  const sale = (linea, desde = carpeta) => saleConElPush({ palabras: linea.split(' '), carpeta: desde });
+  try {
+    assert.equal(sale('git push origin main'), false); // ni siquiera es un repositorio
+    fs.mkdirSync(path.join(carpeta, '.git'));
+    fs.mkdirSync(path.join(carpeta, 'src'));
+    abre('main');
+    assert.equal(sale('git push origin main'), false); // nada dice que salga con el push
+    fs.writeFileSync(path.join(carpeta, 'vercel.json'), '{}');
+    for (const si of ['git push', 'git push origin main', 'git push -u origin HEAD:main'])
+      assert.equal(sale(si), true, si);
+    assert.equal(sale('git push', path.join(carpeta, 'src')), true); // desde una carpeta de adentro
+    assert.equal(sale(`git -C ${carpeta} push`, os.tmpdir()), true);
+    assert.equal(sale('git push origin arreglo-horario'), false);
+    abre('arreglo-horario');
+    assert.equal(sale('git push'), false);
+    // Una acción de GitHub que despliega
+    fs.rmSync(path.join(carpeta, 'vercel.json'));
+    fs.mkdirSync(path.join(carpeta, '.github', 'workflows'), { recursive: true });
+    fs.writeFileSync(path.join(carpeta, '.github', 'workflows', 'pruebas.yml'), 'run: npm test\n');
+    assert.equal(sale('git push origin main'), false);
+    fs.writeFileSync(path.join(carpeta, '.github', 'workflows', 'sale.yml'), 'uses: actions/deploy-pages@v4\n');
+    assert.equal(sale('git push origin main'), true);
+  } finally {
+    fs.rmSync(carpeta, { recursive: true, force: true });
   }
 });
