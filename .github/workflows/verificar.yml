@@ -30,7 +30,7 @@ jobs:
       - name: Tipos de la firma y el cambio (tsc)
         run: |
           npx --yes --package=typescript@5.9.3 --package=@types/node@22.20.8 -- \
-            bash -c 'tsc --project jsconfig.json --typeRoots "$(dirname "$(command -v tsc)")/../@types"'
+            bash -c 'tsc --project scripts/jsconfig.json --typeRoots "$(dirname "$(command -v tsc)")/../@types"'
 
   verificar:
     strategy:

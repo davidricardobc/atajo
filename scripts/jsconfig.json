@@ -10,6 +10,6 @@
     "noImplicitAny": false,
     "useUnknownInCatchVariables": false
   },
-  "files": ["scripts/produccion.mjs"],
-  "include": ["scripts/lib/produccion.mjs", "scripts/lib/produccion/*", "scripts/lib/firmas.mjs"]
+  "files": ["produccion.mjs"],
+  "include": ["lib/produccion.mjs", "lib/produccion/*", "lib/firmas.mjs"]
 }

@@ -2,7 +2,7 @@
 // lo escribe. La firma vive en .atajo/firmas/produccion.json, con sus cambios adentro: lo que está aquí es lo que hay
 // en disco, y por eso todo es JSON. Una hora es siempre un número de milisegundos (Date.now()).
 //
-// Esto no corre: es para leerlo y para que tsc revise a quien los usa (jsconfig.json).
+// Esto no corre: es para leerlo y para que tsc revise a quien los usa (scripts/jsconfig.json).
 //
 // EN: The signature and the change: the two objects that travel through the whole road to production, with what each
 // field holds and who writes it. The signature lives in .atajo/firmas/produccion.json with its changes inside, so this
@@ -167,8 +167,18 @@ export interface Cambio {
   commit?: string;
   /** El archivo que lee el guardián. */
   hoja?: string;
-  /** Lo que dijo el guardián. Vale para ese commit exacto. */
-  revisado?: { commit: string; pasa: boolean; cuando: number; dijo: string; avisos: string[] };
+  /**
+   * Lo que dijo el guardián. Vale para ese commit exacto. `avisos` es lo que notó sin frenar el cambio, y `contado`
+   * dice que ya le llegó a la persona.
+   */
+  revisado?: {
+    commit: string;
+    pasa: boolean;
+    cuando: number;
+    dijo: string;
+    avisos: string[];
+    contado?: boolean;
+  };
   /** El mensaje del commit, si el repo no acepta como título lo que se firmó. */
   mensaje?: string;
   /** Con qué se ensayó y qué se miró. Va en el PR. */
