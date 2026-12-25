@@ -13,7 +13,11 @@ import { guardarFirma, leerFirma, sinComprobar, sinSuFirmo } from '../lib/firmas
 import { subir, volver } from '../lib/produccion.mjs';
 
 const conKit = async (hacer) => { const raiz = crearKit(); try { await hacer(raiz); } finally { borrarKit(raiz); } };
-const firma = (conversacion, mas = {}) => ({ sesion: 's1', conversacion, firmada: Date.now(), palabras: 'firmo', ...mas });
+const hace = (min) => Date.now() - min * 60_000;
+/** Firmada ahora, y mostrada hace quince minutos. */
+const firma = (conversacion, mas = {}) => ({ sesion: 's1', conversacion, creada: hace(15), firmada: Date.now(), palabras: 'firmo', ...mas });
+/** Lo escribió mientras Claude trabajaba: Claude Code lo apunta así. */
+const enFila = (attachment = {}, mas = {}) => escribioFirmo({ type: 'attachment', message: undefined, entrypoint: 'claude-vscode', attachment: { type: 'queued_command', prompt: 'firmo', commandMode: 'prompt', origin: { kind: 'human' }, humanTurn: true, ...attachment }, ...mas });
 const vale = (conversacion, mas) => sinSuFirmo(firma(conversacion, mas)) === '';
 
 test('quién lo escribió: una persona, en la terminal o en VS Code; no un programa ni otra conversación', () => {
@@ -25,11 +29,25 @@ test('el «firmo» se busca en su conversación, a esa hora y dicho por ella', (
   assert.ok(vale(escribioFirmo()));
   assert.ok(vale(escribioFirmo({ dice: [{ type: 'text', text: '<ide_opened_file>a.md</ide_opened_file>' }, { type: 'text', text: 'Sí, firmo.' }] })), 'VS Code manda aparte el archivo abierto');
   assert.ok(vale(escribioFirmo({ ahora: new Date(Date.now() - 60_000) })), 'un computador lento');
-  for (const [por, mal] of Object.entries({ 'otra hora': { ahora: new Date(Date.now() - 180_000) }, 'otra sesión adentro': { sessionId: 's9' }, 'otro mensaje': { dice: '¿qué pasa si firmo?' }, 'lo mandó otra conversación': { turnOrigin: 'peer', promptSource: 'system' }, 'una corrida sin nadie': { entrypoint: 'sdk-cli', turnOrigin: 'sdk' }, 'lo puso un gancho': { isMeta: true }, 'lo contestó Claude': { type: 'assistant' }, 'es de un agente': { isSidechain: true } })) assert.equal(vale(escribioFirmo(mal)), false, por);
+  for (const [por, mal] of Object.entries({ 'otra hora': { ahora: new Date(hace(-3)) }, 'otra sesión adentro': { sessionId: 's9' }, 'otro mensaje': { dice: '¿qué pasa si firmo?' }, 'lo mandó otra conversación': { turnOrigin: 'peer', promptSource: 'system' }, 'una corrida sin nadie': { entrypoint: 'sdk-cli', turnOrigin: 'sdk' }, 'lo puso un gancho': { isMeta: true }, 'lo contestó Claude': { type: 'assistant' }, 'es de un agente': { isSidechain: true } })) assert.equal(vale(escribioFirmo(mal)), false, por);
   assert.equal(vale(escribioFirmo({ sesion: 'otra' })), false, 'el archivo es de otra conversación');
   const borrada = escribioFirmo(); fs.rmSync(borrada);
   for (const sin of [borrada, '', undefined]) assert.match(sinSuFirmo(firma(sin)), /esa firma no vale: no encuentro el «firmo».*proponlo otra vez para que lo firme/);
   assert.match(sinSuFirmo(null), /no vale/);
+});
+
+test('lo escribió mientras Claude trabajaba: queda en fila, y también es de ella', () => {
+  assert.ok(vale(enFila())); assert.ok(vale(enFila({ origin: undefined })), 'a veces no dice de quién');
+  assert.ok(vale(enFila({ prompt: [{ type: 'text', text: 'Sí, firmo.' }] })), 'en VS Code llega como lista');
+  assert.ok(vale(enFila({}, { ahora: new Date(hace(10)) })), 'Claude lo recibió diez minutos después');
+  for (const [por, mal] of Object.entries({ 'otra conversación': { origin: { kind: 'peer' } }, 'un aviso de tarea': { origin: { kind: 'task-notification' }, commandMode: 'task-notification' }, 'un aviso sin origen': { origin: undefined, commandMode: 'task-notification' }, 'lo puso un programa': { isMeta: true }, 'otra cosa': { type: 'environment' }, 'otro mensaje': { prompt: 'firmo mañana' } })) assert.equal(vale(enFila(mal)), false, por);
+  for (const mas of [{ isSidechain: true }, { entrypoint: 'sdk-cli' }, { sessionId: 's9' }]) assert.equal(vale(enFila({}, mas)), false, JSON.stringify(mas));
+});
+
+test('un «firmo» de antes de ver la propuesta no la firma', () => {
+  const antes = { ahora: new Date(hace(16)) };
+  assert.equal(vale(escribioFirmo(antes)), false); assert.equal(vale(enFila({}, antes)), false);
+  assert.equal(vale(escribioFirmo({ ahora: new Date(hace(200)) }), { creada: 1 }), false, 'ni diciendo que la propuesta es muy vieja: valen dos horas');
 });
 
 test('una conversación de 40 MB se lee desde el final, sin demorarse', () => {

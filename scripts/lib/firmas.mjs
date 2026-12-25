@@ -120,7 +120,13 @@ export function firmar(
   const propuesta = leerFirma(raiz, 'pendiente');
   const no = porQueNoVale(propuesta, { sesion, ahora, entrada });
   if (no) return { no };
-  const firma = { sesion, conversacion, firmada: ahora.getTime(), palabras: String(palabras).trim().slice(0, 40) };
+  const firma = {
+    sesion,
+    conversacion,
+    creada: propuesta.creada,
+    firmada: ahora.getTime(),
+    palabras: String(palabras).trim().slice(0, 40),
+  };
   const datos = loQueQueda(raiz, propuesta, firma);
   guardarFirma(raiz, propuesta.clase, datos);
   quitarFirma(raiz, 'pendiente');
@@ -129,10 +135,14 @@ export function firmar(
 
 // ---------- Antes de usarla ----------
 
-/** '' si el «firmo» está en la conversación donde se firmó; si no, qué decir. */
+/**
+ * '' si el «firmo» está en la conversación donde se firmó, escrito después de mostrarle la propuesta; si no, qué decir.
+ * Si lo escribió mientras Claude trabajaba, la firma queda cuando él lo recibe, a veces varios minutos después.
+ */
 export function sinSuFirmo(firma) {
-  const { conversacion, sesion, firmada } = firma ?? {};
-  if (loDijoAhi(conversacion, { sesion, cuando: firmada, patron: DICE_FIRMO })) return '';
+  const { conversacion, sesion, creada, firmada } = firma ?? {};
+  const desde = Math.max(creada ?? firmada, firmada - VIGENTE_MS);
+  if (loDijoAhi(conversacion, { sesion, desde, hasta: firmada, patron: DICE_FIRMO })) return '';
   return di(
     'esa firma no vale: no encuentro el «firmo» de la persona en la conversación donde se firmó (se borró, o no lo ' +
       'escribió ella). Díselo en una frase y proponlo otra vez para que lo firme',

@@ -83,8 +83,8 @@ front of it (`claude -p`) cannot sign at all.
 
 A program that puts the path together at run time still gets past the guard, but the file it leaves
 does not count. Before a signature is used, Atajo looks for the `I sign` in the conversation where it
-was signed: that session, within two minutes, typed by a person. If it isn't there, the signature is
-asked for again. Claude Code deletes old conversations, after 30 days by default, so a scheduled job
+was signed: that session, after the proposal was shown, typed by a person. If it isn't there, the
+signature is asked for again. Claude Code deletes old conversations, after 30 days by default, so a scheduled job
 is checked once, and the team's channels and the cloud copy have to be signed again when theirs is gone.
 
 What is left open: a program that runs as your user can do what you can do, and that includes writing
