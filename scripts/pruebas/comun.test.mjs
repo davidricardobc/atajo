@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { crearKit, borrarKit, carpetaTemporal, correr, RAIZ_SCRIPTS } from './ayuda.mjs';
 import { spawnSync } from 'node:child_process';
 import { copiarCarpeta, encontrarRaiz, enSeccion, enUnaLinea, extraerSeccion, leerArgumentos, leerKit, listarArchivos, rutaRelativa, anotarEnDiario, fechaHoy } from '../lib/comun.mjs';
@@ -120,4 +121,15 @@ test('--help en cualquier comando explica cómo se usa y no hace nada más', () 
     }
     assert.equal(foto(), antes);
   } finally { borrarKit(raiz); }
+});
+
+test('con el computador ahogado, lo que ya le había llegado a un hook no se pierde', () => {
+  // El proceso pide la entrada con 200 ms de espera y se queda sin turno 500 ms: el reloj suena antes de mirar lo que ya estaba ahí.
+  const programa = `const { leerStdinJson } = await import(${JSON.stringify(pathToFileURL(path.join(RAIZ_SCRIPTS, 'lib/comun.mjs')).href)});
+    const llega = leerStdinJson({ esperaMs: 200 });
+    for (const fin = Date.now() + 500; Date.now() < fin;);
+    console.log(JSON.stringify(await llega));`;
+  const corre = (input) => spawnSync(process.execPath, ['--input-type=module', '-e', programa], { input, encoding: 'utf8' }).stdout.trim();
+  assert.equal(corre('{"prompt":"firmo"}'), '{"prompt":"firmo"}');
+  assert.equal(corre(''), '{}', 'y sin nada que leer, sigue sin quedarse esperando');
 });

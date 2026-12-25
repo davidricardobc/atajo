@@ -19,6 +19,7 @@ export function leerStdin({ esperaMs = 5000 } = {}) {
     if (process.stdin.isTTY) return resolver('');
     let texto = '';
     let listo = false;
+    let llego = false;
     const terminar = () => {
       if (listo) return;
       listo = true;
@@ -28,9 +29,11 @@ export function leerStdin({ esperaMs = 5000 } = {}) {
       process.stdin.unref?.();
       resolver(texto);
     };
-    const reloj = setTimeout(terminar, esperaMs);
+    // Con el computador ahogado, el reloj suena antes de que este proceso alcance a mirar lo que ya le había llegado, y se perdía. Al sonar se
+    // mira otra vez, y si algo alcanzó a llegar se espera a que termine.
+    let reloj = setTimeout(() => { reloj = setTimeout(() => { if (llego) reloj = setTimeout(terminar, esperaMs); else terminar(); }, 200); }, esperaMs);
     process.stdin.setEncoding('utf8');
-    process.stdin.on('data', (parte) => { texto += parte; });
+    process.stdin.on('data', (parte) => { llego = true; texto += parte; });
     process.stdin.on('end', terminar);
     process.stdin.on('error', terminar);
   });
