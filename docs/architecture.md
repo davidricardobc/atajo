@@ -58,7 +58,7 @@ follows the variables the command sets.
   asks. If it cannot even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in
   Claude Code 2.1.295 or later; older versions let it through).
 
-What it costs: about 1,400 lines of partial shell parser, and
+What it costs: about 1,900 lines of partial shell parser, and
 [false alarms](measurements.md#how-often-the-guard-interrupts-you). It judges files by name, so even a harmless
 `credentials.ts` is off limits.
 
