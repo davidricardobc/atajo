@@ -60,7 +60,7 @@ It says what's missing. The usual, and how to sort it out:
 - A judgment call that can be undone: pick the best option, note it (`node scripts/anotar.mjs '…' --decidido '…'`) and go on.
 - Someone on the team knows and there's a signed channel: ask there, briefly and with your recommendation. Leave the change in `wait N --porque '…'`, go on with the others and look at the channel again between one and the next.
 - Only they know: `skip N --porque '…'` and go on.
-- If a permission comes up, they can answer it on the screen. If nobody answers in three minutes, Atajo says no, writes it down for when they're back and you go on without it.
+- If a permission comes up, they can answer it on the screen. If nobody answers in three minutes, Atajo says no, writes it down for when they're back and you go on without it. Deleting a folder (`rm -r`) brings one up: leave the temporary ones where they are.
 
 If the list will take long, leave an hourly reminder in this conversation (`CronCreate`) that starts like this: "[Atajo] go on with the signed list". If something cuts it off (the plan's limit, the internet), that picks it up again.
 

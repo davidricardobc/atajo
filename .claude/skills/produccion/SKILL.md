@@ -58,7 +58,7 @@ Dice qué falta. Lo normal, y cómo se resuelve:
 - De criterio y se puede devolver: escoge lo mejor, anótalo (`node scripts/anotar.mjs '…' --decidido '…'`) y sigue.
 - La sabe alguien del equipo y hay un canal firmado: pregunta ahí, corto y con tu recomendación. Deja el cambio en `espera N --porque '…'`, sigue con los demás y vuelve a mirar el canal entre uno y otro.
 - Solo la sabe ella: `apartar N --porque '…'` y sigue.
-- Si sale un permiso, ella lo puede contestar en la pantalla. Si en tres minutos nadie contesta, Atajo dice que no, lo apunta para cuando vuelva y tú sigues sin eso.
+- Si sale un permiso, ella lo puede contestar en la pantalla. Si en tres minutos nadie contesta, Atajo dice que no, lo apunta para cuando vuelva y tú sigues sin eso. Borrar una carpeta (`rm -r`) lo pide: deja las temporales donde quedaron.
 
 Si la lista va para largo, deja un recordatorio cada hora en esta conversación (`CronCreate`) que empiece así: «[Atajo] sigue con la lista firmada». Si algo la corta (se acaba el cupo, se cae internet), con eso retoma.
 
