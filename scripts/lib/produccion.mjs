@@ -111,8 +111,8 @@ async function subirlo(raiz, f, c, pedida) {
   // 2. El cambio es el mismo que aprobó el guardián, y no trae una clave ni algo que espere otro sí
   const { no: falta, ...revisado } = loRevisado(f, c, pedida);
   if (falta) return { no: falta };
-  const espera = revisado.espera || (f.ensayar && f.ensayoNo);
-  if (espera) return esperar(raiz, f, c, espera);
+  if (revisado.espera) return esperar(raiz, f, c, revisado.espera, revisado.salida);
+  if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
 
   // 3. Producción está sana antes de tocarla: si no, después no se sabría quién la dañó
   const mala = await yaEstabaMala(f);
@@ -185,10 +185,10 @@ function loRevisado(f, c, pedida) {
       ),
     };
   }
-  const { archivos, llave, espera } = elCambio(f, rama);
+  const { archivos, llave, espera, salida } = elCambio(f, rama);
   if (!archivos.length) return { no: di('esa rama no cambia nada', 'that branch changes nothing') };
   if (llave) return { no: di(`el cambio lleva una clave (${llave})`, `the change has a key in it (${llave})`) };
-  return { rama, commit, archivos, espera };
+  return { rama, commit, archivos, espera, salida };
 }
 
 async function yaEstabaMala(f) {

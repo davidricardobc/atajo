@@ -9,9 +9,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { enUnaLinea } from '../comun.mjs';
-import { BORRA_DATOS } from '../conectores.mjs';
 import { di } from '../idiomas.mjs';
 import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
+import { elQueBorra, esMigracion } from './borra-datos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
 import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
@@ -132,30 +132,57 @@ const DESPLIEGA = new RegExp(
 );
 const diferencias = (f, ...pide) => deGit(f.carpeta, '-c', 'core.quotepath=off', 'diff', ...pide);
 
-/** Por qué ese cambio espera un sí aparte, o ''. */
-function pideOtroSi(f, archivos, nuevas) {
-  const datos = nuevas.find((l) => BORRA_DATOS.test(l));
-  if (datos && !f.tambien?.includes('datos')) {
+/** Los renglones que agrega ese cambio, en todo el proyecto o solo en esos archivos. */
+const renglonesNuevos = (f, ...pide) =>
+  diferencias(f, '--no-ext-diff', '--no-color', ...pide)
+    .split('\n')
+    .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
+    .map((l) => l.slice(1));
+
+/** Las migraciones completas, también las que solo cambiaron de nombre: con otro nombre corren otra vez. */
+function renglonesDeMigraciones(f, archivos, ...entre) {
+  const suyas = archivos.filter(esMigracion).map((a) => `:(top,literal)${a}`);
+  return suyas.length ? renglonesNuevos(f, '--no-renames', ...entre, '--', ...suyas) : [];
+}
+
+/** Por qué ese cambio espera un sí aparte (`espera`) y por dónde se sigue (`salida`). Vacío si no espera nada. */
+function pideOtroSi(f, archivos, renglones) {
+  const datos = !f.tambien?.includes('datos') && elQueBorra(renglones);
+  if (datos) {
     const renglon = enUnaLinea(datos).slice(0, 120);
-    return di(`borra datos: «${renglon}»`, `it deletes data: "${renglon}"`);
+    return {
+      espera: di(`borra datos: «${renglon}»`, `it deletes data: "${renglon}"`),
+      salida: di(
+        'Mira primero si se puede sin borrar: marcar o esconder eso, y guardar una copia; así sigue en esta misma ' +
+          'lista (empezar N). Si hay que borrarlo, proponle otra lista con --tambien datos, que diga qué se borra y ' +
+          'dónde queda la copia: ese sí lo da la persona.',
+        'See first whether it can be done without deleting: mark it or hide it, and keep a copy; that way it goes on ' +
+          'in this same list (start N). If it has to be deleted, propose another list with --tambien data, saying ' +
+          'what is deleted and where the copy is: that yes is theirs to give.',
+      ),
+    };
   }
-  const despliegue = archivos.find((a) => DESPLIEGA.test(a));
-  if (!despliegue || f.tambien?.includes('despliegue')) return '';
-  return di(`cambia cómo se despliega (${despliegue})`, `it changes how it is deployed (${despliegue})`);
+  const despliegue = !f.tambien?.includes('despliegue') && archivos.find((a) => DESPLIEGA.test(a));
+  if (!despliegue) return {};
+  return {
+    espera: di(`cambia cómo se despliega (${despliegue})`, `it changes how it is deployed (${despliegue})`),
+    salida: di(
+      'Si hace falta, proponle otra lista con --tambien despliegue.',
+      'If it is needed, propose another list with --tambien deployment.',
+    ),
+  };
 }
 
 /** Lo que trae una rama frente a producción, y lo que un programa puede ver sin entenderlo. */
 export function elCambio(f, rama) {
   const base = deGit(f.carpeta, 'merge-base', f.rama, rama);
   const archivos = diferencias(f, '--name-only', base, rama).split('\n').filter(Boolean);
-  const nuevas = diferencias(f, '--no-ext-diff', '--no-color', base, rama)
-    .split('\n')
-    .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
-    .map((l) => l.slice(1));
+  const nuevas = renglonesNuevos(f, base, rama);
+  const deMigraciones = renglonesDeMigraciones(f, archivos, base, rama);
   const llave =
     archivos.find((a) => nombreEsSecreto(a)) ??
     (nuevas.some(pareceLlave) ? di('una línea del cambio', 'a line in the change') : '');
-  return { base, archivos, llave, espera: pideOtroSi(f, archivos, nuevas) };
+  return { base, archivos, llave, ...pideOtroSi(f, archivos, { nuevas, deMigraciones }) };
 }
 
 // ---------- La hoja del guardián ----------
@@ -227,7 +254,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   if (falta) throw new Error(falta);
 
   const commit = deGit(f.carpeta, 'rev-parse', rama);
-  const { base, archivos, llave, espera } = elCambio(f, rama);
+  const { base, archivos, llave, espera, salida } = elCambio(f, rama);
   if (!archivos.length) throw new Error(di('esa rama no cambia nada', 'that branch changes nothing'));
   if (llave) {
     throw new Error(
@@ -240,7 +267,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
     );
   }
   Object.assign(c, { rama, commit });
-  if (espera) return esperar(raiz, f, c, espera);
+  if (espera) return esperar(raiz, f, c, espera, salida);
 
   const sinLosDeProgramas = SIN_LEER.map((x) => `:(exclude,glob)**/${x}`);
   const dif = diferencias(f, '--no-ext-diff', '--no-color', base, rama, '--', '.', ...sinLosDeProgramas);

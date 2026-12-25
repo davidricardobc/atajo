@@ -206,11 +206,12 @@ export function seRetoma(f, c) {
   return sigueVigente(f);
 }
 
-export function esperar(raiz, f, c, porque) {
+/** Queda esperando el sí de la persona. `salida` es por dónde se sigue, si ya se sabe. */
+export function esperar(raiz, f, c, porque, salida = '') {
   Object.assign(c, { estado: 'espera', porque });
   f.empujones = 0;
   guardar(raiz, f, c);
-  return { espera: porque };
+  return { espera: porque, salida };
 }
 
 /** Uno que no va a salir solo: se deja con el porqué y se sigue con los demás. */

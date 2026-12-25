@@ -169,10 +169,16 @@ function contar(n, r) {
     );
   }
   if (r.espera) {
-    return di(
-      `El ${n} no sube sin el sí de la persona: ${r.espera}. Quedó esperando. Sigue con los demás.`,
-      `${n} doesn't go up without the person's yes: ${r.espera}. It's waiting. Go on with the others.`,
-    );
+    return [
+      di(
+        `El ${n} no sube sin el sí de la persona: ${r.espera}. Quedó esperando.`,
+        `${n} doesn't go up without the person's yes: ${r.espera}. It's waiting.`,
+      ),
+      r.salida,
+      di('Sigue con los demás.', 'Go on with the others.'),
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
   if (r.ensayo) return noPasoElEnsayo(n, r);
   if (r.salio) return salioDeProduccion(n, r);

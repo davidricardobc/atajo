@@ -123,7 +123,8 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    What it notes without blocking reaches the person: when the list ends, a hook compares those notes
    with what Claude just told them and hands back the ones it left out.
 4. A secret in the diff stops the change. Deleting data or touching the deploy setup waits for its own
-   yes.
+   yes. A migration runs on the real data as it ships, so any `DELETE` in one waits, `WHERE` or not. In
+   the app's own code, only what empties or drops a whole table does.
 5. The change is squashed onto the production branch and the tests run again on the result, which is
    what will ship. The repo's own commit hooks run too. If one of them refuses the commit, or changes a
    file the guardian didn't see, nothing ships and the project goes back to the change's branch. The command that ships it is the text copied into the signature; a
@@ -244,6 +245,10 @@ the test; and eight is still few. [The numbers and the misses](measurements.md) 
   before deleting the person's own data.
 - Without Node, with Claude Code older than 2.1.139, or in Codex, there is no guard. Codex gets a copy
   of the instructions and nothing that enforces them.
+- It knows a migration by its folder (`migrations`, `migrate`, `alembic/versions`) or because it is a
+  `.sql` file, and a deletion by how the line is written. It misses an `UPDATE` that overwrites, what an
+  `ON DELETE CASCADE` takes along, Laravel's `Schema::drop`, and a script the deploy runs from any other
+  folder. Only the guardian is left there.
 - A good look at a copy or a site means that the page answers and, at most, that a chosen phrase is
   still on it. A mistake that no test covers and the guardian does not see will ship.
 - What Claude reads goes to Anthropic, as in any use of Claude Code.

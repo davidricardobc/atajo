@@ -74,7 +74,7 @@ Tell them right away, without waiting for that to end, and in a few lines: what'
 
 Paying or changing a plan, reading keys and writing to a client. If a change needs that, it's set aside.
 
-Deleting data and changing how it's deployed only go in if the signature says so. If you already know, spell it out in the list ("The 6 test orders are deleted, keeping a copy") and add `--tambien data` (or `deployment`). If it comes up halfway through, that change waits: explain what would be deleted and propose another list with it. A deletion always keeps a copy.
+Deleting data and changing how it's deployed only go in if the signature says so. If you already know, spell it out in the list ("The 6 test orders are deleted, keeping a copy") and add `--tambien data` (or `deployment`). In a migration any `DELETE` counts, `WHERE` or not: if marking or hiding is enough, do that and no other yes is needed. If it comes up halfway through and it does have to be deleted, that change waits: explain what would be deleted and propose another list with it. A deletion always keeps a copy.
 
 ## What it saves and where
 

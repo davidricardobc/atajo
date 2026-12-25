@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { conTienda, escribir } from './tienda.mjs';
 import { leerFirma } from '../lib/firmas.mjs';
-import { queSigue, revisar, subir } from '../lib/produccion.mjs';
+import { empezar, queSigue, revisar, subir } from '../lib/produccion.mjs';
 
 test('si las pruebas fallan o choca con lo que ya está, no sube nada', () =>
   conTienda(async ({ raiz, hacer, enVivo, git }) => {
@@ -54,9 +54,15 @@ test('claves, borrado de datos y cambios al despliegue no pasan callados', () =>
       fs.readFileSync(hacer(1, { '.github/workflows/publicar.yml': 'on: push\n' }).hoja, 'utf8'),
       /\n- Borrar datos: no está firmado\. Lo que firmó está en \S.*produccion\.json\n/,
     );
-    const pasa = ['DELETE FROM pedidos WHERE id = 3;', 'SELECT 1;', 'const truncated = true;'];
+    const pasa = ['SELECT 1;', 'ALTER TABLE pedidos ADD oculto boolean;', 'UPDATE pedidos SET oculto = true;'];
     escribir(carpeta, 'migrations/3.sql', `${pasa.join('\n')}\n`);
+    escribir(carpeta, 'carrito.js', "db.run('DELETE FROM carrito WHERE id = ?', id);\nconst truncated = true;\n");
     assert.ok(revisar(raiz, 1, { guardar: 'más' }).hoja);
+    // En una migración no hay borrado chico: con su WHERE también espera
+    escribir(carpeta, 'migrations/4.sql', 'DELETE FROM pedidos WHERE id = 3;\n');
+    const espera = revisar(raiz, 1, { guardar: 'limpiar' });
+    assert.match(espera.espera, /borra datos: «DELETE FROM pedidos WHERE id = 3;»/);
+    assert.match(espera.salida, /sin borrar: marcar o esconder .+--tambien datos/);
     git('switch', '-q', 'main');
     assert.match(
       await firma(['Borrar los clientes de prueba, con copia'], { tambien: ['datos'] }),
@@ -67,6 +73,24 @@ test('claves, borrado de datos y cambios al despliegue no pasan callados', () =>
       /\n- Borrar datos: ella lo firmó\. Compruébalo en \S.*produccion\.json\n/,
     );
   }));
+
+test('una migración que solo cambió de nombre corre otra vez: también espera', () =>
+  conTienda(
+    async ({ raiz, carpeta, git }) => {
+      empezar(raiz, 1);
+      git('mv', 'migrations/1.sql', 'migrations/2.sql');
+      assert.match(revisar(raiz, 1, { guardar: 'otra vez' }).espera, /«DELETE FROM pedidos WHERE id = 3;»/);
+      assert.equal(git('-C', carpeta, 'diff', '--name-status', 'main').slice(0, 1), 'R', 'git lo ve como el mismo');
+    },
+    {
+      antesDeFirmar({ carpeta, git }) {
+        escribir(carpeta, 'migrations/1.sql', 'DELETE FROM pedidos WHERE id = 3;\n');
+        git('add', '-A');
+        git('commit', '-qm', 'limpia');
+        git('push', '-q', 'origin', 'main');
+      },
+    },
+  ));
 
 test('un archivo nuevo que no está en git se avisa: aquí las pruebas lo ven y allá no va a estar', () =>
   conTienda(async ({ raiz, carpeta, hacer }) => {

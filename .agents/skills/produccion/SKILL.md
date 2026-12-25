@@ -72,7 +72,7 @@ Cuéntale ya, sin esperar a que eso termine, y en pocas líneas: qué quedó en 
 
 Pagar o cambiar un plan, leer claves y escribirle a un cliente. Si un cambio necesita eso, se aparta.
 
-Borrar datos y cambiar cómo se despliega entran solo si la firma lo dice. Si ya se sabe, ponlo en la lista con todas sus letras («Se borran los 6 pedidos de prueba y queda copia») y agrega `--tambien datos` (o `despliegue`). Si sale en la mitad, ese cambio espera: explícale qué se borraría y propón otra lista con él. El borrado va con copia.
+Borrar datos y cambiar cómo se despliega entran solo si la firma lo dice. Si ya se sabe, ponlo en la lista con todas sus letras («Se borran los 6 pedidos de prueba y queda copia») y agrega `--tambien datos` (o `despliegue`). En una migración cuenta cualquier `DELETE`, también con `WHERE`: si basta con marcar o esconder, hazlo así y no hace falta otro sí. Si sale en la mitad y sí hay que borrar, ese cambio espera: explícale qué se borraría y propón otra lista con él. El borrado va con copia.
 
 ## Qué guarda y dónde
 
