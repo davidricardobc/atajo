@@ -104,7 +104,7 @@ Yes. What you tell it and what it answers stays in `my-stuff/journal/chats`, one
 
 ### Can it send or publish something on its own?
 
-It's built not to: it writes the message, opens your email or WhatsApp with the text in place, and you press send. There's also a guard that asks before the usual commands to publish, delete or upload files. It's a safety net, not a guarantee: a command written another way can get through. The details are in [arquitectura.md](arquitectura.md#barreras-de-seguridad), in Spanish.
+It's built not to: it writes the message, opens your email or WhatsApp with the text in place, and you press send. There's also a guard that asks before the usual commands to publish, delete or upload files. It's a safety net, not a guarantee: a command written another way can get through. What gets past it is [written down](architecture.md#what-it-does-not-do-and-what-gets-past-it).
 
 If you write code and want it to go live on its own, that's yours to choose: it's the next question.
 

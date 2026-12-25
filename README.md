@@ -64,7 +64,7 @@ Before anything gets published or deleted, or a password file gets opened, Atajo
 
 - **It takes changes all the way to production.** You sign a list and it does them one at a time: it tests them, another agent reviews them, they go up and it checks that the site is still healthy. If one breaks it, it goes back to the previous version, fixes it and tries again. [What you sign and what you can't](docs/faq.md#can-it-take-changes-all-the-way-to-production-without-asking-me-about-each-one).
 - **It works in the cloud.** From claude.ai/code or your phone, with your computer off and your things in a private repository on your GitHub. [How to set it up](docs/faq.md#and-with-my-computer-off-or-on-two-computers).
-- **You can read all of it.** It's Node and text files, with no dependencies and no server. [How it's built](docs/arquitectura.md), in Spanish.
+- **You can read all of it.** It's Node and text files, with no dependencies and no server. [How it's built](docs/architecture.md).
 
 ## Learn more
 

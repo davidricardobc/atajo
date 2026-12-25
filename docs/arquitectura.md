@@ -1,5 +1,7 @@
 # Arquitectura de Atajo
 
+[Read this in English](architecture.md)
+
 Para quien quiere saber cómo está hecho antes de confiarle su trabajo. Versión 1.0.
 
 ## En una frase
