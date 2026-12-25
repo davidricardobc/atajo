@@ -59,6 +59,10 @@ const SOLO_GUARDA = new RegExp(String.raw`^(?!.*--raiz)\s*node[ \t]+(?:\.\/)?scr
 const con = (resto, banderas = 'i') => new RegExp(String.raw`(?:^|[\s/\\])${resto}`, banderas);
 const git = (resto, banderas) => con(GIT + resto, banderas);
 const TODO = String.raw`(?:\.\/?|:\/|\*)(?=\s|$)`; // git restore ., :/ o *
+const PUBLICA = String.raw`(?:(?:re)?deploy|publish|publicar|desplegar)`;
+const ARCHIVO_QUE_PUBLICA = String.raw`${PUBLICA}(?:[-_.](?:prod\w*|live|site|web|app|all|todo|sitio|pagina))?`;
+const CORRE_ARCHIVOS = String.raw`(?:node|deno|bun|tsx|ts-node|python[\d.]*|py|bash|sh|zsh|pwsh|powershell|ruby|php|perl)(?:\.exe)?`;
+const NO_ES_DE_VERDAD = String.raw`--?(?:dry-?run|help|staging|stage|preview|copy|copia|local|test|check|plan|status)|-h|-n`;
 
 const PUBLICACION = [
   { patron: git(String.raw`push\b(?=.*\s--(?:force|delete)\b)`), motivo: ['git push con --force o --delete reescribe o borra en el remoto', 'git push with --force or --delete rewrites or deletes things in the remote repository'] },
@@ -84,8 +88,10 @@ const PUBLICACION = [
   { patron: con(String.raw`(?:npm|pnpm|yarn|bun)\s+(?:un)?publish\b`), motivo: ['publish sube un paquete público', 'publish uploads a public package'] },
   { patron: /^(?:(?:npx|pnpx|bunx|npm|pnpm|yarn|bun)\s(?:.*\s)?)?gh-pages(?:@\S+)?(?=\s|$)/, motivo: ['gh-pages publica una carpeta en GitHub Pages', 'gh-pages publishes a folder on GitHub Pages'] },
   // npm run deploy, pnpm deploy:prod, fly deploy, supabase functions deploy, cargo publish…
-  { patron: con(String.raw`(?:npm|pnpm|yarn|bun|npx|bunx|make|just|turbo|nx|fly|flyctl|railway|gcloud|supabase|amplify|serverless|sls|sst|cdk|cargo|poetry|uv|convex)\s+(?:\S+\s+)*(?:[\w-]+:)?(?:deploy|publish)(?::\S+)?(?=\s|$)(?!.*\s--(?:dry-run|help)\b)`), motivo: ['este comando publica o despliega', 'this command publishes or deploys'] },
-  { patron: con(String.raw`(?:(?:docker|podman|gem|nuget)\s+push|twine\s+upload|eas\s+(?:submit|update)|terraform\s+(?:apply|destroy)|kubectl\s+(?:apply|delete)|aws\s+s3\s+(?:sync|cp|mv|rm)|heroku\s+\S*(?:release|promote|destroy)\S*|clasp\s+(?:push|deploy)|supabase\s+db\s+(?:push|reset)|surge)(?=\s|$)`), motivo: ['este comando publica o cambia algo que ya está en línea', 'this command publishes or changes something that is already online'] },
+  { patron: con(String.raw`(?:npm|pnpm|yarn|bun|npx|bunx|make|just|turbo|nx|fly|flyctl|railway|gcloud|supabase|amplify|serverless|sls|sst|cdk|cargo|poetry|uv|convex|eb|cap)\s+(?:\S+\s+)*(?:[\w-]+:)?${PUBLICA}(?::\S+)?(?=\s|$)(?!.*\s--(?:dry-run|help)\b)`), motivo: ['este comando publica o despliega', 'this command publishes or deploys'] },
+  // Y el programa propio de cada proyecto: ./deploy.sh, node scripts/publicar.mjs, python deploy_prod.py. Si dice que es a una copia, pasa.
+  { patron: new RegExp(String.raw`^(?:${CORRE_ARCHIVOS}\s+(?:-\S+\s+)*(?:run\s+)?)?(?:\S*[\\/])?${ARCHIVO_QUE_PUBLICA}(?:\.\w{1,4})?(?=\s|$)(?!.*\s(?:${NO_ES_DE_VERDAD})(?=[\s=]|$))`, 'i'), motivo: ['ese programa publica lo del proyecto', 'that program publishes the project'] },
+  { patron: con(String.raw`(?:(?:docker|podman|gem|nuget)\s+push|twine\s+upload|eas\s+(?:submit|update)|terraform\s+(?:apply|destroy)|ansible-playbook|kubectl\s+(?:apply|delete)|aws\s+s3\s+(?:sync|cp|mv|rm)|heroku\s+\S*(?:release|promote|destroy)\S*|clasp\s+(?:push|deploy)|supabase\s+db\s+(?:push|reset)|surge)(?=\s|$)`), motivo: ['este comando publica o cambia algo que ya está en línea', 'this command publishes or changes something that is already online'] },
   { patron: /^(?:rsync|scp)\s.*\s[\w.@-]{2,}:\S*$/, motivo: ['sube archivos a otro computador', 'uploads files to another computer'] }, // si lo remoto va de primero, los trae
   { patron: /^(?:rsync\s(?:.*\s)?--del(?:ete\S*)?|robocopy\s.*\s\/(?:mir|purge))(?=\s|$)/i, motivo: ['borra del destino lo que no está en el origen', 'deletes from the destination whatever is not in the source'] },
   { patron: con(String.raw`rm\s+(?:\S+\s+)*(?:-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(?=\s|$)`, ''), motivo: ['rm recursivo borra carpetas completas sin pasar por el archivo', 'recursive rm deletes whole folders for good'] },
@@ -491,7 +497,7 @@ function negar(candidato, tipo) {
 const preguntar = (motivo) => ({ permissionDecision: 'ask', permissionDecisionReason: `${di('Atajo pide confirmación', 'Atajo needs your OK')}: ${motivo}.` });
 const pedirSi = (motivo) => preguntar(`${motivo}. ${di('Antes de aprobar, revisa resultado, pruebas, impacto y cómo revertir (skill /publicar). Un sí aquí se anota en tus aprobaciones', 'Before you approve, check the result, the tests, the impact and how to undo it (the /publish skill). A yes here is noted in your approvals')}`);
 
-const TOPE_MS = 3000; // el hook tiene 15 segundos: si se pasa, el comando corre sin que nadie lo haya mirado
+const TOPE_MS = 3000; // de trabajo. El hook tiene 15 segundos: si se pasa, Claude Code bloquea el comando sin decir por qué
 
 function revisarComando(comando, ps, cwd) {
   reales.clear();

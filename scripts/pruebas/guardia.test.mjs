@@ -46,6 +46,7 @@ test('pide confirmación para publicar o descartar trabajo (Bash)', () => {
     'gh gist create notas.md',
     'gh workflow run publicar.yml',
     'npm run deploy',
+    './deploy.sh', 'bash scripts/deploy.sh production', 'node publicar.mjs', 'node --env-file=.env.ejemplo scripts/publish.mjs', 'python deploy_prod.py', 'pwsh deploy.ps1', 'bin/deploy', 'npm run desplegar', 'cap production deploy', 'eb deploy', 'ansible-playbook sitio.yml',
     'cd web && pnpm deploy:prod',
     'npx convex deploy',
     'fly deploy',
@@ -127,7 +128,7 @@ test('deja pasar comandos de trabajo normal', () => {
     'git restore --staged archivo.md', 'git reset HEAD~1', 'git clean -n', 'git branch -d rama',
     'node scripts/indice.mjs', 'ls -la', 'npm test', 'rm archivo.txt', 'cat mis-cosas/perfil/voz.md', 'git pull',
     'grep -r TODO scripts/', 'grep -rn "x" src --exclude-dir=node_modules', 'rmdir vacia',
-    'gh pr view 4', 'gh pr list', 'gh repo view', 'gh workflow view publicar.yml', 'npm run build', 'npm run deploy -- --dry-run', 'cd deploy',
+    'gh pr view 4', 'gh pr list', 'gh repo view', 'gh workflow view publicar.yml', 'npm run build', 'npm run deploy -- --dry-run', 'cd deploy', 'node publicar.mjs --copia', './deploy.sh --staging', 'python deploy.py --dry-run', 'node test/deploy.test.mjs', 'node deploy-utils.mjs', 'cat deploy.sh', 'node scripts/publicar-reporte.mjs',
     'npm install vercel', 'npm view vercel version', 'pnpm --filter web add -D gh-pages rimraf', 'vercel dev', 'vercel env ls', 'netlify build', 'gh pr create --help', 'gh api repos/ana/web', 'git checkout gh-pages', 'scp servidor:/var/log/x.log .', 'rm build/viejo.html', 'cp deploy.md publish.md', 'grep -n deploy package.json', 'git checkout deploy', 'docker build .',
   ]) {
     assert.equal(decidir(bash(comando)), null, comando);

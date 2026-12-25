@@ -19,6 +19,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar
 - **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
 - **Sacar un cambio también empieza por mirar.** Si producción está sana, sale para mejorarlo y no pasa nada más. Si otros van encima, se arregla hacia adelante.
 - **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo.
+- **La firma sale de primera.** «Llévalo todo a producción y no me preguntes, que me voy»: te muestra la lista en los primeros minutos, antes de construir nada, y ahí sí te puedes ir.
 - [Atajo en una empresa](docs/en-una-empresa.md): qué cambia cuando trabaja más gente, y qué no aguantaría. Y [cómo está hecho](docs/architecture.md), en inglés.
 
 ### Más seguro
@@ -26,7 +27,8 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia antes de tocar
 - **Una firma vale solo si tu «firmo» está en la conversación donde la pusiste.** Un programa que deje el archivo escrito no firma por ti. Lo que todavía queda abierto está en [Límites conocidos](docs/arquitectura.md#límites-conocidos). Lo que firmaste con la 1.0 se firma una vez más.
 - **Si la guardia no arranca, el comando no corre** (desde Claude Code 2.1.295).
 - La guardia pregunta antes de cambiar las instrucciones del revisor, no deja aflojar un control con una variable y abre una vez el programa que se va a correr, para ver que no toque tus firmas.
-- Con el computador muy ocupado, un gancho podía perder lo que le había llegado. Ya no.
+- La guardia pregunta también cuando el proyecto se publica con un programa propio, como `./deploy.sh` o `node publicar.mjs`. Antes solo conocía las herramientas de siempre.
+- Con el computador muy ocupado, un gancho podía perder lo que le había llegado y la guardia preguntaba de más. Ya no.
 
 ## 1.0.0 · 2026-12-24
 

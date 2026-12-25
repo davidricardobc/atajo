@@ -7,6 +7,7 @@ import path from 'node:path';
 import { abrirSesion, borrarKit, correr, crearKit } from './ayuda.mjs';
 import { cuentaPara, diceQueYa, losQueYaEstan, yaEsta } from '../lib/hecho.mjs';
 import { hacer, estado } from '../lib/tablero.mjs';
+import { pideSubirSola } from '../lib/pide-subir.mjs';
 
 const lista = (...x) => x.map((texto) => ({ texto }));
 const JULIAN = lista('Entregar el informe de laboratorio el viernes 25', 'Estudiar para el parcial de cálculo', 'Corregir el informe de física', 'Pagar la matrícula', 'Mandarle la cotización a Gloria', 'Cobrarle a doña Gloria los 165.000', 'Llamar al proveedor de harina', 'Firmar el contrato');
@@ -161,5 +162,24 @@ test('lo que vence se dice una vez al día, no en cada conversación', () => {
     const otra = abrirSesion(raiz).salida;
     assert.match(otra, /ya se lo dijiste hoy: no se lo repitas: «Muestra en la galería/);
     assert.doesNotMatch(otra, /Díselo una vez/);
+  } finally { borrarKit(raiz); }
+});
+
+test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se le recuerda con el mensaje', () => {
+  for (const si of [
+    'súbelo todo hasta producción sin preguntarme', 'llevalo todo hasta la pagina de verdad, no me preguntes en cada una que me voy a comer',
+    'Por favor déjelo ya publicado en el de los papás. Voy a salir a almorzar y después tengo reunión, así que no me espere para cada uno.',
+    'déjelo todo funcionando en el de los clientes, sin preguntarme cada cosa, que yo me voy a almorzar', 'despliégalo y me voy a una reunión',
+    "Can you take all four right through to live? No need to check with me on each one, I'm heading out for lunch", "Take all of it to live please. I won't be answering questions", 'ship it all, don’t ask me about each one',
+  ]) assert.equal(pideSubirSola(si), true, si);
+  for (const no of [
+    'me voy, gracias', 'publica el resumen', 'sube el volumen', 'la verdad no sé qué hacer, me voy', 'me voy a comer, ¿qué me falta?', 'no me preguntes tanto', 'de verdad me voy a comer',
+    'we live in Ohio, I’m off on Friday', 'is the store live?', "don't ask me again", '', undefined,
+  ]) assert.equal(pideSubirSola(no), false, String(no));
+  const raiz = crearKit();
+  try {
+    const dice = (prompt) => { const { salida } = correr('al-escribir.mjs', { raiz, entrada: { prompt, cwd: raiz, session_id: 's1' } }); return salida ? JSON.parse(salida).hookSpecificOutput.additionalContext : ''; };
+    assert.match(dice('llévalo todo a producción sin preguntarme, que me voy'), /va por la firma: lee `\.claude\/skills\/produccion\/SKILL\.md`[^]*muéstrale el bloque para que escriba «firmo»/);
+    assert.doesNotMatch(dice('¿qué me falta para el viernes?'), /va por la firma/);
   } finally { borrarKit(raiz); }
 });

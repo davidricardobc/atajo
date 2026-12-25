@@ -52,9 +52,11 @@ follows the variables the command sets.
 - When a command can go two ways, such as after a `cd` that may fail, the guard reads both and keeps
   the strictest answer. What it knows about a variable is there to see more, not to let more through:
   `git push --dry-run` passes, and `X=--dry-run; git push $X` asks.
-- If the input cannot be read, if the guard crashes, or if three seconds go by, it asks. If it cannot
-  even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in Claude Code
-  2.1.295 or later; older versions let it through).
+- Publishing asks, with the usual tools (`git push`, `vercel`, `npm run deploy`) and with the project's
+  own script (`./deploy.sh`, `node publish.mjs`). To a copy, `--staging` or `--dry-run`, it passes.
+- If the input cannot be read, if the guard crashes, or if a command takes three seconds of work, it
+  asks. If it cannot even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in
+  Claude Code 2.1.295 or later; older versions let it through).
 
 What it costs: about 1,400 lines of partial shell parser, and
 [false alarms](measurements.md#how-often-the-guard-interrupts-you). It goes by names, so a harmless
@@ -86,6 +88,10 @@ does not count. Before a signature is used, Atajo looks for the `I sign` in the 
 was signed: that session, after the proposal was shown, typed by a person. If it isn't there, the
 signature is asked for again. Claude Code deletes old conversations, after 30 days by default, so the
 three signatures that outlive theirs are checked once and marked as checked.
+
+The yes also has to come early. "Take it all live, don't ask me, I'm off to lunch" is said by somebody
+who is already leaving, so the same hook sees the sentence and reminds Claude to show the list to sign
+before it builds anything.
 
 What is left open: a program that runs as your user can do what you can do. It could write in the
 conversation file, leave a signature already marked as checked, or point one at a real `I sign` from

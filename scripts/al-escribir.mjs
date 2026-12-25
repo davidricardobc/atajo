@@ -10,7 +10,8 @@
 // 5. «Firmo», «para» y «sigue», sobre lo que Atajo lleva hasta producción o hace solo cada tanto (lib/firmas.mjs, lib/produccion.mjs y
 //    lib/encargos.mjs): lo atiende el programa y no Claude, porque un sí solo lo da ella. Lo que firmó se le muestra tal como quedó.
 // 6. Si algo de eso terminó mientras hablaban, se lo cuenta a Claude.
-// 7. Cómo contestar, en tres frases. El manual lo dice completo, pero se lee una vez, al empezar: pegado al mensaje se cumple.
+// 7. «Llévalo a producción sin preguntarme, que me voy»: le recuerda que la firma va primero (lib/pide-subir.mjs).
+// 8. Cómo contestar, en tres frases. El manual lo dice completo, pero se lee una vez, al empezar: pegado al mensaje se cumple.
 //
 // Lo demás casi siempre está callado. Nunca frena un mensaje: si algo falla, sigue como si no existiera.
 //
@@ -25,6 +26,7 @@ import { diceQueYa, losQueYaEstan } from './lib/hecho.mjs';
 import { DICE_FIRMO, leerFirma } from './lib/firmas.mjs';
 import { di } from './lib/idiomas.mjs';
 import { leerPrioridades } from './lib/persona.mjs';
+import { avisoDeLaFirma, pideSubirSola } from './lib/pide-subir.mjs';
 import { leerListas } from './lib/semana.mjs';
 import { apuntarPedidos, archivosQueCambiaron, cambiaron, comoVan, marcarVista } from './lib/vista.mjs';
 
@@ -51,6 +53,7 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
   if (pideMas(prompt)) dice.push(di('Pide que lo pienses más: haz la cuenta o la comprobación dos veces y mira qué puede salir mal, antes de contestar. Si dice que siempre lo quiere así: `node scripts/esfuerzo.mjs mucho`.',
     "They're asking you to think harder: run the numbers or the check twice and look at what could go wrong, before you answer. If they say they always want it like that: `node scripts/esfuerzo.mjs deep`."));
   else if (pideMenos(prompt) && comoPiensa(raiz) !== 'justo') dice.push(di('Tiene a Atajo pensando de más en todo. Para que vuelva a contestar rápido: `node scripts/esfuerzo.mjs justo`.', 'They have Atajo thinking hard about everything. To make it quick again: `node scripts/esfuerzo.mjs light`.'));
+  if (pideSubirSola(prompt)) dice.push(avisoDeLaFirma());
   marcarVista(raiz, sesion, ahora);
   apuntarPedidos(raiz, prompt);
   return dice.join('\n');

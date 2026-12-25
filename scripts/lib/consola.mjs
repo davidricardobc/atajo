@@ -12,11 +12,20 @@ import { di } from './idiomas.mjs';
 /** En Bash, \x puede ser una carpeta de Windows o un carácter suelto: se deja esta marca y quien compara prueba las dos. */
 export const BARRA = '\u0002';
 
-// Nadie espera a la guardia: si revisar un comando toma más de esto, deja de mirar y se pregunta.
+// Nadie espera a la guardia: si revisar un comando toma más de esto, deja de mirar y se pregunta. Cuenta su propio trabajo y no el
+// reloj, para no preguntar de más en un computador viejo o muy ocupado. El reloj solo manda cuando ya se acercan los 15 segundos del hook.
 export class Demasiado extends Error {}
+const DE_MAS_POR_RELOJ = 6000;
 let hasta = Infinity;
-export const ponerTope = (ms) => { hasta = Date.now() + ms; };
-export function aTiempo() { if (Date.now() > hasta) throw new Demasiado(di('el comando es demasiado largo para revisarlo todo', 'the command is too long to check all of it')); }
+let tope = Infinity;
+let desde;
+export const ponerTope = (ms) => { hasta = Date.now() + ms; tope = ms; desde = process.cpuUsage(); };
+export function aTiempo() {
+  const pasado = Date.now() - hasta;
+  if (!(pasado > 0)) return;
+  const { user, system } = process.cpuUsage(desde);
+  if ((user + system) / 1000 > tope || pasado > DE_MAS_POR_RELOJ) throw new Demasiado(di('el comando es demasiado largo para revisarlo todo', 'the command is too long to check all of it'));
+}
 
 const HEREDOC = /<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|(\\?)([^\s'"\\;|&<>()`$]+))/y;
 const TEXTO_CON_ESCAPES = /\$'((?:[^'\\]|\\[\s\S])*)'/y; // $'…' de Bash
