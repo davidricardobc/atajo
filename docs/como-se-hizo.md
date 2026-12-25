@@ -40,7 +40,6 @@ Ninguna persona de afuera ha revisado el código todavía, y nadie independiente
 
 ## Lo que sigue
 
-- La guardia es un solo archivo de 1.400 líneas. Deberían ser varios.
 - Leer y escribir documentos ocupa buena parte del código y merece su propio paquete.
 - El modo de PR necesita una organización de verdad en GitHub, con ramas protegidas y gente que diga que no.
 

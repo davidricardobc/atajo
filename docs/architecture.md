@@ -63,7 +63,8 @@ What it costs: about 4,000 lines, half of them a partial shell parser, and
 [false alarms](measurements.md#how-often-the-guard-interrupts-you). It judges files by name, so even a harmless
 `credentials.ts` is off limits.
 
-Code: [`guardia.mjs`](../scripts/guardia.mjs), [`lecturas.mjs`](../scripts/lib/lecturas.mjs).
+Code: [`guardia.mjs`](../scripts/guardia.mjs), one file per job in [`guardia/`](../scripts/lib/guardia), and
+[`lecturas.mjs`](../scripts/lib/lecturas.mjs).
 Tests: [`guardia.test.mjs`](../scripts/pruebas/guardia.test.mjs).
 
 ### 2. The yes is typed by the person
@@ -258,7 +259,9 @@ the test; and eight is still few. [The numbers and the misses](measurements.md) 
 ## Where to start reading
 
 - [`.claude/settings.json`](../.claude/settings.json): which program runs when, and the permissions.
-- [`scripts/guardia.mjs`](../scripts/guardia.mjs): the guard. Start at `decidirSobre`.
+- [`scripts/guardia.mjs`](../scripts/guardia.mjs): the guard. Start at `decidirSobre`: it is the order in which a command is
+  checked. Each check lives in [`scripts/lib/guardia/`](../scripts/lib/guardia), and what publishes or deletes is a
+  table, in [`reglas.mjs`](../scripts/lib/guardia/reglas.mjs).
 - [`scripts/lib/consola.mjs`](../scripts/lib/consola.mjs): how a command is split into programs.
 - [`scripts/lib/firmas.mjs`](../scripts/lib/firmas.mjs): signatures, and what makes one count.
 - [`scripts/lib/produccion.mjs`](../scripts/lib/produccion.mjs): shipping. Start at `subirlo`, or read
@@ -278,6 +281,7 @@ as `di('español', 'English')`. The words you need:
 |---|---|
 | `guardia`, `guardian` | the guard on each call, the reviewer agent |
 | `consola`, `lecturas` | shell, the readings of one command |
+| `reglas`, `archivos`, `leer`, `correr`, `firmar` | rules, files, to read, to run, to sign |
 | `firma`, `firmo` | signature, "I sign" |
 | `al-escribir`, `cierre` | the prompt hook, the stop hook |
 | `encargo` | a scheduled job |

@@ -40,7 +40,6 @@ No person outside the project has reviewed the code yet, and nobody independent 
 
 ## What comes next
 
-- The guard is one file of 1,400 lines. It should be several.
 - Reading and writing documents takes up a good part of the code and deserves a package of its own.
 - The pull request mode needs a real organization on GitHub, with protected branches and people who say no.
 
