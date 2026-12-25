@@ -32,6 +32,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 - La guardia pregunta antes de cambiar las instrucciones del revisor, no deja aflojar un control con una variable y abre una vez el programa que se va a correr, para ver que no toque tus firmas.
 - La guardia pregunta también cuando el proyecto se publica con un programa propio, como `./deploy.sh` o `node publicar.mjs`. Antes solo conocía las herramientas de siempre.
 - Con el computador muy ocupado, un gancho podía perder lo que le había llegado y la guardia preguntaba de más. Ya no.
+- Si no se pudo guardar tu «firmo» o tu «para», te lo dice ahí mismo. Antes nadie se enteraba. Lo demás que falle por dentro queda escrito en `.atajo/fallas.log`, para quien lo tenga que arreglar.
 
 ## 1.0.0 · 2026-12-24
 

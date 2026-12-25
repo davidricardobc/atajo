@@ -231,6 +231,9 @@ the test; and eight is still few. [The numbers and the misses](measurements.md) 
   `bash x.sh` passes whatever else `x.sh` says, and so does a Python or Node program that sends a file
   somewhere. Only Claude Code's own permissions are left there.
 - It does not know the value of a variable that an earlier command set. `rm "$X"` passes.
+- A hook that fails does not stop the person. It carries on, and what failed is written to
+  `.atajo/fallas.log`, which stays on that computer. There is one exception: if an `I sign` or a `stop`
+  could not be saved, the person is told right there.
 - When it asks, the person can still say yes to the wrong thing. The question says in plain words what
   is about to happen, and that is all the help they get.
 - It says nothing, on purpose, about deleting or restoring one project file by name. It does ask

@@ -36,6 +36,7 @@ import {
 } from './lib/comun.mjs';
 import { enLaNube } from './lib/abrir.mjs';
 import { marcarArranque } from './lib/charla.mjs';
+import { apuntarFalla } from './lib/fallas.mjs';
 import { leerFirma } from './lib/firmas.mjs';
 import { di, enIngles, hablarComo } from './lib/idiomas.mjs';
 import {
@@ -177,8 +178,14 @@ async function principal() {
   const desde = Date.parse(leerMarcaSesion(raiz)?.inicio ?? '') || 0;
   // Una compactación no es una sesión nueva: la marca de inicio se conserva.
   if (origen !== 'compact') escribirMarcaSesion(raiz, { sessionId: entrada.session_id, origen });
+  const callada = (donde, queda) => (e) => {
+    apuntarFalla(raiz, `sesion-inicio, ${donde}`, e);
+    return queda;
+  };
   const firmado = leerFirma(raiz, 'produccion')
-    ? await import('./lib/produccion.mjs').then((m) => m.alEmpezar(raiz, entrada.session_id)).catch(() => '')
+    ? await import('./lib/produccion.mjs')
+        .then((m) => m.alEmpezar(raiz, entrada.session_id))
+        .catch(callada('lo firmado', ''))
     : '';
   // Casi nadie tiene algo programado: solo entonces se carga lo demás
   const hayProgramado =
@@ -189,7 +196,9 @@ async function principal() {
       path.join(raiz, '.atajo', 'firmas', 'cada.json'),
       rutaDe(raiz, 'bitacora/solo'),
     ].some((x) => fs.existsSync(x));
-  const solo = hayProgramado ? await import('./lib/encargos.mjs').then((m) => m.alAbrir(raiz)).catch(() => ({})) : {};
+  const solo = hayProgramado
+    ? await import('./lib/encargos.mjs').then((m) => m.alAbrir(raiz)).catch(callada('los encargos', {}))
+    : {};
   const aparte = [!enLaNube() && nube, solo.contexto, mudanza, firmado].filter(Boolean);
   const contexto = [
     armarInicio(raiz, {
@@ -227,6 +236,7 @@ async function principal() {
 
 if (esEjecucionDirecta(import.meta.url)) {
   principal().catch((error) => {
+    apuntarFalla(encontrarRaiz(), 'sesion-inicio', error);
     console.log(
       di(
         `Atajo: el inicio de sesión falló sin bloquear nada: ${error.message}`,

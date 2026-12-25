@@ -14,7 +14,8 @@
 //    para la guardia (lib/pide-subir.mjs).
 // 8. Cómo contestar, en tres frases. El manual lo dice completo, pero se lee una vez, al empezar: pegado al mensaje se cumple.
 //
-// Lo demás casi siempre está callado. Nunca frena un mensaje: si algo falla, sigue como si no existiera.
+// Lo demás casi siempre está callado. Nunca frena un mensaje: si algo falla, sigue como si no existiera y queda en lib/fallas.mjs.
+// Con una excepción: si no se pudo guardar un «firmo» o un «para», la persona se entera ahí mismo.
 //
 // Uso manual: echo '{"prompt":"ya entregué el informe","cwd":"."}' | node scripts/al-escribir.mjs
 
@@ -22,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { comoPiensa, pideMas, pideMenos } from './esfuerzo.mjs';
 import { deAUno, encontrarRaiz, esEjecucionDirecta, leerStdinJson } from './lib/comun.mjs';
+import { apuntarFalla } from './lib/fallas.mjs';
 import { oir } from './lib/hablado.mjs';
 import { diceQueYa, losQueYaEstan } from './lib/hecho.mjs';
 import { DICE_FIRMO, leerFirma } from './lib/firmas.mjs';
@@ -106,13 +108,22 @@ async function principal() {
   const firma = await loDeLasFirmas(raiz, entrada); // de primero: es lo único de aquí que no puede fallar por culpa de otra cosa
   try {
     oir(raiz, { sesion: entrada.session_id, texto: entrada.prompt });
-  } catch {
-    /* es una ayuda */
+  } catch (e) {
+    apuntarFalla(raiz, 'al-escribir, oir', e);
   }
+  const callada = (donde) => (e) => {
+    apuntarFalla(raiz, `al-escribir, ${donde}`, e);
+    return '';
+  };
   const solo = fs.existsSync(path.join(raiz, '.atajo', 'cada.json'))
-    ? await import('./lib/encargos.mjs').then((m) => m.mientrasHablan(raiz)).catch(() => '')
+    ? await import('./lib/encargos.mjs').then((m) => m.mientrasHablan(raiz)).catch(callada('encargos'))
     : '';
-  const dice = [firma.dice, solo, await alEscribir(raiz, entrada).catch(() => ''), comoContestar(entrada.prompt)]
+  const dice = [
+    firma.dice,
+    solo,
+    await alEscribir(raiz, entrada).catch(callada('listas')),
+    comoContestar(entrada.prompt),
+  ]
     .filter(Boolean)
     .join('\n');
   if (dice)
@@ -130,12 +141,24 @@ async function loDeLasFirmas(raiz, entrada) {
     return {};
   try {
     return await (await import('./lib/produccion.mjs')).alOirla(raiz, entrada);
-  } catch {
-    return {};
+  } catch (e) {
+    apuntarFalla(raiz, 'al-escribir, firmas', e);
+    return String(entrada.prompt).trim().length < 60 ? noQuedo(e) : {}; // «firmo» y «para» son cortos: lo demás no tocaba la lista
   }
 }
 
-if (esEjecucionDirecta(import.meta.url))
-  principal().catch(() => {
-    /* es una ayuda: nunca frena lo que ella escribe */
-  });
+/** Escribió «firmo», «para» o «sigue» y no se pudo guardar. Callarlo sería dejarla creer que sí. */
+const noQuedo = (e) => ({
+  muestra: di(
+    `Atajo no pudo guardar lo que acabas de escribir sobre la lista firmada (${e.message}). Escríbelo otra vez.`,
+    `Atajo couldn't save what you just wrote about the signed list (${e.message}). Type it again.`,
+  ),
+  dice: di(
+    'Si acaba de escribir «firmo», «para» o «sigue», no quedó guardado: díselo en una frase, pídele que lo escriba otra vez y no sigas ' +
+      'con la lista hasta entonces.',
+    'If they just typed "I sign", "stop" or "go on", it was not saved: tell them in one sentence, ask them to type it again, and ' +
+      "don't go on with the list until then.",
+  ),
+});
+
+if (esEjecucionDirecta(import.meta.url)) principal().catch((e) => apuntarFalla(encontrarRaiz(), 'al-escribir', e)); // es una ayuda: nunca frena lo que ella escribe

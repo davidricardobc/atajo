@@ -136,6 +136,7 @@ En capas, de la más fuerte a la más blanda:
 
 - Claude Code en la web y en el celular clonan el repositorio desde GitHub, y los datos de la persona están fuera de git. Solo viajan si ella firma tener lo suyo en un repositorio privado (`guias/nube.md`).
 - En Codex no hay hooks ni guardia; la continuidad depende de `/retomar`.
+- Un gancho que falla no frena a la persona: sigue como si nada, y lo que falló queda escrito en `.atajo/fallas.log`, que no sale del computador. La excepción es un «firmo» o un «para» que no se pudo guardar: eso se le dice ahí mismo.
 - La guardia reconoce patrones; no entiende intenciones.
   - A propósito no pregunta por descartar o borrar un archivo suelto por su nombre (`git restore pagina.html`, `rm pagina.html`): frenaría el trabajo de todos los días. La excepción son los datos de la persona.
   - Pregunta antes de subir un archivo o escribirle a alguien con los programas de siempre (`curl`, `wget`, `Invoke-RestMethod`, `rclone`, `nc`, correo, túneles), también si el archivo va dentro de la dirección. De un programa escrito en el mismo comando (`node -e`, `python -c`) solo ve si borra datos de la persona o cambia lo que corre sin preguntar. Lo demás que haga por dentro no lo ve: mandar algo desde Python o Node, `Start-Process`, otras clases de .NET, bases de datos.

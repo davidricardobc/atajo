@@ -49,6 +49,7 @@ import {
 } from './lib/comun.mjs';
 import { enLaNube } from './lib/abrir.mjs';
 import { finalDe, partes } from './lib/conversacion.mjs';
+import { apuntarFalla } from './lib/fallas.mjs';
 import { preguntarAGit } from './lib/git.mjs';
 import { comprobarLoQueDura, leerFirma } from './lib/firmas.mjs';
 import { di } from './lib/idiomas.mjs';
@@ -317,8 +318,8 @@ async function seguirLaLista(raiz, { session_id: sesion, background_tasks: tarea
       process.stderr.write(`${sigue}\n`);
       process.exitCode = 2;
     }
-  } catch {
-    /* no deja a la persona sin su respuesta */
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, seguir la lista', e); // no deja a la persona sin su respuesta
   }
 }
 
@@ -347,8 +348,8 @@ async function conLoFirmado(raiz, evento, entrada) {
 function comprobarLoFirmado(raiz) {
   try {
     if (!SOLO) comprobarLoQueDura(raiz);
-  } catch {
-    /* se comprueba al usarlo */
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, lo firmado', e); // se comprueba al usarlo
   }
 }
 
@@ -366,8 +367,8 @@ async function alDiaConLaNube(raiz, { stop_hook_active: yaSiguio }) {
       process.stderr.write(`${claude}\n`);
       process.exitCode = 2;
     } else if (ella) console.log(JSON.stringify({ systemMessage: ella }));
-  } catch {
-    /* no deja a la persona sin su respuesta */
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, la nube', e); // no deja a la persona sin su respuesta
   }
 }
 
@@ -376,8 +377,8 @@ async function apuntarLoHablado(raiz, { session_id: sesion }, respuesta) {
   if (!SOLO)
     try {
       (await import('./lib/hablado.mjs')).apuntar(raiz, { sesion, respuesta, sigue: process.exitCode === 2 });
-    } catch {
-      /* es una ayuda */
+    } catch (e) {
+      apuntarFalla(raiz, 'cierre, lo hablado', e);
     }
 }
 
@@ -389,8 +390,8 @@ async function guardarLoEscrito(raiz, respuesta) {
       import('./lib/tablero.mjs'),
     ]);
     guardarBorradores(raiz, respuesta, { aprobados: mensajes(raiz).map((m) => m.texto) });
-  } catch {
-    /* es una ayuda */
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, lo que escribió', e);
   }
 }
 
@@ -453,8 +454,8 @@ function exigirRetorno(raiz, entrada) {
       respuesta: entrada.last_assistant_message,
     });
     if (fallas.length) reglas = mensajeDeChequeos(fallas);
-  } catch {
-    /* un chequeo dañado no le quita al cierre su trabajo principal */
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, los chequeos', e); // un chequeo dañado no le quita al cierre su trabajo principal
   }
   if (reglas) {
     process.stderr.write(`${reglas}\n`);
@@ -493,6 +494,7 @@ function exigirRetorno(raiz, entrada) {
 if (esEjecucionDirecta(import.meta.url)) {
   principal().catch((error) => {
     // Un error del hook no debe bloquear el cierre.
+    apuntarFalla(encontrarRaiz(), 'cierre', error);
     process.stderr.write(`Atajo: cierre.mjs falló sin bloquear: ${error.message}\n`);
     process.exitCode = 0;
   });

@@ -1311,8 +1311,8 @@ async function primeroPorFirma({ cwd, session_id: sesion }, decision) {
     const { primeroLaFirma, saleConElPush, tocaLaFirma } = await import('./lib/pide-subir.mjs');
     if (tocaLaFirma(encontrarRaiz([cwd]), sesion, publica.enVivo || saleConElPush(publica)))
       return { permissionDecision: 'deny', permissionDecisionReason: primeroLaFirma() };
-  } catch {
-    /* sin eso, se le pregunta a ella, como siempre */
+  } catch (e) {
+    (await import('./lib/fallas.mjs')).apuntarFalla(encontrarRaiz([cwd]), 'guardia, la firma', e); // sin eso, se le pregunta a ella
   }
   return decision;
 }
@@ -1386,6 +1386,7 @@ function imprimir(decision) {
 if (esEjecucionDirecta(import.meta.url)) {
   principal().catch((error) => {
     // Si la guardia falla, no deja pasar nada peligroso a ciegas: pide confirmación.
+    import('./lib/fallas.mjs').then((m) => m.apuntarFalla(encontrarRaiz(), 'guardia', error)).catch(() => {});
     imprimir({
       permissionDecision: 'ask',
       permissionDecisionReason: di(
