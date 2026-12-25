@@ -205,8 +205,8 @@ p.va { width: max-content; max-width: 28.4em; padding: .41em 0; font: 800 1.375e
 
 /* ── Las secciones: bosque, papel y hondo ── */
 .tramo { position: relative; padding: clamp(60px, 5.9vw, 112px) var(--lado); font-size: clamp(16px, 1.25vw, 22px); overflow-x: clip; --boton: 3.4em; }
-/* lo de abajo se maqueta después del primer pintado; sitio.js lo suelta apenas la página respira */
-.js:not(.todo) main > .tramo:not(.de-paso, .prueba) { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* lo de abajo se maqueta después del primer pintado; sitio.js lo suelta apenas la página respira. Solo no espera la sección que sigue a la portada */
+.js:not(.todo) main > .tramo:not(.de-paso, .prueba), .js[data-publico="p"]:not(.todo) .de-paso { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
 /* cada público empieza por lo suyo: quien programa ve la prueba, cómo está hecho y quién lo hizo.
    sitio.js deja la página en este mismo orden, para que el teclado y el lector de pantalla vayan por donde se ve */
 .js main { display: flex; flex-direction: column; }
@@ -424,6 +424,7 @@ footer .enlaces { margin-top: 1em; }
   .moraleja { height: calc(5.67125 * var(--renglon) + 2.734395 * var(--crece) - var(--boton) / 2); padding-top: .8em; }
 
   .e-p { --p1: 6.1em; --p: 4.7em; --aviso: 3.25em; --e1: 53%; --e2: 66.5%; --e3: 80%; display: grid; grid-template-columns: 12.5em minmax(0, 1fr); align-content: start; }
+  :lang(es) .e-p { --e1: 52%; --e2: 64.5%; --e3: 77%; } /* que no se lea «ensayo en vivo» */
   .e-p > .contesta { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 1.1em; margin: .4em 0 .6em; }
   .e-p > .contesta b { font-size: 2.286em; line-height: 1; white-space: nowrap; }
   .produccion { grid-column: 1 / -1; }
@@ -471,7 +472,7 @@ footer .enlaces { margin-top: 1em; }
 
   .prueba { font-size: min(1.25vw, 22px); --barra: 4.5em; --boton: 3.2em; --bajo: 2.7em; --columna: calc(11.2em + 16 * 1.86em + 3em); --sobra: calc(var(--bajo) + var(--barra) + 2.65em); }
   .prueba h2 { font-size: min(8vw, 150px); }
-  :lang(es) .prueba h2 { font-size: min(7.05vw, 136px); }
+  :lang(es) .prueba h2 { font-size: min(6.85vw, 136px); }
   .caso { display: grid; grid-template-columns: var(--columna) minmax(0, 1fr); }
   .reviso { grid-column: 1 / -1; display: grid; grid-template-columns: var(--rotulo) minmax(0, 1fr); }
   .reviso figcaption { grid-area: 1 / 1; width: 15.4em; padding-top: .32em; text-wrap: balance; }
@@ -563,8 +564,10 @@ footer .enlaces { margin-top: 1em; }
 /* portátiles bajitos: la letra no se achica más; se guardan los renglones de arriba, que ya se leyeron */
 @media (min-width: 1100px) and (max-height: 760px) {
   .renglones:not(.lupa) li:nth-child(-n+4) { display: none; }
-  .e-p { --p1: 5.3em; --p: 4em; --aviso: 3em; }
+  .e-p { --p1: 5em; --p: 3.85em; --aviso: 3em; }
+  .escena.e-p { margin-top: .75em; }
   .e-p > .contesta { margin: .2em 0 .45em; }
+  .firma p { width: 15.5em; max-width: none; } /* tres renglones en vez de cuatro */
   .semana { margin: .8em 0 1em; }
 }
 @media (min-width: 1100px) and (max-height: 690px) {
@@ -573,6 +576,7 @@ footer .enlaces { margin-top: 1em; }
   .escena { margin-top: .4em; }
   .mira { margin-top: .3em; }
   .e-p { --p1: 4.5em; --p: 3.3em; --aviso: 3.15em; }
+  .escena.e-p { margin-top: .4em; }
   .firma p { font-size: .92em; line-height: 1.22; }
   .via u { width: 2.7em; height: 2.7em; margin-left: -1.35em; }
   .carriles .copia { bottom: -1em; }
@@ -689,7 +693,8 @@ footer .enlaces { margin-top: 1em; }
   .corrida { margin: 1.4em 0 1.1em; }
   .salio .aclara { text-wrap: balance; }
   .salio .tuyo { height: auto; min-height: var(--boton); padding: .6em 1.35em; line-height: 1.15; white-space: normal; text-align: center; text-wrap: balance; }
-  .salio .tuyo::before { content: ''; position: absolute; left: -1.364em; bottom: calc(50% - var(--g) / 2); width: 3em; height: 200vh; border: solid var(--menta); border-width: 0 0 var(--g) var(--g); border-bottom-left-radius: 1.2em; pointer-events: none; }
+  .salio .tuyo::before { content: ''; position: absolute; left: -1.364em; bottom: calc(50% - var(--g) / 2); width: 3em; height: 200vh; border: solid var(--menta); border-width: 0 0 var(--g) var(--g); border-bottom-left-radius: 1.2em; pointer-events: none; transition: opacity .3s 1.4s; }
+  .anima .prueba:not(.vista) .salio .tuyo::before { opacity: 0; }
 
   .lunes { margin-top: .2em; font-size: 1.62em; }
   :lang(en) .lunes { font-size: 1.5em; }
@@ -790,6 +795,7 @@ html:not(.js) .portada { display: flex; flex-direction: column; }
 html:not(.js) .publico { order: 1; }
 html:not(.js) .publico ~ .publico { margin-top: 4em; }
 html:not(.js) .cuesta { order: 2; }
-html:not(.js):lang(en) .publico[data-de="p"] { order: 0; }
+html:not(.js):lang(en) .publico[data-de="p"] { order: 0; margin-top: 0; }
+html:not(.js):lang(en) .publico[data-de="v"] { margin-top: 4em; }
 html:not(.js) .panel[hidden] { display: block !important; margin-top: 3em; }
 html:not(.js) :is(.sistemas, [data-copiar], [data-otro], [data-borrar]) { display: none; }
