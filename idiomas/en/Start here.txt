@@ -1,0 +1,23 @@
+﻿ATAJO
+
+To open it: double-click the Atajo icon on your desktop.
+Not there? On Windows, double-click the Atajo file in this folder and ask it: "put the icon on my desktop".
+
+  inbox           Drop anything here that you want Atajo to read.
+  deliverables    Finished work ends up here, ready to open, send or print.
+  my-stuff        What it knows about you, your clients and your projects.
+
+Those three folders are yours. To take everything with you, type: "make a backup of everything of mine".
+
+The program lives in this folder too, hidden so it stays out of your way.
+To see it on Windows: View, Show, Hidden items. On a Mac: Command, Shift and the period key.
+
+Want to delete everything? On Atajo's page, near the top, open "Your privacy" and press
+"Delete our conversations". Then delete this folder.
+
+If something looks off, type: "help me fix Atajo".
+Everything it does: https://github.com/davidricardobc/atajo
+
+En español: escríbele "pásate a español".
+
+Atajo · © 2026 David Bajonero · MIT

@@ -7,7 +7,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { leerTexto } from './comun.mjs';
+import { rutaDe } from './lugares.mjs';
 import { textos, formatear } from './revisor-textos.mjs';
+import { di } from './idiomas.mjs';
 
 export const ESTADOS = ['aprobado', 'ajustar', 'rehacer'];
 export const MAX_TEXTO = 1024 * 1024; // un .md o .txt que pase de 1 MB no se muestra
@@ -65,26 +67,27 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
   const problemas = [];
   const T = textos(idioma);
   if (!datos || typeof datos !== 'object' || Array.isArray(datos)) {
-    return { titulo: path.basename(carpeta), grupos: [], problemas: ['lote.json no es un objeto JSON'] };
+    return { titulo: path.basename(carpeta), grupos: [], problemas: [di('lote.json no es un objeto JSON', "lote.json isn't a JSON object")] };
   }
   let crudos = datos.grupos;
   if (!Array.isArray(crudos)) {
     if (Array.isArray(datos.piezas)) crudos = [{ nombre: T.revision, piezas: datos.piezas }];
-    else { problemas.push('lote.json no tiene "grupos"'); crudos = []; }
+    else { problemas.push(di('lote.json no tiene "grupos"', 'lote.json has no "grupos"')); crudos = []; }
   }
   const usados = new Set();
   const grupos = [];
   crudos.forEach((g, gi) => {
-    if (!g || typeof g !== 'object') { problemas.push(`grupo ${gi + 1}: no es un objeto`); return; }
-    const nombre = texto(g.nombre, 200).trim() || `Grupo ${gi + 1}`;
+    if (!g || typeof g !== 'object') { problemas.push(di(`grupo ${gi + 1}: no es un objeto`, `group ${gi + 1}: it isn't an object`)); return; }
+    const nombre = texto(g.nombre, 200).trim() || di(`Grupo ${gi + 1}`, `Group ${gi + 1}`);
     const piezas = [];
     (Array.isArray(g.piezas) ? g.piezas : []).forEach((p, pi) => {
-      const donde = `${nombre} · pieza ${pi + 1}`;
-      if (!p || typeof p !== 'object') { problemas.push(`${donde}: no es un objeto`); return; }
+      const donde = di(`${nombre} · pieza ${pi + 1}`, `${nombre} · piece ${pi + 1}`);
+      if (!p || typeof p !== 'object') { problemas.push(di(`${donde}: no es un objeto`, `${donde}: it isn't an object`)); return; }
       let titulo = texto(p.titulo, 300).trim();
-      if (!titulo) { titulo = `Pieza ${pi + 1}`; problemas.push(`${donde}: falta "titulo"`); }
+      const sinTitulo = !titulo;
+      if (sinTitulo) { titulo = di(`Pieza ${pi + 1}`, `Piece ${pi + 1}`); problemas.push(di(`${donde}: falta "titulo"`, `${donde}: "titulo" is missing`)); }
       // Sin id propio, sale del título (no del grupo: si el grupo cambia de nombre, las marcas siguen valiendo).
-      const base = typeof p.id === 'string' && ID_VALIDO.test(p.id) ? p.id : aId(titulo);
+      const base = typeof p.id === 'string' && ID_VALIDO.test(p.id) ? p.id : aId(sinTitulo ? `Pieza ${pi + 1}` : titulo); // la marca no se pierde al cambiar de idioma
       let id = base;
       for (let n = 2; usados.has(id); n++) id = `${base}-${n}`;
       usados.add(id);
@@ -92,10 +95,10 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
       if (typeof p.archivo === 'string' && p.archivo.trim()) {
         const tipo = TIPOS[path.extname(p.archivo).toLowerCase()];
         const ruta = rutaDentro(carpeta, p.archivo);
-        if (!tipo) problemas.push(`${titulo}: no sé mostrar "${path.extname(p.archivo) || p.archivo}"`);
-        else if (!ruta) problemas.push(`${titulo}: el archivo "${p.archivo}" no existe dentro de la carpeta del lote`);
+        if (!tipo) problemas.push(di(`${titulo}: no sé mostrar "${path.extname(p.archivo) || p.archivo}"`, `${titulo}: I can't show "${path.extname(p.archivo) || p.archivo}"`));
+        else if (!ruta) problemas.push(di(`${titulo}: el archivo "${p.archivo}" no existe dentro de la carpeta del lote`, `${titulo}: the file "${p.archivo}" isn't inside the batch folder`));
         else if (tipo === 'texto') {
-          if (fs.statSync(ruta).size > MAX_TEXTO) problemas.push(`${titulo}: "${p.archivo}" pasa de 1 MB`);
+          if (fs.statSync(ruta).size > MAX_TEXTO) problemas.push(di(`${titulo}: "${p.archivo}" pasa de 1 MB`, `${titulo}: "${p.archivo}" is over 1 MB`));
           else pieza.texto = [pieza.texto, leerTexto(ruta)].filter(Boolean).join('\n\n');
         } else {
           pieza.tipo = tipo;
@@ -117,7 +120,7 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
       }
       piezas.push(pieza);
     });
-    if (!piezas.length) problemas.push(`${nombre}: grupo sin piezas`);
+    if (!piezas.length) problemas.push(di(`${nombre}: grupo sin piezas`, `${nombre}: group with no pieces`));
     const conPregunta = piezas.filter((p) => p.pregunta);
     grupos.push({ nombre, piezas: [...conPregunta, ...piezas.filter((p) => !p.pregunta)], conPregunta: conPregunta.length > 0 });
   });
@@ -130,9 +133,9 @@ export function normalizarLote(datos, carpeta, { idioma = 'es' } = {}) {
 /** Lee y normaliza <carpeta>/lote.json. Lanza un error con mensaje claro si no se puede leer. */
 export function leerLote(carpeta, opciones) {
   const ruta = path.join(carpeta, 'lote.json');
-  if (!fs.existsSync(ruta)) throw new Error(`no hay lote.json en ${carpeta}`);
+  if (!fs.existsSync(ruta)) throw new Error(di(`no hay lote.json en ${carpeta}`, `there's no lote.json in ${carpeta}`));
   let datos;
-  try { datos = JSON.parse(leerTexto(ruta)); } catch (e) { throw new Error(`lote.json no es JSON válido (${e.message})`); }
+  try { datos = JSON.parse(leerTexto(ruta)); } catch (e) { throw new Error(di(`lote.json no es JSON válido (${e.message})`, `lote.json isn't valid JSON (${e.message})`)); }
   return normalizarLote(datos, carpeta, opciones);
 }
 
@@ -217,9 +220,10 @@ function escribirSeguro(ruta, contenido) {
   }
 }
 
-/** Limpia lo que llegó de la página y escribe revision.json y revision.md. Devuelve lo guardado. */
+/** Une lo que llegó de la página (solo las piezas que cambiaron) con lo ya guardado, y escribe revision.json y revision.md. Devuelve lo guardado. */
 export function guardarRevision(carpeta, lote, entrada, { idioma = 'es', ahora = new Date() } = {}) {
-  const limpia = limpiarRevision(entrada, lote);
+  const antes = leerRevision(carpeta);
+  const limpia = limpiarRevision({ nota_general: entrada?.nota_general ?? antes?.nota_general, piezas: { ...antes?.piezas, ...entrada?.piezas } }, lote);
   const guardada = { version: 1, lote: lote.titulo, guardado: ahora.toISOString(), ...limpia };
   escribirSeguro(path.join(carpeta, 'revision.json'), `${JSON.stringify(guardada, null, 1)}\n`);
   escribirSeguro(path.join(carpeta, 'revision.md'), resumenMd(lote, limpia, { idioma, fecha: fechaLocal(ahora) }));
@@ -227,11 +231,28 @@ export function guardarRevision(carpeta, lote, entrada, { idioma = 'es', ahora =
 }
 
 /**
+ * Lo que la persona escribió en Ajustar y Rehacer, en todos los lotes de revisiones/lotes/: [{ fecha, lote, pieza, nota }].
+ * Son correcciones ya dichas: leerlas aquí no gasta tokens ni le pregunta dos veces lo mismo.
+ */
+export function notasDeRevision(raiz, desde = '') {
+  const base = rutaDe(raiz, 'revisiones/lotes');
+  if (!fs.existsSync(base)) return [];
+  return fs.readdirSync(base).filter((l) => l !== 'ejemplo' && fs.existsSync(path.join(base, l, 'revision.json'))).flatMap((lote) => {
+    let r;
+    try { r = JSON.parse(leerTexto(path.join(base, lote, 'revision.json'))); } catch { return []; }
+    const fecha = texto(r.guardado, 40).slice(0, 10);
+    if (desde && fecha < desde) return [];
+    return Object.entries(r.piezas || {}).filter(([, m]) => m && ['ajustar', 'rehacer'].includes(m.estado) && texto(m.nota).trim())
+      .map(([pieza, m]) => ({ fecha, lote, pieza, nota: texto(m.nota).trim() }));
+  });
+}
+
+/**
  * Parte un Markdown en piezas por encabezados. nivel 2 corta en "## "; nivel 3 corta en "## " y
  * en "### " (el título lleva delante el "## " que lo contiene). Lo que va antes del primer corte
  * sale como introducción si tiene algo más que el título "# ". No corta dentro de bloques de código.
  */
-export function partirMarkdown(contenido, { nivel = 2, introduccion = 'Introducción' } = {}) {
+export function partirMarkdown(contenido, { nivel = 2, introduccion = di('Introducción', 'Introduction') } = {}) {
   const tope = Math.min(Math.max(Number(nivel) || 2, 2), 3);
   const lineas = String(contenido ?? '').replace(/^﻿/, '').replace(/\r/g, '').split('\n');
   const partes = [];

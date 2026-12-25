@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pathToFileURL } from 'node:url';
+import { esEjecucionDirecta } from '../lib/comun.mjs';
 
 const VARIABLES = { ffmpeg: 'ATAJO_FFMPEG', ffprobe: 'ATAJO_FFPROBE' };
 const encontradas = {};
@@ -50,9 +50,9 @@ function ultimasLineas(texto, n = 4) {
   return String(texto || '').trim().split(/\r?\n/).slice(-n).join(' | ');
 }
 
-/** Corre ffmpeg. Devuelve { codigo, salida, error }. Si falla, lanza con las últimas líneas del error. */
-export function ffmpeg(args, { permitirFallo = false } = {}) {
-  const r = spawnSync(exigir('ffmpeg'), ['-hide_banner', ...args], { encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true });
+/** Corre ffmpeg, si se pide, dentro de la carpeta `en`. Devuelve { codigo, salida, error }. Si falla, lanza con las últimas líneas del error. */
+export function ffmpeg(args, { permitirFallo = false, en } = {}) {
+  const r = spawnSync(exigir('ffmpeg'), ['-hide_banner', ...args], { cwd: en, encoding: 'utf8', maxBuffer: 1 << 28, windowsHide: true });
   if (r.error) throw r.error;
   if (r.status !== 0 && !permitirFallo) throw new Error(`ffmpeg falló (código ${r.status}): ${ultimasLineas(r.stderr)}`);
   return { codigo: r.status, salida: r.stdout || '', error: r.stderr || '' };
@@ -166,14 +166,6 @@ export function leerRangos(texto) {
 /** Segundos con dos decimales, para mostrar. */
 export function seg(n) {
   return Number(n).toFixed(2);
-}
-
-/** Verdadero si el módulo se ejecutó directamente con node (no importado por otro). */
-export function esEjecucionDirecta(metaUrl) {
-  if (!process.argv[1]) return false;
-  const propia = pathToFileURL(path.resolve(process.argv[1])).href;
-  if (process.platform === 'win32') return propia.toLowerCase() === String(metaUrl).toLowerCase();
-  return propia === metaUrl;
 }
 
 /**

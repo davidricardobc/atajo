@@ -1,6 +1,7 @@
 ---
 name: revisar-pr
-description: Usa esta skill cuando la persona pida revisar un PR, un diff o el código de una rama, propio o de otra persona, por ejemplo "revísame este PR", "revisa el PR 42", "revisa el diff de la rama…", "¿esto está listo para merge?" o "revisa el código que hizo el agente". También cuando lleguen comentarios de revisión a un PR suyo ("me dejaron comentarios en el PR", "responde la revisión de…"). Da el veredicto primero y cada hallazgo clasificado (bloquea, dentro del alcance, fuera del alcance) y probado con un fallo concreto, mirando dos ejes, las reglas del repo y lo que pide el issue. No cambia archivos. In English, "review PR 42", "is this ready to merge", "review this diff".
+description: Revisa un PR, un diff o una rama, con el veredicto primero y cada hallazgo probado. "revisa el PR 42", "¿está listo para merge?", "me dejaron comentarios en el PR", "review this diff".
+effort: high
 ---
 
 # Revisar un PR o un diff
@@ -82,7 +83,7 @@ El reporte cuenta problemas; lo que funcionó no ocupa espacio. Sección sin hal
 ## Qué guarda y dónde
 
 - Nada en el repo revisado. El reporte va en la conversación.
-- Una línea en `bitacora/diario/AAAA-MM-DD.md`.
+- Una línea en `mis-cosas/bitacora/diario/AAAA-MM-DD.md`.
 
 ## Qué requiere un sí
 

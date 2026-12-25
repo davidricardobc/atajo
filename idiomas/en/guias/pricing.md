@@ -1,6 +1,6 @@
 ---
-etiquetas: [sales, pricing, proposal]
-actualizado: 2026-10-06
+tags: [sales, pricing, proposal]
+updated: 2026-10-06
 ---
 
 # Pricing guide: how much to charge for an AI system or an automation
@@ -14,7 +14,7 @@ What this guide says has two different parts:
 - The method is stable. It works the same in 2026 as in 2029.
 - The ranges are a dated snapshot. They are a reference, not truth. Each figure carries a source and a date; if they are more than six months old, verify them with `/learn` before using them.
 
-Read [[diagnostico]] first: without a diagnosis there is no price, only guessing.
+Read [[discovery]] first: without a diagnosis there is no price, only guessing.
 
 ---
 
@@ -44,7 +44,7 @@ Rules:
 
 - Don't count twice. If you already counted the hours of the person who writes down orders, don't also add "avoided hire" for that same person.
 - Whatever you can't support goes apart, in a section called "Escenario favorable" (favorable scenario). It's mentioned, not charged.
-- Without the client's figures, the value stays "pendiente de validar" (pending validation) and the proposal is delivered with that mark.
+- Without the client's figures, the value stays "pending validation" and the proposal is delivered with that mark.
 
 ### Step 2. Calculate the conservative value of the first year
 
@@ -84,7 +84,7 @@ Four cases:
 - The floor falls inside the corridor: perfect. Quote in the upper half of the corridor if the client is in a hurry or the risk is yours.
 - The floor is below the corridor: quote inside the corridor, not at the floor. Charging the floor when the value is high is giving work away and, worse, makes the client distrust (section 5).
 - The floor is above 20% of V: reduce the scope until it fits, or split the project into modules and start with the one of highest value. If it still doesn't fit, say "this isn't for you yet" and explain why. That sells more than forcing it.
-- You don't have V because data is missing: quote a short paid diagnosis, or deliver the proposal with "pendiente de validar" and a date to get the data.
+- You don't have V because data is missing: quote a short paid diagnosis, or deliver the proposal with "pending validation" and a date to get the data.
 
 Final check: `V ÷ total year 1 investment` (installation plus 11 monthly fees plus third parties). If it comes to less than 3, the client will find it hard to decide. If it's 5 or more, the decision is easy.
 
@@ -99,9 +99,9 @@ Final check: `V ÷ total year 1 investment` (installation plus 11 monthly fees p
 
 | Option | What it solves | For whom |
 |---|---|---|
-| Arranque (Starter) | The main pain, without complex integrations. The least that already shows. | Clients who hesitate or have a small budget. |
-| Recomendada (Recommended) | The main pain plus what makes it sustainable (integration, exceptions, reports). | Most of them. It's the one you recommend with reasons from the diagnosis. |
-| Completa (Full) | The above plus the source of value from the "favorable scenario", as a measurable pilot. | Clients with urgency and clear data. |
+| Starter | The main pain, without complex integrations. The least that already shows. | Clients who hesitate or have a small budget. |
+| Recommended | The main pain plus what makes it sustainable (integration, exceptions, reports). | Most of them. It's the one you recommend with reasons from the diagnosis. |
+| Full | The above plus the source of value from the "favorable scenario", as a measurable pilot. | Clients with urgency and clear data. |
 
 Each option carries: measurable result, scope, "not included", assumptions, installation, monthly fee, estimated third parties, timeline and how it is measured. The recommendation is written with a sentence from the client: "because you told me that what hurts most is…".
 
@@ -208,17 +208,17 @@ Step 1, measure:
 - Time: 6 hours a day × 26 days = 156 hours a month. Cost per hour = 1,750,905 × 1.5 ÷ 180 = COP 14,590. Monthly cost = COP 2,276,000. 60% is recovered with module 2 (the human stays on exceptions). Gross monthly value: COP 1,366,000. Confidence: the hours figure is confirmed but the 60% is estimated, factor 0.6 → COP 820,000.
 - Lost sales: 250 × 4.3 = 1,080 orders a month; 5% = 54 orders × 45,000 × 35% = COP 850,000. Estimated, factor 0.6 → COP 510,000.
 - Errors: 13 a month × 30,000 = COP 390,000. Estimated, factor 0.6 → COP 234,000.
-- Favorable scenario (not charged): repurchase through campaigns. It's measured in the Completa option as a pilot.
+- Favorable scenario (not charged): repurchase through campaigns. It's measured in the Full option as a pilot.
 
 Step 2, year 1 value: adjusted monthly value COP 1,564,000. Effective months: 12 − 1 of implementation − 1 of adoption = 10. V = COP 15.6 million (about USD 4,700).
 
 Step 3, floor. The seller already has their own CRM, so it's configuration, not construction: 16 hours of configuration and WhatsApp integration, 6 hours of testing and training. 22 hours × COP 100,000 (USD 30) × 1.2 = COP 2,640,000, plus COP 150,000 for a test number and server. Floor: COP 2.8 million.
 
-Step 4, corridor: 10% to 20% of V = COP 1.56 to 3.12 million. The floor falls in the upper half. Installation of the Recomendada option: COP 3.0 million. Check: year 1 investment = 3.0 + 11 × 0.35 = COP 6.85 million; V ÷ investment = 2.3. That's low. It's said to the client like this: "in the first year it pays for itself more than twice; from the second year on, the system is almost free compared with what it recovers". If the owner confirms the sales statement and lost orders turn out to be 8%, V rises to about 20 million and the numbers improve. That's why the proposal asks for that datum before signing.
+Step 4, corridor: 10% to 20% of V = COP 1.56 to 3.12 million. The floor falls in the upper half. Installation of the Recommended option: COP 3.0 million. Check: year 1 investment = 3.0 + 11 × 0.35 = COP 6.85 million; V ÷ investment = 2.3. That's low. It's said to the client like this: "in the first year it pays for itself more than twice; from the second year on, the system is almost free compared with what it recovers". If the owner confirms the sales statement and lost orders turn out to be 8%, V rises to about 20 million and the numbers improve. That's why the proposal asks for that datum before signing.
 
 Steps 5 and 6, the three options:
 
-| | Arranque | Recomendada | Completa |
+| | Starter | Recommended | Full |
 |---|---|---|---|
 | What it solves | Customer and order base (module 1), quick logging from WhatsApp Web, no bot | Modules 1 and 2: the bot takes orders and reservations and logs them; a person handles exceptions | Modules 1, 2 and 3: the above plus repurchase campaigns and a weekly report, as a 90-day pilot |
 | Not included | Bot, Meta official API, campaigns | Campaigns, online payments, more than one location | Online payments, more than one location |
@@ -230,7 +230,7 @@ Steps 5 and 6, the three options:
 
 Recommendation: the middle one, "because what hurts you most are the orders lost when the register is full, and only module 2 fixes that".
 
-Step 7, milestones of the Recomendada: 30% (COP 900,000) on approving scope and delivering WhatsApp access; 40% (COP 1.2 million) when the bot takes 20 of 20 test orders and they land in the CRM, approved by the owner; 30% (COP 900,000) after one week in production with under 5% of orders escalated by mistake.
+Step 7, milestones of the Recommended option: 30% (COP 900,000) on approving scope and delivering WhatsApp access; 40% (COP 1.2 million) when the bot takes 20 of 20 test orders and they land in the CRM, approved by the owner; 30% (COP 900,000) after one week in production with under 5% of orders escalated by mistake.
 
 Adversarial review (fresh subagent, with only the diagnosis and the draft): it pointed out that the monthly fee didn't say who pays if Meta changes rates, that "not included: menu changes more than once a month" was missing and that the 60% hours recovery was optimistic for the first month. A third-party clause, the "not included" line and a note that the 60% is measured at 60 days were added. Version 2 of the draft.
 
@@ -255,7 +255,7 @@ Year 1 value:
 
 Corridor: COP 2.7 to 5.5 million. Floor for modules 1 and 2: 36 hours × 100,000 × 1.2 = COP 4.3 million. It fits, with a fair profit.
 
-Options: Arranque (module 1) COP 3.2 million plus COP 400,000 a month; Recomendada (modules 1 and 2) COP 4.8 million plus COP 550,000 a month; Completa (1, 2 and 3) COP 7.5 million plus COP 800,000 a month, with module 3 as a separate phase that starts when the client base with dates exists. The five agents don't fit in the year 1 value and it's said in those words: "today the value is in two things; we'll look at the other three when these two have been running for three months".
+Options: Starter (module 1) COP 3.2 million plus COP 400,000 a month; Recommended (modules 1 and 2) COP 4.8 million plus COP 550,000 a month; Full (1, 2 and 3) COP 7.5 million plus COP 800,000 a month, with module 3 as a separate phase that starts when the client base with dates exists. The five agents don't fit in the year 1 value and it's said in those words: "today the value is in two things; we'll look at the other three when these two have been running for three months".
 
 ---
 
@@ -282,7 +282,7 @@ Options: Arranque (module 1) COP 3.2 million plus COP 400,000 a month; Recomenda
 9. Quoting without a diagnosis. Every figure without a source is a guess with a letterhead.
 10. Promising "savings" instead of "recovered capacity". If the restaurant doesn't lay anyone off, it doesn't save money; it recovers hours to sell more. Say it that way.
 11. Copying this guide's ranges as if they were your price. They are the court, not the play.
-12. Forgetting personal data. A bot that stores names and phone numbers has obligations (see [[ley-1581]]); quote the time to do it right.
+12. Forgetting personal data. A bot that stores names and phone numbers has obligations (see [[law-1581]]); quote the time to do it right.
 
 ---
 
@@ -332,6 +332,6 @@ Value-based pricing method:
 - Summary of Alan Weiss's "Value-Based Fees": https://scottburleson.substack.com/p/book-summary-value-based-fees
 - MBO Partners, "3 most common reasons you're undercharging": https://www.mbopartners.com/?p=26279
 
-Related notes: [[diagnostico]], [[aprendizajes]], [[ley-1581]].
+Related notes: [[discovery]], [[lessons]], [[law-1581]].
 
 > Atajo · © 2026 David Bajonero · MIT

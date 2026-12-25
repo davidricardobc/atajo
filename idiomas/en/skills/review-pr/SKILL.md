@@ -1,6 +1,7 @@
 ---
 name: review-pr
-description: Use this skill when the user asks to review a PR, a diff or the code of a branch, their own or someone else's, for example "review this PR", "review PR 42", "review the diff of the branch…", "is this ready to merge" or "review the code the agent wrote". Also when review comments arrive on their PR ("they left comments on my PR", "answer the review of…"). Gives the verdict first and every finding classified (blocks, in scope, out of scope) and proven with a concrete failure, looking at two axes, the repo rules and what the issue asks. Does not change files. In Spanish, "revisa este PR", "revísame el diff", "¿está listo para merge?".
+description: Reviews a PR, a diff or a branch, with the verdict first and every finding proven. "review PR 42", "is this ready to merge?", "they left comments on my PR", "revisa este PR".
+effort: high
 ---
 
 # Review a PR or a diff
@@ -84,7 +85,7 @@ The report counts problems. What worked takes no space. Section with no findings
 ## What it saves and where
 
 - Nothing in the reviewed repo. The report goes in the conversation.
-- One line in `bitacora/diario/YYYY-MM-DD.md`.
+- One line in `my-stuff/journal/daily/YYYY-MM-DD.md`.
 
 ## What needs a yes
 

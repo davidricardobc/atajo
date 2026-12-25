@@ -9,14 +9,16 @@
 //   --corpus  carpeta con los textos de referencia (obligatorio).
 //   --kit     carpeta del kit a revisar. Por defecto, la carpeta padre de scripts/.
 //   --todo    usa todos los .md del corpus, no solo la lista conocida de archivos.
-//   --sin-informe  no escribe revisiones/originalidad-AAAA-MM-DD.md.
+//   --sin-informe  no escribe mis-cosas/revisiones/originalidad-AAAA-MM-DD.md.
 //
 // Códigos de salida: 0 en verde, 1 si falla, 2 si faltan argumentos.
 // Sin dependencias. Node 18 o superior.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { esEjecucionDirecta } from './lib/comun.mjs';
+import { EN_LA_RAIZ, EN_LA_RAIZ_ANTES, rutaDe } from './lib/lugares.mjs';
 
 export const TAMANO_TEJA = 8;
 export const RACHA_FALLO = 12; // palabras seguidas compartidas que hacen fallar
@@ -34,7 +36,7 @@ export const TERMINOS_PROHIBIDOS = [
   { termino: 'Boring is Beautiful', permitidoEn: [] },
   { termino: 'Default Shift', permitidoEn: [] },
   { termino: 'momento wow', permitidoEn: [] },
-  { termino: 'Nate Herk', permitidoEn: ['CREDITOS.md', 'README.md'] },
+  { termino: 'Nate Herk', permitidoEn: ['docs/creditos.md', 'README.md'] },
 ];
 
 // Frases inevitables: si una racha compartida queda corta al quitarlas, no cuenta.
@@ -53,8 +55,8 @@ export const CORPUS_CARPETAS = [
   '.claude/skills/link', '.claude/skills/3d-brain', '.claude/skills/level-up',
 ];
 
-// Carpetas del kit que no se revisan.
-export const EXCLUIR_KIT = new Set(['.git', 'node_modules', 'archivo', 'clientes', 'entrevistas', 'revisiones', '.agents']);
+// Carpetas que no se revisan: lo de la persona y la copia para Codex.
+export const EXCLUIR_KIT = new Set(['.git', 'node_modules', '.agents', ...EN_LA_RAIZ, ...Object.keys(EN_LA_RAIZ_ANTES)]);
 
 // ---------- Normalización ----------
 
@@ -211,15 +213,6 @@ export function fechaLocal(d = new Date()) {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
 
-function firmaActiva(kit) {
-  try {
-    const conf = JSON.parse(fs.readFileSync(path.join(kit, 'kit.json'), 'utf8'));
-    return conf.firma_en_salidas !== false;
-  } catch {
-    return true;
-  }
-}
-
 export function informe(res, { kit, corpus, fecha }) {
   const l = [];
   l.push(`# Chequeo de originalidad ${fecha}`, '');
@@ -248,7 +241,6 @@ export function informe(res, { kit, corpus, fecha }) {
     l.push('');
   }
   l.push('', 'Este chequeo no detecta traducciones. La revisión por un subagente sin contexto previo cubre ese caso.');
-  if (firmaActiva(kit)) l.push('', 'Hecho con Atajo · github.com/davidricardobc/atajo');
   return l.join('\n') + '\n';
 }
 
@@ -280,7 +272,7 @@ export function main(argv = process.argv.slice(2)) {
   const res = revisar({ kit, corpus, todo: a.todo });
   const fecha = fechaLocal();
   if (a.informe) {
-    const dir = path.join(kit, 'revisiones');
+    const dir = rutaDe(kit, 'revisiones');
     fs.mkdirSync(dir, { recursive: true });
     const destino = path.join(dir, `originalidad-${fecha}.md`);
     fs.writeFileSync(destino, informe(res, { kit, corpus, fecha }), 'utf8');
@@ -296,5 +288,4 @@ export function main(argv = process.argv.slice(2)) {
   return res.fallo ? 1 : 0;
 }
 
-const esDirecto = process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
-if (esDirecto) process.exitCode = main();
+if (esEjecucionDirecta(import.meta.url)) process.exitCode = main();

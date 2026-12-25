@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Preguntas frecuentes
+    url: https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md
+    about: Cuánto gasta, el celular, cambiar de computador, actualizarlo o quitarlo.
+  - name: Questions and answers
+    url: https://github.com/davidricardobc/atajo/blob/main/docs/faq.md
+    about: How much it uses, your phone, a new computer, updating or removing it.

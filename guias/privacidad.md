@@ -1,0 +1,29 @@
+---
+etiquetas: [guia, privacidad]
+actualizado: 2026-12-23
+---
+# Dónde queda lo que cuentas y quién lo ve
+
+Para responder cuando la persona quiere saber más que las tres líneas de siempre. Contesta solo lo que preguntó, en su trato y sin leerle la guía.
+
+- **En su computador.** Todo lo que Atajo guarda son archivos de texto en `mis-cosas/`, `bandeja/` y `entregas/`. Atajo no tiene servidor ni manda estadísticas: quien lo hizo no ve nada.
+- **La conversación pasa por Anthropic.** Es la empresa que hace a Claude. Le llega lo que la persona escribe y lo que Claude lee para responderle, como un correo pasa por su proveedor.
+- **Sus archivos, desde el comienzo.** Para contestar de una, al abrir cada conversación Claude recibe los archivos cortos de sus tres carpetas, completos (hasta unas 700 palabras entre todos), y de los demás el nombre y qué traen. Los que se llaman como claves no se abren, y un renglón con una clave o una tarjeta no pasa. Se apaga con `"inicio": { "archivos": false }` en `mis-cosas/ajustes.json`: ofrécele hacerlo tú. Desde ahí solo le llegan los nombres, y Claude abre uno cuando lo que ella pide lo necesita.
+- **Para entrenar, solo si ella lo permite.** En un plan personal (Pro o Max) lo decide un interruptor de claude.ai: Configuración, Privacidad, "Ayudar a mejorar nuestros modelos de IA" (en inglés, "Help improve our AI models"). Apagado, Anthropic guarda las conversaciones 30 días; prendido, hasta 5 años. Ofrécele revisarlo juntos: el clic es de la persona. En los planes Team y Enterprise no entrena con ellas.
+- **Lo que hablan.** Atajo guarda lo que ella escribe y lo que se le contesta (lo largo, recortado) en `mis-cosas/bitacora/charlas/`, un archivo por mes, para acordarse después de algo que solo se dijo. Se lee y se borra como cualquier nota. Un mensaje con una clave no queda, ni uno que diga «no lo guardes». Se apaga con `"charlas": false` en `mis-cosas/ajustes.json`: ofrécele hacerlo tú.
+- **Copia de la conversación.** Aparte, Claude Code la deja 30 días en `.claude/projects/`, en la carpeta del usuario del computador, fuera de Atajo.
+- **Un PDF con clave.** La escribe en una ventana de su computador: no pasa por Claude ni se guarda. Lo que dice el PDF queda en `.atajo/abiertos/` para no pedírsela otra vez, y se borra al abrir Atajo doce horas después.
+- **Sus notas de voz.** Las oye un programa en su propio computador (whisper.cpp, con un modelo de NVIDIA) que solo se baja si ella dice que sí: el audio no sale de ahí. Lo que queda escrito es un archivo suyo más, y ese sí lo lee Claude. Para borrar el programa: `node scripts/oir.mjs quitar`.
+- **Lo que busca en internet.** Una búsqueda y las páginas de gobierno, de la OMS y de la OPS se leen sin preguntar; cualquier otra página, con su sí. Los nombres y los datos de sus clientes no van en una búsqueda.
+- **Sus cuentas conectadas.** Si conectó su correo, su calendario, su Drive o su Slack a Claude (claude.ai, Configuración, Conectores), Atajo los puede leer en la conversación, y lo que lee pasa por Anthropic como lo demás. Deja borradores sin preguntar. Mandar, invitar, compartir o borrar pide su sí, y la pregunta dice a quién y qué. Se quitan en ese mismo sitio.
+- **Su equipo.** Solo si firma un canal, Atajo pregunta ahí dudas del trabajo sin pedirle permiso cada vez, y sale con su nombre. Se quita diciendo «ya no le escribas al equipo».
+- **Lo que Atajo hace solo.** Si firma algo para que se haga cada tanto («cada lunes, quién me debe»), a esa hora Claude lee lo de ese encargo sin que ella esté, y pasa por Anthropic como en una conversación. Lo que contesta queda en `mis-cosas/bitacora/solo/`. Lo ve, lo pausa o lo quita en su página, abajo, en «Lo que Atajo hace solo».
+- **Sus contactos.** Los celulares y correos que le da a Atajo quedan en `mis-cosas/contactos.md`. Un programa busca ahí el nombre: a la conversación entra el de la persona a quien le va a escribir, no la libreta.
+- **La copia de seguridad.** Es un archivo zip sin clave en sus Documentos: quien lo tenga lo puede abrir. Las claves no entran. En muchos computadores con Windows, Documentos se sube solo a OneDrive.
+- **Desde el celular.** Usa Remote Control, de Anthropic: lo que escribe allá viaja cifrado por sus servidores hasta el computador, y mientras está conectado la conversación queda también en ellos. No abre puertos y solo entra con su cuenta. Se apaga cerrando la ventana.
+- **En la nube.** Solo si firma un repositorio privado suyo de GitHub, lo suyo se guarda también ahí. Lo ven GitHub, Claude cuando abre una sesión allá y a quien ella le dé entrada. Las claves no suben, y si el repositorio deja de ser privado no sube nada más. Se quita con «deja de usar la nube»; lo que ya subió lo borra ella en GitHub.
+- **Quién más puede verlo.** Quien use su misma cuenta del computador, o tenga una copia de esas carpetas. Si comparte el equipo, conviene una cuenta aparte.
+- **Datos de otras personas.** Si por su oficio guarda secreto (abogados, médicos, contadores), díselo antes de leer un documento con nombres de sus clientes: que use iniciales o claves en vez de nombres y números de documento. En Colombia aplica la Ley 1581: `guias/ley-1581.md`.
+- **Borrarlo.** Lo que Atajo sabe de ella, en `/memoria`. Todo lo que han hablado, también la copia de Claude Code: en su página, arriba, «Tu privacidad», botón «Borrar lo que hemos hablado» (el clic es de ella). Todo, borrando además esas tres carpetas y las copias.
+
+Fuentes, leídas el 2026-12-23: [uso de datos en Claude Code](https://code.claude.com/docs/en/data-usage), [Remote Control](https://code.claude.com/docs/en/remote-control), [dónde está el interruptor](https://privacy.claude.com/es/articles/12109829-como-cambio-mi-configuracion-de-privacidad-de-mejora-del-modelo) y [entrenamiento de modelos](https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training). Si pasó más de un trimestre, vuelve a mirarlas antes de dar un plazo.

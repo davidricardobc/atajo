@@ -1,102 +1,82 @@
 ---
 name: arranque
-description: Arma el plan de la semana con 3 prioridades en 4 preguntas (unos 3 minutos). Usar el día 1 o cuando la persona diga "configúrame", "empecemos", "arranca", "refresca mi perfil" o abra un kit con perfil sin llenar. Después ofrece, opcional, la configuración completa (voz, canales, autonomía). Una pregunta a la vez y con hipótesis. Se puede repetir sin perder datos ni reglas propias.
+description: Conoce a la persona con 4 preguntas, arma el plan de su semana y le resuelve hoy lo que más tiempo le quita. "empecemos", "configúrame", "cambiaron mis metas", "refresca mi perfil", o perfil sin llenar.
 ---
 
 # Arranque
 
-Dos partes. La **rápida** (4 preguntas, unos 3 minutos) deja a la persona con algo que puede usar hoy: su plan de la semana. La **completa** (5 preguntas más, unos 8 minutos) es opcional y se puede hacer ahora o otro día. Una pregunta a la vez, siempre con tu mejor hipótesis ("creo que vendes servicios, ¿voy bien?") para que responder sea corregir, no redactar. Escribes el archivo correspondiente después de cada respuesta, no al final. Nada de lo que escribes aquí entra a git: los datos viven fuera del repositorio del kit.
+Cuatro preguntas, el plan de la semana y una primera cosa resuelta hoy. Quien llega no sabe de sistemas y lee poco: cada mensaje tuyo cabe en la pantalla de un celular.
 
-Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill está instalada como plugin sin el kit: avisa y ofrece instalarlo (ver README).
+## Las preguntas
 
-Si la persona ya trae varias respuestas en el mismo mensaje, úsalas y pregunta solo lo que falte. Corre cada comando por separado, sin `cd` ni `&&`, para que coincida con los permisos del kit y no pida aprobación de más.
+Una por mensaje y sin usar herramientas: no hay nada que leer antes, y todo se guarda junto al final. Si en una respuesta ya contestó otra, o ya lo sabes por su manual, sáltala. Si pregunta algo (dónde queda, quién lo ve), respóndele primero, en tres líneas. Si ya usaba Atajo en otro computador, no le preguntes nada: `node scripts/copia.mjs traer` le abre una ventana para escoger su copia.
 
-## Antes de la primera pregunta (sin anunciarlo)
+Si escribe en inglés, corre `node scripts/idioma.mjs en`, lee `.claude/skills/kickoff/SKILL.md` y sigue por ahí, en inglés.
 
-1. Si faltan datos (`perfil/`, `bitacora/`), créalos: con Node, `node scripts/sesion-inicio.mjs --solo-datos`; sin Node, copia cada archivo de `plantillas/datos/` a la misma ruta en la raíz, solo si no existe.
-2. Lee `perfil/*.md`. Un archivo con la marca `<!-- plantilla: sin llenar -->` está vacío. Si ya hay respuestas, muéstralas en cinco líneas y pregunta solo lo que falta o cambió; nunca sobrescribas una respuesta sin confirmarla. Si `perfil/manual.md` ya tiene algo en "Reglas propias" o "Instintos promovidos", guárdalo aparte: se copia tal cual.
-3. Saluda en una línea ("Hola. En 3 minutos te dejo tu plan de la semana. Son 4 preguntas.") y haz la primera pregunta. Nada de explicar el kit antes.
+El saludo y las preguntas van sin tú ni usted, tal cual:
 
-## Parte 1: arranque rápido (4 preguntas)
+> Hola. Soy Atajo. Con cuatro preguntas cortas sale el plan de la semana, y empezamos por lo que más tiempo quita. Nada le llega a nadie sin un sí.
+>
+> **1 de 4. Nombre y ocupación.** Con una frase basta: «Soy Ana y vendo postres».
 
-La primera pregunta va sin hipótesis de nombre: no supongas quién es la persona por la firma del kit ni por el usuario del sistema. Después de cada respuesta quita la marca de plantilla del archivo que toca y escribe lo confirmado con fecha.
+- **2 de 4. ¿Cuáles son las metas de aquí a <el mes que cae en tres meses>?** Hasta tres, como salgan. Por ejemplo: «conseguir 3 clientes», «no trabajar los domingos».
+- **3 de 4. ¿Qué hay que hacer o entregar esta semana?** En desorden, como vaya saliendo.
+- **4 de 4. ¿Qué es lo que más se repite y más tiempo quita?** Por ahí empezamos hoy.
 
-1. **¿Cómo te llamas y a qué te dedicas?** Una frase, como en un ascensor. → `perfil/quien-soy.md`.
-2. **¿Qué quieres lograr en los próximos 90 días?** Hasta tres cosas. Propón tú la fecha y una señal de éxito medible para cada una ("¿te sirve 'cerrar 2 clientes antes del 15 de febrero'?") y deja que corrija. Si no tiene negocio, las prioridades pueden ser de estudio, trabajo o personales; entonces no menciones clientes ni precios. → `perfil/prioridades.md`.
-3. **¿Qué tienes que hacer o entregar esta semana?** Como salga, en desorden. → Cola de `bitacora/pendientes.md`.
-4. **¿Qué tarea repetitiva te come más tiempo?** → anótala en la Cola como candidata para `/leveling`.
+En lo demás, el trato lo pone la persona: de usted si escribe de usted o formal, con frases completas; de vos si vosea; de tú si tutea o escribe casual. Si cambia, cambias.
 
-Con eso entrega **el plan de la semana** en el chat, con este formato y sin discurso:
+Son sus palabras, no las tuyas: no le propongas metas, cifras ni problemas que no mencionó, y no supongas su nombre por el del computador. Si a una meta le falta el número, déjala sin número.
 
-```
-Tu semana, <nombre> · <fecha de hoy>
+## El plan
 
-Prioridades (hasta <fecha>)
-1. <prioridad> · señal: <señal>
-2. ...
-
-Esta semana, en orden
-1. <acción concreta> · sirve a: P1 · <día sugerido>
-2. ...  (máximo 5)
-
-No entra esta semana (Parqueadero)
-- <lo que no sirve a ninguna prioridad>
-
-Para automatizar
-- <tarea repetitiva>: en /leveling la convertimos en tu primera mejora.
-```
-
-Ordena por prioridad y fecha. Lo que no sirve a ninguna prioridad va al Parqueadero, sin juicio. Guarda el mismo orden en la Cola de `bitacora/pendientes.md` (la línea "Correr `/arranque`..." pasa a "Cerrados recientes").
-
-Luego escribe la **versión rápida de `perfil/manual.md`** desde `plantillas/manual.plantilla.md`: lo que sabes queda escrito, lo demás va como "pendiente", nivel de autonomía equilibrado. No pidas visto bueno en esta parte: dilo en una línea ("Dejé tu manual con lo básico; lo afinamos en la parte 2"). `CLAUDE.md` no se toca.
-
-Cierra la parte 1 con este bloque. Cambia solo el segundo pedido: hazlo a la medida de su prioridad 1, en primera persona y listo para pegar (por ejemplo "Escríbeme en borrador el mensaje para los 5 contactos que pidieron cotización"). No agregues nada más:
+Un solo comando escribe todo (comillas simples; solo lo que dijo):
 
 ```
-Listo. Atajo ya te conoce.
-
-Tu siguiente paso: copia uno de estos pedidos y pégalo aquí.
-- "Empecemos con la tarea 1 de mi semana: dime por dónde arranco."
-- "<pedido a la medida de su prioridad 1>"
-- "Subamos de nivel: ¿qué hago a mano que podamos automatizar?"
-
-- Escribe /red y mira tu sistema como una red: tú, tus 3 prioridades y lo que viene.
-- Mañana abres Claude Code aquí y escribes /retomar: sigo donde quedamos.
-
-¿Seguimos con la parte 2 (5 preguntas, unos 8 minutos: tu voz, tus canales y cuánta autonomía me das) o la dejamos para otro día?
+node scripts/perfil.mjs --nombre 'Marta Ospina' --oficio 'panadería en Envigado: pan diario y tortas por encargo' --trato usted --meta 'Vender más tortas para eventos' --medida 'de 6 a 12 al mes' --va '6 de 12' --meta 'Botar menos harina' --semana 'Pagarle al de la harina, hoy martes' --semana 'Llamar al técnico de la nevera, miércoles 23' --despues 'Cambiar el logo' --quita-tiempo 'Contestar los mismos precios por WhatsApp' --nunca 'Escribirle a un cliente sin que ella sepa'
 ```
 
-Si dice que no, termina en el paso "Al terminar". Si pide la red, corre `/red` después del paso "Al terminar".
+- `--semana`: máximo cinco, en orden. Primero lo que vence o deja a alguien esperando. Con su día, si lo dijo.
+- `--despues`: lo que no cabe esta semana o no ayuda a nada de lo que quiere lograr.
+- `--medida` y `--va` van después de su `--meta`, solo si dio un número. Si ya lleva algo, cuéntalo: «quiero 4 clientes y ya tengo uno» es `--va '1 de 4'`.
+- `--llamar` si no es su primer nombre: 'Carlos Eduardo', 'doña Marta'.
 
-## Parte 2: configuración completa (opcional)
+Devuelve el plan. Muéstralo tal cual y, debajo, máximo dos frases: el aviso que de verdad importe (un plazo que ya pasó, un día que cae en festivo) y el arranque de lo que más tiempo le quita, pidiéndole lo que te falta: "Para lo de los precios, mándeme los que más le preguntan y le dejo las respuestas listas para copiar".
 
-1. **Por dónde entra el dinero, o qué recurso te es más escaso** (`perfil/negocio.md`).
-2. **Por dónde hablas con tus clientes o tu gente, y dónde viven tus archivos y notas** (`perfil/negocio.md`, `conexiones.md`).
-3. **Dos textos reales tuyos, pegados sin editar** (`perfil/voz.md`).
-4. **Qué nivel de autonomía quieres**: prudente, equilibrado o autónomo. Explica cada uno en una línea con la tabla de `guias/orquestacion.md`; recomienda equilibrado. Guárdalo en `kit.local.json` (`autonomia`) y agrega una entrada en `decisiones/registro.md` ("Nivel de autonomía: X", con el porqué).
-5. **Qué nunca debo hacer sin preguntarte, y qué día quieres `/leveling`** (`perfil/quien-soy.md`, `kit.local.json` `leveling_dia`).
+Si corrige algo, repite el comando con lo corregido y muestra solo eso.
 
-Después reescribe `perfil/manual.md` completo desde la plantilla: reemplaza cada `{{VARIABLE}}`, deja en la tabla solo la regla del nivel elegido, borra el comentario de instrucciones y pega sin cambios "Reglas propias" e "Instintos promovidos". Lo que no se sepa va como "pendiente", nunca inventado. Muestra el resultado en diez líneas y pide un visto bueno antes de guardar.
+## La primera cosa resuelta
 
-Detecta el entorno y anótalo en la tabla "Entorno" de `conexiones.md`: sistema operativo, `git --version`, `node --version`, `claude --version`, `codex --version` (cada uno por separado). Si no hay Node, avisa que los hooks quedan en modo manual (`/retomar` al abrir, `bitacora/ahora.md` a mano). Si tiene clientes, pregunta si `clientes/` va a git; incluirla requiere un sí que se anota en `bitacora/aprobaciones.md`. Si la carpeta es un repositorio y git no tiene `user.name` o `user.email`, ofrece fijarlos solo en este repositorio; si quiere respaldar sus datos, explica las dos vías del README sin ejecutar ningún `push`.
+En esta misma conversación y lista para usar: el mensaje para copiar, la plantilla, la lista. Cuando diga que quedó bien:
 
-## Al terminar (parte 1 sola o las dos)
+- Un mensaje que va a usar otra vez se guarda tal como lo aprobó: `node scripts/anotar.mjs 'Respuestas de precios listas' --mensaje 'Precios de tortas' --texto '…'`. Los precios y condiciones van a `mis-cosas/perfil/negocio.md`.
+- Si lo va a mandar por WhatsApp, pregúntale si lo usa aquí o en el celular. En el celular: `node scripts/preparar.mjs ajustes --celular android` (o `iphone`) y desde ahí todo le sale con un cuadro para la cámara.
+- **Una sola oferta en todo el día**, y solo si algo de la semana tiene día: "¿Le dejo el recordatorio del martes y el del sábado?". Con su sí, todos en un comando: `node scripts/preparar.mjs calendario --que 'Entregar 60 empanadas' --cuando '2026-12-26 08:00' --que 'Pagar la harina' --cuando '2026-12-29 08:00'`.
 
-1. `bitacora/ahora.md`: frente "Arranque" cerrado (di si quedó la parte 2 pendiente) y el primer frente real abierto, apuntando a la línea 1 de la Cola. Si la parte 2 quedó pendiente, agrégala al final de la Cola: "Terminar `/arranque` parte 2 (voz, canales, autonomía)".
-2. `decisiones/registro.md`: entrada nueva "Arranque de Atajo" con el nombre y la fecha (la entrada "Instalar Atajo" no se edita: el registro solo se agrega).
-3. Con Node: `node scripts/sincronizar-skills.mjs` (regenera `AGENTS.md` para Codex) y `node scripts/indice.mjs`. Sin Node: el índice se construye en `/conectar`.
-4. Línea del diario: `node scripts/diario.mjs "Arranque: plan de la semana listo"` (sin Node: consulta la hora con `date` o `Get-Date` antes de escribirla).
+Cuando se despida, cierra con lo que más quiere lograr, que es a lo que vino:
 
-## Qué guarda y dónde
+1. Deja anotado el primer paso, pequeño: `node scripts/anotar.mjs 'Primer día con Atajo' --cola 'Mirar cómo llegar a 12 tortas al mes: a quién ofrecerle primero'`.
+2. Ábrele su tablero: `node scripts/tablero.mjs`. Ahí queda su semana, y lo que marque con un clic lo ves tú.
+3. Una línea: "Mañana miramos cómo llegar a las 12 tortas. Le dejé abierta su página". Si el comando dijo que no tiene el ícono, ahí mismo: "¿Le pongo el ícono en el escritorio, para volver a ella con doble clic?". Con su sí, `node scripts/icono.mjs`.
 
-- Parte 1: `perfil/quien-soy.md`, `perfil/prioridades.md`, `perfil/manual.md` (versión rápida), `bitacora/pendientes.md`, `bitacora/ahora.md`, `decisiones/registro.md`, `bitacora/diario/AAAA-MM-DD.md`.
-- Parte 2: además `perfil/negocio.md`, `perfil/voz.md`, `perfil/manual.md` completo, `kit.local.json` (`autonomia`, `leveling_dia`), `conexiones.md` (entorno).
-- `AGENTS.md` regenerado por el script (único archivo del kit que cambia, y lo hace el script).
+## Si ya tiene perfil
+
+`node scripts/perfil.mjs` sin opciones muestra cómo está. Enséñaselo, pregunta solo qué cambió y corre el comando con eso: lo que no le digas se queda igual. `--otra-meta` suma una a las que tiene. `--meta` las reemplaza todas, así que manda también las que siguen; las de antes quedan en su diario.
+
+## Lo demás, el día que haga falta
+
+No se anuncia ni se pregunta hoy, salvo que lo pida ("afinemos mi perfil"). De a una cosa:
+
+- La primera vez que escribas en su nombre: después de entregar, pídele un mensaje suyo de verdad para sonar como ella, y guárdalo en `mis-cosas/perfil/voz.md`.
+- Al hablar de plata: cómo cobra y sus precios, en `mis-cosas/perfil/negocio.md`.
+- Al usar una herramienta: `/conectar`. Si es ChatGPT, Gemini u otro asistente, ofrécele traer lo que ya sabe de ella (`/memoria`).
+- Si te pide más libertad, o que preguntes más: `--autonomia prudente`, `equilibrado` o `autonomo` (qué cambia en cada uno: `guias/orquestacion.md`).
+- El día de la revisión semanal: `leveling_dia` en `mis-cosas/ajustes.json`.
+
+Sin Node, y si no lo quiere: escribe a mano `mis-cosas/perfil/quien-soy.md`, `prioridades.md`, `manual.md` (desde `plantillas/manual.plantilla.md`) y la Cola de `mis-cosas/bitacora/pendientes.md`. Si la skill está instalada como plugin, sin el kit (no hay `kit.json` hacia arriba), avisa y ofrece instalarlo.
 
 ## Qué requiere un sí
 
-- Guardar el `perfil/manual.md` completo de la parte 2 (muestras el resumen primero).
-- Incluir `clientes/` en git.
-- Fijar `user.name` y `user.email` de git en el repositorio.
+- El ícono: queda en su escritorio, fuera de la carpeta de Atajo.
+- Cambiar una respuesta que ya había dado.
 
 > Atajo · © 2026 David Bajonero · MIT

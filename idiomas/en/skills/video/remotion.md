@@ -162,7 +162,7 @@ import type { Palabra } from './Principal';
 
 type Props = { palabras: Palabra[]; inicio: number };
 
-// Cuadro, contado desde el inicio de la escena, en que se dice una palabra clave. Si no se dice, 0.
+// Frame, counted from the start of the scene, in which a keyword is said. If it is never said, 0.
 export const cuadroDe = (palabras: Palabra[], inicio: number, clave: string, fps: number) => {
   const p = palabras.find((x) => x.texto.toLowerCase().startsWith(clave.toLowerCase()));
   return p ? Math.max(0, Math.round((p.inicio - inicio) * fps)) : 0;

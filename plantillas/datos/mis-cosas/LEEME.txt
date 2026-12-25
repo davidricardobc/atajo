@@ -1,0 +1,17 @@
+﻿MIS COSAS
+
+Lo que Atajo sabe de ti está aquí, en archivos que puedes abrir y cambiar.
+
+  perfil         quién eres, tus metas y cómo te gusta que te hable
+  clientes       una carpeta por cliente
+  proyectos      una carpeta por proyecto
+  mensajes       los que aprobaste y vuelves a usar
+  contactos      el celular y el correo de tu gente
+  conocimiento   tus notas y lo que vas aprendiendo
+  decisiones     lo que decidiste y por qué
+  bitacora       en qué vas, tus pendientes y el diario
+  entrevistas    conversaciones largas para aclarar una idea
+  revisiones     lo que revisaste y lo que aprobaste
+  archivo        lo que ya no usas
+
+Para guardar una copia, o pasarte a otro computador, escríbele a Atajo: "hazme una copia de todo lo mío".

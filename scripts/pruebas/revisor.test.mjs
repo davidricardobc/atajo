@@ -6,9 +6,11 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
+import { copiarCarpeta } from '../lib/comun.mjs';
 import { carpetaTemporal, RAIZ_SCRIPTS } from './ayuda.mjs';
-import { crearServidor, escuchar, hostPermitido, origenPermitido } from '../lib/revisor-servidor.mjs';
-import { normalizarLote, partirMarkdown, rutaDentro, resumenMd, leerLote } from '../lib/revisor-lote.mjs';
+import { crearServidor } from '../lib/revisor-servidor.mjs';
+import { escuchar, hostPermitido, origenPermitido } from '../lib/servidor-local.mjs';
+import { guardarRevision, leerRevision, normalizarLote, partirMarkdown, rutaDentro, resumenMd, leerLote } from '../lib/revisor-lote.mjs';
 import { aHtml, enLinea } from '../lib/revisor-md.mjs';
 import { idiomaDeLaPagina } from '../revisor.mjs';
 
@@ -38,7 +40,7 @@ function pedir(puerto, ruta, { metodo = 'GET', cabeceras = {}, cuerpo = null } =
 function loteDePrueba() {
   const base = carpetaTemporal(true);
   const carpeta = path.join(base, 'lotes', 'prueba');
-  fs.cpSync(EJEMPLO, carpeta, { recursive: true });
+  copiarCarpeta(EJEMPLO, carpeta);
   fs.writeFileSync(path.join(base, 'secreto.txt'), SECRETO, 'utf8');
   fs.writeFileSync(path.join(base, 'secreto.png'), SECRETO, 'utf8');
   const lote = JSON.parse(fs.readFileSync(path.join(carpeta, 'lote.json'), 'utf8'));
@@ -110,6 +112,19 @@ test('carga el lote con las preguntas primero, avisos claros y nada de fuera de 
   for (const titulo of ['Texto de fuera', 'Imagen de fuera', 'Ruta absoluta']) {
     assert.ok(datos.problemas.some((p) => p.startsWith(titulo)), `aviso para ${titulo}`);
   }
+});
+
+test('con el lote abierto en dos pestañas, cada una manda lo suyo y ninguna borra lo de la otra', () => {
+  const lote = leerLote(carpeta, { idioma: 'es' });
+  const guardada = path.join(carpeta, 'revision.json');
+  fs.rmSync(guardada, { force: true });
+  guardarRevision(carpeta, lote, { nota_general: 'Más corto.', piezas: { 'precio-combo': { estado: 'ajustar', nota: 'Subir a 45' } } });
+  guardarRevision(carpeta, lote, { piezas: { 'domicilios-24': { estado: 'aprobado' } } });
+  const { nota_general: general, piezas } = leerRevision(carpeta);
+  assert.deepEqual([general, piezas['precio-combo'].nota, piezas['domicilios-24'].estado], ['Más corto.', 'Subir a 45', 'aprobado']);
+  guardarRevision(carpeta, lote, { nota_general: '', piezas: { 'precio-combo': { estado: '', nota: '' } } });
+  assert.deepEqual([leerRevision(carpeta).nota_general, Object.keys(leerRevision(carpeta).piezas)], ['', ['domicilios-24']], 'y también se puede quitar una marca');
+  fs.rmSync(guardada, { force: true });
 });
 
 test('guarda las marcas en revision.json y revision.md y las relee', async () => {

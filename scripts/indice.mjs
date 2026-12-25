@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 // Genera conocimiento/indice.md: una línea por nota del kit, enlaces rotos y huérfanos.
 //
-// - Como hook PostToolUse (Write|Edit): lee stdin, y solo regenera si el archivo tocado es .md del kit.
+// - Como hook PostToolUse (Write|Edit): lee stdin, y solo regenera si el archivo tocado es .md del kit. Si Claude escribió uno de
+//   la persona, lo marca como visto: así no se le avisa que "cambió" lo que él mismo cambió (lib/vista.mjs).
 // - A mano: node scripts/indice.mjs [--raiz <carpeta>] [--forzar]
 //
 // Convenciones: enlaces [[nombre]] o [[nombre|texto]], sin ruta ni extensión, nombres únicos.
-// Frontmatter opcional: etiquetas: [a, b] y actualizado: AAAA-MM-DD.
+// Frontmatter opcional: etiquetas: [a, b] y actualizado: AAAA-MM-DD (en inglés, tags y updated).
 
 import fs from 'node:fs';
 import path from 'node:path';
 import {
   leerStdinJson, encontrarRaiz, leerKit, leerTexto, listarArchivos, rutaRelativa,
-  escribirSiCambio, fechaHoy, lineaFirma, leerArgumentos, esEjecucionDirecta,
+  escribirSiCambio, fechaHoy, leerArgumentos, esEjecucionDirecta,
 } from './lib/comun.mjs';
+import { di, hablarComo } from './lib/idiomas.mjs';
+import { esIndice, lugar, otroNombre, porDentro, rutaDe } from './lib/lugares.mjs';
+import { marcarArchivos } from './lib/vista.mjs';
 
 const ENLACE = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g;
 
@@ -95,24 +99,26 @@ export function analizarNota(texto, nombreArchivo) {
       enlaces.push({ destino: m[1].trim(), linea: i + 1 });
     }
   });
-  const etiquetas = Array.isArray(meta.etiquetas) ? meta.etiquetas : (meta.etiquetas ? [meta.etiquetas] : []);
+  const etiquetas = [meta.etiquetas ?? meta.tags ?? []].flat();
+  const actualizado = meta.actualizado ?? meta.updated;
   return {
     titulo: titulo ?? nombreArchivo,
     frase,
     etiquetas,
-    actualizado: typeof meta.actualizado === 'string' ? meta.actualizado : null,
+    actualizado: typeof actualizado === 'string' ? actualizado : null,
     enlaces,
   };
 }
 
 export function construirIndice(raiz, { ahora = new Date() } = {}) {
+  hablarComo(raiz);
   const kit = leerKit(raiz);
-  const excluir = Array.isArray(kit.indice.excluir) ? kit.indice.excluir : [];
+  const excluir = (Array.isArray(kit.indice.excluir) ? kit.indice.excluir : []).map((c) => lugar(raiz, c));
   const maxLineas = Number(kit.indice.max_lineas) || 200;
   const archivos = listarArchivos(raiz, { extensiones: ['.md'], excluir })
     .filter((a) => {
       const rel = rutaRelativa(raiz, a);
-      return rel !== 'AGENTS.md' && !/^conocimiento\/indice[^/]*\.md$/.test(rel) && !/\/\.gitkeep$/.test(rel);
+      return rel !== 'AGENTS.md' && !esIndice(rel) && !/\/\.gitkeep$/.test(rel);
     });
 
   const notas = archivos.map((archivo) => {
@@ -120,7 +126,9 @@ export function construirIndice(raiz, { ahora = new Date() } = {}) {
     const nombre = path.basename(archivo, '.md');
     const datos = analizarNota(leerTexto(archivo), nombre);
     const actualizado = datos.actualizado || fechaHoy(fs.statSync(archivo).mtime);
-    return { ruta: rel, nombre, carpeta: rel.includes('/') ? rel.split('/')[0] : 'raiz', ...datos, actualizado, entrantes: 0 };
+    const adentro = porDentro(rel);
+    const carpeta = adentro.includes('/') ? lugar(raiz, adentro.split('/')[0]).split('/').at(-1) : di('raiz', 'root');
+    return { ruta: rel, nombre, carpeta, ...datos, actualizado, entrantes: 0 };
   });
 
   const porNombre = new Map();
@@ -136,7 +144,8 @@ export function construirIndice(raiz, { ahora = new Date() } = {}) {
   for (const nota of notas) {
     for (const enlace of nota.enlaces) {
       totalEnlaces++;
-      const destino = porNombre.get(enlace.destino.toLowerCase());
+      const dicho = enlace.destino.toLowerCase();
+      const destino = porNombre.get(dicho) ?? porNombre.get(otroNombre(dicho)); // escrito antes de cambiar de idioma
       if (destino) destino.forEach((d) => { if (d !== nota) d.entrantes++; });
       else rotos.push({ desde: nota.ruta, destino: enlace.destino, linea: enlace.linea });
     }
@@ -147,35 +156,33 @@ export function construirIndice(raiz, { ahora = new Date() } = {}) {
     const partes = [`\`${n.ruta}\``, `**${n.titulo}**`];
     if (n.frase) partes.push(n.frase);
     if (n.etiquetas.length) partes.push(n.etiquetas.map((e) => `#${e}`).join(' '));
-    partes.push(`sale ${n.enlaces.length} · llega ${n.entrantes}`);
-    partes.push(`act. ${n.actualizado}`);
+    partes.push(di(`sale ${n.enlaces.length} · llega ${n.entrantes}`, `out ${n.enlaces.length} · in ${n.entrantes}`));
+    partes.push(`${di('act.', 'upd.')} ${n.actualizado}`);
     return `- ${partes.join(' · ')}`;
   };
 
   const encabezado = [
-    '# Índice de conocimiento',
+    di('# Índice de conocimiento', '# Knowledge index'),
     '',
-    `Generado por \`scripts/indice.mjs\` el ${fechaHoy(ahora)}. No lo edites a mano: se regenera al guardar cualquier nota.`,
-    `${notas.length} notas · ${totalEnlaces} enlaces · ${rotos.length} rotos · ${huerfanos.length} huérfanas.`,
+    di(`Generado por \`scripts/indice.mjs\` el ${fechaHoy(ahora)}. No lo edites a mano: se regenera al guardar cualquier nota.`, `Made by \`scripts/indice.mjs\` on ${fechaHoy(ahora)}. Don't edit it by hand: it is made again whenever a note is saved.`),
+    di(`${notas.length} notas · ${totalEnlaces} enlaces · ${rotos.length} rotos · ${huerfanos.length} huérfanas.`, `${notas.length} notes · ${totalEnlaces} links · ${rotos.length} broken · ${huerfanos.length} with no links in.`),
     '',
-    'Cómo usarlo: busca aquí por título y etiquetas, abre máximo tres notas y sigue enlaces solo si la respuesta lo exige.',
+    di('Cómo usarlo: busca aquí por título y etiquetas, abre máximo tres notas y sigue enlaces solo si la respuesta lo exige.', 'How to use it: search here by title and tags, open three notes at most, and follow links only if the answer needs it.'),
     '',
   ];
 
   const colas = [];
-  colas.push('## Enlaces rotos', '');
-  colas.push(...(rotos.length ? rotos.map((r) => `- \`[[${r.destino}]]\` en \`${r.desde}\` (línea ${r.linea})`) : ['Ninguno.']));
-  colas.push('', '## Huérfanas (sin enlaces entrantes; es señal, no error)', '');
-  colas.push(...(huerfanos.length ? huerfanos.map((n) => `- \`${n.ruta}\``) : ['Ninguna.']));
+  colas.push(di('## Enlaces rotos', '## Broken links'), '');
+  colas.push(...(rotos.length ? rotos.map((r) => di(`- \`[[${r.destino}]]\` en \`${r.desde}\` (línea ${r.linea})`, `- \`[[${r.destino}]]\` in \`${r.desde}\` (line ${r.linea})`)) : [di('Ninguno.', 'None.')]));
+  colas.push('', di('## Huérfanas (sin enlaces entrantes; es señal, no error)', '## No links in (a hint, not a mistake)'), '');
+  colas.push(...(huerfanos.length ? huerfanos.map((n) => `- \`${n.ruta}\``) : [di('Ninguna.', 'None.')]));
   if (duplicados.length) {
-    colas.push('', '## Nombres repetidos (los enlaces [[nombre]] necesitan nombres únicos)', '');
+    colas.push('', di('## Nombres repetidos (los enlaces [[nombre]] necesitan nombres únicos)', '## Repeated names ([[name]] links need unique names)'), '');
     colas.push(...duplicados.map(([clave, lista]) => `- \`${clave}\`: ${lista.map((n) => `\`${n.ruta}\``).join(', ')}`));
   }
-  const firma = lineaFirma(kit);
-  const pie = firma ? ['', firma] : [];
 
-  const detalleCompleto = ['## Notas', '', ...notas.map(lineaNota), ''];
-  let principal = [...encabezado, ...detalleCompleto, ...colas, ...pie];
+  const detalleCompleto = [di('## Notas', '## Notes'), '', ...notas.map(lineaNota), ''];
+  let principal = [...encabezado, ...detalleCompleto, ...colas];
   const secundarios = new Map();
 
   if (principal.length > maxLineas) {
@@ -184,23 +191,22 @@ export function construirIndice(raiz, { ahora = new Date() } = {}) {
       if (!carpetas.has(nota.carpeta)) carpetas.set(nota.carpeta, []);
       carpetas.get(nota.carpeta).push(nota);
     }
-    const resumen = ['## Notas por carpeta', ''];
+    const resumen = [di('## Notas por carpeta', '## Notes by folder'), ''];
     for (const [carpeta, lista] of [...carpetas.entries()].sort()) {
-      const archivoDetalle = `indice-${carpeta}`;
-      resumen.push(`- \`${carpeta}/\` · ${lista.length} notas · detalle en [[${archivoDetalle}]]`);
+      const archivoDetalle = `${di('indice', 'index')}-${carpeta}`;
+      resumen.push(`- \`${carpeta}/\` · ${di(`${lista.length} notas · detalle en`, `${lista.length} notes · details in`)} [[${archivoDetalle}]]`);
       const detalle = [
-        `# Índice de ${carpeta}`,
+        di(`# Índice de ${carpeta}`, `# Index of ${carpeta}`),
         '',
-        `Parte de \`conocimiento/indice.md\`. Generado por \`scripts/indice.mjs\` el ${fechaHoy(ahora)}. No lo edites a mano.`,
+        di(`Parte del índice de conocimiento. Generado por \`scripts/indice.mjs\` el ${fechaHoy(ahora)}. No lo edites a mano.`, `Part of the knowledge index. Made by \`scripts/indice.mjs\` on ${fechaHoy(ahora)}. Don't edit it by hand.`),
         '',
         ...lista.map(lineaNota),
-        ...pie,
         '',
       ];
       secundarios.set(`conocimiento/${archivoDetalle}.md`, detalle.join('\n'));
     }
     resumen.push('');
-    principal = [...encabezado, ...resumen, ...colas, ...pie];
+    principal = [...encabezado, ...resumen, ...colas];
   }
 
   return { contenido: `${principal.join('\n')}\n`, secundarios, notas, rotos, huerfanos };
@@ -208,14 +214,14 @@ export function construirIndice(raiz, { ahora = new Date() } = {}) {
 
 export function generarIndice(raiz, opciones = {}) {
   const resultado = construirIndice(raiz, opciones);
-  const rutaIndice = path.join(raiz, 'conocimiento', 'indice.md');
+  const rutaIndice = rutaDe(raiz, 'conocimiento/indice.md');
   const escrito = escribirSiCambio(rutaIndice, resultado.contenido);
-  for (const [rel, contenido] of resultado.secundarios) escribirSiCambio(path.join(raiz, rel), contenido);
+  for (const [rel, contenido] of resultado.secundarios) escribirSiCambio(rutaDe(raiz, rel), contenido);
   // Limpia detalles por carpeta que ya no aplican.
-  const carpetaConocimiento = path.join(raiz, 'conocimiento');
+  const carpetaConocimiento = rutaDe(raiz, 'conocimiento');
   if (fs.existsSync(carpetaConocimiento)) {
     for (const nombre of fs.readdirSync(carpetaConocimiento)) {
-      if (/^indice-.*\.md$/.test(nombre) && !resultado.secundarios.has(`conocimiento/${nombre}`)) {
+      if (/^ind(?:ice|ex)-.*\.md$/.test(nombre) && !resultado.secundarios.has(`conocimiento/${nombre}`)) {
         fs.unlinkSync(path.join(carpetaConocimiento, nombre));
       }
     }
@@ -224,7 +230,7 @@ export function generarIndice(raiz, opciones = {}) {
 }
 
 async function principal() {
-  const { banderas } = leerArgumentos();
+  const { banderas } = leerArgumentos(process.argv.slice(2), { sinValor: ['forzar'] });
   const entrada = await leerStdinJson();
   const raiz = encontrarRaiz([banderas.raiz, entrada.cwd]);
   if (!raiz) {
@@ -233,18 +239,20 @@ async function principal() {
   }
   if (entrada.hook_event_name === 'PostToolUse' && !banderas.forzar) {
     const tocado = entrada.tool_input?.file_path || entrada.tool_input?.notebook_path || '';
+    if (tocado) try { marcarArchivos(raiz, [path.resolve(tocado)], entrada.session_id); } catch { /* a lo sumo se le cuenta de más */ }
     if (!/\.md$/i.test(tocado)) return;
     const rel = rutaRelativa(raiz, path.resolve(tocado));
-    if (rel.startsWith('..') || /^conocimiento\/indice[^/]*\.md$/.test(rel)) return;
+    if (rel.startsWith('..') || esIndice(rel)) return;
   }
   const resultado = generarIndice(raiz);
   if (!entrada.hook_event_name) {
-    console.log(`Índice ${resultado.escrito ? 'actualizado' : 'sin cambios'}: ${rutaRelativa(raiz, resultado.ruta)} · ${resultado.notas.length} notas · ${resultado.rotos.length} enlaces rotos · ${resultado.huerfanos.length} huérfanas.`);
+    const [notas, rotos, solas] = [resultado.notas.length, resultado.rotos.length, resultado.huerfanos.length];
+    console.log(di(`Índice ${resultado.escrito ? 'actualizado' : 'sin cambios'}: ${rutaRelativa(raiz, resultado.ruta)} · ${notas} notas · ${rotos} enlaces rotos · ${solas} huérfanas.`, `Index ${resultado.escrito ? 'updated' : 'unchanged'}: ${rutaRelativa(raiz, resultado.ruta)} · ${notas} notes · ${rotos} broken links · ${solas} with no links in.`));
   }
 }
 
 if (esEjecucionDirecta(import.meta.url)) {
   principal().catch((error) => {
-    console.error(`Atajo: indice.mjs falló sin bloquear: ${error.message}`);
+    console.error(di(`Atajo: indice.mjs falló sin bloquear: ${error.message}`, `Atajo: indice.mjs failed, without blocking anything: ${error.message}`));
   });
 }

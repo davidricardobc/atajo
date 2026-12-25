@@ -1,6 +1,6 @@
 ---
 name: codex
-description: Delega un encargo acotado a Codex con codex exec, con nivel de razonamiento según la dificultad, ficha de encargo autocontenida, carpeta propia por tarea y revisión del resultado antes de reportar; también pide a Codex una revisión cruzada del trabajo de Claude en decisiones críticas. Úsala cuando digan "pásale esto a Codex", "delega a Codex", "que Codex lo revise", "segunda opinión", o cuando el orquestador quiera trabajo en paralelo o en un proyecto donde Codex ya tiene historial.
+description: Pasa un encargo acotado a Codex o le pide una segunda opinión. "pásale esto a Codex", "que Codex lo revise".
 ---
 
 # /codex
@@ -18,15 +18,15 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill 
 | `high` | Difícil o con consecuencias | código que irá a producción, seguridad, datos de personas, pagos |
 | `xhigh` | Solo si `high` no alcanza | arquitectura o fallas difíciles; escribe el motivo en la ficha |
 
-Usa el nivel más bajo que alcance. Si la ficha no dice el nivel, usa `codex.nivel_por_defecto` de `kit.json` (`medium`; `kit.local.json` puede cambiarlo). Si un encargo falla por falta de razonamiento, sube un nivel una sola vez y anótalo.
+Usa el nivel más bajo que alcance. Si la ficha no dice el nivel, usa `codex.nivel_por_defecto` de `kit.json` (`medium`; `mis-cosas/ajustes.json` puede cambiarlo). Si un encargo falla por falta de razonamiento, sube un nivel una sola vez y anótalo.
 
 ## Pasos
 
-1. **Comprueba que Codex existe y qué permite tu versión.** Corre `codex --version` y `codex exec --help` (y `codex exec review --help` si vas a pedir revisión cruzada). En Windows, si PowerShell bloquea `codex.ps1`, usa `codex.cmd`. Si no está en el PATH, busca el ejecutable que trae la extensión de VS Code (`~/.vscode/extensions/openai.chatgpt-*/bin/<plataforma>/`) y comprueba su `--version`. No instales nada. Usa **solo** opciones que aparezcan en esa ayuda; anota en la ficha cuáles usaste. Modelo: si `kit.local.json` define `codex.modelo`, pásalo con `-m`; si no, no pases `-m` y deja el predeterminado del usuario. Si el modelo es rechazado, detente y avisa: no cambies de modelo en silencio.
+1. **Comprueba que Codex existe y qué permite tu versión.** Corre `codex --version` y `codex exec --help` (y `codex exec review --help` si vas a pedir revisión cruzada). En Windows, si PowerShell bloquea `codex.ps1`, usa `codex.cmd`. Si no está en el PATH, busca el ejecutable que trae la extensión de VS Code (`~/.vscode/extensions/openai.chatgpt-*/bin/<plataforma>/`) y comprueba su `--version`. No instales nada. Usa **solo** opciones que aparezcan en esa ayuda; anota en la ficha cuáles usaste. Modelo: si `mis-cosas/ajustes.json` define `codex.modelo`, pásalo con `-m`; si no, no pases `-m` y deja el predeterminado del usuario. Si el modelo es rechazado, detente y avisa: no cambies de modelo en silencio.
 
 2. **Decide si conviene delegar y con qué nivel.** Delega cuando el encargo es acotado, se puede verificar y corre en paralelo a otra cosa, o cuando Codex ya trabajó en ese proyecto. No delegues lo que toca secretos, publica o exige conversar con el usuario. El nivel se pasa hoy con `-c model_reasoning_effort=<nivel>`; si tu versión lo rechaza o la ayuda indica otra forma, usa esa y anótalo.
 
-3. **Carpeta propia y chequeo previo.** Un encargo por carpeta o por worktree de git, nunca dos agentes sobre los mismos archivos. Si el proyecto usa git, crea tú el worktree (`git worktree add <ruta> -b <rama>`) o usa `--worktree` si la ayuda lo lista. Antes de gastar tokens comprueba: la carpeta existe y se puede escribir; las dependencias están instaladas y el build pasa; ningún programa tiene archivos bloqueados (servidor local, editor). Anota en `bitacora/ahora.md` qué encargo corre y sobre qué carpeta.
+3. **Carpeta propia y chequeo previo.** Un encargo por carpeta o por worktree de git, nunca dos agentes sobre los mismos archivos. Si el proyecto usa git, crea tú el worktree (`git worktree add <ruta> -b <rama>`) o usa `--worktree` si la ayuda lo lista. Antes de gastar tokens comprueba: la carpeta existe y se puede escribir; las dependencias están instaladas y el build pasa; ningún programa tiene archivos bloqueados (servidor local, editor). Anota qué corre y dónde: `node scripts/anotar.mjs 'Codex trabaja en <carpeta>' --frente 'Codex: <encargo>' --siguiente 'revisar el resultado'`.
 
 4. **Escribe la ficha `task.md` en la carpeta del encargo.** Parte de `plantillas/encargo-subagente.md` si existe; debe tener, en este orden:
    - Objetivo en una frase y a qué prioridad sirve.
@@ -58,13 +58,13 @@ Usa el nivel más bajo que alcance. Si la ficha no dice el nivel, usa `codex.niv
    - Documentos o decisiones: `codex exec --sandbox read-only` con una ficha que trae solo los archivos, el criterio y una pregunta: "¿qué está mal aquí? Cita archivo y línea".
    Claude evalúa cada hallazgo y lo acepta o lo descarta con una razón escrita. No se acepta a ciegas ni se descarta en bloque. El resultado va al informe para el usuario.
 
-8. **Registra.** Agrega una línea a `revisiones/codex.md` (si no existe, créalo con esta tabla): `| Fecha | Encargo | Carpeta | Nivel | Modelo | Resultado (ok, parcial, bloqueado) | Tokens aprox. | Desperdicio y causa |`. Quita el encargo de `bitacora/ahora.md` y anota una línea en el diario del día (`node scripts/diario.mjs "texto"`, que pone la hora real). Si un encargo consumió mucho y avanzó poco, díselo al usuario antes de lanzar otro.
+8. **Registra.** Agrega una línea a `mis-cosas/revisiones/codex.md` (si no existe, créalo con esta tabla): `| Fecha | Encargo | Carpeta | Nivel | Modelo | Resultado (ok, parcial, bloqueado) | Tokens aprox. | Desperdicio y causa |`. Cierra el frente: `node scripts/anotar.mjs 'Codex entregó <encargo>: <resultado>' --frente 'Codex: <encargo>' --frente-cerrado`. Si un encargo consumió mucho y avanzó poco, díselo al usuario antes de lanzar otro.
 
 ## Qué guarda
 
 - `task.md` y `result.md` en la carpeta del encargo.
-- Una línea en `revisiones/codex.md` por ejecución.
-- La línea del encargo en `bitacora/ahora.md` mientras corre.
+- Una línea en `mis-cosas/revisiones/codex.md` por ejecución.
+- La línea del encargo en `mis-cosas/bitacora/ahora.md` mientras corre.
 
 ## Qué requiere un sí del usuario
 

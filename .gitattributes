@@ -1,11 +1,20 @@
-# Saltos de línea: LF en todo el kit; CRLF solo en PowerShell (PS 5.1 lo prefiere).
+# Saltos de línea: LF en todo el kit; CRLF solo en PowerShell y en los .cmd, que lo necesitan.
 * text=auto eol=lf
 *.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.ico binary
 *.png binary
 *.jpg binary
 *.pdf binary
 *.woff2 binary
 *.bin binary
 *.glb binary
+*.webp binary
+# Lo que se baja para instalar Atajo no lleva la página web ni las fotos del README: el zip pesa la cuarta parte.
+docs/index.html export-ignore
+docs/en export-ignore
+docs/sitio export-ignore
+docs/img export-ignore
+docs/.nojekyll export-ignore
 # El motor 3D empaquetado se genera (plantillas/red/3d/empaquetar.mjs): no se revisa línea por línea.
 plantillas/red/plantilla/red3d.min.js -diff linguist-generated

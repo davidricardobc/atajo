@@ -18,7 +18,8 @@ const args = process.argv.slice(2);
 const unaPieza = args.includes('--una-pieza'), con3d = !args.includes('--sin-3d') && ['red3d.html', 'red3d.min.js'].every((f) => existsSync(join(aqui, 'plantilla', f)));
 const [entrada = 'red.json', salida = 'salida'] = args.filter((a) => !a.startsWith('--'));
 const rutaJson = resolve(entrada), carpeta = resolve(salida);
-const TIPOS = ['persona', 'prioridad', 'proyecto', 'skill', 'agente', 'decision', 'aprendizaje', 'herramienta'];
+const TIPOS = ['persona', 'prioridad', 'proyecto', 'cliente', 'pendiente', 'documento', 'decision', 'aprendizaje', 'skill', 'agente', 'herramienta'];
+const MOTOR = ['skill', 'agente', 'herramienta'], VIDA = 6; // con seis cosas suyas o más, la red es de la persona y lo de Atajo espera detrás de un botón
 const MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.avif': 'image/avif' };
 
 function fallar(msg) { console.error('No se pudo construir: ' + msg); process.exit(1); }
@@ -82,19 +83,28 @@ if (mono) fuentes += `@font-face { font-family: "Geist Mono"; src: url(data:font
 if (!sans || !mono) avisos.push('Faltan fuentes en fuentes/: la página usa las del sistema.');
 const dentro = (svg) => svg.replace(/<\?xml[^>]*>/, '').replace(/<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim();
 const simbolo = leer('identidad/atajo-simbolo.svg'), favicon = leer('identidad/favicon.svg');
-const titulo = String(red.titulo || 'Mi red').replace(/[<>&]/g, '');
+// En español también: el tipo se llama prioridad en el archivo, pero a la persona se le dice meta, como en todo Atajo
+const enIngles = red.idioma === 'en', textos = enIngles ? JSON.parse(leer('textos-en.json')) : { Prioridad: 'Meta', Prioridades: 'Metas' };
+const titulo = String(red.titulo || textos['Mi red'] || 'Mi red').replace(/[<>&]/g, '');
 const BARRA = String.fromCharCode(92), sep = (c) => String.fromCharCode(c);
+const SIN_JS = 'Esta página necesita JavaScript para dibujar la red.'; // la página no puede traducir esto sola
 // Dentro de <script>: sin '<' y sin separadores de línea Unicode
 const enScript = (x) => JSON.stringify(x).split('<').join(BARRA + 'u003c').split(sep(0x2028)).join(BARRA + 'u2028').split(sep(0x2029)).join(BARRA + 'u2029');
 const vestir = (plantilla, datos) => readFileSync(join(aqui, 'plantilla', plantilla), 'utf8')
   .replace('/*__FUENTES__*/', () => fuentes)
+  .replace('<html lang="es"', () => `<html lang="${enIngles ? 'en' : 'es'}"`)
+  .replace(SIN_JS, () => textos[SIN_JS] ?? SIN_JS)
+  .replace('/*__TEXTOS__*/null', () => enScript(textos))
   .replace('__TITULO__', () => titulo)
+  .replace('__DE_QUIEN__', () => titulo)
   .replace('__FAVICON__', () => (favicon ? encodeURIComponent(favicon.toString('utf8').replace(/\s+/g, ' ')) : ''))
   .replace('<!--__SIMBOLO__-->', () => (simbolo ? dentro(simbolo.toString('utf8')) : ''))
   .replace(/\/\*__RED__\*\/[\s\S]*?;<\/script>/, () => `${enScript(datos)};</script>`);
 
-// La plana muestra el primer nivel. El segundo (nivel 2) y las herramientas solo salen en 3D, donde hay espacio.
-const enPlana = new Set(red.nodos.filter((n) => +n.nivel !== 2 && n.tipo !== 'herramienta').map((n) => String(n.id)));
+// "motor" en el JSON manda; si no viene, lo decide cuánto hay de la persona
+red.motor = typeof red.motor === 'boolean' ? red.motor : red.nodos.filter((n) => n.tipo !== 'persona' && !MOTOR.includes(n.tipo)).length < VIDA;
+// La plana muestra el primer nivel. El segundo (nivel 2), las herramientas y el motor guardado solo salen en 3D, donde hay espacio.
+const enPlana = new Set(red.nodos.filter((n) => +n.nivel !== 2 && n.tipo !== 'herramienta' && (red.motor || !MOTOR.includes(n.tipo))).map((n) => String(n.id)));
 if (!red.nodos.some((n) => n.tipo === 'persona')) enPlana.add('yo');
 const plana = { ...red, nodos: red.nodos.filter((n) => enPlana.has(String(n.id))), enlaces: red.enlaces.filter((e) => enPlana.has(String(e.de)) && enPlana.has(String(e.a))) };
 writeFileSync(join(carpeta, 'index.html'), vestir('red.html', plana).replace('/*__TRESD__*/""', () => (con3d ? '"3d.html"' : '""')));
@@ -118,11 +128,14 @@ if (con3d) {
     .replace('/*__MODELOS__*/{}', () => (cuantos ? enScript(modelos) : '{}'))
     .replace('/*__CODIGO__*/', () => codigo);
   writeFileSync(pagina3d, html3d);
-  detalle3d = `  En 3D: ${(html3d.length / 1048576).toFixed(1)} MB${cuantos ? `, con ${cuantos} ${cuantos === 1 ? 'modelo propio' : 'modelos propios'}` : ''}.`;
+  detalle3d = `  ${enIngles ? 'In 3D' : 'En 3D'}: ${(html3d.length / 1048576).toFixed(1)} MB${cuantos ? `, con ${cuantos} ${cuantos === 1 ? 'modelo propio' : 'modelos propios'}` : ''}.`;
 } else if (existsSync(pagina3d)) rmSync(pagina3d); // una 3D vieja mostraría datos viejos
 
-const cuenta = {}; for (const n of red.nodos) cuenta[n.tipo] = (cuenta[n.tipo] || 0) + 1;
-console.log(`Red de ${red.persona?.nombre || 'alguien'}: ${red.nodos.length} neuronas, ${red.enlaces.length} enlaces, ${copiadas} imágenes.`);
+// Se cuentan como en la página: las de la persona, y aparte las de cómo trabaja Atajo
+const suyas = red.nodos.filter((n) => !MOTOR.includes(n.tipo)), piezas = red.nodos.length - suyas.length;
+const cuenta = {}; for (const n of suyas) cuenta[n.tipo] = (cuenta[n.tipo] || 0) + 1;
+const de = red.persona?.nombre, cosas = enIngles ? ['neuron|neurons', 'link|links', 'image|images'] : ['neurona|neuronas', 'enlace|enlaces', 'imagen|imágenes'];
+console.log(`${enIngles ? `${de || 'Someone'}'s network` : `Red de ${de || 'alguien'}`}: ${[suyas.length, red.enlaces.length, copiadas].map((n, i) => `${n} ${cosas[i].split('|')[+(n !== 1)]}`).join(', ')}.${piezas ? (enIngles ? ` ${red.motor ? 'Around them' : 'Behind a button'}, ${piezas} more on how Atajo works.` : ` ${red.motor ? 'Alrededor' : 'Detrás de un botón'}, otras ${piezas} de cómo trabaja Atajo.`) : ''}`);
 console.log('  ' + Object.entries(cuenta).map(([t, c]) => `${t} ${c}`).join(' · '));
 if (detalle3d) console.log(detalle3d);
 for (const a of avisos) console.log('  Aviso: ' + a);

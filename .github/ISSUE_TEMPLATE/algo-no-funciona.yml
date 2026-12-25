@@ -1,0 +1,31 @@
+name: Algo no funciona / Something isn't working
+description: Cuéntanos qué pasó. No hay que saber de computadores. · Tell us what happened. No tech knowledge needed.
+labels: [falla]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes de escribir aquí, prueba diciéndole a Atajo "ayúdame a arreglar Atajo": casi todo se arregla ahí.
+        **Esto lo ve cualquiera:** quita tus datos y los de tus clientes, también de las fotos.
+
+        Before writing here, try telling Atajo "help me fix Atajo". **Anyone can see this:** take out your data and your clients', from the pictures too.
+  - type: textarea
+    id: paso
+    attributes:
+      label: ¿Qué pasó? / What happened?
+      description: Qué querías hacer, qué esperabas y qué salió. · What you wanted, what you expected and what you got.
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Tu computador / Your computer
+      options: [Windows, Mac, Linux]
+    validations:
+      required: true
+  - type: textarea
+    id: mensaje
+    attributes:
+      label: Si salió un mensaje, pégalo o pon una foto / If you saw a message, paste it or add a picture
+    validations:
+      required: false

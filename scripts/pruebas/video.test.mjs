@@ -5,10 +5,9 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { RAIZ_SCRIPTS } from './ayuda.mjs';
+import { carpetaTemporal, RAIZ_SCRIPTS } from './ayuda.mjs';
 
 import { buscarHerramienta, sondear, duracion, leerRangos } from '../video/herramientas.mjs';
 import { revisarToma, rotacionDe } from '../video/revisar-toma.mjs';
@@ -66,7 +65,7 @@ function entornoSin(...prefijos) {
 const cerca = (valor, esperado, tolerancia, texto) => assert.ok(Math.abs(valor - esperado) <= tolerancia, `${texto}: ${valor} y se esperaba ${esperado} ± ${tolerancia}`);
 
 before(() => {
-  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atajo-video-prueba-'));
+  dir = carpetaTemporal();
   if (!HAY_FFMPEG) return;
   clip = path.join(dir, 'clip.mp4');
   generarClip(clip);

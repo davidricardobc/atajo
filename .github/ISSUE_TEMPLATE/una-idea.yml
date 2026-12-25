@@ -1,0 +1,16 @@
+name: Una idea / An idea
+description: Algo que te haría la vida más fácil. · Something that would make your life easier.
+labels: [idea]
+body:
+  - type: textarea
+    id: hoy
+    attributes:
+      label: ¿Qué haces hoy a mano, y cada cuánto? / What do you do by hand today, and how often?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: ¿Cómo te lo imaginas? / How do you picture it?
+    validations:
+      required: false

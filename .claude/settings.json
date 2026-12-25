@@ -1,76 +1,271 @@
 {
+  "effortLevel": "low",
+  "env": {
+    "CLAUDE_CODE_STOP_HOOK_BLOCK_CAP": "40"
+  },
+  "skillOverrides": {
+    "app": "off",
+    "codex": "off",
+    "video": "off",
+    "diseno": "off",
+    "design": "off",
+    "equipo": "off",
+    "team": "off",
+    "implementar": "off",
+    "implement": "off",
+    "orquestar": "off",
+    "orchestrate": "off",
+    "produccion": "off",
+    "production": "off",
+    "relevo": "off",
+    "handoff": "off",
+    "revisar-pr": "off",
+    "review-pr": "off"
+  },
   "permissions": {
     "allow": [
       "Bash(git --version)",
-      "Bash(git status*)",
-      "Bash(git log*)",
-      "Bash(git diff*)",
-      "Bash(git ls-files*)",
-      "Bash(git check-ignore*)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git diff *)",
+      "Bash(git ls-files *)",
+      "Bash(git check-ignore *)",
       "Bash(git config user.name)",
       "Bash(git config user.email)",
       "Bash(claude --version)",
       "Bash(codex --version)",
       "Bash(node --version)",
-      "Bash(node scripts/*)",
-      "Bash(node --test*)",
-      "Bash(date*)",
+      "Bash(date *)",
+      "Bash(node scripts/abrir.mjs *)",
+      "Bash(node scripts/anotar.mjs *)",
+      "Bash(node scripts/bandeja.mjs *)",
+      "Bash(node scripts/cada.mjs *)",
+      "Bash(node scripts/chequeos.mjs *)",
+      "Bash(node scripts/copia.mjs *)",
+      "Bash(node scripts/diario.mjs *)",
+      "Bash(node scripts/entregar.mjs *)",
+      "Bash(node scripts/esfuerzo.mjs *)",
+      "Bash(node scripts/icono.mjs)",
+      "Bash(node scripts/firma.mjs equipo *)",
+      "Bash(node scripts/firma.mjs team *)",
+      "Bash(node scripts/idioma.mjs *)",
+      "Bash(node scripts/indice.mjs *)",
+      "Bash(node scripts/medir.mjs *)",
+      "Bash(node scripts/memoria.mjs *)",
+      "Bash(node scripts/nube.mjs *)",
+      "Bash(node scripts/oir.mjs *)",
+      "Bash(node scripts/perfil.mjs *)",
+      "Bash(node scripts/preparar.mjs *)",
+      "Bash(node scripts/produccion.mjs *)",
+      "Bash(node scripts/red.mjs *)",
+      "Bash(node scripts/revisor.mjs *)",
+      "Bash(node scripts/sesion-inicio.mjs *)",
+      "Bash(node scripts/sincronizar-skills.mjs *)",
+      "Bash(node scripts/tablero.mjs *)",
+      "Bash(node scripts/taller.mjs *)",
+      "Bash(node scripts/verificar.mjs *)",
       "PowerShell(git --version)",
-      "PowerShell(git status*)",
-      "PowerShell(git log*)",
-      "PowerShell(git diff*)",
-      "PowerShell(git ls-files*)",
-      "PowerShell(git check-ignore*)",
+      "PowerShell(git status *)",
+      "PowerShell(git log *)",
+      "PowerShell(git diff *)",
+      "PowerShell(git ls-files *)",
+      "PowerShell(git check-ignore *)",
       "PowerShell(git config user.name)",
       "PowerShell(git config user.email)",
       "PowerShell(claude --version)",
       "PowerShell(codex --version)",
       "PowerShell(node --version)",
-      "PowerShell(node scripts/*)",
-      "PowerShell(node --test*)",
-      "PowerShell(Get-Date*)",
-      "PowerShell(Test-Path*)",
-      "Edit(./perfil/**)",
-      "Edit(./bitacora/**)",
-      "Edit(./decisiones/**)",
-      "Edit(./entrevistas/**)",
-      "Edit(./revisiones/**)",
-      "Edit(./conocimiento/**)",
-      "Edit(./proyectos/**)",
-      "Edit(./conexiones.md)",
-      "Edit(./kit.local.json)"
+      "PowerShell(Get-Date *)",
+      "PowerShell(Test-Path *)",
+      "PowerShell(node scripts/abrir.mjs *)",
+      "PowerShell(node scripts/anotar.mjs *)",
+      "PowerShell(node scripts/bandeja.mjs *)",
+      "PowerShell(node scripts/cada.mjs *)",
+      "PowerShell(node scripts/chequeos.mjs *)",
+      "PowerShell(node scripts/copia.mjs *)",
+      "PowerShell(node scripts/diario.mjs *)",
+      "PowerShell(node scripts/entregar.mjs *)",
+      "PowerShell(node scripts/esfuerzo.mjs *)",
+      "PowerShell(node scripts/icono.mjs)",
+      "PowerShell(node scripts/firma.mjs equipo *)",
+      "PowerShell(node scripts/firma.mjs team *)",
+      "PowerShell(node scripts/idioma.mjs *)",
+      "PowerShell(node scripts/indice.mjs *)",
+      "PowerShell(node scripts/medir.mjs *)",
+      "PowerShell(node scripts/memoria.mjs *)",
+      "PowerShell(node scripts/nube.mjs *)",
+      "PowerShell(node scripts/oir.mjs *)",
+      "PowerShell(node scripts/perfil.mjs *)",
+      "PowerShell(node scripts/preparar.mjs *)",
+      "PowerShell(node scripts/produccion.mjs *)",
+      "PowerShell(node scripts/red.mjs *)",
+      "PowerShell(node scripts/revisor.mjs *)",
+      "PowerShell(node scripts/sesion-inicio.mjs *)",
+      "PowerShell(node scripts/sincronizar-skills.mjs *)",
+      "PowerShell(node scripts/tablero.mjs *)",
+      "PowerShell(node scripts/taller.mjs *)",
+      "PowerShell(node scripts/verificar.mjs *)",
+      "WebSearch",
+      "WebFetch(domain:*.gov)",
+      "WebFetch(domain:gov.co)",
+      "WebFetch(domain:*.gov.co)",
+      "WebFetch(domain:gob.mx)",
+      "WebFetch(domain:*.gob.mx)",
+      "WebFetch(domain:gob.pe)",
+      "WebFetch(domain:*.gob.pe)",
+      "WebFetch(domain:*.gob.ar)",
+      "WebFetch(domain:*.gov.ar)",
+      "WebFetch(domain:*.gob.cl)",
+      "WebFetch(domain:*.sii.cl)",
+      "WebFetch(domain:*.bcn.cl)",
+      "WebFetch(domain:*.gob.ec)",
+      "WebFetch(domain:*.gob.bo)",
+      "WebFetch(domain:*.gob.ve)",
+      "WebFetch(domain:*.gob.gt)",
+      "WebFetch(domain:*.gob.hn)",
+      "WebFetch(domain:*.gob.sv)",
+      "WebFetch(domain:*.gob.ni)",
+      "WebFetch(domain:*.go.cr)",
+      "WebFetch(domain:*.gob.pa)",
+      "WebFetch(domain:*.gob.do)",
+      "WebFetch(domain:*.gov.do)",
+      "WebFetch(domain:*.gov.py)",
+      "WebFetch(domain:gub.uy)",
+      "WebFetch(domain:*.gub.uy)",
+      "WebFetch(domain:*.impo.com.uy)",
+      "WebFetch(domain:*.gob.cu)",
+      "WebFetch(domain:*.gob.es)",
+      "WebFetch(domain:boe.es)",
+      "WebFetch(domain:*.boe.es)",
+      "WebFetch(domain:*.seg-social.es)",
+      "WebFetch(domain:*.gov.br)",
+      "WebFetch(domain:europa.eu)",
+      "WebFetch(domain:*.europa.eu)",
+      "WebFetch(domain:gov.uk)",
+      "WebFetch(domain:*.gov.uk)",
+      "WebFetch(domain:*.nhs.uk)",
+      "WebFetch(domain:gov.ie)",
+      "WebFetch(domain:*.gov.ie)",
+      "WebFetch(domain:*.revenue.ie)",
+      "WebFetch(domain:*.citizensinformation.ie)",
+      "WebFetch(domain:canada.ca)",
+      "WebFetch(domain:*.canada.ca)",
+      "WebFetch(domain:*.gc.ca)",
+      "WebFetch(domain:rcmp.ca)",
+      "WebFetch(domain:*.rcmp.ca)",
+      "WebFetch(domain:ontario.ca)",
+      "WebFetch(domain:*.ontario.ca)",
+      "WebFetch(domain:quebec.ca)",
+      "WebFetch(domain:*.quebec.ca)",
+      "WebFetch(domain:*.gouv.qc.ca)",
+      "WebFetch(domain:*.gov.bc.ca)",
+      "WebFetch(domain:alberta.ca)",
+      "WebFetch(domain:*.alberta.ca)",
+      "WebFetch(domain:novascotia.ca)",
+      "WebFetch(domain:*.novascotia.ca)",
+      "WebFetch(domain:*.gov.au)",
+      "WebFetch(domain:govt.nz)",
+      "WebFetch(domain:*.govt.nz)",
+      "WebFetch(domain:*.gov.za)",
+      "WebFetch(domain:*.go.ke)",
+      "WebFetch(domain:*.gov.ng)",
+      "WebFetch(domain:*.gov.gh)",
+      "WebFetch(domain:*.gov.in)",
+      "WebFetch(domain:*.gov.ph)",
+      "WebFetch(domain:*.gov.sg)",
+      "WebFetch(domain:*.gov.jm)",
+      "WebFetch(domain:*.gov.tt)",
+      "WebFetch(domain:who.int)",
+      "WebFetch(domain:*.who.int)",
+      "WebFetch(domain:paho.org)",
+      "WebFetch(domain:*.paho.org)",
+      "Edit(./mis-cosas/**)",
+      "Edit(./bandeja/**)",
+      "Edit(./entregas/**)",
+      "Edit(./my-stuff/**)",
+      "Edit(./inbox/**)",
+      "Edit(./deliverables/**)"
+    ],
+    "ask": [
+      "Read(//**/*claves*)",
+      "Read(//**/*contrase*as*)",
+      "Read(//**/*passwords*)",
+      "Edit(/scripts/**)",
+      "Edit(/plantillas/memoria/**)",
+      "Edit(/plantillas/red/**)",
+      "Edit(/plantillas/revisor/**)",
+      "Edit(/plantillas/tablero/**)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./**/.env)",
-      "Read(./**/.env.*)",
-      "Read(./**/.envrc)",
-      "Read(./**/*.pem)",
-      "Read(./**/*.key)",
-      "Read(./**/*.p12)",
-      "Read(./**/*.pfx)",
-      "Read(./**/id_rsa*)",
-      "Read(./**/id_ed25519*)",
-      "Read(./**/credentials*)",
-      "Read(./**/secrets.json)",
-      "Read(./**/secrets.yaml)",
-      "Read(./**/secrets.yml)",
-      "Edit(./.env)",
-      "Edit(./.env.*)",
-      "Edit(./**/.env)",
-      "Edit(./**/.env.*)",
-      "Edit(./**/.envrc)",
-      "Edit(./**/*.pem)",
-      "Edit(./**/*.key)",
-      "Edit(./**/*.p12)",
-      "Edit(./**/*.pfx)",
-      "Edit(./**/id_rsa*)",
-      "Edit(./**/id_ed25519*)",
-      "Edit(./**/credentials*)",
-      "Edit(./**/secrets.json)",
-      "Edit(./**/secrets.yaml)",
-      "Edit(./**/secrets.yml)"
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(//**/*.env)",
+      "Read(//**/.envrc)",
+      "Read(//**/*.pem)",
+      "Read(//**/*.key)",
+      "Read(//**/*.p12)",
+      "Read(//**/*.pfx)",
+      "Read(//**/*.p8)",
+      "Read(//**/*.ppk)",
+      "Read(//**/*.jks)",
+      "Read(//**/*.keystore)",
+      "Read(//**/*.kdbx)",
+      "Read(//**/id_rsa*)",
+      "Read(//**/id_dsa*)",
+      "Read(//**/id_ecdsa*)",
+      "Read(//**/id_ed25519*)",
+      "Read(//**/credentials*)",
+      "Read(//**/.credentials*)",
+      "Read(//**/.git-credentials)",
+      "Read(//**/.netrc)",
+      "Read(//**/_netrc)",
+      "Read(//**/.pgpass)",
+      "Read(//**/.codex/auth.json)",
+      "Read(//**/secret.json)",
+      "Read(//**/secret.yaml)",
+      "Read(//**/secret.yml)",
+      "Read(//**/secret.toml)",
+      "Read(//**/secrets.json)",
+      "Read(//**/secrets.yaml)",
+      "Read(//**/secrets.yml)",
+      "Read(//**/secrets.toml)",
+      "Edit(//**/.env)",
+      "Edit(//**/.env.*)",
+      "Edit(//**/*.env)",
+      "Edit(//**/.envrc)",
+      "Edit(//**/*.pem)",
+      "Edit(//**/*.key)",
+      "Edit(//**/*.p12)",
+      "Edit(//**/*.pfx)",
+      "Edit(//**/*.p8)",
+      "Edit(//**/*.ppk)",
+      "Edit(//**/*.jks)",
+      "Edit(//**/*.keystore)",
+      "Edit(//**/*.kdbx)",
+      "Edit(//**/id_rsa*)",
+      "Edit(//**/id_dsa*)",
+      "Edit(//**/id_ecdsa*)",
+      "Edit(//**/id_ed25519*)",
+      "Edit(//**/credentials*)",
+      "Edit(//**/.credentials*)",
+      "Edit(//**/.git-credentials)",
+      "Edit(//**/.netrc)",
+      "Edit(//**/_netrc)",
+      "Edit(//**/.pgpass)",
+      "Edit(//**/.codex/auth.json)",
+      "Edit(//**/secret.json)",
+      "Edit(//**/secret.yaml)",
+      "Edit(//**/secret.yml)",
+      "Edit(//**/secret.toml)",
+      "Edit(//**/secrets.json)",
+      "Edit(//**/secrets.yaml)",
+      "Edit(//**/secrets.yml)",
+      "Edit(//**/secrets.toml)",
+      "Edit(/.atajo/charla/**)",
+      "Edit(/.atajo/firmas/**)",
+      "Edit(/.atajo/mensaje.txt)",
+      "Edit(/.atajo/pagina-*.json)",
+      "Read(/.atajo/pagina-*.json)"
     ]
   },
   "hooks": {
@@ -80,9 +275,36 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/sesion-inicio.mjs\"",
-            "timeout": 15,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/sesion-inicio.mjs"
+            ],
+            "timeout": 60,
             "statusMessage": "Atajo: leyendo el punto de retorno"
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/sesion-inicio.mjs",
+              "--archivos"
+            ],
+            "timeout": 60,
+            "statusMessage": "Atajo: leyendo sus archivos"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/al-escribir.mjs"
+            ],
+            "timeout": 10
           }
         ]
       }
@@ -92,9 +314,70 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs\"",
-            "timeout": 15,
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "timeout": 60,
             "statusMessage": "Atajo: revisando el punto de retorno"
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "guardian",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "timeout": 240
+          }
+        ]
+      }
+    ],
+    "Notification": [
+      {
+        "matcher": "permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "timeout": 15
           }
         ]
       }
@@ -105,7 +388,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs\"",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
             "timeout": 15
           }
         ]
@@ -117,7 +403,34 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/indice.mjs\"",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/indice.mjs"
+            ],
+            "timeout": 15,
+            "async": true
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "if": "Bash(*--ya-conteste*)",
+            "timeout": 15
+          },
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/cierre.mjs"
+            ],
+            "if": "PowerShell(*--ya-conteste*)",
             "timeout": 15
           }
         ]
@@ -125,11 +438,27 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Edit|Write|MultiEdit|NotebookEdit|Grep",
+        "matcher": "Bash|PowerShell|Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup",
         "hooks": [
           {
             "type": "command",
-            "command": "node \"${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs\"",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
+            ],
+            "timeout": 15
+          }
+        ]
+      },
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
+            ],
             "timeout": 15
           }
         ]

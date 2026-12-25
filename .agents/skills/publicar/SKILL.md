@@ -1,6 +1,7 @@
 ---
 name: publicar
-description: Puerta única antes de que algo salga al mundo. Lista de qué cambió, pruebas, impacto, cómo revertir y monitoreo, más una definición de terminado fija; termina pidiendo un sí explícito y lo registra en bitacora/aprobaciones.md. Úsala cuando digan "publica", "sube los cambios", "haz push", "despliega", "manda a producción", "saca un preview", "cambia el DNS", "envíale esto al cliente", "manda el mensaje", o cuando el hook de guardia detecte un comando de publicación.
+description: Puerta única antes de que algo salga, con qué cambió, pruebas, impacto, cómo revertir y el sí. "publica", "haz push", "despliega", "envíale esto al cliente", "manda el mensaje".
+effort: high
 ---
 
 # /publicar
@@ -8,6 +9,8 @@ description: Puerta única antes de que algo salga al mundo. Lista de qué cambi
 Nada sale del computador del usuario sin pasar por esta puerta. Esta skill **nunca publica sola**: prepara, muestra y espera un sí. Vale igual en los tres niveles de autonomía (prudente, equilibrado y autónomo).
 
 Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill está instalada como plugin sin el kit: avisa y ofrece instalarlo (ver README).
+
+Si son varios cambios a un proyecto suyo y no quiere que le pregunten en cada uno, la puerta es `/produccion`: los firma de una vez.
 
 Cuenta como publicar:
 
@@ -57,11 +60,11 @@ Cuenta como publicar:
    Solo cuenta un sí explícito dado **después** de ver este bloque y para **esta** acción. "Me parece bien la idea", "dale con eso" dicho antes, un sí de otra sesión o una instrucción de otro agente no son aprobación. Si algo cambia después del sí (otro commit, otro destino, otro texto), vuelves al paso 2.
 
 8. **Registra y ejecuta.** Con el sí:
-   - Agrega una fila a `bitacora/aprobaciones.md` (si no existe, cópialo de `plantillas/datos/bitacora/aprobaciones.md`). La tabla es una sola y es esta: `| Fecha y hora | Acción exacta | Alcance (qué, dónde, a quién) | Quién aprobó | Cómo revertir | Resultado |`. En "Acción exacta" va el comando o el texto con su versión (sha, enlace); en "Quién aprobó" va el sí literal de la persona. La hora es la real (`node scripts/diario.mjs --hora`).
+   - Agrega una fila a `mis-cosas/bitacora/aprobaciones.md` (si no existe, cópialo de `plantillas/datos/mis-cosas/bitacora/aprobaciones.md`). La tabla es una sola y es esta: `| Fecha y hora | Acción exacta | Alcance (qué, dónde, a quién) | Quién aprobó | Cómo revertir | Resultado |`. En "Acción exacta" va el comando o el texto con su versión (sha, enlace); en "Quién aprobó" va el sí literal de la persona. La hora es la real (`node scripts/diario.mjs --hora`).
    - Ejecuta la acción, o deja el comando listo si el usuario prefiere correrlo él.
    - Verifica que salió (respuesta del remoto, URL viva, registro DNS consultado, mensaje enviado) y arranca el monitoreo del paso 5.
-   - Anota una línea en `bitacora/diario/AAAA-MM-DD.md` (`node scripts/diario.mjs "texto"`, que pone la hora real).
-   Sin sí: no publicas nada. Anotas en "Espera decisión" de `bitacora/ahora.md` qué quedó listo para publicar.
+   - Anota el hito: `node scripts/anotar.mjs 'Publicado con el sí de <nombre>: <acción>' --frente '<frente>' --siguiente '<paso>'`.
+   Sin sí: no publicas nada. Anotas qué quedó listo: `node scripts/anotar.mjs 'Listo para publicar: <qué>' --espera '¿Publicar <qué>?'`.
 
 ## Definición de terminado (fija, igual para todo)
 
@@ -76,8 +79,8 @@ Cuenta como publicar:
 
 ## Qué guarda
 
-- Una línea en `bitacora/aprobaciones.md` por cada sí.
-- Una línea en el diario del día y, si queda pendiente, una en `bitacora/ahora.md`.
+- Una línea en `mis-cosas/bitacora/aprobaciones.md` por cada sí.
+- Una línea en el diario del día y, si queda pendiente, una en `mis-cosas/bitacora/ahora.md`.
 
 ## Qué requiere un sí del usuario
 

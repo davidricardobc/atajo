@@ -5,7 +5,7 @@ Copia esta ficha, llénala y pégala completa en el prompt del subagente o de Co
 ## Objetivo
 
 - En una frase:
-- Sirve a la prioridad: (1, 2 o 3 de `perfil/prioridades.md`, o "excepción: emergencia")
+- Sirve a la prioridad: (1, 2 o 3 de `mis-cosas/perfil/prioridades.md`, o "excepción: emergencia")
 
 ## Contexto confirmado
 
@@ -38,5 +38,3 @@ Copia esta ficha, llénala y pégala completa en el prompt del subagente o de Co
 ## Modelo y nivel sugeridos
 
 - Nivel de dificultad (rutina, medio, difícil) y modelo según `guias/orquestacion.md`:
-
-Hecho con Atajo · github.com/davidricardobc/atajo

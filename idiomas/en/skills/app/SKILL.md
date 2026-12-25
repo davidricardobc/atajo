@@ -1,6 +1,7 @@
 ---
 name: app
-description: Builds an application or a big feature end to end with a team of agents (a web or installable app, backend, mobile app, or several together), for the person or for a client. Goes from the kickoff questions to the groundwork, the spec with a contract, parallel building without collisions, integration, a rehearsal with real data, an independent security review, platform limits, the visual review, a rehearsal on the real device, publishing with the yes and the first real-use session. Use when they say "build me an app", "build this end to end", "ship a new app", "let's make the app for…", "build the backend and the app", "I want an application that…", "new big version of my app" or "take it from idea to published". In Spanish, "constrúyeme una app de…", "hagamos la app de…", "llévalo de la idea a publicado".
+description: Builds an app or a big feature end to end with a team of agents, from idea to published. "build me an app", "let's make the app for…", "constrúyeme una app de…".
+effort: high
 ---
 
 # App: from idea to published with a team of agents
@@ -35,11 +36,11 @@ Before launching each phase, pass through `/orchestrate` (model, effort and caps
 
 ## Phases
 
-Each phase leaves a deliverable in the project's repo and a line in the journal (`node scripts/diario.mjs "text"`).
+Each phase leaves a deliverable in the project's repo and its milestone logged (`node scripts/anotar.mjs 'what was done' --frente '<project>' --siguiente '<the next phase>'`).
 
 ### 0. Kickoff questions (with the person present)
 
-Read what already exists (`proyectos/indice.md`, the project sheet, the repo) and ask only what's their decision. At most 4 questions, each with your recommendation:
+Read what already exists (`my-stuff/projects/index.md`, the project sheet, the repo) and ask only what's their decision. At most 4 questions, each with your recommendation:
 
 - Real samples: do they hand them over already, or does the app capture them? Third-party formats are never made up (banks, providers, other people's systems).
 - Real files to test with and where they stay: a folder outside git.
@@ -60,7 +61,7 @@ While they run, create the branch, the working folder and the samples folder. Op
 
 A document with: decisions and their why, data model, **exact API contract**, the texts of each screen, privacy and threats, build packages with file owners and a measurable "done", publishing plan and questions for the person.
 
-The orchestrator reads the full spec. What the person can't answer in time is resolved according to their autonomy level: on balanced or autonomous you pick the safe option, log it in `decisiones/registro.md` and go on; on cautious, you wait.
+The orchestrator reads the full spec. What the person can't answer in time is resolved according to their autonomy level: on balanced or autonomous you pick the safe option, log it in `my-stuff/decisions/log.md` and go on; on cautious, you wait.
 
 ### 3. Common contract (one agent, hard level, short)
 
@@ -129,9 +130,9 @@ Right after publishing. The round isn't closed without this.
 ### 13. Close
 
 - Delivery document in the repo: what was left, tests table, how to see it, how to publish, how to go back, known limits and pending items.
-- The sheet in `proyectos/<name>/`, the decisions in `decisiones/registro.md` and a line in the journal.
+- The sheet in `my-stuff/projects/<name>/`, the decisions in `my-stuff/decisions/log.md` and a line in the journal.
 - Spend per agent and per model, carefully added up (section 6 of `/orchestrate`).
-- New lessons to `conocimiento/` with `/learn`. `lessons.md` belongs to the kit: if you want your own version, copy the skill as `mi-app`.
+- New lessons to `my-stuff/knowledge/` with `/learn`. `lessons.md` belongs to the kit: if you want your own version, copy the skill as `mi-app`.
 
 ## Handoff between sessions
 
@@ -139,7 +140,7 @@ A long round fills up the conversation and resuming it gets expensive. The state
 
 - One `ESTADO.md` per round in the project's repo (for example `docs/<round>/ESTADO.md`), at most 40 lines: what's published (version, commit, date, how to go back), where each thing is (branches, folders, documents), last battery (numbers and commit), pending items separating the person's own, what's left to test on the real device and the project's traps (publishing, ports, real data).
 - It's updated at each milestone and always before a pause, a quota cutoff or the person leaving. If agents are still running, it says which ones, in which folder and what's expected from each.
-- `bitacora/ahora.md` and the project sheet point to that file, without repeating it.
+- `my-stuff/journal/now.md` and the project sheet point to that file, without repeating it.
 - When the conversation has already gone through several phases, recommend a new one and give the person the exact phrase to resume. The new session reads `ESTADO.md`, not the old conversation.
 
 ## Model per piece

@@ -1,6 +1,6 @@
 # /app briefs, role by role
 
-The brief is the only thing the agent knows: it goes complete, points to files and says what "done" is. It starts from the sheet in `plantillas/encargo-subagente.md`, adds the caps from `/orchestrate` and what is specific to the role below.
+The brief is the only thing the agent knows: it goes complete, points to files and says what "done" is. It starts from the sheet in `idiomas/en/plantillas/brief.md`, adds the caps from `/orchestrate` and what is specific to the role below.
 
 ## Common block (goes in all of them)
 

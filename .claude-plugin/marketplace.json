@@ -1,8 +1,8 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "atajo",
-  "description": "Atajo: un sistema operativo personal en español para Claude Code. Cuatro grupos de skills que puedes instalar por separado.",
-  "version": "0.5.1",
+  "description": "Atajo te lo deja escrito. Tú lo mandas. Cuatro grupos de skills que puedes instalar por separado.",
+  "version": "1.0.0",
   "owner": {
     "name": "David Bajonero",
     "url": "https://github.com/davidricardobc"
@@ -12,8 +12,8 @@
       "name": "nucleo",
       "displayName": "Atajo: núcleo",
       "source": "./",
-      "description": "Arranque guiado, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, correcciones que se vuelven reglas, relevos entre sesiones y una página local para aprobar muchas piezas con una tecla.",
-      "version": "0.5.1",
+      "description": "Arranque guiado, un tablero con tu semana y tus metas, retomar donde ibas, entrevista de una pregunta a la vez, revisión semanal, auditoría con evidencia, conexión de proyectos, trabajo mientras no estás, cosas que se hacen solas cada tanto, correcciones que se vuelven reglas, una página con todo lo que sabe de ti para corregirlo o borrarlo y una página local para aprobar muchas piezas con una tecla.",
+      "version": "1.0.0",
       "author": {
         "name": "David Bajonero",
         "url": "https://github.com/davidricardobc"
@@ -38,8 +38,10 @@
         "./.claude/skills/conectar",
         "./.claude/skills/red",
         "./.claude/skills/ausente",
+        "./.claude/skills/cada",
         "./.claude/skills/regla",
-        "./.claude/skills/relevo",
+        "./.claude/skills/memoria",
+        "./.claude/skills/tablero",
         "./.claude/skills/revision"
       ]
     },
@@ -48,7 +50,7 @@
       "displayName": "Atajo: ventas",
       "source": "./",
       "description": "Diagnóstico de clientes, propuestas de tres opciones en borrador y aprendizaje con fuentes.",
-      "version": "0.5.1",
+      "version": "1.0.0",
       "author": {
         "name": "David Bajonero",
         "url": "https://github.com/davidricardobc"
@@ -75,7 +77,7 @@
       "displayName": "Atajo: guardia",
       "source": "./",
       "description": "Revisión de seguridad con la Ley 1581 de Colombia y una puerta única antes de publicar cualquier cosa.",
-      "version": "0.5.1",
+      "version": "1.0.0",
       "author": {
         "name": "David Bajonero",
         "url": "https://github.com/davidricardobc"
@@ -100,8 +102,8 @@
       "name": "taller",
       "displayName": "Atajo: taller",
       "source": "./",
-      "description": "Delegar encargos acotados a Codex con nivel de razonamiento, carpeta propia y revisión del resultado. Armar un equipo de agentes (investigador, constructor, redactor y revisor) para un encargo con partes independientes. Llevar un issue a un PR en borrador y revisar PR con veredicto primero y hallazgos probados. Pasar la puerta de costo antes de delegar, construir una aplicación de punta a punta, subir el nivel visual de un sitio y editar un video vertical con código.",
-      "version": "0.5.1",
+      "description": "Delegar encargos acotados a Codex con nivel de razonamiento, carpeta propia y revisión del resultado. Armar un equipo de agentes (investigador, constructor, redactor y revisor) para un encargo con partes independientes. Llevar un issue a un PR en borrador y revisar PR con veredicto primero y hallazgos probados. Llevar una lista de cambios firmada hasta producción, con un guardián que revisa cada uno y vuelta a la versión sana si algo se daña. Pasar la puerta de costo antes de delegar, dejarle el trabajo escrito a otra sesión, construir una aplicación de punta a punta, subir el nivel visual de un sitio y editar un video vertical con código.",
+      "version": "1.0.0",
       "author": {
         "name": "David Bajonero",
         "url": "https://github.com/davidricardobc"
@@ -122,7 +124,9 @@
         "./.claude/skills/equipo",
         "./.claude/skills/implementar",
         "./.claude/skills/revisar-pr",
+        "./.claude/skills/produccion",
         "./.claude/skills/orquestar",
+        "./.claude/skills/relevo",
         "./.claude/skills/app",
         "./.claude/skills/diseno",
         "./.claude/skills/video"
@@ -131,7 +135,8 @@
         "./.claude/agents/investigador.md",
         "./.claude/agents/constructor.md",
         "./.claude/agents/redactor.md",
-        "./.claude/agents/revisor.md"
+        "./.claude/agents/revisor.md",
+        "./.claude/agents/guardian.md"
       ]
     }
   ]

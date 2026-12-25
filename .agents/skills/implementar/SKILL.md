@@ -1,6 +1,7 @@
 ---
 name: implementar
-description: Usa esta skill cuando la persona pida llevar un issue (de GitHub, Linear u otro tracker) hasta un PR en borrador, por ejemplo "toma el issue…", "implementa el ABC-123", "trabaja en el issue 42", "arranca con la tarjeta de…" o "ábreme el PR de…". Entiende el issue y el código, arma un plan corto, trabaja en una rama propia con pasos pequeños (commit y prueba en cada uno), pasa por un revisor de contexto limpio con máximo 3 rondas y deja el issue en revisión solo con evidencia. Nunca hace merge ni sube a la rama principal. In English, "implement issue ABC-123", "work on this ticket", "take this issue to a draft PR".
+description: Lleva un issue hasta un PR en borrador, con pruebas y revisor. "toma el issue…", "implementa el ABC-123", "work on this ticket".
+effort: high
 ---
 
 # Implementar un issue
@@ -21,8 +22,8 @@ Palabras que vas a ver (explícalas la primera vez):
 
 ## Antes de empezar
 
-- Lee `proyectos/indice.md` para ubicar el repo y, dentro del repo, su `CLAUDE.md` (o `AGENTS.md`, o el README). De ahí salen el tracker, los nombres de los estados, la rama principal, cómo se nombran las ramas y cómo se prueba. Esta skill no guarda esos datos. Si el repo no los dice, pregúntalos una vez y sigue.
-- Editar código y hacer commits locales siguen el nivel de autonomía de `perfil/manual.md`. En prudente, pregunta antes del paso 3.
+- Lee `mis-cosas/proyectos/indice.md` para ubicar el repo y, dentro del repo, su `CLAUDE.md` (o `AGENTS.md`, o el README). De ahí salen el tracker, los nombres de los estados, la rama principal, cómo se nombran las ramas y cómo se prueba. Esta skill no guarda esos datos. Si el repo no los dice, pregúntalos una vez y sigue.
+- Editar código y hacer commits locales siguen el nivel de autonomía de `mis-cosas/perfil/manual.md`. En prudente, pregunta antes del paso 3.
 - Publicar, mensajes con el nombre de la persona y secretos: reglas de `CLAUDE.md`. Todo lo que sale pasa por `/publicar`.
 - Modelo de cada subagente: niveles de dificultad de `guias/orquestacion.md`.
 - Qué cuenta como evidencia: `guias/verificacion.md`.
@@ -34,7 +35,7 @@ Antes de cada comando de git, una línea para la persona: qué rama, en qué dir
 
 1. **Entender.** Lee el issue completo, con comentarios y adjuntos, y el código que toca (búscalo, no lo supongas). Escribe en 3 a 5 líneas qué pide, cómo se sabe que quedó y qué no pide. Si falta el criterio de "cumplido" o el issue se contradice, manda todas las dudas en un solo mensaje antes de escribir código.
 2. **Plan corto.** Pasos pequeños, cada uno con su prueba. Lo más simple que cumpla. Si el issue es grande o toca pagos, datos de personas o seguridad, muéstrale el plan a la persona y espera; si es pequeño, sigue.
-3. **Rama.** `git fetch origin` trae lo último del remoto sin cambiar tus archivos. `git switch -c <rama> origin/<principal>` crea tu rama desde la principal al día. Si la carpeta tiene cambios de otra sesión, usa un worktree: `git worktree add ../<repo>-<id> -b <rama> origin/<principal>`. Pasa el issue al estado de "en progreso" y anota el frente en `bitacora/ahora.md`.
+3. **Rama.** `git fetch origin` trae lo último del remoto sin cambiar tus archivos. `git switch -c <rama> origin/<principal>` crea tu rama desde la principal al día. Si la carpeta tiene cambios de otra sesión, usa un worktree: `git worktree add ../<repo>-<id> -b <rama> origin/<principal>`. Pasa el issue al estado de "en progreso" y abre el frente: `node scripts/anotar.mjs 'Empecé <id>' --frente '<id>' --siguiente '<primer paso>'`.
 4. **Pasos con commit.** En cada paso: cambia, prueba como dice el repo, `git add <rutas>` (nunca `-A` ni `-am`, porque puede haber trabajo de otras sesiones) y commit con un mensaje que empiece por el id del issue y diga qué mostró la prueba. Si algo cambia el plan, actualiza el plan y el issue con la decisión vigente (regla de estado final de `/relevo`).
 5. **Revisión limpia.** Un subagente nuevo corre `/revisar-pr`. Su encargo lleva tres datos: el id del issue, la rama y la principal (o el número del PR). No le cuentes cómo te fue ni qué salió en rondas anteriores: un revisor que conoce tu versión tiende a darte la razón. Sin subagentes (Codex), relee el diff tú mismo con las reglas de `/revisar-pr` y marca la revisión como "sin contexto limpio".
 6. **Arreglar.** Bloqueantes, siempre. Dentro del alcance, los que valen su costo. Fuera del alcance, no se tocan: van al cuerpo del PR. Si un hallazgo no te convence, verifícalo y descártalo con una línea de razón. Commit de los arreglos y revisor nuevo.
@@ -42,7 +43,7 @@ Antes de cada comando de git, una línea para la persona: qué rama, en qué dir
 7. **Al día con la principal.** Justo antes del PR: `git fetch origin` y `git merge origin/<principal>`. Eso trae lo nuevo de la principal a tu rama; no sube nada. Corre las pruebas otra vez.
 8. **Push y PR en borrador.** Es publicar: pasa por `/publicar` con el bloque completo y espera el sí para esta acción. `git push -u origin <rama>` sube tu rama (no la principal). Luego `gh pr create --draft --base <principal> --title "<id>: <qué hace>" --body-file <archivo>`, con el cuerpo de [cuerpo-pr.md](cuerpo-pr.md).
 9. **Estado del issue.** Con toda la evidencia que pide `guias/verificacion.md`, pasa el issue a revisión (el nombre que use el repo) con un comentario corto: enlace al PR, qué hace, cómo se probó y qué queda fuera. Si falta algo, se queda en progreso con un comentario de qué falta. Los comentarios salen con el nombre de la persona: borrador primero.
-10. **Deja rastro.** Una línea en el diario (`node scripts/diario.mjs "<id>: PR en borrador, <veredicto>"`) y el frente al día en `bitacora/ahora.md`.
+10. **Deja rastro.** `node scripts/anotar.mjs '<id>: PR en borrador, <veredicto>' --frente '<id>' --siguiente 'esperar la revisión'`.
 
 ## Hecho
 
@@ -61,7 +62,7 @@ Antes de cada comando de git, una línea para la persona: qué rama, en qué dir
 ## Qué guarda y dónde
 
 - En el repo del proyecto: la rama, sus commits y, con sí, el PR en borrador.
-- En el kit: el frente en `bitacora/ahora.md` y una línea en `bitacora/diario/AAAA-MM-DD.md`.
+- En el kit: el frente en `mis-cosas/bitacora/ahora.md` y una línea en `mis-cosas/bitacora/diario/AAAA-MM-DD.md`.
 - El cuerpo del PR y los comentarios salen con el nombre de la persona: no llevan la firma de Atajo.
 
 ## Qué requiere un sí

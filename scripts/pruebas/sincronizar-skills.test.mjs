@@ -6,11 +6,11 @@ import { crearKit, borrarKit, correr } from './ayuda.mjs';
 
 import { paraCodex } from '../sincronizar-skills.mjs';
 
-test('convierte el import @perfil/manual.md en una orden de lectura para Codex', () => {
-  const claude = '# Manual\n\nLo tuyo vive aquí:\n\n@perfil/manual.md\n\nEscribe `@README` en backticks: no es import.\n';
+test('convierte el import @mis-cosas/perfil/manual.md en una orden de lectura para Codex', () => {
+  const claude = '# Manual\n\nLo tuyo vive aquí:\n\n@mis-cosas/perfil/manual.md\n\nEscribe `@README` en backticks: no es import.\n';
   const codex = paraCodex(claude);
-  assert.match(codex, /`perfil\/manual\.md` \(Codex: léelo completo al empezar la sesión; no tiene imports\)/);
-  assert.doesNotMatch(codex, /\n@perfil/);
+  assert.match(codex, /`mis-cosas\/perfil\/manual\.md` \(Codex: aquí nada se carga solo\. Antes de tu primera respuesta lee completos ese archivo, `mis-cosas\/bitacora\/ahora\.md` y `mis-cosas\/bitacora\/pendientes\.md`/);
+  assert.doesNotMatch(codex, /\n@mis-cosas\/perfil/);
   assert.match(codex, /`@README`/, 'lo que va en backticks no se toca');
 });
 

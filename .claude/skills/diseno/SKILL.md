@@ -1,6 +1,7 @@
 ---
 name: diseno
-description: Sube el nivel visual de un sitio o una app web que ya existe, propio o de un cliente, sin perder ventas ni velocidad. Va de las capturas del antes a un diagnóstico con rúbrica, la puerta de marca, tokens, cambios por capas (fuentes, ritmo, fotos, movimiento, estados), verificación medida (LCP, CLS, movimiento reducido), revisión visual independiente y un reporte con el antes y el después. No cambia marca, colores ni logo sin el sí de la persona. Úsala cuando digan "que se vea premium", "púlele el diseño", "dale acabado a la página", "ponle microanimaciones", "mejora la tipografía", "el sitio se ve amateur" o "audita el diseño de este sitio". In English, "make it look premium", "polish the design", "design audit of this site".
+description: Sube el nivel visual de un sitio o una app que ya existe. "que se vea premium", "púlele el diseño", "audita el diseño", "polish the design".
+effort: high
 ---
 
 # Diseño: subir el nivel visual de un sitio que ya existe
@@ -38,7 +39,7 @@ El orquestador (tu sesión principal) coordina. Un agente hace el diagnóstico y
 
 ## Proceso
 
-Cada fase deja un entregable en el repo del proyecto (por ejemplo `docs/<ronda>/`) y una línea en el diario (`node scripts/diario.mjs "texto"`).
+Cada fase deja un entregable en el repo del proyecto (por ejemplo `docs/<ronda>/`) y su hito anotado (`node scripts/anotar.mjs 'qué quedó' --frente '<proyecto>' --siguiente '<la fase que sigue>'`).
 
 ### 0. Preguntas (con la persona o su cliente)
 
@@ -145,7 +146,7 @@ Trampas técnicas que conviene buscar desde la fase 1:
 - **Fundido cruzado de botones:** el texto que sale desaparece de golpe y el que entra hace fundido. Si los dos se cruzan, se ve sucio.
 - **Windows:** un servidor de producción local corriendo bloquea la carpeta de compilación y el puerto. Detenlo por su número de proceso antes de compilar.
 
-Al cerrar cada proyecto, anota en `conocimiento/` (con `/aprender`) qué receta de [movimiento.md](movimiento.md) funcionó en un aparato real y cuál no.
+Al cerrar cada proyecto, anota en `mis-cosas/conocimiento/` (con `/aprender`) qué receta de [movimiento.md](movimiento.md) funcionó en un aparato real y cuál no.
 
 ## Qué requiere un sí
 

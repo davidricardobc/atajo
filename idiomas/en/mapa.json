@@ -6,17 +6,21 @@
     "aprender": "learn",
     "arranque": "kickoff",
     "auditoria": "audit",
+    "cada": "every",
     "codex": "codex",
     "conectar": "connect",
     "diagnostico": "discovery",
     "entrevista": "interview",
     "equipo": "team",
     "leveling": "leveling",
+    "memoria": "about-me",
+    "produccion": "production",
     "propuesta": "proposal",
     "publicar": "publish",
     "red": "network",
     "retomar": "pickup",
     "seguridad": "security-check",
+    "tablero": "board",
     "implementar": "implement",
     "revisar-pr": "review-pr",
     "ausente": "away",
@@ -31,8 +35,11 @@
   "guias": {
     "diagnostico.md": "discovery.md",
     "ley-1581.md": "law-1581.md",
+    "nube.md": "cloud.md",
+    "ordenes.md": "commands.md",
     "orquestacion.md": "orchestration.md",
     "precios.md": "pricing.md",
+    "privacidad.md": "privacy.md",
     "verificacion.md": "verification.md"
   }
 }

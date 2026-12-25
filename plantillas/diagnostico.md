@@ -1,7 +1,7 @@
 # Diagnóstico: [cliente]
 
 Fecha: [AAAA-MM-DD]. Tipo de negocio: [completar]. Quién habló por el cliente: [rol, sin datos personales de terceros].
-Fuente: [reunión, llamada, chat, transcripción en `clientes/<cliente>/notas.md`].
+Fuente: [reunión, llamada, chat, transcripción en `mis-cosas/clientes/<cliente>/notas.md`].
 
 ## Lo que pide y lo que necesita
 
@@ -53,5 +53,3 @@ Fuente: [reunión, llamada, chat, transcripción en `clientes/<cliente>/notas.md
 [Propuesta / demostración corta / segunda reunión]. Fecha: [completar]. Borrador del mensaje de seguimiento: [completar, para revisión del usuario antes de enviar].
 
 Enlaces: [[negocio]] · [[precios]] · [[diagnostico]] · propuesta: [[propuesta-v1]] cuando exista.
-
-Hecho con Atajo · github.com/davidricardobc/atajo

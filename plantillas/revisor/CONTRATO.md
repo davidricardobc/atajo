@@ -1,6 +1,6 @@
 # Contrato de `lote.json`
 
-Un lote es una carpeta con un archivo `lote.json` en UTF-8. Vive en `revisiones/lotes/<nombre>/` (fuera de git) y se abre con `node scripts/revisor.mjs abrir <nombre>`. Es solo datos: nada de código. Ejemplo completo en `plantillas/revisor/ejemplo/`.
+Un lote es una carpeta con un archivo `lote.json` en UTF-8. Vive en `mis-cosas/revisiones/lotes/<nombre>/` (fuera de git) y se abre con `node scripts/revisor.mjs abrir <nombre>`. Es solo datos: nada de código. Ejemplo completo en `plantillas/revisor/ejemplo/`.
 
 ```json
 {
@@ -23,7 +23,7 @@ Un lote es una carpeta con un archivo `lote.json` en UTF-8. Vive en `revisiones/
       "nombre": "Lo que ya se corrigió",
       "piezas": [
         { "titulo": "Horario en la bio", "antes": "Todos los días de 7 a 9.", "despues": "Lunes a sábado de 7 a 8." },
-        { "titulo": "Afiche", "archivo": "archivos/afiche.png", "origen": "proyectos/campana/afiche.png" }
+        { "titulo": "Afiche", "archivo": "archivos/afiche.png", "origen": "mis-cosas/proyectos/campana/afiche.png" }
       ]
     }
   ]

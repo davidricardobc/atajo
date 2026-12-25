@@ -1,6 +1,6 @@
 # Diario AAAA-MM-DD
 
-Un archivo por día en `bitacora/diario/`. Cada sesión escribe su propia sección con la hora de inicio como identificador, para que varias pestañas no se pisen. Una línea por hito, en el momento, no al final. Los hooks agregan sus propias líneas (compactaciones).
+Un archivo por día en `mis-cosas/bitacora/diario/`. Cada sesión escribe su propia sección con la hora de inicio como identificador, para que varias pestañas no se pisen. Una línea por hito, en el momento, no al final. Los hooks agregan sus propias líneas (compactaciones).
 
 ## Sesión HH:MM · frente principal
 
@@ -16,4 +16,4 @@ Un archivo por día en `bitacora/diario/`. Cada sesión escribe su propia secci�
 
 - Avance por prioridad: P1 / P2 / P3 en una frase cada una.
 - Tareas manuales repetidas hoy (alimenta `/leveling`):
-- Una lección para `conocimiento/aprendizajes.md`, si la hubo:
+- Una lección para `mis-cosas/conocimiento/aprendizajes.md`, si la hubo:

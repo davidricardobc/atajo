@@ -1,17 +1,12 @@
 # Para el buscador, no para git. Claude Code y Codex buscan con ripgrep, que se salta todo lo que
 # .gitignore deja fuera. Sin este archivo, una búsqueda en la carpeta no encontraría tus propias notas.
 # Git no lo lee: tus datos siguen sin subirse a ninguna parte.
-!/perfil/
-!/bitacora/
-!/decisiones/
-!/entrevistas/
-!/revisiones/
-!/proyectos/
-!/archivo/
-!/conocimiento/*
-!/clientes/*
-!/conexiones.md
-!/kit.local.json
+!/mis-cosas/
+!/bandeja/
+!/entregas/
+!/my-stuff/
+!/inbox/
+!/deliverables/
 !/CLAUDE.local.md
 
 # Lo que creas tú (prefijo mi-) también se encuentra
@@ -23,15 +18,34 @@
 # Los secretos siguen fuera de la búsqueda, también dentro de tus carpetas. Van al final: la última línea manda.
 .env
 .env.*
+*.env
 !.env.example
 .envrc
 *.pem
 *.key
 *.p12
 *.pfx
+*.p8
+*.ppk
+*.jks
+*.keystore
+*.kdbx
 id_rsa*
+id_dsa*
+id_ecdsa*
 id_ed25519*
 credentials*
+.credentials*
+.git-credentials
+.netrc
+_netrc
+.pgpass
+**/.codex/auth.json
 secrets.json
 secrets.yaml
 secrets.yml
+secrets.toml
+secret.json
+secret.yaml
+secret.yml
+secret.toml

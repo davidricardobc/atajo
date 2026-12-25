@@ -46,14 +46,20 @@ const conGpu = () => conNavegador(CON_GPU, async (nueva) => {
   ok(!(await p.est()).intro, 'cualquier tecla salta la entrada'); await p.quieta();
   const { principales, ruta } = await p.evaluate(() => ({ principales: window.__red.principales, ruta: window.__red.ruta }));
   const mal = []; for (let i = 0; i < principales.length; i++) { await p.keyboard.press(String(i + 1)); const n = red.nodos.find((x) => x.id === principales[i]); if ((await p.est()).sel !== n.id || await p.textContent('#t-nombre') !== n.nombre) mal.push(n.nombre); }
-  ok(principales.length === 6 && !mal.length, 'las teclas 1 a 6 abren cada proyecto', mal.join(', '));
+  ok(principales.length === 9 && principales.includes('c1') && !mal.length, 'las teclas 1 a 9 abren los proyectos y los contactos de más peso', mal.join(', '));
   await p.keyboard.press('0'); await p.quieta(); ok((await p.est()).sel === null, '0 vuelve a la vista general');
-  await p.keyboard.press('/'); await p.keyboard.type('panader'); await p.keyboard.press('Enter'); ok((await p.est()).sel === 'panaderia', '/ busca y Enter abre el primero');
+  await p.keyboard.press('/'); await p.keyboard.type('panader'); await p.keyboard.press('Enter'); ok(['panaderia', 'c1'].includes((await p.est()).sel), '/ busca y Enter abre el primero');
   await p.keyboard.press('Escape'); await p.quieta(); await p.keyboard.press(' '); ok((await p.est()).sel === ruta[0], 'Espacio arranca el recorrido');
   await p.keyboard.press('ArrowRight'); ok((await p.est()).sel === ruta[1], 'la flecha pasa a la siguiente parada'); await p.keyboard.press('Escape'); await p.quieta();
   await p.keyboard.press('?'); ok((await p.est()).ayuda && await p.isVisible('#a-plana'), '? abre la ayuda, con el paso a la versión plana'); await p.keyboard.press('?');
   await p.keyboard.press('p'); ok((await p.est()).proyector, 'P agranda la letra'); await p.keyboard.press('p');
+  // lo de Atajo espera detrás de su botón, brota y se vuelve a guardar
+  const suyas = red.nodos.filter((n) => !['skill', 'agente', 'herramienta'].includes(n.tipo)).length + 1, brotada = () => p.waitForFunction(() => !window.__red.estado.brotando, null, { timeout: 15000 });
+  s = await p.est(); ok(!s.motor && s.neuronas === suyas && !await p.isVisible('#filtros button[data-tipo="skill"]'), 'al abrir se ve lo de la persona, no lo de Atajo', s.neuronas + ' neuronas');
+  await p.click('#filtros .motor'); await brotada(); s = await p.est(); ok(s.motor && s.neuronas === red.nodos.length + 1, '«Cómo trabaja Atajo» muestra el resto', s.neuronas + ' neuronas');
   await p.click('#filtros button[data-tipo="herramienta"]'); ok((await p.est()).filtro === 'herramienta', 'las herramientas tienen su filtro'); await p.keyboard.press('Escape');
+  await p.click('#filtros .motor'); await p.click('#filtros .motor'); await brotada(); ok((await p.est()).neuronas === red.nodos.length + 1, 'dos clics seguidos no la dañan');
+  await p.click('#filtros .motor'); await brotada(); s = await p.est(); ok(!s.motor && s.neuronas === suyas, 'y se guarda otra vez', s.neuronas + ' neuronas'); await p.quieta();
   const antes = (await p.est()).neuronas; await p.keyboard.press('n'); await p.keyboard.type('Cotización para otra panadería'); await p.keyboard.press('Enter'); await p.waitForTimeout(300); await p.nacida();
   s = await p.est(); const id = 'idea-' + s.ideas, vec = await p.evaluate((x) => window.__red.vecinos(x), id); ok(s.neuronas === antes + 1 && vec.includes('panaderia'), 'una idea nueva nace y se une a lo que se le parece', vec.join(', '));
   await p.evaluate((x) => window.__red.seleccionar(x), id); await p.waitForTimeout(300); ok(!/David|Atajo/.test(await p.textContent('#tarjeta')), 'su tarjeta no trae nombres de nadie más');

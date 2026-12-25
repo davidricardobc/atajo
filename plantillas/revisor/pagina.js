@@ -1,6 +1,7 @@
 // Página del revisor de Atajo. La sirve scripts/revisor.mjs; no corre sola.
 // Todo texto del lote entra al DOM como texto (textContent) o pasa por /md.js, que escapa antes de dar formato.
 import { aHtml, enLinea } from '/md.js';
+import { unaVez } from '/una-vez.js';
 
 const ESTADOS = ['aprobado', 'ajustar', 'rehacer'];
 const FILTROS = ['pendientes', 'pregunta', 'rehacer', 'ajustar', 'aprobado', 'todas'];
@@ -35,13 +36,18 @@ function h(tag, atributos = {}, ...hijos) {
 
 const f = (plantilla, valores = {}) => String(plantilla).replace(/\{(\w+)\}/g, (_, k) => (k in valores ? String(valores[k]) : `{${k}}`));
 const estadoDe = (id) => (rev.piezas[id] && rev.piezas[id].estado) || '';
+/** La marca de una pieza, para cambiarla: queda entre lo que falta mandar. */
 function marcaDe(id) {
   if (!rev.piezas[id]) rev.piezas[id] = { estado: '', nota: '', respuesta: '' };
+  porMandar.piezas[id] = rev.piezas[id];
   return rev.piezas[id];
 }
 const urlArchivo = (p) => `/archivo/${encodeURIComponent(p.id)}`;
 
-// ---------- Guardar: un envío a la vez, el último estado siempre gana ----------
+// ---------- Guardar: un envío a la vez, y solo lo que cambió aquí. Así, con el lote abierto en dos pestañas, una no borra lo de la otra ----------
+let porMandar = { piezas: {} };
+const hayAlgo = () => porMandar.nota_general !== undefined || Object.keys(porMandar.piezas).length > 0;
+const juntar = (a, b) => ({ ...a, ...b, piezas: { ...a.piezas, ...b.piezas } });
 let enVuelo = false;
 let otraVez = false;
 let reloj = null;
@@ -65,12 +71,19 @@ async function enviar() {
   if (enVuelo) { otraVez = true; return; }
   enVuelo = true;
   otraVez = false;
+  const van = porMandar;
+  porMandar = { piezas: {} };
   try {
-    const r = await fetch('/api/revision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rev) });
+    const r = await fetch('/api/revision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(van) });
     if (!r.ok) throw new Error(String(r.status));
+    const marcas = () => piezas.map((p) => estadoDe(p.id)).join();
+    const habia = marcas();
+    rev = juntar((await r.json()).revision, porMandar);
+    if (marcas() !== habia) pintarLista(); // lo que se marcó en otra pestaña
     avisar(f(T.guardado, { hora: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }) }));
     if (todoRevisado()) avisar(T.todo_revisado, 'listo');
   } catch {
+    porMandar = juntar(van, porMandar);
     avisar(T.error_guardar, 'error');
   } finally {
     enVuelo = false;
@@ -80,8 +93,8 @@ async function enviar() {
 
 // Si se cierra la pestaña con una nota a medio guardar, se manda igual.
 window.addEventListener('pagehide', () => {
-  if (reloj === null) return;
-  fetch('/api/revision', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rev) });
+  if (!hayAlgo()) return;
+  fetch('/api/revision', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(porMandar) });
 });
 
 // ---------- Lista ----------
@@ -117,7 +130,7 @@ function pintarLista() {
       pendientes ? h('button', {
         type: 'button', class: 'aprobar-grupo', title: f(T.aprobar_grupo_ayuda, { n: pendientes }),
         'aria-label': `${f(T.aprobar_grupo_ayuda, { n: pendientes })}: ${g.nombre}`, text: f(T.aprobar_grupo, { n: pendientes }),
-        onclick: () => aprobarGrupo(g.nombre),
+        onclick: () => unaVez(() => aprobarGrupo(g.nombre)),
       }) : null);
     const lista = h('ul', {}, enFiltro.map((p) => {
       const e = estadoDe(p.id);
@@ -217,7 +230,7 @@ function pintarPanel(p) {
       h('p', { class: 'texto', id: 'pregunta-texto', html: enLinea(p.pregunta.texto) }),
       opciones.length ? h('div', { class: 'opciones' }, opciones.map((o, k) => h('button', {
         type: 'button', 'aria-pressed': String(m.respuesta === o), dataset: { opcion: String(k) }, text: o,
-        onclick: () => responder(p, o, k),
+        onclick: () => unaVez(() => responder(p, o, k)),
       }))) : null,
       h('label', { class: 'sr', for: 'libre', text: opciones.length ? T.otra_respuesta : T.tu_respuesta }),
       h('input', { type: 'text', id: 'libre', value: libre, placeholder: opciones.length ? T.otra_respuesta : T.tu_respuesta, autocomplete: 'off' })));
@@ -225,7 +238,7 @@ function pintarPanel(p) {
   partes.push(h('section', { 'aria-label': T.marca },
     h('div', { class: 'estados', role: 'group', 'aria-label': T.marca }, ESTADOS.map((e, k) => h('button', {
       type: 'button', class: `e-${e}`, 'aria-pressed': String(m.estado === e), 'aria-keyshortcuts': String(k + 1), dataset: { estado: e },
-      onclick: () => marcar(e, true),
+      onclick: () => unaVez(() => marcar(e, true)), // sin esto, el segundo clic aprueba la pieza siguiente sin que la vea
     }, h('kbd', { text: String(k + 1) }), T.estados[e])))));
   partes.push(h('div', {},
     h('label', { class: 'campo', for: 'nota', text: T.nota }),
@@ -420,6 +433,6 @@ async function cargar() {
 $('btn-general').addEventListener('click', abrirGeneral);
 $('btn-copiar').addEventListener('click', copiar);
 $('cerrar-general').addEventListener('click', () => $('general').close());
-$('nota-general').addEventListener('input', () => { rev.nota_general = $('nota-general').value; guardar(false); });
-$('general').addEventListener('close', () => { if (T) guardar(true); });
+$('nota-general').addEventListener('input', () => { porMandar.nota_general = rev.nota_general = $('nota-general').value; guardar(false); });
+$('general').addEventListener('close', () => { if (T && hayAlgo()) guardar(true); });
 cargar();

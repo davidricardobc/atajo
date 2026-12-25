@@ -1,6 +1,6 @@
 ---
-etiquetas: [guia, verificacion, codigo]
-actualizado: 2026-12-11
+tags: [guia, verificacion, codigo]
+updated: 2026-12-11
 ---
 # Verification: what backs every "it's done"
 

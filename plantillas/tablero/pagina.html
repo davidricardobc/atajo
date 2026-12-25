@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atajo</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/pagina.css">
+<script type="module" src="/pagina.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="dibujos">
+  <symbol id="i-hecho" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 7.5"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-candado" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="M15.6 15.6L20.4 20.4"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="M20 11.3l-8.3 8.3a5.2 5.2 0 0 1-7.4-7.4l8.7-8.7a3.5 3.5 0 0 1 5 5l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.8-7.8"/></symbol>
+  <symbol id="i-celular" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.4"/><path d="M11 17.8h2"/></symbol>
+  <symbol id="i-mas" viewBox="0 0 24 24"><path d="M6 12h.01M12 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-campana" viewBox="0 0 24 24"><path d="M6.5 16.8V11a5.5 5.5 0 0 1 11 0v5.8M4.8 16.8h14.4M10.4 20.2h3.2"/></symbol>
+  <symbol id="i-carpeta" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-reloj" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 7.6V12l2.9 2"/></symbol>
+</svg>
+<header class="cabeza">
+  <picture><source srcset="/logo-claro.svg" media="(prefers-color-scheme: light)"><img class="logo" src="/logo.svg" alt="Atajo" width="40" height="40"></picture>
+  <div class="hola"><div><h1 id="saludo">Atajo</h1> <span id="fecha"></span></div><p class="calma" id="calma"></p></div>
+  <nav id="enlaces"></nav>
+</header>
+<div class="espera" id="espera" aria-hidden="true"><p></p><div><i></i><i></i></div></div>
+<main id="todo" hidden>
+  <section class="listos" id="listos" hidden></section>
+  <section class="foco" id="foco">
+    <div class="sigue" id="sigue"></div>
+    <div class="lado" id="lado" hidden></div>
+  </section>
+  <section class="charla" id="charla" hidden></section>
+  <form class="pedir" id="pedir" hidden>
+    <ul class="llevan" id="llevan" hidden></ul>
+    <label class="sr" for="necesito" id="necesito-dice"></label>
+    <textarea id="necesito" rows="1" autocomplete="off"></textarea>
+    <input type="file" id="archivos" multiple hidden>
+    <button type="button" class="adjuntar" id="adjuntar"></button>
+    <button type="submit" class="principal" id="hablar"></button>
+  </form>
+  <div class="puesto" id="puesto"><div class="debajo" id="debajo"><div class="ideas" id="ideas"></div><p class="calma" id="privado" hidden></p></div></div>
+  <section class="vistazo" id="vistazo" hidden></section>
+  <section class="logros" id="logros" hidden></section>
+  <div class="columnas" id="columnas">
+    <div id="haciendo"></div>
+    <div id="a-la-mano"></div>
+  </div>
+</main>
+<footer id="pie"></footer>
+<dialog id="ventana"></dialog>
+<div class="soltar" id="soltar" hidden><p></p></div>
+<p class="sr" id="contesto" role="status" aria-live="polite"></p>
+<div class="aviso" id="aviso" hidden><p id="aviso-texto" role="status" aria-live="polite"></p><span class="botones" id="aviso-botones"></span><button type="button" class="solo" id="callar"></button></div>
+</body>
+</html>

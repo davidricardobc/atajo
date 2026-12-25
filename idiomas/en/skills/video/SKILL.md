@@ -1,6 +1,6 @@
 ---
 name: video
-description: Use this skill when the person wants to turn a phone take (their face and voice) into a vertical video edited with code, with cuts for pauses and mistakes, color, even voice, word-by-word captions and animated graphics in Remotion. Triggers include "edit this video", "let's edit the take", "make me the vertical video", "add word by word captions", "cut the pauses", "put together the reel from this recording", "make a vertical video from my take". Leaves the video on the computer for review; publishing it goes through /publish. In Spanish, "edita este video", "hazme el video vertical", "ponle subtítulos palabra por palabra", "corta las pausas del video".
+description: Edits a phone take into a vertical video with cuts and captions. "edit this video", "add captions", "put together the reel", "edita este video".
 ---
 
 # Video
@@ -14,8 +14,8 @@ Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this 
 ## Where the video project lives
 
 - The Remotion project (with its `node_modules`, the take and the renders) goes **outside the kit**, in a folder the person chooses, for example `Videos/<video-name>/`. It weighs hundreds of megabytes and shouldn't be mixed with the kit.
-- In the kit there's only a note: `proyectos/<name>/video.md` with the project's path, the original take, the cuts decided and which step it's at. `proyectos/` is outside git.
-- If the person prefers everything together, `proyectos/<name>/video/` also works because it's outside git. Don't recommend it if the kit's folder syncs with the cloud.
+- In the kit there's only a note: `my-stuff/projects/<name>/video.md` with the project's path, the original take, the cuts decided and which step it's at. `my-stuff/projects/` is outside git.
+- If the person prefers everything together, `my-stuff/projects/<name>/video/` also works because it's outside git. Don't recommend it if the kit's folder syncs with the cloud.
 - Ask for the folder only once and note it in the note.
 
 ## Step 0. Requirements
@@ -60,7 +60,7 @@ Run `node <kit>/scripts/video/requisitos.mjs` and add `--proyecto <folder>`, `--
 
 11. **Final render and local delivery.** Inside the project, `npx remotion render Principal trabajo/final.mp4 --crf=18`. Check the output with `revisar-toma.mjs` (1080x1920, with audio) and `audio.mjs trabajo/final.mp4 --medir` (close to -14 LUFS). Copy the MP4 to the deliveries folder the person chose and open it with `node scripts/abrir.mjs <path>` from the kit root. Tell them in a short list what was cut and why, and what's left to decide.
 
-12. **Leave a trail.** A line in the journal (`node scripts/diario.mjs "text"`) and the status in `proyectos/<name>/video.md`.
+12. **Leave a trail.** A line in the journal (`node scripts/diario.mjs "text"`) and the status in `my-stuff/projects/<name>/video.md`.
 
 ## Rules
 
@@ -79,7 +79,7 @@ Run `node <kit>/scripts/video/requisitos.mjs` and add `--proyecto <folder>`, `--
 ## What it saves and where
 
 - In the video project, outside the kit: `trabajo/` (copies, transcripts, frames, comparisons and the render), `public/` (clean take and timeline) and `escenas.json`.
-- In the kit: `proyectos/<name>/video.md` and a line in the journal.
+- In the kit: `my-stuff/projects/<name>/video.md` and a line in the journal.
 
 ## What needs a yes
 

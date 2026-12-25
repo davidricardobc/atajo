@@ -2,6 +2,94 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
+## 1.0.0 · 2026-12-24
+
+En corto: cuando se midió, contestó los mismos pedidos con 29% menos de tiempo y 35% menos tokens que la 0.5.1. Te habla como le digas y aprende de ti con tu sí. En una semana con cuatro personas inventadas que nadie había visto cumplió 89 de cada 100 cosas que esperaban; Claude Code solo, 83. Cómo se midió y dónde falló: [docs/medicion.md](docs/medicion.md).
+
+### Lo que vas a notar
+
+- **Tus cosas, en tres carpetas:** `bandeja/` (lo que le dejas), `entregas/` (lo que te hace) y `mis-cosas/` (lo que sabe de ti). Copiar las tres es llevarte todo. Al actualizar se acomodan solas.
+- **Un ícono en el escritorio** abre tu semana en una página: lo que toca hoy, tus mensajes listos, tus metas y tus documentos. Le escribes ahí y te contesta ahí. Marcas con un clic, Atajo lo sabe, y todo se puede deshacer.
+- **Hace cosas solo.** «Cada lunes a las 8, dime quién me debe»: lo hace a esa hora, aunque no tengas Atajo abierto, y lo encuentras escrito al abrir. Tú lo firmas una vez; en la página lo lees, lo pausas o lo quitas. Solo no manda, no paga, no publica ni borra.
+- **Contesta con tus archivos.** Antes de decir que algo no está, lo busca por dentro, también en Word, Excel y PDF. En la página buscas tú mismo, sin gastar nada.
+- **La factura que vence mañana te sale en la página**, con lo que hay que pagar, aunque sea un PDF que nadie ha abierto.
+- **Corto y en tus palabras.** De tú, de usted o de vos, como le escribas. Tus pendientes quedan en una frase, y el porqué en su nota.
+- **Avisa lo que choca:** una cita encima de otra, un turno en tus vacaciones, dos archivos que no dicen lo mismo, un mensaje que quedó viejo porque después cambió el precio.
+- **En inglés, completo.** Un botón el primer día, o "switch to English". Cambia hasta el nombre de tus carpetas; lo que escribiste no se toca.
+
+### Documentos y cuentas
+
+- **Entrega en Word, PDF y Excel**, con tu nombre, tu logo y tu color, sin tener Office. También en normas APA, en letra grande o como cartel para la puerta.
+- **Lee** Word, Excel y PowerPoint, también los de antes (`.doc`, `.xls`, `.ppt`), PDF, fotos, correos con sus adjuntos, calendarios y el chat que exporta WhatsApp. Sin instalar nada.
+- **El extracto del banco que pide clave** se abre: la escribes en una ventana de tu computador. No pasa por Claude ni queda guardada.
+- **Escribe tus notas de voz**, las de WhatsApp o las de la grabadora, y lo que se dice en un video. Las oye tu computador y el audio no sale de ahí. La primera vez te pregunta: baja un programa gratis de 365 MB. En Windows y en Linux.
+- **Lo que sale de un celular o de un escáner** también se ve: `.tif`, `.bmp`, `.avif`, un documento de WhatsApp sin nombre claro. Y si no lo puede abrir, te dice cómo pasarlo.
+- **La factura electrónica** que llega en `.xml` o en `.zip` sale como en el papel: de quién, por cuánto y hasta cuándo. Sirve con las de ocho países de América Latina, las de España y las europeas en UBL.
+- **Las cuentas las hace un programa:** totales, promedios, días hábiles, y las que tu tabla no trae («¿cuánto me deja cada producto?»), como en Excel.
+- **Encuentra la cuenta que está mal** en un Excel, en un CSV o en una nota: de 8 a 12 son cuatro horas y la hoja dice cinco. También la caja que no cuadra, el pago que el banco devolvió y la persona que quedó dos veces en la lista, con el nombre escrito de dos maneras. No cambia nada: cuál es la buena la dices tú.
+- **Corrige tu archivo, no una copia.** «Ana ya pagó» queda en tu Excel, con sus fórmulas, sus colores y sus gráficas. Se devuelve con «deshazlo».
+- Las cifras, las fechas y la hoja salen como en tu país.
+
+### Mensajes y celular
+
+- **WhatsApp y correo ya escritos.** Se abre el chat con el texto puesto y tú das el clic. O apuntas la cámara y se abre en tu celular.
+- **Para varias personas**, uno por uno y con su nombre. Si no contestan, ese día te sale el segundo mensaje, ya escrito.
+- **Se acuerda de tu gente.** Das una vez el celular de Luis y después basta el nombre. Entiende cómo se marca en 44 países, y si hay dos Luis, pregunta.
+- **Llévate el día** a tu propio chat, o **escríbele desde el celular** con la app de Claude.
+- **Con el computador apagado, o en dos computadores:** si usas GitHub, lo tuyo vive también en un repositorio privado tuyo. Lo firmas una vez y los dos lados quedan iguales solos. Las claves no suben.
+- «Recuérdame…» queda en tu calendario.
+
+### Para quien programa
+
+- **`/produccion` (nueva): firmas una lista de cambios y Atajo los lleva hasta producción** sin preguntarte en cada uno. Prueba, otro agente revisa ese commit exacto, sube y mira que la página siga sana. Si un cambio la daña, vuelve a la versión de antes, lo corrige y lo intenta otra vez; a la tercera lo aparta y sigue. Las reglas las cuida un programa, no la memoria de Claude.
+- **La firma la pones tú**, escribiendo «firmo»: vale para esa lista, ese proyecto y hasta esa hora. «Para» la detiene y «sigue» la retoma. Pagar, leer claves y escribirles a tus clientes no se pueden firmar, y borrar datos espera un sí aparte.
+- **Le puede preguntar a tu equipo** en el canal que firmes, para no quedarse esperándote.
+
+### Aprende de ti
+
+- «Nunca…», «siempre…», «de ahora en adelante…» quedan guardados en el momento. «Solo por hoy», no.
+- **`/memoria` (nueva):** una página con todo lo que sabe de ti y los archivos que lee. Corriges, pausas, borras o le dices «que no lo lea», con un clic.
+- **Te ayuda a llegar más lejos.** Si quieres, cada lunes busca algo más grande para una de tus metas, que no le has pedido, y te deja hecho el primer pedazo. Si dos seguidas no te sirven, llega menos.
+- **Una regla que se revisa sola:** «nunca escribas branding», y un programa mira cada texto al terminar. Si se le fue, Claude lo arregla ahí mismo.
+- **La red 3D habla de ti:** tus metas, tu gente, tus documentos y cómo se conectan. Y te dice qué se sumó desde la última vez. Antes mostraba las piezas del programa.
+
+### Se instala con doble clic
+
+- **Una página propia** para conocerlo y bajarlo sin pasar por GitHub, en los dos idiomas. Lo que se baja pesa unos 3 MB.
+- **En Windows, una ventana** en vez de un comando: baja el zip, doble clic en Atajo, Instalar. Pone lo que falte (Claude Code, Node) sin permisos de administrador, y desde ahí entras a tu cuenta. Si algo falla, dice qué y cómo seguir.
+- La primera vez, la página te lleva de la mano por las pantallas en inglés de Claude Code.
+- En Mac y Linux sigue siendo un comando, y en un Mac nuevo ya no pide las herramientas de Apple.
+- **Una copia de todo lo tuyo** con un clic, o sola cada semana. En otro computador dices «trae mi copia» y sigues igual. También trae lo que ya sabe de ti ChatGPT o Gemini.
+- Funciona aunque tu usuario de Windows lleve tilde (`C:\Users\José`).
+
+### Más liviano
+
+- **Contesta y guarda en un solo paso.** Antes contestaba, guardaba y volvía a contestar.
+- **Piensa lo justo**, y por eso contesta más rápido. Una cotización o una revisión de seguridad las piensa a fondo sin que se lo pidas; para lo demás, dile «piénsalo bien».
+- Lo que se repite lo hacen programas, sin gastar tokens: anotar, sumar, buscar, abrir el tablero.
+- **Lo de programar viene apagado** y no ocupa. Si pides una app o un video, Atajo lo usa igual. Si lo usas seguido, dile «prende lo de programar», también si vienes de la 0.5.
+- `node scripts/medir.mjs` compara dos versiones con Claude de verdad. Gasta cupo: sin `--si`, solo dice cuánto.
+
+### Seguridad y privacidad
+
+- **Si usas la 0.5.1, actualiza:** ahí un archivo nuevo en `scripts/` o un `node --test` corrían sin preguntarte, y con la carpeta detrás de un enlace a otro disco la guardia no corría. Ahora los programas de Atajo están permitidos uno por uno, cambiarlos pide tu sí, y la guardia corre también ahí.
+- La guardia lee el comando como lo lee la consola, en Bash y en PowerShell. En 16.192 comandos de trabajo de verdad interrumpe 38% menos y revisa más: publicar en npm, abrir un PR, subir archivos a otro equipo, dejar algo programado, borrar lo tuyo.
+- **La guardia ahora mira tus conectores.** Si conectaste tu correo, tu calendario o tu Slack a Claude, leer y dejar un borrador pasa; mandar, invitar, compartir, borrar o pagar te pregunta, y dice a quién y qué. En la 0.5.1 no los miraba.
+- **Los archivos que se llaman «claves» o «passwords» no se leen** sin tu sí, y los de llaves (`.env`, `.pem`, `id_rsa`…) no se leen, en ninguna carpeta del computador. Si buscas algo que puede estar ahí, Atajo te dice en cuál mirar.
+- **De internet, sin preguntarte solo lee sitios oficiales:** los de gobierno, la OMS y la OPS, que es donde confirma una ley, un impuesto o algo de salud. Cualquier otra página, con tu sí.
+- Lo que te mandan no corre nada por su cuenta: una página con programas no se abre sola, y de la copia de otra persona no entra lo que pueda correr algo.
+- **Un archivo mal hecho no lo deja pegado.** Cada uno tiene su reloj: si no termina de abrir, te lo dice y sigue con lo demás.
+- **«Borrar lo que hemos hablado»**, en «Tu privacidad»: se va también la copia que guarda Claude Code.
+- El detalle, en [docs/arquitectura.md](docs/arquitectura.md#barreras-de-seguridad).
+
+### Al actualizar
+
+- Pide **Claude Code 2.1.139 o más nuevo** (`claude update`).
+- Lo que le cambiaste al programa no se pisa: queda aparte y te dice dónde. Nada tuyo se borra; si había dos versiones de un archivo, quedan las dos.
+- Tus scripts `mi-` ahora piden permiso al correr. Ahí mismo puedes decirle que no vuelva a preguntar por ese.
+- Para volver a la 0.5: `node scripts/mudanza.mjs --volver` y después instalas esa versión.
+- El README se lee en medio minuto; lo demás está en [docs/](docs/preguntas.md). `CONTRIBUIR.md` es ahora `.github/CONTRIBUTING.md`, y `CREDITOS.md`, `docs/creditos.md`.
+
 ## 0.5.1 · 2026-12-22
 
 ### Arreglado

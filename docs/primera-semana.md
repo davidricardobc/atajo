@@ -1,54 +1,59 @@
 # Tu primera semana con Atajo
 
-Una guía corta para que Atajo te sirva desde el día 1. Cada día toma entre 5 y 15 minutos. Todo se hace dentro de Claude Code, en la carpeta de Atajo.
+Una cosa por día, de 5 a 15 minutos. Los ejemplos son de una panadería: cámbialos por lo tuyo.
 
-## Día 1: tu plan de la semana
+Para abrirlo, doble clic en el ícono **Atajo**. Para pedirle algo, escríbelo como se lo dirías a alguien que te ayuda.
 
-- Escribe `/arranque` y responde las 4 preguntas.
-- Lee tu plan de la semana. Si algo no cuadra, dilo: "la prioridad 2 no es esa, es…".
-- Escribe `/red` y entra a tu sistema: un cerebro en 3D con lo que acabas de contar. La barra espaciadora te da el recorrido.
-- Pega uno de los 3 pedidos que te deja `/arranque` al final.
+## Día 1: tu semana, escrita
 
-Queda escrito: tu perfil, tus 3 prioridades y tu Cola de tareas.
+- Dale a **Empezar** y contesta las cuatro preguntas. Sirve contestar corto.
+- La primera vez se abre además una ventana en inglés, la de Claude Code. A todo Enter, menos en la última: [aquí está qué oprimir](preguntas.md#la-primera-vez-sale-una-ventana-en-inglés-qué-hago).
+- Al terminar sale tu semana. Si algo no cuadra, dilo: "el pedido es el sábado, no el viernes".
+- Deja que hoy mismo te resuelva lo que más tiempo te quita: te pide lo que le falte y te lo deja escrito.
 
-## Día 2: vuelve y sigue
+## Día 2: tu primer mensaje, enviado
 
-- Abre Claude Code en la carpeta y escribe `/retomar`. Te dice en qué ibas y el siguiente paso.
-- Haz la tarea 1 de tu semana con ayuda de Claude.
-- Si la tarea tiene varias partes (averiguar, armar algo, escribir), pide "Arma el equipo para…" y `/equipo` la reparte entre agentes.
-- Cuando termines algo, dilo ("ya mandé la propuesta"). Atajo lo anota.
+- Ábrelo: arriba sale lo que toca hoy.
+- Escribe: **"Hazme el mensaje con mis precios"**, y dáselos. Queda arriba, a un clic.
+- Dale al botón del celular, apunta la cámara y mándaselo a alguien.
+- ¿Hiciste algo de la lista? Un clic en el círculo y queda hecho.
 
-## Día 3: saca lo que tienes en la cabeza
+## Día 3: que suene a ti
 
-- Escoge un tema que te esté dando vueltas: un plan, una decisión, un cliente.
-- Escribe: "Entrevístame sobre…". Responde una pregunta a la vez.
-- Al final, Atajo te propone dónde guardar cada cosa. Tú dices qué sí.
+- Pega dos mensajes tuyos de verdad y escribe: **"Así escribo yo"**. Lo que siga va a sonar a ti.
+- Corrígelo cuando no te guste: "más corto", "a don Luis trátalo de usted". Te ofrece guardarlo, y no lo repites más.
 
-## Día 4: decide y deja rastro
+## Día 4: que nadie se te olvide
 
-- Si tienes una decisión pendiente, pídele: "Ayúdame a decidir… y anótalo en mi registro de decisiones".
-- Si te llega una idea nueva, pregunta: "¿a cuál de mis prioridades le sirve?". Si a ninguna, va al Parqueadero.
+- Escribe: **"Doña Lucía me debe la mitad de la torta, 85.000. Escríbele con cariño"**.
+- Mándalo y dale a **Ya lo envié**. Atajo te pregunta qué día te lo recuerda si no contesta: ese día ya tiene escrito el segundo mensaje.
 
-## Día 5: tu voz y tus reglas
+## Día 5: tu primer documento
 
-- Corre la parte 2 de `/arranque`: tu voz, tus canales y cuánta autonomía le das a Claude.
-- Pega dos textos reales tuyos. Desde ahí, los borradores suenan a ti.
+- Escribe: **"Hazme una cotización de 60 empanadas para la oficina de Carolina"**. Si estudias: "ponme este trabajo en normas APA".
+- Deja tu logo en la carpeta `bandeja` y escribe: "ponle mi logo a mis documentos". Queda para todos.
 
-## Día 6: mira la semana
+## Día 6: suéltale algo largo
 
-- Pregunta: "¿en qué me enfoco esta semana?" y "¿qué estoy haciendo a mano más de tres veces?".
-- Mueve lo que no se hizo. Saca de la Cola lo que ya no importa.
+- Arrastra a la página un Excel, un PDF o una foto y pregúntale: "¿cuánto vendí en noviembre?", "¿qué dice este contrato, en corto?".
+- Dale a **Llevarme el día**, apunta la cámara y mándate lo de hoy a tu propio chat.
 
-## Día 7: sube de nivel
+## Día 7: mira cómo te fue
 
-- Escribe `/leveling`. Atajo junta lo que pasó en la semana y te ofrece una sola mejora.
-- Si dices que sí, la construye, la prueba y la mide. Ese es tu nivel 1.
-- Opcional: `/auditoria` para ver con semáforo qué tan bien está tu sistema.
+- Escribe: **"¿Cómo me fue esta semana? Organicemos la que viene"**.
+- Escribe: "¿qué sabes de mí?". Se abre una página con todo: corrige lo que no cuadre y borra lo que no quieras.
+- Abajo en la página, dale a **Hacer una copia**. Queda en tus Documentos.
+
+## Cuando quieras más
+
+- "Ayúdame a decidir si…, y anótalo": quedan tus decisiones y el porqué.
+- "Entrevístame sobre…": te saca de la cabeza un plan, de a una pregunta.
+- "¿Qué estoy haciendo a mano todas las semanas?": te propone una sola mejora y la deja andando.
+- "Cada lunes a las 8, dime quién me debe": lo hace solo, y cuando abres ya está escrito.
+- "Muéstrame mi red": todo lo tuyo, junto y en 3D.
+
+Hay más en [todo lo que sabe hacer](skills.md).
 
 ## Si algo falla
 
-- Escribe `/retomar`. Casi todo se arregla ahí.
-- Pídele a Claude: "ayúdame a arreglar Atajo".
-- Nada se borra ni se publica sin tu "sí".
-
-Hecho con Atajo · github.com/davidricardobc/atajo
+Escríbele "ayúdame a arreglar Atajo", o mira las [preguntas frecuentes](preguntas.md#si-algo-falla). Nada se borra ni se publica sin tu sí.

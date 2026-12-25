@@ -1,6 +1,6 @@
 # Lessons from building apps with agents
 
-Short rules that come out of real rounds. Each one says what to do and, in a few words, what happened when it wasn't done. This file belongs to the kit: your new lessons go to `conocimiento/` with `/learn`.
+Short rules that come out of real rounds. Each one says what to do and, in a few words, what happened when it wasn't done. This file belongs to the kit: your new lessons go to `my-stuff/knowledge/` with `/learn`.
 
 ## Before building
 

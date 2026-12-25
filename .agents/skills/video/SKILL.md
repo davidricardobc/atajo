@@ -1,6 +1,6 @@
 ---
 name: video
-description: Usa esta skill cuando la persona quiera convertir una toma de celular (su cara y su voz) en un video vertical editado con código, con cortes de pausas y errores, color, voz pareja, subtítulos palabra por palabra y gráficos animados en Remotion. Se activa con "edita este video", "editemos la toma", "hazme el video vertical", "ponle subtítulos palabra por palabra", "corta las pausas del video", "arma el reel con esta grabación". Deja el video en el computador para revisarlo; publicarlo pasa por /publicar. In English, "edit this video", "cut the pauses", "add word by word captions", "make a vertical video from my take".
+description: Edita una toma de celular en un video vertical con cortes y subtítulos. "edita este video", "ponle subtítulos", "arma el reel".
 ---
 
 # Video
@@ -12,8 +12,8 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill 
 ## Dónde vive el proyecto de video
 
 - El proyecto de Remotion (con su `node_modules`, la toma y los renders) va **fuera del kit**, en una carpeta que la persona escoge, por ejemplo `Videos/<nombre-del-video>/`. Pesa cientos de megas y no debe mezclarse con el kit.
-- En el kit queda solo una nota: `proyectos/<nombre>/video.md` con la ruta del proyecto, la toma original, los cortes decididos y en qué paso va. `proyectos/` está fuera de git.
-- Si la persona prefiere todo junto, `proyectos/<nombre>/video/` también sirve porque está fuera de git. No lo recomiendes si la carpeta del kit se sincroniza con la nube.
+- En el kit queda solo una nota: `mis-cosas/proyectos/<nombre>/video.md` con la ruta del proyecto, la toma original, los cortes decididos y en qué paso va. `mis-cosas/proyectos/` está fuera de git.
+- Si la persona prefiere todo junto, `mis-cosas/proyectos/<nombre>/video/` también sirve porque está fuera de git. No lo recomiendes si la carpeta del kit se sincroniza con la nube.
 - Pregunta la carpeta una sola vez y anótala en la nota.
 
 ## Paso 0. Requisitos
@@ -58,7 +58,7 @@ Corre `node <kit>/scripts/video/requisitos.mjs` y agrega `--proyecto <carpeta>`,
 
 11. **Render final y entrega local.** Dentro del proyecto, `npx remotion render Principal trabajo/final.mp4 --crf=18`. Revisa la salida con `revisar-toma.mjs` (1080x1920, con audio) y `audio.mjs trabajo/final.mp4 --medir` (cerca de -14 LUFS). Copia el MP4 a la carpeta de entregas que escogió la persona y ábrelo con `node scripts/abrir.mjs <ruta>` desde la raíz del kit. Cuéntale en una lista corta qué se cortó y por qué, y qué quedó por decidir.
 
-12. **Deja rastro.** Una línea en el diario (`node scripts/diario.mjs "texto"`) y el estado en `proyectos/<nombre>/video.md`.
+12. **Deja rastro.** Una línea en el diario (`node scripts/diario.mjs "texto"`) y el estado en `mis-cosas/proyectos/<nombre>/video.md`.
 
 ## Reglas
 
@@ -77,7 +77,7 @@ Corre `node <kit>/scripts/video/requisitos.mjs` y agrega `--proyecto <carpeta>`,
 ## Qué guarda y dónde
 
 - En el proyecto de video, fuera del kit: `trabajo/` (copias, transcripciones, cuadros, comparaciones y el render), `public/` (toma limpia y línea de tiempo) y `escenas.json`.
-- En el kit: `proyectos/<nombre>/video.md` y una línea en el diario.
+- En el kit: `mis-cosas/proyectos/<nombre>/video.md` y una línea en el diario.
 
 ## Qué requiere un sí
 

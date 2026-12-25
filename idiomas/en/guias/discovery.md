@@ -1,6 +1,6 @@
 ---
-etiquetas: [sales, discovery, clients]
-actualizado: 2026-10-06
+tags: [sales, discovery, clients]
+updated: 2026-10-06
 ---
 
 # Discovery guide: how to listen to a client before proposing anything
@@ -11,13 +11,13 @@ For anyone who sells services and wants to stop proposing before understanding. 
 
 Core idea: selling is helping someone make a decision. The sale begins when you close your mouth. In a good discovery meeting the client talks 80% of the time and you leave knowing three things: what hurts, in their words, what decision they have to make and what data is missing to quote.
 
-It is the first step of the kit's framework, "Escuchar, Decidir, Entregar" (Listen, Decide, Deliver; see `perfil/marco.md`). Without listening there is nothing to decide or deliver.
+It is the first step of the kit's framework, "Escuchar, Decidir, Entregar" (Listen, Decide, Deliver; see `my-stuff/profile/framework.md`). Without listening there is nothing to decide or deliver.
 
 ---
 
 ## 1. Before the meeting (10 minutes)
 
-- Read what you already know about the client in `clientes/<cliente>/` if it exists. Don't ask what they already told you.
+- Read what you already know about the client in `my-stuff/clients/<client>/` if it exists. Don't ask what they already told you.
 - Look at their business from the outside: website, social media, reviews, how they answer on WhatsApp (write to them as a customer if you can). Note two things you saw and a hypothesis of where it hurts.
 - Pick eight to ten questions from this guide, no more. Adapt them to their type of business (section 5).
 - Define what you want to know when you leave: almost always it's volume, time, cost of errors, who decides and urgency.
@@ -74,7 +74,7 @@ Choose from here. The suggested order is the order of the blocks: pain first, mo
 
 - Which tools do they use today? (invoicing, inventory, calendar, WhatsApp Business, social media)
 - Who has the passwords? Can the tools connect to each other or is everything passed by hand?
-- What customer data do they keep and where? Do they ask permission to keep it? (a door to [[ley-1581]])
+- What customer data do they keep and where? Do they ask permission to keep it? (a door to [[law-1581]])
 - If that notebook or that Excel is lost tomorrow, what happens?
 
 ### Block 6. People and decision
@@ -132,13 +132,13 @@ These are examples to get started. Change the words to the client's.
 
 ## 6. After the meeting (20 minutes, the same day)
 
-1. Move the notes to `clientes/<cliente>/diagnostico.md` with the template from `plantillas/diagnostico.md`. Do it the same day; by the next day you've forgotten half.
+1. Move the notes to `my-stuff/clients/<client>/discovery.md` with the template from `idiomas/en/plantillas/discovery.md`. Do it the same day; by the next day you've forgotten half.
 2. Mark each datum as confirmed, estimated or pending. Don't invent figures to fill gaps.
 3. Write the honest verdict: "there is value", "there is value but X is missing" or "this isn't for us". With a sentence you can say to the client.
 4. List the three decisions the client will have to make and the data missing to quote, with who gets it and by when.
 5. If there are names, phone numbers or third-party data in your notes, anonymize them. Remember `/security-check`.
 6. Send the client a short message the same day (a draft for your review): thanks, three things you understood in their words, the data they agreed to get, and the date of the next step. That is follow-up that doesn't bother.
 
-Related notes: [[precios]], [[ley-1581]].
+Related notes: [[pricing]], [[law-1581]].
 
 > Atajo · © 2026 David Bajonero · MIT

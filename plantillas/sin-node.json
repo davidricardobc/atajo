@@ -1,0 +1,5 @@
+{
+  "disableAllHooks": true,
+  "env": { "ATAJO_SIN_NODE": "1" },
+  "permissions": { "ask": ["Bash(node *)", "PowerShell(node *)"] }
+}

@@ -1,6 +1,6 @@
 ---
 name: entrevista
-description: Entrevista de una pregunta a la vez para sacar lo que el usuario tiene en la cabeza (un plan, una decisión, su marco, un cliente, una idea confusa) y dejarlo escrito sin perder nada. Úsala cuando digan "entrevístame sobre…", "ayúdame a pensar…", "no sé cómo explicar esto", "hazme preguntas", o cuando una tarea llegue sin para quién, por qué, cómo se ve el éxito o cuál es la restricción.
+description: Pregunta una cosa a la vez hasta dejar escrito lo que la persona tiene en la cabeza. "entrevístame sobre…", "ayúdame a pensar…", "hazme preguntas".
 ---
 
 # /entrevista
@@ -18,13 +18,13 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill 
 
 ## Lo que necesitas
 
-- `perfil/quien-soy.md`, `perfil/negocio.md` y `perfil/prioridades.md` (si existen) para no preguntar lo que ya se sabe.
-- La carpeta `entrevistas/`. Si no existe, créala.
+- `mis-cosas/perfil/quien-soy.md`, `mis-cosas/perfil/negocio.md` y `mis-cosas/perfil/prioridades.md` (si existen) para no preguntar lo que ya se sabe.
+- La carpeta `mis-cosas/entrevistas/`. Si no existe, créala.
 - Nada más. No requiere Node ni scripts.
 
 ## Pasos
 
-1. **Define el tema y abre el archivo.** Pon un nombre corto al tema (una o dos palabras, sin acentos ni espacios: `marco`, `cliente-x`, `plan-trimestre`). Si existe `conocimiento/indice.md`, busca ahí qué notas hablan del tema y abre máximo tres; si no existe, abre solo el perfil. Crea `entrevistas/AAAA-MM-DD-tema.md` con la plantilla de abajo, llenando "Objetivo" y "Lo que ya sé" antes de la primera pregunta.
+1. **Define el tema y abre el archivo.** Pon un nombre corto al tema (una o dos palabras, sin acentos ni espacios: `marco`, `cliente-x`, `plan-trimestre`). Si existe `mis-cosas/conocimiento/indice.md`, busca ahí qué notas hablan del tema y abre máximo tres; si no existe, abre solo el perfil. Crea `mis-cosas/entrevistas/AAAA-MM-DD-tema.md` con la plantilla de abajo, llenando "Objetivo" y "Lo que ya sé" antes de la primera pregunta.
 
 2. **Escribe tu hipótesis en una frase, con porcentaje.** Una sola frase sobre lo que el usuario quiere de verdad, y un número honesto de confianza (0 a 100 por ciento). Si estás por debajo de 70 por ciento, di en la misma línea qué te falta saber. El número te obliga a ser honesto: si no puedes predecir cómo reaccionará a tus próximas tres preguntas, el número está inflado. Guárdalo en el archivo y muéstralo al usuario.
 
@@ -59,14 +59,14 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Si no existe, esta skill 
    Pide un sí explícito. "Lo que tú digas", "suena bien" o "dale" no son un sí: pregunta "¿algo que cambiarías?" y, si delega, ofrece dos opciones concretas para que escoja.
 
 7. **Cierra y propón dónde vive cada cosa.** Escribe en el archivo tres listas: hechos confirmados, supuestos que quedaron abiertos, decisiones que se tomaron. Luego propón (sin aplicar) el destino de cada hecho confirmado:
-   - A `perfil/` (quien-soy, negocio, prioridades, voz o marco) lo que describe al usuario y cambia poco. Con fecha si es una cifra o un estado.
-   - A `decisiones/registro.md` cada decisión, con su porqué y qué la cambiaría.
-   - A `conocimiento/<tema>.md` lo que es conocimiento reutilizable, con al menos un `[[enlace]]` a una nota existente y uno de vuelta propuesto. Enlaza siempre la captura: `[[AAAA-MM-DD-tema]]`.
+   - A `mis-cosas/perfil/` (quien-soy, negocio, prioridades, voz o marco) lo que describe al usuario y cambia poco. Con fecha si es una cifra o un estado.
+   - A `mis-cosas/decisiones/registro.md` cada decisión, con su porqué y qué la cambiaría.
+   - A `mis-cosas/conocimiento/<tema>.md` lo que es conocimiento reutilizable, con al menos un `[[enlace]]` a una nota existente y uno de vuelta propuesto. Enlaza siempre la captura: `[[AAAA-MM-DD-tema]]`.
    Muestra la propuesta como lista "archivo → qué línea entra". Solo aplicas con un sí del usuario, y aplicas solo lo que aprobó.
 
-8. **Deja rastro.** Agrega una línea al diario (`node scripts/diario.mjs "texto"`, que escribe en `bitacora/diario/AAAA-MM-DD.md` con la hora real) y, si el tema abre un frente nuevo o cambia uno, actualiza `bitacora/ahora.md`. Si el usuario aprobó cambios al perfil o una decisión, escríbelos y regenera el índice (`node scripts/indice.mjs` si hay Node; si no, pide a `/conectar` que lo haga a mano).
+8. **Deja rastro.** `node scripts/anotar.mjs 'Entrevista sobre <tema>: <conclusión>'`, con `--frente` y `--siguiente` si el tema abre un frente nuevo o cambia uno. Si el usuario aprobó cambios al perfil o una decisión, escríbelos y regenera el índice (`node scripts/indice.mjs` si hay Node; si no, pide a `/conectar` que lo haga a mano).
 
-## Plantilla del archivo `entrevistas/AAAA-MM-DD-tema.md`
+## Plantilla del archivo `mis-cosas/entrevistas/AAAA-MM-DD-tema.md`
 
 ```markdown
 ---
@@ -106,24 +106,20 @@ actualizado: AAAA-MM-DD
 ### Supuestos abiertos
 ### Decisiones tomadas
 ### Propuesta de destino
-- perfil/<archivo>.md → "<línea>"
-- decisiones/registro.md → "<decisión>: <porqué>"
-- conocimiento/<nota>.md → nota nueva, enlaza [[…]] y [[…]]
-
-Hecho con Atajo · github.com/davidricardobc/atajo
+- mis-cosas/perfil/<archivo>.md → "<línea>"
+- mis-cosas/decisiones/registro.md → "<decisión>: <porqué>"
+- mis-cosas/conocimiento/<nota>.md → nota nueva, enlaza [[…]] y [[…]]
 ```
-
-La última línea se omite si `kit.local.json` tiene `"firma_en_salidas": false`.
 
 ## Qué guarda y dónde
 
-- `entrevistas/AAAA-MM-DD-tema.md`: cada respuesta con hora, el punto de reanudación y el cierre.
-- Propuestas (no cambios) para `perfil/`, `decisiones/registro.md` y `conocimiento/`.
+- `mis-cosas/entrevistas/AAAA-MM-DD-tema.md`: cada respuesta con hora, el punto de reanudación y el cierre.
+- Propuestas (no cambios) para `mis-cosas/perfil/`, `mis-cosas/decisiones/registro.md` y `mis-cosas/conocimiento/`.
 - Una línea en el diario del día.
 
 ## Qué requiere un sí del usuario
 
-- Aplicar cualquier cambio a `perfil/`, `decisiones/registro.md` o `conocimiento/` que salga de la entrevista.
+- Aplicar cualquier cambio a `mis-cosas/perfil/`, `mis-cosas/decisiones/registro.md` o `mis-cosas/conocimiento/` que salga de la entrevista.
 - Dar por buena la lectura del paso 6 (sí explícito, no "lo que tú digas").
 
 ## Reglas
@@ -132,6 +128,6 @@ La última línea se omite si `kit.local.json` tiene `"firma_en_salidas": false`
 - Guardas antes de preguntar lo siguiente. El archivo manda, no tu memoria.
 - No vuelves a preguntar lo que está en el perfil; lo confirmas de pasada si hace falta ("sigues vendiendo a pymes, ¿cierto?").
 - Lo que no se dijo, no se inventa. Un hueco es un supuesto abierto.
-- Si el tema es "marco", el resultado va a `perfil/marco.md` y debe caber en diez líneas, servir a alguien que no vende y producir una pregunta concreta que el agente pueda hacer.
+- Si el tema es "marco", el resultado va a `mis-cosas/perfil/marco.md` y debe caber en diez líneas, servir a alguien que no vende y producir una pregunta concreta que el agente pueda hacer.
 
 > Atajo · © 2026 David Bajonero · MIT

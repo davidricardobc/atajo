@@ -9,13 +9,13 @@ Para quien vende servicios y quiere dejar de proponer antes de entender. La usa 
 
 Idea de fondo: vender es ayudar a alguien a tomar una decisión. La venta empieza cuando cierras la boca. En una buena reunión de diagnóstico el cliente habla el 80 % del tiempo y tú sales sabiendo tres cosas: qué le duele en sus palabras, qué decisión tiene que tomar y qué datos faltan para cotizar.
 
-Es el primer paso del marco del kit, "Escuchar, Decidir, Entregar" (ver `perfil/marco.md`). Sin escuchar no hay nada que decidir ni que entregar.
+Es el primer paso del marco del kit, "Escuchar, Decidir, Entregar" (ver `mis-cosas/perfil/marco.md`). Sin escuchar no hay nada que decidir ni que entregar.
 
 ---
 
 ## 1. Antes de la reunión (10 minutos)
 
-- Lee lo que ya sabes del cliente en `clientes/<cliente>/` si existe. No preguntes lo que ya te dijo.
+- Lee lo que ya sabes del cliente en `mis-cosas/clientes/<cliente>/` si existe. No preguntes lo que ya te dijo.
 - Mira su negocio por fuera: página, redes, reseñas, cómo atiende por WhatsApp (escríbele como cliente si puedes). Anota dos cosas que viste y una hipótesis de dónde le duele.
 - Escoge de esta guía ocho a diez preguntas, no más. Adáptalas a su tipo de negocio (sección 5).
 - Define qué quieres saber al salir: casi siempre son volumen, tiempo, costo de errores, quién decide y urgencia.
@@ -130,7 +130,7 @@ Son ejemplos para arrancar. Cambia las palabras a las del cliente.
 
 ## 6. Después de la reunión (20 minutos, el mismo día)
 
-1. Pasa las notas a `clientes/<cliente>/diagnostico.md` con la plantilla de `plantillas/diagnostico.md`. Hazlo el mismo día; al día siguiente ya olvidaste la mitad.
+1. Pasa las notas a `mis-cosas/clientes/<cliente>/diagnostico.md` con la plantilla de `plantillas/diagnostico.md`. Hazlo el mismo día; al día siguiente ya olvidaste la mitad.
 2. Marca cada dato como confirmado, estimado o pendiente. No inventes cifras para llenar huecos.
 3. Escribe el veredicto honesto: "sí hay valor", "hay valor pero falta X" o "esto no es para nosotros". Con una frase que puedas decirle al cliente.
 4. Lista las tres decisiones que el cliente tendrá que tomar y los datos que faltan para cotizar, con quién los consigue y para cuándo.

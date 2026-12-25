@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lo que Atajo sabe de ti</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/base.css">
+<link rel="stylesheet" href="/pagina.css">
+<script type="module" src="/pagina.js"></script>
+</head>
+<body>
+<header class="barra">
+  <picture><source srcset="/logo-claro.svg" media="(prefers-color-scheme: light)"><img class="logo" src="/logo.svg" alt="" width="34" height="34"></picture>
+  <h1 id="titulo">Cargando…</h1>
+  <p class="cuenta" id="cuenta"></p>
+  <input type="search" id="buscar" autocomplete="off" spellcheck="false">
+</header>
+<div class="cuerpo">
+  <nav id="indice"></nav>
+  <main id="grupos" tabindex="-1"></main>
+</div>
+<footer id="pie"></footer>
+<div class="aviso" id="aviso" hidden><p id="aviso-texto" role="status" aria-live="polite"></p><button type="button" id="deshacer"></button></div>
+</body>
+</html>

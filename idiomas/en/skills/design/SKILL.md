@@ -1,6 +1,7 @@
 ---
 name: design
-description: Raises the visual level of a site or web app that already exists, the person's own or a client's, without losing sales or speed. Goes from the before screenshots to a diagnosis with a rubric, the brand gate, tokens, changes by layers (fonts, rhythm, photos, motion, states), measured verification (LCP, CLS, reduced motion), an independent visual review and a report with the before and the after. Doesn't change brand, colors or logo without the person's yes. Use when they say "make it look premium", "polish the design", "give the page a finish", "add micro-animations", "improve the typography", "the site looks amateur" or "design audit of this site". In Spanish, "que se vea premium", "púlele el diseño", "audita el diseño de este sitio".
+description: Raises the visual level of a site or app that already exists. "make it look premium", "polish the design", "design audit", "que se vea premium".
+effort: high
 ---
 
 # Design: raising the visual level of a site that already exists
@@ -40,7 +41,7 @@ The orchestrator (your main session) coordinates. One agent does the diagnosis a
 
 ## Process
 
-Each phase leaves a deliverable in the project's repo (for example `docs/<round>/`) and a line in the journal (`node scripts/diario.mjs "text"`).
+Each phase leaves a deliverable in the project's repo (for example `docs/<round>/`) and its milestone logged (`node scripts/anotar.mjs 'what was done' --frente '<project>' --siguiente '<the next phase>'`).
 
 ### 0. Questions (with the person or their client)
 
@@ -147,7 +148,7 @@ Technical traps worth looking for from phase 1:
 - **Button crossfade:** the text going out disappears abruptly and the one coming in fades. If the two cross, it looks messy.
 - **Windows:** a local production server running locks the build folder and the port. Stop it by its process number before building.
 
-When closing each project, note in `conocimiento/` (with `/learn`) which recipe from [motion.md](motion.md) worked on a real device and which didn't.
+When closing each project, note in `my-stuff/knowledge/` (with `/learn`) which recipe from [motion.md](motion.md) worked on a real device and which didn't.
 
 ## What needs a yes
 

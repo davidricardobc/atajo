@@ -38,7 +38,7 @@ test('encuentra enlaces rotos e ignora URLs, anclas, código y datos de la perso
   try {
     escribir(raiz, 'docs/existe.md', '# Existe\n');
     escribir(raiz, 'README.md', '[ok](docs/existe.md) [ancla](#arriba) [web](https://x.y) [roto](docs/no.md)\n`[codigo](no.md)`\n');
-    escribir(raiz, 'perfil/quien-soy.md', '[dato](no-existe.md)\n');
+    escribir(raiz, 'mis-cosas/perfil/quien-soy.md', '[dato](no-existe.md)\n');
     const p = revisarEnlaces(raiz);
     assert.deepEqual(p, ['README.md: enlace roto a docs/no.md']);
   } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
@@ -49,7 +49,7 @@ test('avisa si las versiones de kit.json, marketplace y CHANGELOG no coinciden',
   try {
     escribir(raiz, 'kit.json', '{"version":"0.2.0"}');
     escribir(raiz, '.claude/settings.json', '{}');
-    escribir(raiz, 'plantillas/datos/kit.local.json', '{}');
+    escribir(raiz, 'plantillas/datos/mis-cosas/ajustes.json', '{}');
     escribir(raiz, '.claude-plugin/marketplace.json', '{"version":"0.1.0","plugins":[{"name":"n","version":"0.2.0","skills":["./.claude/skills/falta"],"agents":["./.claude/agents/fantasma.md"]}]}');
     escribir(raiz, 'CHANGELOG.md', '# Cambios\n\n## 0.2.0 · hoy\n');
     const p = revisarJsonYVersiones(raiz).join('\n');
@@ -70,6 +70,9 @@ test('revisa que cada skill y guía en español tenga su par en el paquete de id
     escribir(raiz, '.claude/skills/codex/SKILL.md', `---\nname: codex\ndescription: Activa en inglés.\n---\n${marca}\n`);
     escribir(raiz, 'guias/precios.md', '# Precios\n');
     escribir(raiz, 'guias/sola.md', '# Sola\n');
+    escribir(raiz, 'plantillas/datos/mis-cosas/perfil/quien-soy.md', '# Quién soy\n');
+    escribir(raiz, 'plantillas/datos/bandeja/LEEME.txt', 'BANDEJA\n');
+    escribir(raiz, 'idiomas/en/datos/inbox/README.txt', 'INBOX\n');
     escribir(raiz, 'idiomas/en/mapa.json', JSON.stringify({ marca, skills: { retomar: 'pickup', codex: 'codex', publicar: 'publish' }, guias: { 'precios.md': 'pricing.md' } }));
     escribir(raiz, 'idiomas/en/skills/pickup/SKILL.md', `---\nname: pickup\ndescription: Works.\n---\n${marca}\n`);
     escribir(raiz, 'idiomas/en/skills/codex/SKILL.md', '---\nname: codex\ndescription: Works.\n---\nSin marca\n');
@@ -83,6 +86,9 @@ test('revisa que cada skill y guía en español tenga su par en el paquete de id
     assert.match(p, /skills\/suelta: no está en mapa.json/);
     assert.match(p, /falta guias\/pricing.md/);
     assert.match(p, /falta el par de guias\/sola.md/);
+    assert.match(p, /falta datos\/my-stuff\/profile\/about-me\.md/);
+    assert.match(p, /falta CLAUDE\.md[\s\S]*falta Start here\.txt/);
+    assert.doesNotMatch(p, /inbox/);
   } finally { fs.rmSync(raiz, { recursive: true, force: true }); }
 });
 

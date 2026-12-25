@@ -13,6 +13,15 @@ THREE.ColorManagement.enabled = false; // los colores se escriben tal cual se ve
 
 /* ---------- Datos y utilidades (igual que la 2D) ---------- */
 const RED = window.RED || {};
+// Los textos están en español; si la red es de alguien que habla inglés, construir.mjs trae los de textos-en.json.
+const EN = window.TEXTOS || {}, T = (es, v = {}) => (EN[es] ?? es).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+function traducir() {
+  const suelto = (t) => { const s = t.trim(); return EN[s] ? t.replace(s, () => EN[s]) : t; };
+  const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode()) if (!/^(?:SCRIPT|STYLE)$/.test(textos.currentNode.parentNode.nodeName)) textos.currentNode.data = suelto(textos.currentNode.data);
+  for (const e of document.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) if (e.hasAttribute(a)) e.setAttribute(a, suelto(e.getAttribute(a)));
+}
+if (window.TEXTOS) traducir();
 const Q = new URLSearchParams(location.search);
 const QUIETO = Q.has('quieto') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMPIO = Q.has('limpio'), MURAL = Q.has('recorrido');
@@ -29,16 +38,21 @@ const TIPOS = { // c: color del núcleo (y de la leyenda)
   persona:     { c: '#ffc24d', uno: 'Persona',     varios: 'Persona' },
   prioridad:   { c: '#ff7aa8', uno: 'Prioridad',   varios: 'Prioridades' },
   proyecto:    { c: '#ff9a3c', uno: 'Proyecto',    varios: 'Proyectos' },
-  skill:       { c: '#5fd8ff', uno: 'Skill',       varios: 'Skills' },
-  agente:      { c: '#b892ff', uno: 'Agente',      varios: 'Agentes' },
+  cliente:     { c: '#d4f25a', uno: 'Contacto',    varios: 'Contactos' },
+  pendiente:   { c: '#6ea8ff', uno: 'Por hacer',   varios: 'Por hacer' },
+  documento:   { c: '#dfe9ff', uno: 'Documento',   varios: 'Documentos' },
   decision:    { c: '#ff6f5e', uno: 'Decisión',    varios: 'Decisiones' },
   aprendizaje: { c: '#3ddc97', uno: 'Aprendizaje', varios: 'Aprendizajes' },
+  skill:       { c: '#5fd8ff', uno: 'Habilidad',   varios: 'Habilidades' },
+  agente:      { c: '#b892ff', uno: 'Ayudante',    varios: 'Ayudantes' },
   herramienta: { c: '#9fe6d8', uno: 'Herramienta', varios: 'Herramientas' },
   idea:        { c: '#fff3d1', uno: 'Idea nueva',  varios: 'Ideas nuevas' },
 };
+const CENTRO = new Set(['proyecto', 'cliente']); // los que llevan lo suyo alrededor: teclas, recorrido y su propio rincón
+const MOTOR = new Set(['skill', 'agente', 'herramienta']); // lo que es de Atajo y no de la persona
 // Radio del soma, ramas y profundidad de las dendritas por tipo
-const RADIO = { persona: () => 7.5, prioridad: () => 4.6, proyecto: (n) => 2.5 + n.peso * .26, agente: (n) => 2 + n.peso * .13, skill: () => 1.4, decision: () => 2, aprendizaje: () => 2, idea: () => 3.6, herramienta: () => 1.8 };
-const RAMAS = { persona: [11, 3], prioridad: [8, 3], proyecto: [7, 3], agente: [6, 3], skill: [4, 2], decision: [5, 2], aprendizaje: [5, 2], idea: [7, 3], herramienta: [4, 2] };
+const RADIO = { persona: () => 7.5, prioridad: () => 4.6, proyecto: (n) => 2.5 + n.peso * .26, cliente: (n) => 2.3 + n.peso * .24, pendiente: () => 2.1, documento: (n) => 1.5 + n.peso * .14, agente: (n) => 2 + n.peso * .13, skill: () => 1.4, decision: () => 2, aprendizaje: () => 2, idea: () => 3.6, herramienta: () => 1.8 };
+const RAMAS = { persona: [11, 3], prioridad: [8, 3], proyecto: [7, 3], cliente: [7, 3], pendiente: [5, 2], documento: [5, 2], agente: [6, 3], skill: [4, 2], decision: [5, 2], aprendizaje: [5, 2], idea: [7, 3], herramienta: [4, 2] };
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -75,7 +89,7 @@ function prepararNodo(n) {
 }
 const yo = nodos.find((n) => n.t === 'persona');
 yo.rol = (RED.persona || {}).rol || ''; if (!yo.frase) yo.frase = yo.rol;
-const sinNombre = yo.nombre === 'Tú', aYo = sinNombre ? 'a ti' : 'a ' + yo.nombre;
+const sinNombre = ['Tú', 'You'].includes(yo.nombre);
 const enlaces = [];
 { const vistos = new Set();
   for (const e of RED.enlaces || []) {
@@ -94,36 +108,42 @@ function camino(a, b) {
   while (cola.length) { const n = cola.shift(); for (const v of n.vec) { if (prev.has(v)) continue; prev.set(v, n); if (v === b) { const c = [b]; let x = n; while (x) { c.unshift(x); x = prev.get(x); } return c; } cola.push(v); } }
   return [b];
 }
-const proyectos = nodos.filter((n) => n.t === 'proyecto' && n.nivel === 1); // teclas y recorrido: solo el primer nivel
-const porPeso = [...proyectos].sort((a, b) => b.peso - a.peso);
-const principales = porPeso.slice(0, 9); principales.forEach((n, i) => { n.tecla = i + 1; });
+const centros = nodos.filter((n) => CENTRO.has(n.t) && n.nivel === 1); // teclas y recorrido: solo el primer nivel
+const principales = [...centros].sort((a, b) => b.peso - a.peso).slice(0, 9); principales.forEach((n, i) => { n.tecla = i + 1; });
 let ruta = Array.isArray(RED.recorrido) ? RED.recorrido.map((id) => porId.get(String(id))).filter(Boolean) : [];
-if (!ruta.length) ruta = porPeso.length ? porPeso : nodos.filter((n) => n.t === 'prioridad');
+if (!ruta.length) ruta = principales.length ? principales : nodos.filter((n) => n.t === 'prioridad');
 
 /* ---------- Disposición en 3D: lóbulos por tipo y un poco de física ---------- */
 function disponer() {
   const R = semilla('disposicion-3d'), prios = nodos.filter((n) => n.t === 'prioridad');
   // una red pequeña se acomoda más cerca, para que no se vea vacía
-  const cuantas = nodos.filter((n) => n.nivel === 1 && n.t !== 'skill').length, F = clamp(.6 + cuantas / 60, .66, 1);
+  const cuantas = nodos.filter((n) => n.nivel === 1 && !MOTOR.has(n.t)).length, F = clamp(.6 + cuantas / 60, .66, 1);
   const dirDe = new Map();
   prios.forEach((n, i) => { const a = i / prios.length * TAU + .4; const d = V(Math.cos(a), (i % 2 ? .35 : -.25), Math.sin(a)).normalize(); dirDe.set(n, d); n.ancla = d.clone().multiplyScalar(52 * Math.max(F, .85)); });
-  const lobulo = { herramienta: V(-.75, -.3, -.6).normalize(), agente: V(-.25, -.8, .55).normalize(), decision: V(.5, .75, -.45).normalize(), aprendizaje: V(-.6, .7, -.4).normalize(), skill: V(.1, .55, .9).normalize() };
-  const sueltos = proyectos.filter((n) => !n.vec.some((v) => v.t === 'prioridad'));
+  const lobulo = { herramienta: V(-.75, -.3, -.6).normalize(), agente: V(-.25, -.8, .55).normalize(), decision: V(.5, .75, -.45).normalize(), aprendizaje: V(-.6, .7, -.4).normalize(), skill: V(.1, .55, .9).normalize(), documento: V(.8, -.42, .5).normalize(), pendiente: V(-.7, -.3, .72).normalize() };
+  const sueltos = centros.filter((n) => !n.vec.some((v) => v.t === 'prioridad'));
   // si casi ninguna skill cuelga de un proyecto (un Atajo nuevo), hacen una corona pareja alrededor en vez de irse todas a un lado
   const corona = nodos.filter((n) => n.t === 'skill' && n.nivel === 1 && n.vec.every((v) => v === yo));
-  let iS = 0;
+  let iS = 0; const alLado = [];
   for (const n of nodos) {
     if (n === yo) { n.ancla = V(); continue; }
     if (n.t === 'prioridad' || n.nivel === 2) continue;
+    if (!CENTRO.has(n.t) && !MOTOR.has(n.t) && n.vec.some((v) => CENTRO.has(v.t) && v.nivel === 1)) { alLado.push(n); continue; }
     const p = n.vec.find((v) => v.t === 'prioridad');
     let d;
     const iC = corona.length >= 10 ? corona.indexOf(n) : -1;
     if (iC >= 0) { const y = 1 - 2 * (iC + .5) / corona.length, r = Math.sqrt(1 - y * y), a = iC * 2.39996 + .3; n.ancla = V(r * Math.cos(a) * 1.2, y * .8, r * Math.sin(a) * 1.2).multiplyScalar((138 + R() * 14) * F); continue; }
     if (p && dirDe.has(p)) d = dirDe.get(p).clone().add(alAzar(R).multiplyScalar(n.t === 'skill' ? .55 : .5)).normalize();
-    else if (n.t === 'proyecto') { const k = iS++ / Math.max(1, sueltos.length), a = k * TAU * 1.0 + 1.2; d = V(Math.cos(a), Math.sin(k * 9.1) * .55, Math.sin(a)).normalize(); }
+    else if (CENTRO.has(n.t)) { const k = iS++ / Math.max(1, sueltos.length), a = k * TAU * 1.0 + 1.2; d = V(Math.cos(a), Math.sin(k * 9.1) * .55, Math.sin(a)).normalize(); }
     else d = (lobulo[n.vec.some((v) => v.t === 'agente') ? 'agente' : n.t] || alAzar(R)).clone().add(alAzar(R).multiplyScalar(.45)).normalize();
-    const rad = { proyecto: 108 + R() * 20, agente: 88 + R() * 16, skill: 145 + R() * 16, decision: 120, aprendizaje: 120 }[n.t] || 110;
+    const rad = { proyecto: 108 + R() * 20, cliente: 102 + R() * 20, documento: 100 + R() * 14, pendiente: 92 + R() * 14, agente: 88 + R() * 16, skill: 145 + R() * 16, decision: 120, aprendizaje: 120 }[n.t] || 110;
     n.ancla = d.multiplyScalar((n.t === 'agente' && n.peso >= 9 ? 62 : rad) * F);
+  }
+  // lo de cada quien queda a su lado; lo que habla de varios, en medio de ellos
+  for (const n of alLado) {
+    const vs = n.vec.filter((v) => CENTRO.has(v.t) && v.ancla), c = V(); for (const v of vs) c.add(v.ancla); c.divideScalar(vs.length || 1);
+    if (vs.length === 1) n.ancla = c.setLength(c.length() + 20 + R() * 14).add(alAzar(R).multiplyScalar(24));
+    else n.ancla = (c.length() < 14 ? alAzar(R) : c).setLength(clamp(c.length(), 58, 96) * Math.max(F, .85)).add(alAzar(R).multiplyScalar(12));
   }
   // segundo nivel: junto a las neuronas que toca, un poco más afuera
   for (let vuelta = 0; vuelta < 3; vuelta++) for (const n of nodos) {
@@ -136,6 +156,8 @@ function disponer() {
     n.ancla = c.clone().normalize().multiplyScalar(c.length() + 30 + R() * 22).add(alAzar(R).multiplyScalar(16));
   }
   for (const n of nodos) if (!n.ancla) n.ancla = alAzar(R).multiplyScalar(150 * F);
+  // sin la corona de habilidades, la red se abre a lo ancho: aprovecha la pantalla y queda más cerca
+  if (RED.motor === false) for (const n of nodos) if (!MOTOR.has(n.t)) { n.ancla.x *= .98; n.ancla.z *= .98; n.ancla.y *= .6; }
   for (const n of nodos) n.pos = n.ancla.clone();
   for (let it = 0; it < 420; it++) {
     for (let i = 0; i < nodos.length; i++) for (let j = i + 1; j < nodos.length; j++) {
@@ -606,7 +628,7 @@ function medirCasa() {
     D = Math.max(D, Math.hypot((ro + m) / (Math.tan(hf) * .84), ro * s)); // a los lados
     for (const z of [ro, -ro]) D = Math.max(D, (Math.abs(y * s - z * co) + m) / (Math.tan(vf) * .72) + y * co + z * s); // arriba y abajo: ahí van el título y los filtros
   }
-  casa.dist = Math.min(D, Rn / Math.sin(Math.min(vf, hf)) * .92); casa.tgt = V(0, 4, 0);
+  casa.dist = Math.min(D, Rn / Math.sin(Math.min(vf, hf)) * .92) * (guarda.visto ? 1 : .87); casa.tgt = V(0, 4, 0);
 }
 function angulos(dir) { return { th: Math.atan2(dir.z, dir.x), ph: Math.acos(clamp(dir.y, -1, 1)) }; }
 const angCerca = (a, b) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a));
@@ -677,7 +699,7 @@ function crearRotulo(n) {
   d.addEventListener('pointerleave', () => { if (hov === n) { hov = null; refrescar(); } });
   capaRot.append(d); n.rot = d; n.rw = 0;
 }
-const RANGO = { persona: 0, prioridad: 1, proyecto: 2, agente: 3, idea: 1, decision: 4, aprendizaje: 4, skill: 5, herramienta: 5 };
+const RANGO = { persona: 0, prioridad: 1, proyecto: 2, cliente: 2, pendiente: 3, documento: 3.5, agente: 3, idea: 1, decision: 4, aprendizaje: 4, skill: 5, herramienta: 5 };
 const _v = V();
 let verTodo = false, saltos = 0;
 // Rótulos con fundido suave: nunca entran ni salen de golpe (antes parpadeaban como bloques oscuros al girar)
@@ -729,7 +751,7 @@ const tarjeta = $('#tarjeta');
 function chip(n, de) {
   const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', n.col);
   const i = document.createElement('i'), e = de && enlaceEntre(de, n); let v = null; i.className = 'punto';
-  if (e && e.tipo) { v = document.createElement('small'); v.textContent = e.tipo; }
+  if (e && e.tipo) { v = document.createElement('small'); v.textContent = T(e.tipo); }
   if (v && e.o === de) b.append(v, i, n.nombre); else if (v) b.append(i, n.nombre, v); else b.append(i, n.nombre);
   b.addEventListener('click', () => seleccionar(n)); return b;
 }
@@ -739,7 +761,7 @@ const demo = { url: '', estado: '', reloj: 0, turno: 0 };
 function pintarDemo(toque) {
   const p = $('#t-estado'); p.hidden = !demo.url; $('#abrir').classList.toggle('espera', demo.estado === 'no'); if (!demo.url) return;
   p.className = 't-estado' + (demo.estado ? ' ' + demo.estado : '');
-  $('#t-aviso').textContent = demo.estado === 'si' ? 'Demo local encendida.' : demo.estado === 'no' ? 'Demo local apagada. Enciende su servidor y vuelve a dar clic.' : 'Demo local: revisando si está encendida…';
+  $('#t-aviso').textContent = T(demo.estado === 'si' ? 'Demo local encendida.' : demo.estado === 'no' ? 'Demo local apagada. Enciende su servidor y vuelve a dar clic.' : 'Demo local: revisando si está encendida…');
   if (toque) { void p.offsetWidth; p.classList.add('toque'); }
 }
 async function sondear() {
@@ -755,16 +777,16 @@ function vigilarDemo(destino) {
 }
 function abrirTarjeta(n) {
   tarjeta.style.setProperty('--c', n.col);
-  $('#t-tipo').textContent = TIPOS[n.t].uno; const tk = $('#t-tecla'); tk.hidden = !n.tecla; tk.textContent = n.tecla || ''; tk.title = 'La tecla ' + (n.tecla || '') + ' abre este proyecto';
+  $('#t-tipo').textContent = T(TIPOS[n.t].uno); const tk = $('#t-tecla'); tk.hidden = !n.tecla; tk.textContent = n.tecla || ''; tk.title = T('La tecla {x} te trae aquí', { x: n.tecla });
   $('#t-nombre').textContent = n.nombre; $('#t-frase').textContent = n.frase || ''; $('#t-frase').hidden = !n.frase;
-  const caja = $('#t-img'); caja.hidden = !n.imagen; if (n.imagen) { $('#t-foto').src = n.imagen; $('#t-foto').alt = 'Vista de ' + n.nombre; }
+  const caja = $('#t-img'); caja.hidden = !n.imagen; if (n.imagen) { $('#t-foto').src = n.imagen; $('#t-foto').alt = T('Vista de {x}', { x: n.nombre }); }
   const vec = $('#t-vec'); vec.replaceChildren();
   const orden = [...n.vec].sort((a, b) => (a.t === 'skill') - (b.t === 'skill') || b.r - a.r), ver = orden.slice(0, 9);
-  if (ver.length) { const s = document.createElement('span'); s.textContent = 'Conecta con'; vec.append(s, ...ver.map((v) => chip(v, n))); }
+  if (ver.length) { const s = document.createElement('span'); s.textContent = T('Conecta con'); vec.append(s, ...ver.map((v) => chip(v, n))); }
   if (orden.length > ver.length) { const m = document.createElement('button'); m.type = 'button'; m.disabled = true; m.textContent = '+' + (orden.length - ver.length); vec.append(m); }
   const destino = aEnlace(n), acc = $('#t-acc'); acc.hidden = !destino;
   if (destino) {
-    $('#abrir').href = destino; $('#t-dest').textContent = n.url && destino === n.url ? n.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : n.ruta;
+    $('#abrir').href = destino; $('#t-dest').textContent = n.url && destino === n.url ? n.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : n.t === 'documento' ? String(n.ruta).split(/[\\/]/).pop() : n.ruta;
     const carpeta = n.url && destino === n.url ? aArchivo(n.ruta) : ''; $('#otro').hidden = !carpeta; if (carpeta) $('#otro').href = carpeta;
   }
   vigilarDemo(destino);
@@ -777,6 +799,7 @@ function cerrarTarjeta() { tarjeta.classList.remove('abierta'); tarjetaAbierta =
 function seleccionar(n, enRecorrido) {
   if (!n) return;
   if (intro.on) saltarIntro();
+  if (MOTOR.has(n.t) && !guarda.visto) verMotor(true);
   if (tour.on && !enRecorrido) pararTour(true);
   salirFin(); alternarAyuda(false);
   const antes = sel; sel = n; hov = null; n.via = camino(yo, n); abrirTarjeta(n); refrescar();
@@ -799,17 +822,21 @@ function pintarFiltros() {
     b.append(texto); if (cuantos) { const s = document.createElement('small'); s.textContent = cuantos; b.append(s); }
     b.addEventListener('click', () => { filtrar(tipo); b.blur(); }); return b;
   };
-  barraFiltros.replaceChildren(hacer(null, 'Todo', nodos.length));
+  barraFiltros.replaceChildren(hacer(null, T('Todo'), nodos.length));
   for (const [tipo, t] of Object.entries(TIPOS)) {
     const c = nodos.filter((n) => n.t === tipo).length; if (!c || tipo === 'persona') continue;
-    barraFiltros.append(hacer(tipo, t.varios, c, t.c));
+    barraFiltros.append(hacer(tipo, T(t.varios), c, t.c));
   }
-  const nota = document.createElement('span'); nota.className = 'clave'; nota.textContent = 'Color del núcleo: tipo · Tamaño: peso'; barraFiltros.append(nota); acomodarPie();
+  if (guarda.boton) {
+    const b = document.createElement('button'), s = document.createElement('small'); b.type = 'button'; b.className = 'motor'; b.setAttribute('aria-pressed', String(guarda.visto)); s.textContent = guarda.nodos.length;
+    b.append(T('Cómo trabaja Atajo'), s); b.addEventListener('click', () => { verMotor(!guarda.visto); b.blur(); }); barraFiltros.append(b);
+  }
+  acomodarPie();
 }
+function marcarFiltros() { for (const b of barraFiltros.querySelectorAll('[data-tipo]')) b.setAttribute('aria-pressed', String((b.dataset.tipo || null) === filtro)); }
 function filtrar(tipo) {
   if (tour.on) pararTour(true);
-  salirFin(); filtro = tipo && filtro !== tipo ? tipo : null; sel = null; cerrarTarjeta(); limpiarBusqueda(); refrescar();
-  for (const b of barraFiltros.children) if (b.dataset) b.setAttribute('aria-pressed', String((b.dataset.tipo || null) === filtro));
+  salirFin(); filtro = tipo && filtro !== tipo ? tipo : null; sel = null; cerrarTarjeta(); limpiarBusqueda(); refrescar(); marcarFiltros();
   if (filtro) volar(marcoDeLista(nodos.filter((n) => n.t === filtro))); else volar(casa);
 }
 const campo = $('#campo'), hallazgos = $('#hallazgos'); let encontrados = [];
@@ -817,14 +844,14 @@ function limpiarBusqueda() { campo.value = ''; busq = null; encontrados = []; ha
 campo.addEventListener('input', () => {
   const q = norm(campo.value.trim()); if (tour.on) pararTour(true); salirFin();
   if (!q) { limpiarBusqueda(); refrescar(); if (!sel) volar(casa); return; }
-  encontrados = nodos.filter((n) => norm(n.nombre + ' ' + (n.frase || '') + ' ' + TIPOS[n.t].uno).includes(q));
+  encontrados = nodos.filter((n) => norm(n.nombre + ' ' + (n.frase || '') + ' ' + T(TIPOS[n.t].uno)).includes(q));
   encontrados.sort((a, b) => norm(b.nombre).includes(q) - norm(a.nombre).includes(q) || b.r - a.r);
   if (sel) { sel = null; cerrarTarjeta(); }
   busq = new Set(encontrados); hallazgos.replaceChildren(); hallazgos.hidden = false;
-  if (!encontrados.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = 'Nada con ese nombre'; hallazgos.append(li); }
+  if (!encontrados.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = T('Nada con ese nombre'); hallazgos.append(li); }
   for (const n of encontrados.slice(0, 6)) {
     const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('small');
-    b.type = 'button'; i.className = 'punto'; i.style.setProperty('--c', n.col); s.textContent = TIPOS[n.t].uno; b.append(i, n.nombre, s);
+    b.type = 'button'; i.className = 'punto'; i.style.setProperty('--c', n.col); s.textContent = T(TIPOS[n.t].uno); b.append(i, n.nombre, s);
     if (n === encontrados[0]) li.className = 'primero';
     b.addEventListener('click', () => { limpiarBusqueda(); seleccionar(n); }); li.append(b); hallazgos.append(li);
   }
@@ -834,10 +861,10 @@ campo.addEventListener('input', () => {
 /* ---------- Recorrido ---------- */
 const tour = { on: false, pausa: false, i: -1, t: 0, dur: clamp(+(Q.get('paso') || RED.paso) || 8, 2, 120) };
 const barraTour = $('#recorrido');
-function pintarTour() { barraTour.hidden = !tour.on; barraTour.classList.toggle('pausa', tour.pausa); $('#paso').textContent = (tour.pausa ? 'En pausa' : 'Recorrido') + ' · ' + (tour.i + 1) + ' de ' + ruta.length; }
+function pintarTour() { barraTour.hidden = !tour.on; barraTour.classList.toggle('pausa', tour.pausa); $('#paso').textContent = T(tour.pausa ? 'En pausa' : 'Recorrido') + ' · ' + T('{i} de {n}', { i: tour.i + 1, n: ruta.length }); }
 function iniciarTour() {
   if (!ruta.length) return; if (intro.on) saltarIntro();
-  alternarAyuda(false); filtro = null; limpiarBusqueda(); for (const b of barraFiltros.children) if (b.dataset) b.setAttribute('aria-pressed', String(!b.dataset.tipo));
+  alternarAyuda(false); filtro = null; limpiarBusqueda(); marcarFiltros();
   tour.on = true; tour.pausa = false; tour.i = sel ? ruta.indexOf(sel) : -1; pasoTour(1);
 }
 function pasoTour(d) {
@@ -865,7 +892,7 @@ $('#abrir').addEventListener('click', async (ev) => {
 });
 $('#cerrar').addEventListener('click', () => { if (tour.on) pararTour(); else soltar(); });
 $('#quitar').addEventListener('click', () => quitarIdea(sel));
-function alternarTodo(v) { verTodo = v == null ? !verTodo : v; $('#vertodo').setAttribute('aria-pressed', String(verTodo)); avisar(verTodo ? 'Todas las neuronas con nombre' : 'Solo los nombres principales', 1.8); }
+function alternarTodo(v) { verTodo = v == null ? !verTodo : v; $('#vertodo').setAttribute('aria-pressed', String(verTodo)); avisar(T(verTodo ? 'Todas las neuronas con nombre' : 'Solo los nombres principales'), 1.8); }
 $('#vertodo').addEventListener('click', () => { alternarTodo(); $('#vertodo').blur(); });
 
 /* ---------- Ayuda y modo proyector ---------- */
@@ -877,7 +904,7 @@ let reloj = 0;
 function avisar(txt, seg = 3.2) { const a = $('#aviso'); a.textContent = txt; a.classList.add('ver'); clearTimeout(reloj); reloj = setTimeout(() => a.classList.remove('ver'), seg * 1000); }
 
 /* ---------- Neurogénesis: nace una neurona y busca sus conexiones ---------- */
-const EJEMPLOS = Array.isArray(RED.ideas) && RED.ideas.length ? RED.ideas.map(String) : ['Un curso corto', 'Un canal de recetas', 'Una tienda en línea'];
+const EJEMPLOS = Array.isArray(RED.ideas) && RED.ideas.length ? RED.ideas.map(String) : ['Un curso corto', 'Un canal de recetas', 'Una tienda en línea'].map((x) => T(x));
 let nIdeas = 0; const nacimientos = [];
 const VACIAS = new Set('son fue era hay les nos ver dos tres para por con que una uno unos unas los las del como cada esta este estos estas todo toda todos mas muy sin sobre entre desde hasta hacia pero sus mis tus nuestro nuestra donde cuando quien cual idea ideas nuevo nueva hacer tener poder algo cosa cosas the and for with'.split(' '));
 const raizDe = (p) => { p = p.replace(/(amiento|imiento|aciones|mente|ciones|cion|sion|idad|ados|idos|ando|endo|ales|ores|ares|es|as|os|s|a|o|e)$/, ''); return p.length >= 4 ? p : null; };
@@ -906,7 +933,7 @@ function lugarLibre() {
 function nacer(nombre, opts = {}) {
   if (intro.on) saltarIntro();
   nombre = String(nombre || EJEMPLOS[nIdeas % EJEMPLOS.length]).trim().slice(0, 48);
-  const n = { id: 'idea-' + (++nIdeas), tipo: 'idea', nombre, frase: 'Una idea que nació en pantalla. Buscó primero ' + aYo + ' y después a lo que se le parece.' };
+  const n = { id: 'idea-' + (++nIdeas), tipo: 'idea', nombre, frase: sinNombre ? T('Una idea que nació en pantalla. Buscó primero a ti y después a lo que se le parece.') : T('Una idea que nació en pantalla. Buscó primero a {x} y después a lo que se le parece.', { x: yo.nombre }) };
   prepararNodo(n); n.pos = lugarLibre(); n.vis = 1; n.escala = .001; nodos.push(n);
   crearNeurona(n); n.matRama.uniforms.uCrece.value = 0; n.soma.scale.setScalar(.001); if (n.heroe) n.heroe.visible = false;
   crearRotulo(n); refrescar();
@@ -925,7 +952,7 @@ function nacer(nombre, opts = {}) {
   nacimientos.push(nac);
   if (!opts.quieta) { if (tour.on) pararTour(true); salirFin(); sel = null; cerrarTarjeta();
     const m = marcoDeLista([n, yo]); m.dist = Math.max(m.dist * 1.15, 90); volar(m, 1.8); }
-  avisar('Nace una idea: ' + nombre, 3);
+  avisar(T('Nace una idea: {x}', { x: nombre }), 3);
   return n;
 }
 const retiros = [];
@@ -936,7 +963,7 @@ function quitarIdea(n) {
   for (const e of n.enl) if (e.cono) { const j = pulsos.indexOf(e.cono); if (j >= 0) pulsos.splice(j, 1); e.cono = null; }
   if (sel === n) { sel = null; cerrarTarjeta(); }
   if (hov === n) hov = null;
-  retiros.push({ n, t: 0 }); refrescar(); avisar('Idea quitada: ' + n.nombre, 2.4);
+  retiros.push({ n, t: 0 }); refrescar(); avisar(T('Idea quitada: {x}', { x: n.nombre }), 2.4);
 }
 function retirar(dt) {
   for (let i = retiros.length - 1; i >= 0; i--) {
@@ -978,17 +1005,46 @@ function crecerNacimientos(dt) {
       } else if (!e.unido) {
         e.unido = true; if (e.cono) { const i2 = pulsos.indexOf(e.cono); if (i2 >= 0) pulsos.splice(i2, 1); e.cono = null; }
         pulsoAxon(e, n, { fuerte: true, col: '#ffe2a8' }); obj.flash = 1;
-        if (k === 0) avisar(sinNombre ? 'La idea te encontró' : 'La idea encontró a ' + yo.nombre, 2.6);
+        if (k === 0) avisar(sinNombre ? T('La idea te encontró') : T('La idea encontró a {x}', { x: yo.nombre }), 2.6);
       }
     });
     if (nc.enl.length === nc.objetivos.length && nc.enl.every((e) => e && e.unido) && !nc.hecho) {
       nc.hecho = true; const afs = nc.objetivos.slice(nc.objetivos[1] && nc.objetivos[1].id === 'atajo' ? 2 : 1).map((v) => v.nombre);
-      avisar(afs.length ? 'Se conectó con ' + afs.join(' y ') : 'Todavía no se conecta con nada más', 3.4);
+      avisar(afs.length ? T('Se conectó con {x}', { x: afs.join(T(' y ')) }) : T('Todavía no se conecta con nada más'), 3.4);
       setTimeout(() => disparar(n, 1, null), 900);
       for (const f of nc.tantea) escena.remove(f.l);
       pintarFiltros(); nacimientos.splice(i, 1); refrescar();
     }
   }
+}
+
+/* ---------- «Cómo trabaja Atajo»: sus habilidades y ayudantes esperan guardados y brotan con un botón ---------- */
+const guarda = { nodos: [], enlaces: [], visto: true, boton: false, t: 0, dir: 0 };
+const sacar = (lista, x) => { const i = lista.indexOf(x); if (i >= 0) lista.splice(i, 1); };
+const delMotor = () => enlaces.filter((e) => MOTOR.has(e.o.t) || MOTOR.has(e.d.t));
+function recogerMotor() {
+  guarda.enlaces = delMotor();
+  for (const e of guarda.enlaces) {
+    for (const n of [e.o, e.d]) { sacar(n.vec, otro(e, n)); sacar(n.enl, e); } sacar(enlaces, e); if (!e.grupo) continue;
+    e.grupo.visible = false; for (let j = pulsos.length - 1; j >= 0; j--) if (pulsos[j].tr === e.tr) pulsos.splice(j, 1);
+  }
+  for (const n of guarda.nodos) { sacar(nodos, n); if (n.grupo) { n.grupo.visible = false; n.rot.hidden = true; n.rotA = 0; } }
+}
+function verMotor(v) {
+  if (v === guarda.visto || !guarda.nodos.length) return;
+  guarda.visto = v; guarda.t = 0; guarda.dir = v ? 1 : -1; if (tour.on) pararTour(true); salirFin();
+  if (v) {
+    for (const n of guarda.nodos) if (!nodos.includes(n)) { if (!n.grupo) { crearNeurona(n); crearRotulo(n); } n.vis = 0; n.alfa = n.meta = 1; nodos.push(n); }
+    for (const e of guarda.enlaces) if (!enlaces.includes(e)) { e.o.vec.push(e.d); e.d.vec.push(e.o); e.o.enl.push(e); e.d.enl.push(e); if (!e.grupo) crearAxon(e); e.grupo.visible = true; crecerAxon(e, 0); enlaces.push(e); }
+  } else { if (sel && MOTOR.has(sel.t)) { sel = null; cerrarTarjeta(); } if (hov && MOTOR.has(hov.t)) hov = null; if (MOTOR.has(filtro)) filtro = null; }
+  brotar(0); alCambiarMotor(); if (v) avisar(T('Así trabaja Atajo por dentro'), 2.6);
+}
+function alCambiarMotor() { medirCasa(); pintarFiltros(); marcarFiltros(); contar(); refrescar(); if (!sel && !filtro) volar(casa, 1.6); }
+function brotar(dt) {
+  if (!guarda.dir) return; guarda.t += QUIETO ? 99 : dt; let listo = true;
+  guarda.nodos.forEach((n, i) => { const u = clamp((guarda.t - i * .02) / .7, 0, 1); if (u < 1) listo = false; n.vis = guarda.dir > 0 ? Math.max(n.vis, u) : Math.min(n.vis, 1 - u); n.matRama.uniforms.uCrece.value = n.vis; });
+  for (const e of delMotor()) crecerAxon(e, suave(Math.min(...[e.o, e.d].map((n) => (MOTOR.has(n.t) ? n.vis : 1)))));
+  if (!listo) return; const seFueron = guarda.dir < 0; guarda.dir = 0; if (seFueron) { recogerMotor(); alCambiarMotor(); }
 }
 
 /* ---------- Entrada al cerebro ---------- */
@@ -1036,7 +1092,7 @@ function medirFps(ahora) {
   if (pas >= 2000) {
     medidor.fps = medidor.cuadros * 1000 / pas; medidor.hist.push(Math.round(medidor.fps)); if (medidor.hist.length > 30) medidor.hist.shift();
     medidor.cuadros = 0; medidor.desde = ahora;
-    if (calidad === 'alta' && !calidadForzada && medidor.fps < 28) { if (++medidor.bajos >= 2) { medidor.bajos = 0; ponerCalidad('baja'); avisar('Calidad baja: más fluida en este equipo', 3); } }
+    if (calidad === 'alta' && !calidadForzada && medidor.fps < 28) { if (++medidor.bajos >= 2) { medidor.bajos = 0; ponerCalidad('baja'); avisar(T('Calidad baja: más fluida en este equipo'), 3); } }
     else if (calidad === 'baja' && medidor.fps < 12) { if (++medidor.bajos >= 2) aPlana('lento'); } else medidor.bajos = 0;
   }
 }
@@ -1080,7 +1136,7 @@ function cuadro(ms) {
     if (!n.esIdeaCreciendo && n.t !== 'idea' && intro.on) n.matRama.uniforms.uCrece.value = v;
   }
   for (const e of enlaces) { e.alfa += (e.meta - e.alfa) * ka; const al = e.alfa * Math.min(e.o.alfa + .3, e.d.alfa + .3, 1); e.mat.uniforms.uAlfa.value = al; e.matMie.uniforms.uAlfa.value = al * .9; e.matBot.uniforms.uAlfa.value = al; e.vesiculas.material.uniforms.uAlfaG.value = al * (e.mat.uniforms.uCrece.value >= 1 ? 1 : 0); }
-  crecerNacimientos(dt); retirar(dt);
+  crecerNacimientos(dt); retirar(dt); brotar(dt);
   // actividad espontánea: el cerebro está vivo
   if (!QUIETO && !intro.on) {
     tAmb -= dt; if (tAmb <= 0) { tAmb = 2.2 + Math.random() * 1.6; disparar(yo, 0, null); }
@@ -1154,7 +1210,7 @@ addEventListener('keydown', (ev) => {
   const enBoton = ev.target instanceof Element && ev.target.matches('button, a') && ev.target.matches(':focus-visible');
   if (ev.key === ' ') { if (enBoton) return; ev.preventDefault(); if (!tour.on) iniciarTour(); else { tour.pausa = !tour.pausa; pintarTour(); } }
   else if (/^[1-9]$/.test(ev.key)) { const n = principales[+ev.key - 1]; if (n) seleccionar(n); }
-  else if (ev.key === '0' || ev.key === 'Home') { if (tour.on) pararTour(true); filtro = null; for (const b of barraFiltros.children) if (b.dataset) b.setAttribute('aria-pressed', String(!b.dataset.tipo)); soltar(); }
+  else if (ev.key === '0' || ev.key === 'Home') { if (tour.on) pararTour(true); filtro = null; marcarFiltros(); soltar(); }
   else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
     const d = ev.key === 'ArrowRight' ? 1 : -1;
     if (tour.on) pasoTour(d); else if (ruta.length) { const i = sel ? ruta.indexOf(sel) : (d > 0 ? -1 : 0); seleccionar(ruta[(i + d + ruta.length) % ruta.length]); }
@@ -1168,21 +1224,30 @@ addEventListener('keydown', (ev) => {
 });
 
 /* ---------- Arranque ---------- */
-async function iniciar() {
-  document.title = RED.titulo || document.title; $('#titulo').textContent = RED.titulo || 'Mi red';
-  $('#quien').textContent = yo.nombre + (yo.rol ? ' · ' + yo.rol : '');
-  // Red pequeña: una línea dice qué se ve y cómo crece ("nota" en el JSON la cambia; vacía la quita)
-  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.nivel === 1 && !['skill', 'agente', 'herramienta'].includes(n.t)).length <= 10 ? 'Tú al centro, tus prioridades cerca y tus proyectos alrededor. Cada proyecto, decisión o aprendizaje que guardes suma una neurona.' : '');
-  $('#nota').textContent = nota; $('#nota').hidden = !nota; $('#a-plana').hidden = !window.PLANA; if (window.PLANA) $('#a-plana').href = window.PLANA;
-  const nP = principales.length; $('#a-rango').textContent = $('#t-rango').textContent = nP > 1 ? '1 a ' + nP : '1';
-  $('#a-num').hidden = $('#t-num').hidden = $('#t-numd').hidden = !nP;
-  $('#c-total').textContent = nodos.length + ' neuronas conectadas';
+/** Cuántas neuronas hay a la vista: el cierre del recorrido y la lista para quien no ve el dibujo. */
+function contar() {
+  $('#c-total').textContent = T('{n} neuronas conectadas', { n: nodos.length }); $('#c-cifras').replaceChildren(); $('#indice').replaceChildren();
   for (const [tipo, t] of Object.entries(TIPOS)) {
     const c = nodos.filter((n) => n.t === tipo).length; if (!c || tipo === 'persona') continue;
-    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'punto'; i.style.setProperty('--c', t.c); s.append(i, c + ' ' + (c === 1 ? t.uno : t.varios)); $('#c-cifras').append(s);
+    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'punto'; i.style.setProperty('--c', t.c); s.append(i, c + ' ' + T(c === 1 ? t.uno : t.varios)); $('#c-cifras').append(s);
   }
+  for (const n of nodos) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = T(TIPOS[n.t].uno) + ': ' + n.nombre; b.addEventListener('click', () => seleccionar(n));
+    b.addEventListener('focus', () => { if (!b.matches(':focus-visible')) return; foc = hov = n; tLatido = 0; refrescar(); });
+    b.addEventListener('blur', () => { if (foc !== n) return; foc = null; if (hov === n) hov = null; refrescar(); });
+    li.append(b); $('#indice').append(li); }
+}
+async function iniciar() {
+  document.title = RED.titulo || document.title; $('#titulo').textContent = RED.titulo || T('Mi red');
+  $('#quien').textContent = yo.nombre + (yo.rol ? ' · ' + yo.rol : '');
+  // Red pequeña: una línea dice qué se ve y cómo crece ("nota" en el JSON la cambia; vacía la quita)
+  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.nivel === 1 && !MOTOR.has(n.t)).length <= 10 ? T('Tú al centro; alrededor, tus metas, tu gente y tus documentos. Cada cosa que trabajas aquí suma una neurona.') : '');
+  $('#nota').textContent = nota; $('#nota').hidden = !nota; $('#a-plana').hidden = !window.PLANA; if (window.PLANA) $('#a-plana').href = window.PLANA;
+  const nP = principales.length; $('#a-rango').textContent = $('#t-rango').textContent = nP > 1 ? T('1 a {n}', { n: nP }) : '1';
+  $('#a-num').hidden = $('#t-num').hidden = $('#t-numd').hidden = !nP;
   try { await Promise.race([Promise.all([document.fonts.load('800 24px "Bricolage Grotesque"'), document.fonts.load('600 16px "Geist Mono"')]), new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* fuente del sistema */ }
   disponer();
+  guarda.nodos = nodos.filter((n) => MOTOR.has(n.t)); guarda.boton = RED.motor === false && guarda.nodos.length > 0;
+  if (guarda.boton && !Q.has('todo')) { recogerMotor(); guarda.visto = false; } // la red ya tiene vida propia: lo de Atajo espera su botón
   // modelos propios (opcional): viajan dentro del HTML; si alguno no carga, esa pieza sale por código
   const MOD = window.MODELOS || {}, propio = async (que, hacer) => { try { return await hacer(); } catch (e) { console.warn('Modelo propio sin cargar (' + que + '): se dibuja por código.', e.message); return null; } };
   for (const b64 of MOD.neuronas || []) { const g = await propio('neurona', () => cargarGlb(b64, false)); if (g) { g.computeBoundingSphere(); geoNeuronas.push(g); } }
@@ -1203,18 +1268,14 @@ async function iniciar() {
   raizDoc.classList.toggle('entrada', intro.on);
   if (intro.on) { for (const e of enlaces) crecerAxon(e, 0); }
   else { for (const n of nodos) n.vis = 1; medidor.desde = performance.now() + 1500; }
-  const indice = $('#indice');
-  for (const n of nodos) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = TIPOS[n.t].uno + ': ' + n.nombre; b.addEventListener('click', () => seleccionar(n));
-    b.addEventListener('focus', () => { if (!b.matches(':focus-visible')) return; foc = hov = n; tLatido = 0; refrescar(); });
-    b.addEventListener('blur', () => { if (foc !== n) return; foc = null; if (hov === n) hov = null; refrescar(); });
-    li.append(b); indice.append(li); }
+  contar();
   addEventListener('resize', medir);
   window.__red = {
     lista: true, principales: principales.map((n) => n.id), ruta: ruta.map((n) => n.id),
-    get estado() { return { sel: sel && sel.id, hov: hov && hov.id, filtro, recorrido: tour.on, pausa: tour.pausa, paso: tour.i, fin, proyector: PROY, ayuda: ayudaAbierta, demo: demo.estado, intro: intro.on, calidad, fps: Math.round(medidor.fps), historial: medidor.hist.slice(), ideas: nIdeas, naciendo: nacimientos.length, retirando: retiros.length, verTodo, segundo: nodos.filter((n) => n.nivel === 2).length, neuronas: nodos.length, enlaces: enlaces.length, pulsos: pulsos.length, cerebro: deModelo ? 'modelo' : forjado ? 'forjado' : 'sencillo', modelos: geoNeuronas.length }; },
+    get estado() { return { sel: sel && sel.id, hov: hov && hov.id, filtro, recorrido: tour.on, pausa: tour.pausa, paso: tour.i, fin, proyector: PROY, ayuda: ayudaAbierta, demo: demo.estado, intro: intro.on, calidad, fps: Math.round(medidor.fps), historial: medidor.hist.slice(), ideas: nIdeas, naciendo: nacimientos.length, retirando: retiros.length, verTodo, segundo: nodos.filter((n) => n.nivel === 2).length, neuronas: nodos.length, enlaces: enlaces.length, motor: guarda.visto, conBoton: guarda.boton, brotando: guarda.dir !== 0, pulsos: pulsos.length, cerebro: deModelo ? 'modelo' : forjado ? 'forjado' : 'sencillo', modelos: geoNeuronas.length }; },
     pos(id) { const n = porId.get(id); if (!n) return null; _v.copy(n.pos).project(camara); return { x: (_v.x + 1) / 2 * VW, y: (1 - _v.y) / 2 * VH }; },
     quieta() { return !vuelo && !intro.on && orb.tgt.distanceTo(meta.tgt) < .3 && Math.abs(orb.dist - meta.dist) < .5; },
-    seleccionar(id) { seleccionar(porId.get(id)); }, saltarIntro, quitar: (id) => quitarIdea(porId.get(id)), get saltos() { return saltos; }, verTodo: (v) => alternarTodo(v), existe: (id) => porId.has(id), vecinos: (id) => (porId.get(id) || { vec: [] }).vec.map((v) => v.id), nacer: (nombre) => nacer(nombre).id, calidad: (c) => ponerCalidad(c),
+    seleccionar(id) { seleccionar(porId.get(id)); }, saltarIntro, verMotor, quitar: (id) => quitarIdea(porId.get(id)), get saltos() { return saltos; }, verTodo: (v) => alternarTodo(v), existe: (id) => porId.has(id), vecinos: (id) => (porId.get(id) || { vec: [] }).vec.map((v) => v.id), nacer: (nombre) => nacer(nombre).id, calidad: (c) => ponerCalidad(c),
     afines: (nombre) => afines(nombre, {}).map((n) => n.id),
   };
   requestAnimationFrame((ms) => { cuadro(ms); raizDoc.classList.add('lista'); }); // con el primer cuadro ya dibujado se va el letrero de carga

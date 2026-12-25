@@ -1,6 +1,6 @@
 ---
 name: revision
-description: Usa esta skill cuando la persona quiera revisar mucho trabajo antes de que salga, sobre todo lo que dejó una ronda de agentes, por ejemplo "quiero revisar", "ármame la revisión", "déjamelo para revisar", "revisemos lo que hicieron los agentes", "ábremelo para calificarlo" o "muéstrame todo para aprobar". También se ofrece sola al cerrar una ronda que dejó más de unas 10 piezas (textos, mensajes, anuncios, imágenes, páginas). Arma un lote en revisiones/lotes/ con una pieza por decisión, las preguntas primero y lo corregido con antes y después, lo abre en una página local donde cada pieza se marca con una tecla (Aprobado, Ajustar, Rehacer) y después aplica esas marcas desde revision.md. No publica nada. In English, "let me review this", "set up a review page", "open it so I can approve it".
+description: Arma una página local para aprobar muchas piezas con una tecla. "quiero revisar", "muéstrame todo para aprobar", "let me review this".
 ---
 
 # Revisión: aprobar mucho en poco tiempo
@@ -28,7 +28,7 @@ Herramienta: `node scripts/revisor.mjs` (solo Node, sin instalar nada). El forma
    3. **Lo demás, por fecha de uso.** Lo de esta semana primero; lo del mes que viene al final.
    La página igual sube al principio las piezas con pregunta.
 4. **Contexto corto y alertas.** En `contexto`, solo lo que hace falta para decidir: de dónde sale un dato, qué regla toca, si una fecha ya pasó. En `alertas`, las frases de riesgo para que salgan resaltadas: precios, plazos y promesas de entrega, experiencias que la persona no ha confirmado como suyas, marcas ajenas, cifras sin fuente.
-5. **Armar.** El lote vive en `revisiones/lotes/<nombre>/` (fuera de git). Tres caminos, combinables:
+5. **Armar.** El lote vive en `mis-cosas/revisiones/lotes/<nombre>/` (fuera de git). Tres caminos, combinables:
    - `node scripts/revisor.mjs partir <archivo.md> --lote <nombre> --grupo "3 · Mensajes"`: una pieza por `##` (con `--nivel 3`, también por `###`).
    - `node scripts/revisor.mjs agregar <archivo-o-carpeta> --lote <nombre> --grupo "4 · Imágenes"`: una pieza por archivo; copia imágenes, audio, video, PDF y páginas dentro del lote.
    - Escribir o completar `lote.json` a mano con el contrato (preguntas, alertas, antes y después se ponen así).
@@ -37,10 +37,11 @@ Herramienta: `node scripts/revisor.mjs` (solo Node, sin instalar nada). El forma
 7. **Entregar.** En pocas líneas: el enlace, cuántas piezas hay por grupo, por dónde empezar (las preguntas) y las teclas: `1` aprobar, `2` ajustar, `3` rehacer, flechas para moverse, `n` nota, `g` nota general. Todo se guarda solo. Mientras revisa, no cambies nada del lote.
 8. **Aplicar.** Cuando diga que terminó (o pegue el resumen que copia la página), lee `revision.md` del lote:
    - **Rehacer:** se rehace siguiendo la nota. **Ajustar:** se cambia solo lo que dice la nota. **Aprobado:** no se toca.
-   - **Respuestas a preguntas:** son decisiones. Van a `decisiones/registro.md` y a donde se usan (la pieza, la Cola en `bitacora/pendientes.md`).
+   - **Respuestas a preguntas:** son decisiones. Van a `mis-cosas/decisiones/registro.md` y a donde se usan (la pieza, la Cola en `mis-cosas/bitacora/pendientes.md`).
    - **Nota general:** vale para todo el lote. Si es algo que debe valer siempre, propón volverla regla con `/regla`.
+   - **Notas que se repiten:** `node scripts/memoria.mjs senales` las junta con las de lotes anteriores. Si la misma corrección sale dos veces, propón volverla regla: así no la vuelve a escribir.
    - Si los cambios fueron grandes, arma una segunda vuelta solo con lo que cambió (`<nombre>-v2`), con `antes` y `despues`.
-9. **Guardar lo que se aprendió.** Lo aprobado que es conocimiento del negocio (precios, políticas, plantillas, respuestas tipo) va a `conocimiento/`. Lo no aprobado nunca. Una línea en el diario: `node scripts/diario.mjs "Revisión de <lote>: N aprobadas, N a ajustar, N a rehacer"`.
+9. **Guardar lo que se aprendió.** Lo aprobado que es conocimiento del negocio (precios, políticas, plantillas, respuestas tipo) va a `mis-cosas/conocimiento/`. Lo no aprobado nunca. Una línea en el diario: `node scripts/diario.mjs "Revisión de <lote>: N aprobadas, N a ajustar, N a rehacer"`.
 
 ## Reglas
 
@@ -52,9 +53,9 @@ Herramienta: `node scripts/revisor.mjs` (solo Node, sin instalar nada). El forma
 
 ## Qué guarda y dónde
 
-- `revisiones/lotes/<nombre>/lote.json`: lo que se revisa (lo armas tú).
-- `revisiones/lotes/<nombre>/revision.json` y `revision.md`: las marcas de la persona (las escribe la página a cada marca).
-- Las decisiones en `decisiones/registro.md` y una línea en `bitacora/diario/AAAA-MM-DD.md`.
+- `mis-cosas/revisiones/lotes/<nombre>/lote.json`: lo que se revisa (lo armas tú).
+- `mis-cosas/revisiones/lotes/<nombre>/revision.json` y `revision.md`: las marcas de la persona (las escribe la página a cada marca).
+- Las decisiones en `mis-cosas/decisiones/registro.md` y una línea en `mis-cosas/bitacora/diario/AAAA-MM-DD.md`.
 
 ## Qué requiere un sí
 

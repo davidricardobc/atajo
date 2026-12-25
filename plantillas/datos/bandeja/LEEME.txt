@@ -1,0 +1,6 @@
+﻿BANDEJA
+
+Suelta aquí lo que quieras que Atajo lea: un PDF, una foto, una hoja de Excel, un chat de WhatsApp.
+Después escríbele: "mira lo que dejé en la bandeja".
+
+Cuando termina, lo guarda con el cliente o el proyecto al que pertenece. No borra nada.

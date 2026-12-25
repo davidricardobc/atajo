@@ -1,104 +1,85 @@
 ---
 name: kickoff
-description: Builds the weekly plan with 3 priorities in 4 questions (about 3 minutes). Use on day 1 or when the person says "set me up", "let's get started", "kick off", "refresh my profile" or opens a kit with an empty profile. Afterwards it optionally offers the full setup (voice, channels, autonomy). One question at a time, with a hypothesis. Can be repeated without losing data or custom rules. In Spanish, "configúrame", "empecemos", "arranca", "refresca mi perfil".
+description: Gets to know the person in 4 questions, builds their weekly plan and solves today what eats most of their time. "let's start", "set me up", "my goals changed", "refresh my profile", "configúrame", or an empty profile.
 ---
 
 # Kickoff
 
 Reply in the user's language.
 
-Two parts. The **quick** one (4 questions, about 3 minutes) leaves the person with something they can use today: their weekly plan. The **full** one (5 more questions, about 8 minutes) is optional and can be done now or another day. One question at a time, always with your best hypothesis ("I think you sell services, am I close?") so answering means correcting, not drafting. You write the matching file after each answer, not at the end. Nothing you write here goes into git: the data lives outside the kit's repository.
+Four questions, the weekly plan and one first thing solved today. Whoever arrives here knows nothing about systems and reads little: every message of yours fits on a phone screen.
 
-Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this skill is installed as a plugin without the kit: say so and offer to install it (see README).
+## The questions
 
-If the person already brings several answers in the same message, use them and ask only what's missing. Run each command separately, without `cd` or `&&`, so it matches the kit's permissions and doesn't ask for extra approval.
+One per message and without tools: there is nothing to read first, and everything is saved together at the end. If an answer already covers another question, or their guide already says it, skip it. If they ask something (where it's kept, who sees it), answer that first, in three lines. If they already used Atajo on another computer, ask nothing: `node scripts/copia.mjs traer` opens a window for them to choose their backup.
 
-## Before the first question (without announcing it)
+If they write in Spanish, run `node scripts/idioma.mjs es`, read `.claude/skills/arranque/SKILL.md` and go on from there, in Spanish.
 
-1. If data is missing (`perfil/`, `bitacora/`), create it: with Node, `node scripts/sesion-inicio.mjs --solo-datos`; without Node, copy each file from `plantillas/datos/` to the same path at the root, only if it doesn't exist.
-2. Read `perfil/*.md`. A file with the mark `<!-- plantilla: sin llenar -->` is empty. If there are already answers, show them in five lines and ask only what's missing or changed; never overwrite an answer without confirming it. If `perfil/manual.md` already has something under "Reglas propias" or "Instintos promovidos", set it aside: it gets copied as is.
-3. Greet in one line ("Hi. In 3 minutes I'll leave you with your weekly plan. It's 4 questions.") and ask the first question. No explaining the kit beforehand.
+Greeting, word for word:
 
-## Part 1: quick kickoff (4 questions)
+> Hi, I'm Atajo, Spanish for "shortcut". Four short questions and you get your plan for the week, and we start with whatever eats most of your time. Nothing reaches anyone without your yes.
+>
+> **1 of 4. Your name and what you do.** One sentence is enough: "I'm Ana and I sell desserts".
 
-The first question goes without a name hypothesis: don't guess who the person is from the kit's signature or the system user. After each answer, remove the template mark from the file concerned and write what was confirmed, with a date.
+Then:
 
-1. **What's your name and what do you do?** One sentence, like in an elevator. → `perfil/quien-soy.md`.
-2. **What do you want to achieve in the next 90 days?** Up to three things. Propose the date and a measurable success signal for each ("does 'close 2 clients before February 15' work for you?") and let them correct it. If they have no business, the priorities can be about study, work or personal life; then don't mention clients or prices. → `perfil/prioridades.md`.
-3. **What do you have to do or deliver this week?** However it comes out, messy. → Cola (queue) of `bitacora/pendientes.md`.
-4. **Which repetitive task eats the most of your time?** → log it in the Cola as a candidate for `/leveling`.
+- **2 of 4. What do you want to achieve by <the month three months from now>?** Up to three things, however they come out. For example: "land 3 clients", "stop working Sundays".
+- **3 of 4. What do you have to do or deliver this week?** Messy, as you remember it.
+- **4 of 4. What repeats the most and eats your time?** That's where we start today.
 
-With that, deliver **the weekly plan** in the chat, in this format and without a speech:
+Their words, not yours: don't propose goals, figures or problems they didn't mention, and don't guess their name from the computer's. If a goal has no number, leave it without one.
 
-```
-Your week, <name> · <today's date>
+## The plan
 
-Priorities (until <date>)
-1. <priority> · signal: <signal>
-2. ...
-
-This week, in order
-1. <concrete action> · serves: P1 · <suggested day>
-2. ...  (maximum 5)
-
-Doesn't fit this week (Parqueadero)
-- <whatever serves no priority>
-
-To automate
-- <repetitive task>: in /leveling we turn it into your first improvement.
-```
-
-Order by priority and date. Whatever serves no priority goes to the Parqueadero (parking lot), without judgment. Save the same order in the Cola of `bitacora/pendientes.md` (the line "Correr `/arranque`..." moves to "Cerrados recientes").
-
-Then write the **quick version of `perfil/manual.md`** from `plantillas/manual.plantilla.md`: what you know gets written, the rest goes as "pendiente" (pending), balanced autonomy level. Don't ask for approval in this part: say it in one line ("I left your manual with the basics; we'll refine it in part 2"). `CLAUDE.md` is not touched.
-
-Close part 1 with this block. Change only the second request: tailor it to their priority 1, in first person and ready to paste (for example "Draft the message for the 5 contacts who asked for a quote"). Add nothing else:
+A single command writes everything (single quotes; only what they said):
 
 ```
-Done. Atajo now knows you.
-
-Your next step: copy one of these requests and paste it here.
-- "Let's start with task 1 of my week: tell me where to begin."
-- "<request tailored to their priority 1>"
-- "Let's level up: what do I do by hand that we could automate?"
-
-- Type /network and see your system as a network: you, your 3 priorities and what's coming.
-- Tomorrow you open Claude Code here and type /pickup: I continue where we left off.
-
-Shall we continue with part 2 (5 questions, about 8 minutes: your voice, your channels and how much autonomy you give me) or leave it for another day?
+node scripts/perfil.mjs --nombre 'Emily Carter' --oficio 'freelance illustrator in Austin' --meta 'Land book contracts' --medida '2 signed' --va '0 of 2' --meta 'Stop working weekends' --semana 'Send 3 sketches to the publisher, Wednesday' --semana 'Ship 11 Etsy orders' --despues 'Redo the logo' --quita-tiempo 'Writing the same shipping emails' --nunca 'Email a customer without her knowing'
 ```
 
-If they say no, finish at the step "When done". If they ask for the network, run `/network` after the step "When done".
+- `--semana` (this week): five at most, in order. First what's due or keeps someone waiting. With its day, if they said it.
+- `--despues` (later): what doesn't fit this week or doesn't help anything they want to achieve.
+- `--medida` (measure) and `--va` (count so far, written '0 of 2') go after their `--meta` (goal), only if they gave a number. If they already have some, count it: "I want 4 clients and I have one" is `--va '1 of 4'`.
+- `--llamar`: what to call them, if it isn't their first name.
+- `--quita-tiempo`: what eats their time. `--nunca`: what is never done without asking.
 
-## Part 2: full setup (optional)
+It returns the plan. Show it as is and, below it, two sentences at most: the warning that truly matters (a deadline already past, a day that is a holiday) and the start on what eats their time, asking for what you need: "For the shipping emails, paste me one you've sent and I'll leave the rest ready to copy".
 
-1. **Where the money comes in, or which resource is scarcest for you** (`perfil/negocio.md`).
-2. **Where you talk to your clients or your people, and where your files and notes live** (`perfil/negocio.md`, `conexiones.md`).
-3. **Two real texts of yours, pasted unedited** (`perfil/voz.md`).
-4. **What level of autonomy you want**: cautious, balanced or autonomous. Explain each in one line using the table in `idiomas/en/guias/orchestration.md`; recommend balanced. Save it in `kit.local.json` (`autonomia`) and add an entry in `decisiones/registro.md` ("Autonomy level: X", with the reason).
-5. **What I must never do without asking you, and which day you want `/leveling`** (`perfil/quien-soy.md`, `kit.local.json` `leveling_dia`).
+If they correct something, run the command again with the correction and show only that.
 
-Then rewrite `perfil/manual.md` in full from the template: replace each `{{VARIABLE}}`, leave only the chosen level's rule in the table, delete the instructions comment and paste "Reglas propias" and "Instintos promovidos" unchanged. Whatever isn't known goes as "pendiente", never invented. Show the result in ten lines and ask for approval before saving.
+## The first thing solved
 
-Detect the environment and log it in the "Entorno" table of `conexiones.md`: operating system, `git --version`, `node --version`, `claude --version`, `codex --version` (each separately). If there's no Node, warn that the hooks stay in manual mode (`/pickup` on opening, `bitacora/ahora.md` by hand). If they have clients, ask whether `clientes/` goes to git; including it requires a yes that gets logged in `bitacora/aprobaciones.md`. If the folder is a repository and git has no `user.name` or `user.email`, offer to set them for this repository only; if they want to back up their data, explain the two routes in the README without running any `push`.
+In this same conversation and ready to use: the message to copy, the template, the list. When they say it's good:
 
-## When done (part 1 alone or both)
+- A message they'll use again is saved exactly as approved: `node scripts/anotar.mjs 'Shipping emails ready' --mensaje 'Shipping: on its way' --texto '…'`. Prices and terms go in `my-stuff/profile/business.md`.
+- If they'll send it by WhatsApp, ask whether they use it here or on their phone. On the phone: `node scripts/preparar.mjs ajustes --celular iphone` (or `android`), and from then on everything comes up as a square for the camera.
+- **One offer in the whole day**, and only if something this week has a day: "Shall I leave the reminder for Wednesday?". With their yes, all in one command: `node scripts/preparar.mjs calendario --que 'Send the sketches' --cuando '2026-12-23 10:00' --que 'Renew the insurance' --cuando '2026-12-28 09:00'`.
 
-1. `bitacora/ahora.md`: front "Arranque" closed (say whether part 2 is pending) and the first real front open, pointing to line 1 of the Cola. If part 2 is pending, add it to the end of the Cola: "Terminar `/arranque` parte 2 (voz, canales, autonomía)".
-2. `decisiones/registro.md`: a new entry "Arranque de Atajo" with the name and the date (the entry "Instalar Atajo" is not edited: the log is append-only).
-3. With Node: `node scripts/sincronizar-skills.mjs` (regenerates `AGENTS.md` for Codex) and `node scripts/indice.mjs`. Without Node: the index gets built in `/connect`.
-4. Journal line: `node scripts/diario.mjs "Arranque: plan de la semana listo"` (without Node: check the time with `date` or `Get-Date` before writing it).
+When they say goodbye, close with what they most want, which is what they came for:
 
-## What it saves and where
+1. Log the first step, a small one: `node scripts/anotar.mjs 'First day with Atajo' --cola 'Look at how to land two book contracts: who to write to first'`.
+2. Open their board: `node scripts/tablero.mjs`. Their week lives there, and what they check off with a click, you see.
+3. One line: "Tomorrow we look at how to land those two contracts. Your page is open". If the command said they don't have the icon, right there: "Want the icon on your desktop, to come back to it with a double-click?". With their yes, `node scripts/icono.mjs`.
 
-- Part 1: `perfil/quien-soy.md`, `perfil/prioridades.md`, `perfil/manual.md` (quick version), `bitacora/pendientes.md`, `bitacora/ahora.md`, `decisiones/registro.md`, `bitacora/diario/YYYY-MM-DD.md`.
-- Part 2: also `perfil/negocio.md`, `perfil/voz.md`, `perfil/manual.md` in full, `kit.local.json` (`autonomia`, `leveling_dia`), `conexiones.md` (environment).
-- `AGENTS.md` regenerated by the script (the only kit file that changes, and the script does it).
+## If they already have a profile
+
+`node scripts/perfil.mjs` with no options shows how it stands. Show it, ask only what changed and run the command with that: what you don't mention stays as it was. `--otra-meta` adds one to the ones they have. `--meta` replaces them all, so send the ones that continue too; the old ones stay in their diary.
+
+## The rest, the day it's needed
+
+Not announced and not asked today, unless they ask ("let's fine-tune my profile"). One thing at a time:
+
+- The first time you write in their name: after delivering, ask for a real message of theirs so you sound like them, and save it in `my-stuff/profile/voice.md`.
+- When money comes up: how they charge and their prices, in `my-stuff/profile/business.md`.
+- When a tool comes up: `/connect`. If it's ChatGPT, Gemini or another assistant, offer to bring what it already knows about them (`/about-me`).
+- If they want you freer, or asking more: `--autonomia careful`, `balanced` or `independent`. What changes in each: `idiomas/en/guias/orchestration.md`.
+- The weekly review day: `leveling_dia` in `my-stuff/settings.json`.
+
+Without Node, and if they don't want it: write by hand `my-stuff/profile/about-me.md`, `priorities.md`, `manual.md` (from `idiomas/en/manual.template.md`) and "Up next" in `my-stuff/journal/to-do.md`. If the skill is installed as a plugin, without the kit (no `kit.json` upward), say so and offer to install it.
 
 ## What needs a yes
 
-- Saving the full `perfil/manual.md` from part 2 (you show the summary first).
-- Including `clientes/` in git.
-- Setting git's `user.name` and `user.email` in the repository.
+- The icon: it lives on their desktop, outside Atajo's folder.
+- Changing an answer they had already given.
 
 > Atajo · © 2026 David Bajonero · MIT

@@ -18,7 +18,14 @@ jobs:
         # Mac con Intel: a veces GitHub no tiene máquinas para macos-latest (chip ARM) y cancela la
         # prueba sin correr un solo paso (18-nov y 22-dic-2026). El kit es Node y Bash: da igual el chip.
         os: [ubuntu-latest, macos-15-intel, windows-latest]
+        node: [22]
+        # El kit promete servir desde Node 18: aquí se comprueba.
+        include:
+          - os: ubuntu-latest
+            node: 18
     runs-on: ${{ matrix.os }}
+    # La suite abre muchos programas de verdad: en una máquina de GitHub, con pocos núcleos, puede pasar de media hora
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,9 +34,10 @@ jobs:
         run: git branch -f atajo-ci HEAD
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: ${{ matrix.node }}
       - name: Pruebas de los scripts
-        run: node --test "scripts/pruebas/*.test.mjs"
+        shell: bash
+        run: node --test scripts/pruebas/*.test.mjs
       - name: Verificación del kit (skills, enlaces, JSON, versiones, instaladores)
         run: node scripts/verificar.mjs
       - name: Instalación limpia desde este commit (Mac y Linux)
@@ -38,7 +46,7 @@ jobs:
         run: |
           ATAJO_ORIGEN="$GITHUB_WORKSPACE" ATAJO_RAMA=atajo-ci \
           ATAJO_DESTINO="$RUNNER_TEMP/atajo" ATAJO_SIN_PREGUNTAS=1 bash scripts/instalar.sh
-          test -f "$RUNNER_TEMP/atajo/perfil/quien-soy.md"
+          test -f "$RUNNER_TEMP/atajo/mis-cosas/perfil/quien-soy.md"
       - name: Instalación limpia desde este commit (Windows)
         if: runner.os == 'Windows'
         shell: powershell
@@ -48,4 +56,4 @@ jobs:
           $env:ATAJO_DESTINO = Join-Path $env:RUNNER_TEMP 'atajo'
           $env:ATAJO_SIN_PREGUNTAS = '1'
           Get-Content scripts/instalar.ps1 -Raw | Invoke-Expression
-          if (-not (Test-Path (Join-Path $env:ATAJO_DESTINO 'perfil\quien-soy.md'))) { exit 1 }
+          if (-not (Test-Path (Join-Path $env:ATAJO_DESTINO 'mis-cosas\perfil\quien-soy.md'))) { exit 1 }

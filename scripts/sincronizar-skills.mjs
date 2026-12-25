@@ -2,14 +2,16 @@
 // Mantiene a Codex al día con Claude Code:
 // - copia .claude/skills/<skill> a .agents/skills/<skill> (las skills que solo están en .agents/skills se avisan y nunca se borran),
 // - genera AGENTS.md desde CLAUDE.md. Son iguales salvo una línea: Codex no tiene imports `@ruta`,
-//   así que donde CLAUDE.md importa `@perfil/manual.md`, AGENTS.md le pide a Codex leer ese archivo al empezar.
+//   ni hook de inicio, así que donde CLAUDE.md importa el manual con `@`, AGENTS.md le pide leer ese archivo,
+//   el punto de retorno y la Cola antes de la primera respuesta.
 //
 // Uso: node scripts/sincronizar-skills.mjs [--raiz <carpeta>] [--skill <nombre>] [--verificar]
 // --verificar no escribe: sale con código 1 si algo está desincronizado (lo usa /auditoria).
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { encontrarRaiz, leerTexto, leerArgumentos, esEjecucionDirecta } from './lib/comun.mjs';
+import { encontrarRaiz, leerTexto, leerArgumentos, esEjecucionDirecta, copiarCarpeta } from './lib/comun.mjs';
+import { lugar } from './lib/lugares.mjs';
 
 function listarRelativos(carpeta) {
   const salida = new Map();
@@ -32,9 +34,13 @@ function igualesEnContenido(a, b) {
 
 /** Convierte el texto de CLAUDE.md en el de AGENTS.md: los imports `@ruta` se vuelven una orden de lectura. */
 export function paraCodex(textoClaude) {
-  return textoClaude.replace(/(^|\s)@((?:[\w.\-]+\/)*[\w.\-]+\.md)\b/g, (todo, antes, ruta) => (
-    `${antes}\`${ruta}\` (Codex: léelo completo al empezar la sesión; no tiene imports)`
-  ));
+  return textoClaude.replace(/(^|\s)@((?:[\w.\-]+\/)*[\w.\-]+\.md)\b/g, (todo, antes, ruta) => {
+    const ingles = ruta.startsWith('my-stuff/');
+    const [ahora, cola] = ['bitacora/ahora.md', 'bitacora/pendientes.md'].map((r) => lugar('', r, ingles ? 'en' : 'es'));
+    return `${antes}\`${ruta}\` ${ingles
+      ? `(Codex: nothing loads by itself here. Before your first answer, read all of that file, \`${ahora}\` and \`${cola}\`, where "Up next" is)`
+      : `(Codex: aquí nada se carga solo. Antes de tu primera respuesta lee completos ese archivo, \`${ahora}\` y \`${cola}\`, donde está la Cola)`}`;
+  });
 }
 
 export function sincronizar(raiz, { skill = null, verificar = false } = {}) {
@@ -62,7 +68,7 @@ export function sincronizar(raiz, { skill = null, verificar = false } = {}) {
     if (verificar) continue;
     fs.rmSync(a, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(a), { recursive: true });
-    fs.cpSync(de, a, { recursive: true });
+    copiarCarpeta(de, a);
     informe.copiadas.push(nombre);
   }
 
@@ -94,7 +100,7 @@ export function sincronizar(raiz, { skill = null, verificar = false } = {}) {
 }
 
 function principal() {
-  const { banderas } = leerArgumentos();
+  const { banderas } = leerArgumentos(process.argv.slice(2), { sinValor: ['verificar'], conValor: ['skill'] });
   const raiz = encontrarRaiz([banderas.raiz]);
   if (!raiz) {
     console.error('Atajo: no encontré kit.json hacia arriba.');

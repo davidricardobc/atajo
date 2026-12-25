@@ -1,6 +1,6 @@
 # Lecciones de construir apps con agentes
 
-Reglas cortas que salen de rondas reales. Cada una dice qué hacer y, en pocas palabras, qué pasó cuando no se hizo. Este archivo es del kit: tus lecciones nuevas van a `conocimiento/` con `/aprender`.
+Reglas cortas que salen de rondas reales. Cada una dice qué hacer y, en pocas palabras, qué pasó cuando no se hizo. Este archivo es del kit: tus lecciones nuevas van a `mis-cosas/conocimiento/` con `/aprender`.
 
 ## Antes de construir
 

@@ -1,6 +1,6 @@
 ---
 name: interview
-description: One-question-at-a-time interview to pull out what the user has in their head (a plan, a decision, their framework, a client, a confusing idea) and leave it written down without losing anything. Use when they say "interview me about…", "help me think…", "I don't know how to explain this", "ask me questions", or when a task arrives without who it's for, why, what success looks like or what the constraint is. In Spanish, "entrevístame sobre…", "ayúdame a pensar…", "hazme preguntas".
+description: Asks one thing at a time until what the person has in their head is written down. "interview me about…", "help me think…", "ask me questions", "entrevístame sobre…".
 ---
 
 # /interview
@@ -20,13 +20,13 @@ Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this 
 
 ## What you need
 
-- `perfil/quien-soy.md`, `perfil/negocio.md` and `perfil/prioridades.md` (if they exist) so you don't ask what is already known.
-- The `entrevistas/` folder. If it doesn't exist, create it.
+- `my-stuff/profile/about-me.md`, `my-stuff/profile/business.md` and `my-stuff/profile/priorities.md` (if they exist) so you don't ask what is already known.
+- The `my-stuff/interviews/` folder. If it doesn't exist, create it.
 - Nothing else. It doesn't require Node or scripts.
 
 ## Steps
 
-1. **Define the topic and open the file.** Give the topic a short name (one or two words, no accents or spaces: `marco`, `cliente-x`, `plan-trimestre`). If `conocimiento/indice.md` exists, look there for which notes talk about the topic and open at most three; if it doesn't exist, open only the profile. Create `entrevistas/YYYY-MM-DD-topic.md` with the template below, filling in "Objective" and "What I already know" before the first question.
+1. **Define the topic and open the file.** Give the topic a short name (one or two words, no accents or spaces: `marco`, `cliente-x`, `plan-trimestre`). If `my-stuff/knowledge/index.md` exists, look there for which notes talk about the topic and open at most three; if it doesn't exist, open only the profile. Create `my-stuff/interviews/YYYY-MM-DD-topic.md` with the template below, filling in "Objective" and "What I already know" before the first question.
 
 2. **Write your hypothesis in one sentence, with a percentage.** A single sentence about what the user really wants, and an honest confidence number (0 to 100 percent). If you're below 70 percent, say on the same line what you still need to know. The number forces you to be honest: if you can't predict how they'll react to your next three questions, the number is inflated. Save it in the file and show it to the user.
 
@@ -61,19 +61,19 @@ Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this 
    Ask for an explicit yes. "Whatever you say", "sounds good" or "sure" are not a yes: ask "anything you'd change?" and, if they delegate, offer two concrete options to choose from.
 
 7. **Close and propose where each thing lives.** Write three lists in the file: confirmed facts, assumptions left open, decisions made. Then propose (without applying) the destination of each confirmed fact:
-   - To `perfil/` (quien-soy, negocio, prioridades, voz or marco) what describes the user and changes little. With a date if it's a figure or a status.
-   - To `decisiones/registro.md` each decision, with its why and what would change it.
-   - To `conocimiento/<topic>.md` what is reusable knowledge, with at least one `[[link]]` to an existing note and a proposed link back. Always link the capture: `[[YYYY-MM-DD-topic]]`.
+   - To `my-stuff/profile/` (quien-soy, negocio, prioridades, voz or marco) what describes the user and changes little. With a date if it's a figure or a status.
+   - To `my-stuff/decisions/log.md` each decision, with its why and what would change it.
+   - To `my-stuff/knowledge/<topic>.md` what is reusable knowledge, with at least one `[[link]]` to an existing note and a proposed link back. Always link the capture: `[[YYYY-MM-DD-topic]]`.
    Show the proposal as a list "file → which line goes in". You apply only with a yes from the user, and only what they approved.
 
-8. **Leave a trail.** Add a line to the journal (`node scripts/diario.mjs "text"`, which writes in `bitacora/diario/YYYY-MM-DD.md` with the real time) and, if the topic opens a new front or changes one, update `bitacora/ahora.md`. If the user approved changes to the profile or a decision, write them and regenerate the index (`node scripts/indice.mjs` if there's Node; if not, ask `/connect` to do it by hand).
+8. **Leave a trail.** `node scripts/anotar.mjs 'Interview about <topic>: <conclusion>'`, with `--frente` and `--siguiente` if the topic opens a new front or changes one. If the user approved changes to the profile or a decision, write them and regenerate the index (`node scripts/indice.mjs` if there's Node; if not, ask `/connect` to do it by hand).
 
-## Template for the file `entrevistas/YYYY-MM-DD-topic.md`
+## Template for the file `my-stuff/interviews/YYYY-MM-DD-topic.md`
 
 ```markdown
 ---
-etiquetas: [entrevista, <topic>]
-actualizado: YYYY-MM-DD
+tags: [entrevista, <topic>]
+updated: YYYY-MM-DD
 ---
 
 # Interview: <topic> (YYYY-MM-DD)
@@ -82,7 +82,7 @@ actualizado: YYYY-MM-DD
 <one sentence: what we want to have clear when we finish>
 
 ## What I already know (from the profile and notes)
-- <fact> (source: [[quien-soy]], [[negocio]]…)
+- <fact> (source: [[about-me]], [[business]]…)
 
 ## Hypothesis
 - HH:MM · <sentence> · confidence NN %. Missing: <what>.
@@ -108,24 +108,20 @@ actualizado: YYYY-MM-DD
 ### Open assumptions
 ### Decisions made
 ### Destination proposal
-- perfil/<file>.md → "<line>"
-- decisiones/registro.md → "<decision>: <why>"
-- conocimiento/<note>.md → new note, links [[…]] and [[…]]
-
-Made with Atajo · github.com/davidricardobc/atajo
+- my-stuff/profile/<file>.md → "<line>"
+- my-stuff/decisions/log.md → "<decision>: <why>"
+- my-stuff/knowledge/<note>.md → new note, links [[…]] and [[…]]
 ```
-
-The last line is omitted if `kit.local.json` has `"firma_en_salidas": false`.
 
 ## What it saves and where
 
-- `entrevistas/YYYY-MM-DD-topic.md`: each answer with its time, the resume point and the close.
-- Proposals (not changes) for `perfil/`, `decisiones/registro.md` and `conocimiento/`.
+- `my-stuff/interviews/YYYY-MM-DD-topic.md`: each answer with its time, the resume point and the close.
+- Proposals (not changes) for `my-stuff/profile/`, `my-stuff/decisions/log.md` and `my-stuff/knowledge/`.
 - A line in the day's journal.
 
 ## What needs a yes from the user
 
-- Applying any change to `perfil/`, `decisiones/registro.md` or `conocimiento/` that comes out of the interview.
+- Applying any change to `my-stuff/profile/`, `my-stuff/decisions/log.md` or `my-stuff/knowledge/` that comes out of the interview.
 - Accepting the reading from step 6 (an explicit yes, not "whatever you say").
 
 ## Rules
@@ -134,6 +130,6 @@ The last line is omitted if `kit.local.json` has `"firma_en_salidas": false`.
 - You save before asking the next one. The file rules, not your memory.
 - You don't ask again what is in the profile; you confirm it in passing if needed ("you still sell to SMEs, right?").
 - What wasn't said isn't invented. A gap is an open assumption.
-- If the topic is "marco", the result goes to `perfil/marco.md` and must fit in ten lines, be useful to someone who doesn't sell and produce a concrete question the agent can ask.
+- If the topic is "marco", the result goes to `my-stuff/profile/framework.md` and must fit in ten lines, be useful to someone who doesn't sell and produce a concrete question the agent can ask.
 
 > Atajo · © 2026 David Bajonero · MIT

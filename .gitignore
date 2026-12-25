@@ -1,22 +1,50 @@
 # Secretos: nunca entran al repo
 .env
 .env.*
+*.env
 !.env.example
 .envrc
 *.pem
 *.key
 *.p12
 *.pfx
+*.p8
+*.ppk
+*.jks
+*.keystore
+*.kdbx
 id_rsa*
+id_dsa*
+id_ecdsa*
 id_ed25519*
 credentials*
+.credentials*
+.git-credentials
+.netrc
+_netrc
+.pgpass
+**/.codex/auth.json
 secrets.json
 secrets.yaml
 secrets.yml
+secrets.toml
+secret.json
+secret.yaml
+secret.yml
+secret.toml
 
-# Datos de la persona: fuera de git por defecto. El kit (skills, scripts, guías, plantillas)
-# se actualiza con git pull; tus datos se crean desde plantillas/datos/ y nunca se pisan.
-# Respaldo: copia la carpeta o guarda estas rutas en un repositorio privado tuyo (ver README).
+# Lo de la persona: fuera de git. El kit (skills, scripts, guías, plantillas) se actualiza con git pull;
+# sus datos se crean desde plantillas/datos/ y nunca se pisan. Copiar estas tres carpetas es llevarse todo.
+/mis-cosas/
+/bandeja/
+/entregas/
+# Las mismas tres, en inglés
+/my-stuff/
+/inbox/
+/deliverables/
+/CLAUDE.local.md
+
+# Donde estaban hasta la 0.6. scripts/mudanza.mjs las junta en mis-cosas/; mientras tanto, tampoco se suben.
 /perfil/
 /bitacora/
 /decisiones/
@@ -24,13 +52,11 @@ secrets.yml
 /revisiones/
 /proyectos/
 /archivo/
-/conocimiento/*
-/clientes/*
-!/clientes/LEEME.md
+/conocimiento/
+/clientes/
 /conexiones.md
 /kit.local.json
 /red/
-/CLAUDE.local.md
 
 # Lo que la persona crea con /leveling o /aprender: archivos con prefijo mi- (nunca los pisa una actualización)
 /.claude/skills/mi-*/
@@ -44,6 +70,10 @@ secrets.yml
 
 # Configuración local de Claude Code (por máquina, no del kit)
 .claude/settings.local.json
+
+# Lo que esconde el programa en Linux (scripts/vista.mjs) y el LEEME en inglés, que lo pone scripts/idioma.mjs
+/.hidden
+/Start here.txt
 
 # Sistema y herramientas
 node_modules/

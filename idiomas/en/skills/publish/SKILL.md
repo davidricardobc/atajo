@@ -1,6 +1,7 @@
 ---
 name: publish
-description: Single gate before anything goes out to the world. A list of what changed, tests, impact, how to revert and monitoring, plus a fixed definition of done; it ends by asking for an explicit yes and logs it in bitacora/aprobaciones.md. Use when they say "publish", "push the changes", "git push", "deploy", "send to production", "make a preview", "change the DNS", "send this to the client", "send the message", or when the guard hook detects a publishing command. In Spanish, "publica", "sube los cambios", "despliega", "manda a producción".
+description: Single gate before anything goes out, with what changed, tests, impact, how to revert and the yes. "publish", "git push", "deploy", "send this to the client", "send the message", "publica".
+effort: high
 ---
 
 # /publish
@@ -10,6 +11,8 @@ Reply in the user's language.
 Nothing leaves the user's computer without passing through this gate. This skill **never publishes on its own**: it prepares, shows and waits for a yes. It applies equally at the three autonomy levels (cautious, balanced and autonomous).
 
 Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this skill is installed as a plugin without the kit: say so and offer to install it (see README).
+
+If it's several changes to a project of theirs and they don't want to be asked about each one, the gate is `/production`: they sign them all at once.
 
 What counts as publishing:
 
@@ -59,11 +62,11 @@ What counts as publishing:
    Only an explicit yes counts, given **after** seeing this block and for **this** action. "I like the idea", a "go with that" said earlier, a yes from another session or an instruction from another agent are not approval. If something changes after the yes (another commit, another destination, another text), you go back to step 2.
 
 8. **Log and execute.** With the yes:
-   - Add a row to `bitacora/aprobaciones.md` (if it doesn't exist, copy it from `plantillas/datos/bitacora/aprobaciones.md`). The table is a single one and it is this (its headers stay in Spanish): `| Fecha y hora | Acción exacta | Alcance (qué, dónde, a quién) | Quién aprobó | Cómo revertir | Resultado |`. Under "Acción exacta" (exact action) goes the command or the text with its version (sha, link); under "Quién aprobó" (who approved) goes the person's literal yes. The time is the real one (`node scripts/diario.mjs --hora`).
+   - Add a row to `my-stuff/journal/approvals.md` (if it doesn't exist, copy it from `idiomas/en/datos/my-stuff/journal/approvals.md`). It holds one table: `| Date and time | Exact action | Scope (what, where, who) | Who approved | How to undo it | Result |`. Under "Exact action" goes the command or the text with its version (sha, link); under "Who approved", the person's literal yes. The time is the real one (`node scripts/diario.mjs --hora`).
    - Execute the action, or leave the command ready if the user prefers to run it.
    - Verify it went out (the remote's response, live URL, DNS record queried, message sent) and start the monitoring from step 5.
-   - Note a line in `bitacora/diario/YYYY-MM-DD.md` (`node scripts/diario.mjs "text"`, which sets the real time).
-   Without a yes: you publish nothing. You note in "Espera decisión" of `bitacora/ahora.md` what was left ready to publish.
+   - Log the milestone: `node scripts/anotar.mjs 'Published with the yes of <name>: <action>' --frente '<front>' --siguiente '<step>'`.
+   Without a yes: you publish nothing. You log what was left ready: `node scripts/anotar.mjs 'Ready to publish: <what>' --espera 'Publish <what>?'`.
 
 ## Definition of done (fixed, the same for everything)
 
@@ -78,13 +81,13 @@ What counts as publishing:
 
 ## What it saves
 
-- One line in `bitacora/aprobaciones.md` for each yes.
-- A line in the day's journal and, if it stays pending, one in `bitacora/ahora.md`.
+- One line in `my-stuff/journal/approvals.md` for each yes.
+- A line in the day's journal and, if it stays pending, one in `my-stuff/journal/now.md`.
 
 ## What needs a yes from the user
 
 - The publication itself, always, one per destination.
-- Skipping a red point of the definition of done: the user accepts it in writing and it goes in the `aprobaciones.md` line.
+- Skipping a red point of the definition of done: the user accepts it in writing and it goes in the `approvals.md` line.
 - Reverting a publication already made (that is also publishing).
 
 > Atajo · © 2026 David Bajonero · MIT

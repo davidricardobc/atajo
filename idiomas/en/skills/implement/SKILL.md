@@ -1,6 +1,7 @@
 ---
 name: implement
-description: Use this skill when the user asks to take an issue (from GitHub, Linear or another tracker) all the way to a draft PR, for example "take issue…", "implement ABC-123", "work on issue 42", "start on the ticket for…" or "open the PR for…". Understands the issue and the code, writes a short plan, works on its own branch in small steps (commit and test at each one), goes through a clean-context reviewer for at most 3 rounds, and moves the issue to review only with evidence. Never merges or pushes to the main branch. In Spanish, "implementa el issue ABC-123", "toma el ticket", "ábreme el PR".
+description: Takes an issue to a draft PR, with tests and a reviewer. "take issue…", "implement ABC-123", "work on this ticket", "toma el issue…".
+effort: high
 ---
 
 # Implement an issue
@@ -23,8 +24,8 @@ Words you will see (explain them the first time):
 
 ## Before you start
 
-- Read `proyectos/indice.md` to locate the repo and, inside the repo, its `CLAUDE.md` (or `AGENTS.md`, or the README). It says which tracker is used, the names of the states, the main branch, how branches are named and how to test. This skill does not store those facts. If the repo doesn't say, ask once and move on.
-- Editing code and making local commits follow the autonomy level in `perfil/manual.md`. On cautious, ask before step 3.
+- Read `my-stuff/projects/index.md` to locate the repo and, inside the repo, its `CLAUDE.md` (or `AGENTS.md`, or the README). It says which tracker is used, the names of the states, the main branch, how branches are named and how to test. This skill does not store those facts. If the repo doesn't say, ask once and move on.
+- Editing code and making local commits follow the autonomy level in `my-stuff/profile/manual.md`. On cautious, ask before step 3.
 - Publishing, messages in the user's name and secrets: rules in `CLAUDE.md`. Everything that goes out passes through `/publish`.
 - Model for each subagent: difficulty levels in `idiomas/en/guias/orchestration.md`.
 - What counts as evidence: `idiomas/en/guias/verification.md`.
@@ -36,7 +37,7 @@ Before every git command, one line for the user: which branch, in which directio
 
 1. **Understand.** Read the whole issue, with comments and attachments, and the code it touches (search for it, don't assume it). Write in 3 to 5 lines what it asks for, how you know it is done and what it does not ask for. If the "done" criterion is missing or the issue contradicts itself, send all the doubts in a single message before writing code.
 2. **Short plan.** Small steps, each with its test. The simplest thing that works. If the issue is big or touches payments, personal data or security, show the plan to the user and wait. If it is small, go on.
-3. **Branch.** `git fetch origin` brings the latest from the remote without changing your files. `git switch -c <branch> origin/<main>` creates your branch from an up-to-date main. If the folder has changes from another session, use a worktree: `git worktree add ../<repo>-<id> -b <branch> origin/<main>`. Move the issue to the "in progress" state and note the front in `bitacora/ahora.md`.
+3. **Branch.** `git fetch origin` brings the latest from the remote without changing your files. `git switch -c <branch> origin/<main>` creates your branch from an up-to-date main. If the folder has changes from another session, use a worktree: `git worktree add ../<repo>-<id> -b <branch> origin/<main>`. Move the issue to the "in progress" state and open the front: `node scripts/anotar.mjs 'Started <id>' --frente '<id>' --siguiente '<first step>'`.
 4. **Steps with commits.** At each step: change, test the way the repo says, `git add <paths>` (never `-A` or `-am`, because there may be work from other sessions) and commit with a message that starts with the issue id and says what the test showed. If something changes the plan, update the plan and the issue with the current decision (final-state rule in `/handoff`).
 5. **Clean review.** A fresh subagent runs `/review-pr`. Its brief carries three facts: the issue id, the branch and the main branch (or the PR number). Don't tell it how it went or what came out in earlier rounds. A reviewer who knows your version tends to agree with you. Without subagents (Codex), reread the diff yourself with the rules of `/review-pr` and mark the review as "no clean context".
 6. **Fix.** Blockers, always. In-scope findings, the ones worth their cost. Out-of-scope ones are not touched: they go in the PR body. If a finding doesn't convince you, verify it and dismiss it with a one-line reason. Commit the fixes and use a new reviewer.
@@ -44,7 +45,7 @@ Before every git command, one line for the user: which branch, in which directio
 7. **Up to date with main.** Right before the PR: `git fetch origin` and `git merge origin/<main>`. That brings what is new in main into your branch. It uploads nothing. Run the tests again.
 8. **Push and draft PR.** This is publishing: go through `/publish` with the full block and wait for the yes for this action. `git push -u origin <branch>` uploads your branch (not main). Then `gh pr create --draft --base <main> --title "<id>: <what it does>" --body-file <file>`, with the body from [pr-body.md](pr-body.md).
 9. **Issue state.** With all the evidence that `idiomas/en/guias/verification.md` asks for, move the issue to review (whatever name the repo uses) with a short comment: PR link, what it does, how it was tested and what is left out. If something is missing, it stays in progress with a comment saying what is missing. Comments go out in the user's name: draft first.
-10. **Leave a trail.** One line in the journal (`node scripts/diario.mjs "<id>: draft PR, <verdict>"`) and the front up to date in `bitacora/ahora.md`.
+10. **Leave a trail.** `node scripts/anotar.mjs '<id>: draft PR, <verdict>' --frente '<id>' --siguiente 'wait for the review'`.
 
 ## Done
 
@@ -63,7 +64,7 @@ Before every git command, one line for the user: which branch, in which directio
 ## What it saves and where
 
 - In the project repo: the branch, its commits and, with a yes, the draft PR.
-- In the kit: the front in `bitacora/ahora.md` and one line in `bitacora/diario/YYYY-MM-DD.md`.
+- In the kit: the front in `my-stuff/journal/now.md` and one line in `my-stuff/journal/daily/YYYY-MM-DD.md`.
 - The PR body and the comments go out in the user's name: they don't carry the Atajo signature.
 
 ## What needs a yes

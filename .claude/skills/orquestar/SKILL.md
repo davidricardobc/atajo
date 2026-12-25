@@ -1,6 +1,7 @@
 ---
 name: orquestar
-description: Puerta de costo antes de lanzar subagentes, un equipo, workflows, rutinas en la nube o Codex. Decide si conviene delegar o hacerlo directo, escoge modelo y esfuerzo por pieza, escribe los topes dentro del encargo, define qué verifica el orquestador sin repetir trabajo y reporta el gasto. Úsala cuando digan "¿qué modelo uso para esto?", "ponle topes", "cuida el cupo", "esto se está comiendo el plan", "¿cuánto gastamos?", "programa una rutina en la nube", "arma el workflow", o justo antes de que otra skill lance agentes (/equipo, /app, /diseno, /codex, /ausente). In English, "pick a model for each agent", "cap the token budget", "how much did that cost".
+description: Escoge modelo, esfuerzo y topes antes de lanzar agentes, y reporta el gasto. "cuida el cupo", "¿cuánto gastamos?", "¿qué modelo uso?".
+effort: high
 ---
 
 # Orquestar: la puerta de costo antes de delegar
@@ -94,7 +95,7 @@ La ficha base es `plantillas/encargo-subagente.md`. Esto es lo que el costo le a
 ## 6. Reportar el gasto
 
 - Tokens, modelo y qué se logró, una línea por encargo. El número sale de la notificación de cierre, no del estimado del agente: ese se queda corto.
-- Acumulado en el diario (`node scripts/diario.mjs "texto"`) o en la ficha del proyecto en `proyectos/<nombre>/`. Si un agente retomado reinicia su contador, lleva la suma aparte.
+- Acumulado en el diario (`node scripts/diario.mjs "texto"`) o en la ficha del proyecto en `mis-cosas/proyectos/<nombre>/`. Si un agente retomado reinicia su contador, lleva la suma aparte.
 - Si algo gasta mucho y avanza poco, muéstraselo a la persona (cuánto se gastó, qué se logró, qué falta) antes de seguir. Ella decide la prioridad.
 
 ## 7. Cerrar el ciclo
@@ -119,12 +120,12 @@ Commits pequeños. Informe de máximo <N> líneas: hecho, pruebas, pendientes, t
 
 ## Qué guarda y dónde
 
-- Una línea de gasto por encargo en el diario o en `proyectos/<nombre>/`.
-- Los agentes que corren y sobre qué frente, en `bitacora/ahora.md`.
+- Una línea de gasto por encargo en el diario o en `mis-cosas/proyectos/<nombre>/`.
+- Los agentes que corren y sobre qué frente, en `mis-cosas/bitacora/ahora.md`.
 
 ## Qué requiere un sí
 
-- Lanzar agentes, según el nivel de autonomía de `perfil/manual.md`.
+- Lanzar agentes, según el nivel de autonomía de `mis-cosas/perfil/manual.md`.
 - Usar el esfuerzo máximo, o seguir un proyecto que gasta mucho y avanza poco.
 - Pagar más cupo, créditos o un plan: siempre, con el costo concreto.
 - Todo lo que publique un agente pasa por `/publicar`.

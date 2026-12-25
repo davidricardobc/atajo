@@ -1,6 +1,7 @@
 ---
 name: app
-description: Construye una aplicación o una función grande de punta a punta con un equipo de agentes (app web o instalable, backend, app de celular, o varias juntas), para la persona o para un cliente. Va de las preguntas de arranque al terreno, la spec con contrato, la construcción en paralelo sin choques, la integración, el ensayo con datos reales, la revisión de seguridad independiente, los límites de la plataforma, la revisión visual, el ensayo en el aparato real, la publicación con el sí y la primera sesión de uso real. Úsala cuando digan "constrúyeme una app de…", "hagamos la app de…", "arma el backend y la app", "quiero una aplicación que…", "nueva versión grande de mi app" o "llévalo de la idea a publicado". In English, "build me an app", "build this end to end", "ship a new app".
+description: Construye una app o una función grande de punta a punta con un equipo de agentes, de la idea a publicada. "constrúyeme una app de…", "hagamos la app", "build me an app".
+effort: high
 ---
 
 # App: de la idea a publicada con un equipo de agentes
@@ -33,11 +34,11 @@ Antes de lanzar cada fase pasa por `/orquestar` (modelo, esfuerzo y topes). Arch
 
 ## Fases
 
-Cada fase deja un entregable en el repo del proyecto y una línea en el diario (`node scripts/diario.mjs "texto"`).
+Cada fase deja un entregable en el repo del proyecto y su hito anotado (`node scripts/anotar.mjs 'qué quedó' --frente '<proyecto>' --siguiente '<la fase que sigue>'`).
 
 ### 0. Preguntas de arranque (con la persona presente)
 
-Lee lo que ya exista (`proyectos/indice.md`, la ficha del proyecto, el repo) y pregunta solo lo que es decisión suya. Máximo 4 preguntas, cada una con tu recomendación:
+Lee lo que ya exista (`mis-cosas/proyectos/indice.md`, la ficha del proyecto, el repo) y pregunta solo lo que es decisión suya. Máximo 4 preguntas, cada una con tu recomendación:
 
 - Muestras reales: ¿las entrega ya o la app las captura? Nunca se inventan formatos de terceros (bancos, proveedores, sistemas ajenos).
 - Archivos reales para probar y dónde quedan: una carpeta fuera de git.
@@ -58,7 +59,7 @@ Mientras corren, crea la rama, la carpeta de trabajo y la de muestras. Abre tú 
 
 Un documento con: decisiones y su porqué, modelo de datos, **contrato exacto de la API**, textos de cada pantalla, privacidad y amenazas, paquetes de construcción con dueño de archivos y "hecho" medible, plan de publicación y preguntas para la persona.
 
-El orquestador lee la spec completa. Lo que la persona no alcance a responder se resuelve según su nivel de autonomía: en equilibrado o autónomo escoges la opción segura, la anotas en `decisiones/registro.md` y sigues; en prudente, esperas.
+El orquestador lee la spec completa. Lo que la persona no alcance a responder se resuelve según su nivel de autonomía: en equilibrado o autónomo escoges la opción segura, la anotas en `mis-cosas/decisiones/registro.md` y sigues; en prudente, esperas.
 
 ### 3. Contrato común (un agente, nivel difícil, corto)
 
@@ -127,9 +128,9 @@ Justo después de publicar. La ronda no se cierra sin esto.
 ### 13. Cierre
 
 - Documento de entrega en el repo: qué quedó, tabla de pruebas, cómo verlo, cómo publicar, cómo devolverse, límites conocidos y pendientes.
-- La ficha en `proyectos/<nombre>/`, las decisiones en `decisiones/registro.md` y una línea en el diario.
+- La ficha en `mis-cosas/proyectos/<nombre>/`, las decisiones en `mis-cosas/decisiones/registro.md` y una línea en el diario.
 - Gasto por agente y por modelo, sumado con cuidado (sección 6 de `/orquestar`).
-- Lecciones nuevas a `conocimiento/` con `/aprender`. `lecciones.md` es del kit: si quieres tu versión, copia la skill como `mi-app`.
+- Lecciones nuevas a `mis-cosas/conocimiento/` con `/aprender`. `lecciones.md` es del kit: si quieres tu versión, copia la skill como `mi-app`.
 
 ## Relevo entre sesiones
 
@@ -137,7 +138,7 @@ Una ronda larga llena la conversación y retomarla sale caro. El estado vive en 
 
 - Un `ESTADO.md` por ronda en el repo del proyecto (por ejemplo `docs/<ronda>/ESTADO.md`), de máximo 40 líneas: qué está publicado (versión, commit, fecha, cómo devolverse), dónde está cada cosa (ramas, carpetas, documentos), última batería (números y commit), pendientes separando los de la persona, qué falta probar en el aparato real y las trampas del proyecto (publicación, puertos, datos reales).
 - Se actualiza en cada hito y siempre antes de pausar, de un corte por cupo o de que la persona se vaya. Si quedan agentes corriendo, dice cuáles, en qué carpeta y qué se espera de cada uno.
-- `bitacora/ahora.md` y la ficha del proyecto apuntan a ese archivo, sin repetirlo.
+- `mis-cosas/bitacora/ahora.md` y la ficha del proyecto apuntan a ese archivo, sin repetirlo.
 - Cuando la conversación ya pasó por varias fases, recomienda una nueva y dale a la persona la frase exacta para retomar. La sesión nueva lee `ESTADO.md`, no la conversación vieja.
 
 ## Modelo por pieza

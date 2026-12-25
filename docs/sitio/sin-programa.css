@@ -1,0 +1,5 @@
+/* Cuando el navegador no corre programas: todo se ve de una vez, uno debajo del otro. */
+.sin-programa { display: block !important; margin: 26px 0 12px; font-family: var(--titulos); font-weight: 600; font-size: 20px; }
+.quienes, .sistemas, .demo button, [data-copiar], [data-orden], [data-whatsapp] { display: none !important; }
+.caso[hidden] { display: grid !important; margin-top: 44px; }
+.panel[hidden] { display: block !important; margin-top: 34px; }

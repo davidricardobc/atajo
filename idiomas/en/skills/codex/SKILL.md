@@ -1,6 +1,6 @@
 ---
 name: codex
-description: Delegates a bounded task to Codex with codex exec, with a reasoning level matched to the difficulty, a self-contained task sheet, a dedicated folder per task and a review of the result before reporting. Also asks Codex for a cross-review of Claude's work on critical decisions. Use when asked to "hand this to Codex", "delegate to Codex", "have Codex review it", "second opinion", or when the orchestrator wants parallel work or work in a project where Codex already has history. In Spanish, "pásale esto a Codex", "delega a Codex", "que Codex lo revise".
+description: Hands a bounded task to Codex or asks it for a second opinion. "hand this to Codex", "have Codex review it", "pásale esto a Codex".
 ---
 
 # /codex
@@ -20,17 +20,17 @@ Kit root: the folder with `kit.json`, looking upward. If it doesn't exist, this 
 | `high` | Hard or with consequences | code headed to production, security, people's data, payments |
 | `xhigh` | Only if `high` isn't enough | architecture or hard failures; write the reason in the sheet |
 
-Use the lowest level that will do. If the sheet doesn't say the level, use `codex.nivel_por_defecto` from `kit.json` (`medium`; `kit.local.json` can change it). If a task fails for lack of reasoning, go up one level once only and note it.
+Use the lowest level that will do. If the sheet doesn't say the level, use `codex.nivel_por_defecto` from `kit.json` (`medium`; `my-stuff/settings.json` can change it). If a task fails for lack of reasoning, go up one level once only and note it.
 
 ## Steps
 
-1. **Check that Codex exists and what your version allows.** Run `codex --version` and `codex exec --help` (and `codex exec review --help` if you'll ask for a cross-review). On Windows, if PowerShell blocks `codex.ps1`, use `codex.cmd`. If it isn't in the PATH, look for the executable that the VS Code extension ships (`~/.vscode/extensions/openai.chatgpt-*/bin/<platform>/`) and check its `--version`. Install nothing. Use **only** options that appear in that help; note in the sheet which ones you used. Model: if `kit.local.json` defines `codex.modelo`, pass it with `-m`; if not, don't pass `-m` and leave the user's default. If the model is rejected, stop and say so: don't switch models silently.
+1. **Check that Codex exists and what your version allows.** Run `codex --version` and `codex exec --help` (and `codex exec review --help` if you'll ask for a cross-review). On Windows, if PowerShell blocks `codex.ps1`, use `codex.cmd`. If it isn't in the PATH, look for the executable that the VS Code extension ships (`~/.vscode/extensions/openai.chatgpt-*/bin/<platform>/`) and check its `--version`. Install nothing. Use **only** options that appear in that help; note in the sheet which ones you used. Model: if `my-stuff/settings.json` defines `codex.modelo`, pass it with `-m`; if not, don't pass `-m` and leave the user's default. If the model is rejected, stop and say so: don't switch models silently.
 
 2. **Decide whether delegating makes sense and at what level.** Delegate when the task is bounded, can be verified and runs in parallel to something else, or when Codex has already worked on that project. Don't delegate what touches secrets, publishes or requires talking with the user. Today the level is passed with `-c model_reasoning_effort=<level>`; if your version rejects it or the help shows another way, use that and note it.
 
-3. **Own folder and pre-check.** One task per folder or per git worktree, never two agents on the same files. If the project uses git, create the worktree yourself (`git worktree add <path> -b <branch>`) or use `--worktree` if the help lists it. Before spending tokens check: the folder exists and is writable; dependencies are installed and the build passes; no program has locked files (local server, editor). Note in `bitacora/ahora.md` which task is running and on which folder.
+3. **Own folder and pre-check.** One task per folder or per git worktree, never two agents on the same files. If the project uses git, create the worktree yourself (`git worktree add <path> -b <branch>`) or use `--worktree` if the help lists it. Before spending tokens check: the folder exists and is writable; dependencies are installed and the build passes; no program has locked files (local server, editor). Log what is running and where: `node scripts/anotar.mjs 'Codex is working in <folder>' --frente 'Codex: <task>' --siguiente 'review the result'`.
 
-4. **Write the `task.md` sheet in the task's folder.** Start from `plantillas/encargo-subagente.md` if it exists; it must have, in this order:
+4. **Write the `task.md` sheet in the task's folder.** Start from `idiomas/en/plantillas/brief.md` if it exists; it must have, in this order:
    - Objective in one sentence and which priority it serves.
    - Confirmed context: facts, decisions made and absolute paths. Never "read the whole folder" or "as we discussed".
    - Files it may touch and forbidden files. Changes by others that it must keep.
@@ -43,12 +43,12 @@ Use the lowest level that will do. If the sheet doesn't say the level, use `code
 
    ```bash
    codex exec -c model_reasoning_effort=medium --sandbox workspace-write \
-     -C "<carpeta>" -o "<carpeta>/result.md" - < "<carpeta>/task.md"
+     -C "<folder>" -o "<folder>/result.md" - < "<folder>/task.md"
    ```
 
    ```powershell
-   Get-Content -Raw -Encoding utf8 "<carpeta>\task.md" |
-     codex exec -c model_reasoning_effort=medium --sandbox workspace-write -C "<carpeta>" -o "<carpeta>\result.md" -
+   Get-Content -Raw -Encoding utf8 "<folder>\task.md" |
+     codex exec -c model_reasoning_effort=medium --sandbox workspace-write -C "<folder>" -o "<folder>\result.md" -
    ```
 
    In the first minutes confirm it started (there is output or a new session). Never use options that remove the sandbox or the approvals (the ones that say `dangerously`, `danger-full-access`, `--ignore-rules`) and never widen permissions to get past a block: report the block.
@@ -60,13 +60,13 @@ Use the lowest level that will do. If the sheet doesn't say the level, use `code
    - Documents or decisions: `codex exec --sandbox read-only` with a sheet that carries only the files, the criterion and one question: "what is wrong here? Cite file and line".
    Claude evaluates each finding and accepts or discards it with a written reason. Nothing is accepted blindly or discarded in bulk. The result goes into the report for the user.
 
-8. **Log it.** Add a line to `revisiones/codex.md` (if it doesn't exist, create it with this table): `| Date | Task | Folder | Level | Model | Result (ok, partial, blocked) | Approx. tokens | Waste and cause |`. Remove the task from `bitacora/ahora.md` and write a line in the day's journal (`node scripts/diario.mjs "text"`, which sets the real time). If a task consumed a lot and advanced little, tell the user before launching another.
+8. **Log it.** Add a line to `my-stuff/reviews/codex.md` (if it doesn't exist, create it with this table): `| Date | Task | Folder | Level | Model | Result (ok, partial, blocked) | Approx. tokens | Waste and cause |`. Close the front: `node scripts/anotar.mjs 'Codex delivered <task>: <result>' --frente 'Codex: <task>' --frente-cerrado`. If a task consumed a lot and advanced little, tell the user before launching another.
 
 ## What it saves
 
 - `task.md` and `result.md` in the task's folder.
-- One line in `revisiones/codex.md` per run.
-- The task's line in `bitacora/ahora.md` while it runs.
+- One line in `my-stuff/reviews/codex.md` per run.
+- The task's line in `my-stuff/journal/now.md` while it runs.
 
 ## What needs a yes from the user
 

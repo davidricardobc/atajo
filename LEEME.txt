@@ -1,0 +1,23 @@
+﻿ATAJO
+
+Para abrirlo: doble clic en el ícono Atajo de tu escritorio.
+¿No está? En Windows, doble clic en el archivo Atajo de esta carpeta, y pídele: "ponme el ícono en el escritorio".
+
+  bandeja      Suelta aquí lo que quieras que Atajo lea.
+  entregas     Aquí te deja lo terminado, listo para abrir, mandar o imprimir.
+  mis-cosas    Lo que sabe de ti, de tus clientes y de tus proyectos.
+
+Esas tres carpetas son tuyas. Para llevarte todo, escríbele: "hazme una copia de todo lo mío".
+
+El programa también está en esta carpeta, escondido para que no estorbe.
+Para verlo en Windows: Ver, Mostrar, Elementos ocultos. En Mac: Comando, Mayúsculas y punto.
+
+¿Quieres borrar todo? En la página de Atajo, arriba, abre "Tu privacidad" y oprime
+"Borrar lo que hemos hablado". Después borra esta carpeta.
+
+Si algo se ve raro, escríbele: "ayúdame a arreglar Atajo".
+Todo lo que hace: https://github.com/davidricardobc/atajo
+
+In English: open Atajo and click English, at the top right.
+
+Atajo · © 2026 David Bajonero · MIT

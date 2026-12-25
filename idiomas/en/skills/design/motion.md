@@ -1,6 +1,6 @@
 # Motion without libraries: tokens, support and recipes
 
-Recipes put together from official browser guides and public design systems. Not all of them have been tested on a real phone: when you close a project, note in `conocimiento/` which one worked and which didn't.
+Recipes put together from official browser guides and public design systems. Not all of them have been tested on a real phone: when you close a project, note in `my-stuff/knowledge/` which one worked and which didn't.
 
 ## 1. Tokens
 

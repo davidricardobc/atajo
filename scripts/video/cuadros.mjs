@@ -68,7 +68,8 @@ function filtroZonas() {
 }
 
 function sacarCuadro(video, t, destino, filtros) {
-  ffmpeg(['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', video, '-frames:v', '1', '-vf', filtros, destino]);
+  // Para ffmpeg, un % en el nombre de una imagen es un número por llenar: por eso va el nombre solo, desde su carpeta.
+  ffmpeg(['-y', '-loglevel', 'error', '-ss', t.toFixed(3), '-i', path.resolve(video), '-frames:v', '1', '-vf', filtros, path.basename(destino)], { en: path.dirname(destino) });
   if (!fs.existsSync(destino)) throw new Error(`ffmpeg no sacó el cuadro del segundo ${seg(t)}`);
 }
 
@@ -82,7 +83,7 @@ export function hacerCuadros(video, { tiempos, salida = 'cuadros', columnas = 4,
   fs.mkdirSync(salida, { recursive: true });
   // Cuadros de una vuelta anterior se borran: si no, se colarían en la hoja.
   for (const viejo of fs.readdirSync(salida).filter((f) => /^cuadro-\d{3}\.png$/.test(f))) fs.rmSync(path.join(salida, viejo));
-  const base =`scale=${Math.round(ancho)}:-2`;
+  const base = `scale=${Math.round(ancho)}:-2`;
   const extra = zonas ? `,${filtroZonas()}` : '';
   const variantes = grados.length ? [{ nombre: 'original', filtro: '' }, ...grados] : [{ nombre: '', filtro: '' }];
   const cuadros = [];
@@ -98,8 +99,8 @@ export function hacerCuadros(video, { tiempos, salida = 'cuadros', columnas = 4,
   const cols = grados.length ? variantes.length : Math.min(Math.max(1, Math.round(columnas)), cuadros.length);
   const filas = Math.ceil(cuadros.length / cols);
   const hoja = path.join(salida, grados.length ? 'comparacion.png' : 'hoja.png');
-  ffmpeg(['-y', '-loglevel', 'error', '-framerate', '1', '-start_number', '1', '-i', path.join(salida, 'cuadro-%03d.png'),
-    '-vf', `tile=${cols}x${filas}:padding=4:color=black`, '-frames:v', '1', hoja]);
+  ffmpeg(['-y', '-loglevel', 'error', '-framerate', '1', '-start_number', '1', '-i', 'cuadro-%03d.png',
+    '-vf', `tile=${cols}x${filas}:padding=4:color=black`, '-frames:v', '1', path.basename(hoja)], { en: salida });
   fs.writeFileSync(path.join(salida, 'cuadros.json'), `${JSON.stringify({ video, cuadros, hoja, columnas: cols, filas }, null, 2)}\n`, 'utf8');
   return { cuadros, hoja, columnas: cols, filas };
 }

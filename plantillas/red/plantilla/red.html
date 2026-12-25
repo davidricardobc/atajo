@@ -139,6 +139,7 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 .fin .buscar, .fin .filtros, .fin .ayuda { opacity: 0; pointer-events: none; }
 
 @media (max-width: 820px) {
+  .cabecera p:not(.nota) { max-width: calc(100vw - 7.5rem); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ayuda, .teclas, .cabecera p b, .cabecera .nota { display: none; }
   .desde3d { white-space: normal; width: calc(100vw - 2rem); border-radius: 1.1rem; text-align: center; }
   .cierre strong { font-size: 1.7rem; } .cierre p { flex-wrap: wrap; gap: .6rem 1rem; white-space: normal; width: 90vw; }
@@ -154,7 +155,7 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 </style>
 </head>
 <body>
-<canvas id="lienzo" role="img" aria-label="Red neuronal con la persona en el centro, sus prioridades cerca y sus proyectos alrededor"></canvas>
+<canvas id="lienzo" role="img" aria-label="Red neuronal con la persona en el centro; alrededor, sus metas, su gente y sus documentos"></canvas>
 <div class="velo arriba"></div><div class="velo abajo"></div>
 
 <header class="cabecera">
@@ -189,13 +190,13 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 </aside>
 
 <nav class="filtros" id="filtros" aria-label="Filtrar por tipo"></nav>
-<p class="ayuda" id="ayuda"><span class="tira"><kbd>Espacio</kbd>recorrido<span id="a-num"><kbd id="a-rango">1 a 9</kbd>proyectos</span><kbd>0</kbd>todo</span><button type="button" id="masTeclas" aria-expanded="false" aria-controls="teclas"><kbd>?</kbd>teclas</button></p>
+<p class="ayuda" id="ayuda"><span class="tira"><kbd>Espacio</kbd>recorrido<span id="a-num"><kbd id="a-rango">1 a 9</kbd>lo principal</span><kbd>0</kbd>todo</span><button type="button" id="masTeclas" aria-expanded="false" aria-controls="teclas"><kbd>?</kbd>teclas</button></p>
 <section class="teclas" id="teclas" aria-label="Teclas de la red">
   <h2>Teclas</h2>
   <dl>
     <dt><kbd>Espacio</kbd></dt><dd>Recorrido. Otra vez: pausa y sigue.</dd>
     <dt><kbd>←</kbd><kbd>→</kbd></dt><dd>Parada anterior o siguiente.</dd>
-    <dt id="t-num"><kbd id="t-rango">1 a 9</kbd></dt><dd id="t-numd">Salta a un proyecto.</dd>
+    <dt id="t-num"><kbd id="t-rango">1 a 9</kbd></dt><dd id="t-numd">Salta a lo principal.</dd>
     <dt><kbd>0</kbd></dt><dd>Vista general.</dd>
     <dt><kbd>/</kbd></dt><dd>Buscar. Enter abre el primero.</dd>
     <dt><kbd>P</kbd></dt><dd>Modo proyector: letra más grande.</dd>
@@ -209,13 +210,22 @@ kbd { font: 500 .9rem/1 var(--mono); color: var(--hueso-2); border: 1px solid va
 <ul class="oculto-visual" id="indice" aria-label="Todas las neuronas"></ul>
 <noscript>Esta página necesita JavaScript para dibujar la red.</noscript>
 
-<script>window.TRESD = /*__TRESD__*/"";</script>
+<script>window.TRESD = /*__TRESD__*/""; window.TEXTOS = /*__TEXTOS__*/null;</script>
 <script>window.RED = /*__RED__*/{ "titulo": "Mi red", "persona": { "nombre": "Yo", "rol": "" }, "nodos": [], "enlaces": [] };</script>
 <script>
 (() => {
 'use strict';
 /* ---------- Datos y utilidades ---------- */
 const RED = window.RED || {};
+// Los textos están en español; si la red es de alguien que habla inglés, construir.mjs trae los de textos-en.json.
+const EN = window.TEXTOS || {}, T = (es, v = {}) => (EN[es] ?? es).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+function traducir() {
+  const suelto = (t) => { const s = t.trim(); return EN[s] ? t.replace(s, () => EN[s]) : t; };
+  const textos = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (textos.nextNode()) if (!/^(?:SCRIPT|STYLE)$/.test(textos.currentNode.parentNode.nodeName)) textos.currentNode.data = suelto(textos.currentNode.data);
+  for (const e of document.querySelectorAll('[aria-label],[placeholder]')) for (const a of ['aria-label', 'placeholder']) if (e.hasAttribute(a)) e.setAttribute(a, suelto(e.getAttribute(a)));
+}
+if (window.TEXTOS) traducir();
 const Q = new URLSearchParams(location.search);
 const QUIETO = Q.has('quieto') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LIMPIO = Q.has('limpio');
@@ -232,16 +242,23 @@ const TIPOS = {
   persona:     { c: '#ffcf5c', uno: 'Persona',     varios: 'Persona' },
   prioridad:   { c: '#ff6b8b', uno: 'Prioridad',   varios: 'Prioridades' },
   proyecto:    { c: '#3fd29a', uno: 'Proyecto',    varios: 'Proyectos' },
-  skill:       { c: '#56c8ff', uno: 'Skill',       varios: 'Skills' },
-  agente:      { c: '#b69bff', uno: 'Agente',      varios: 'Agentes' },
+  cliente:     { c: '#cdea5a', uno: 'Contacto',    varios: 'Contactos' },
+  pendiente:   { c: '#6ea8ff', uno: 'Por hacer',   varios: 'Por hacer' },
+  documento:   { c: '#dfe9ff', uno: 'Documento',   varios: 'Documentos' },
   decision:    { c: '#ff9d4d', uno: 'Decisión',    varios: 'Decisiones' },
-  aprendizaje: { c: '#cdea5a', uno: 'Aprendizaje', varios: 'Aprendizajes' },
+  aprendizaje: { c: '#7fe3c4', uno: 'Aprendizaje', varios: 'Aprendizajes' },
+  skill:       { c: '#56c8ff', uno: 'Habilidad',   varios: 'Habilidades' },
+  agente:      { c: '#b69bff', uno: 'Ayudante',    varios: 'Ayudantes' },
 };
+const CENTRO = new Set(['proyecto', 'cliente']); // los que llevan lo suyo alrededor: van en la elipse, con sus teclas
 // Estilo del rótulo por tipo, en unidades de mundo (1 unidad = 1 px en 1920 x 1080)
 const ESTILO = {
   persona:     { tam: 32,  peso: 800, ancho: 420, grosor: 7,   ramas: 10 },
   prioridad:   { tam: 23,  peso: 700, ancho: 310, grosor: 7,   ramas: 6 },
   proyecto:    { tam: 21,  peso: 700, ancho: 215, grosor: 4.2, ramas: 6 },
+  cliente:     { tam: 19,  peso: 700, ancho: 200, grosor: 3.4, ramas: 6 },
+  pendiente:   { tam: 15,  peso: 600, ancho: 175, grosor: 2,   ramas: 4 },
+  documento:   { tam: 15,  peso: 600, ancho: 175, grosor: 2,   ramas: 4 },
   agente:      { tam: 17,  peso: 600, ancho: 150, grosor: 2.8, ramas: 5 },
   decision:    { tam: 15,  peso: 600, ancho: 170, grosor: 2,   ramas: 4 },
   aprendizaje: { tam: 15,  peso: 600, ancho: 170, grosor: 2,   ramas: 4 },
@@ -249,7 +266,7 @@ const ESTILO = {
 };
 const RADIO = {
   persona: () => 64, prioridad: (n) => 32 + n.peso * 1.2, proyecto: (n) => 33 + n.peso * 2.7,
-  agente: (n) => 19 + n.peso, skill: (n) => 9 + n.peso * .6, decision: (n) => 12 + n.peso * .7, aprendizaje: (n) => 12 + n.peso * .7,
+  cliente: (n) => 24 + n.peso * 2.2, pendiente: (n) => 13 + n.peso * .7, documento: (n) => 12 + n.peso * .7, agente: (n) => 19 + n.peso, skill: (n) => 9 + n.peso * .6, decision: (n) => 12 + n.peso * .7, aprendizaje: (n) => 12 + n.peso * .7,
 };
 const $ = (s) => document.querySelector(s);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -322,11 +339,9 @@ function camino(a, b) {
   }
   return [b];
 }
-const proyectos = nodos.filter((n) => n.t === 'proyecto');
-const porPeso = [...proyectos].sort((a, b) => b.peso - a.peso);
-const principales = porPeso.slice(0, 9); principales.forEach((n, i) => { n.tecla = i + 1; });
+const principales = nodos.filter((n) => CENTRO.has(n.t)).sort((a, b) => b.peso - a.peso).slice(0, 9); principales.forEach((n, i) => { n.tecla = i + 1; });
 let ruta = Array.isArray(RED.recorrido) ? RED.recorrido.map((id) => porId.get(String(id))).filter(Boolean) : [];
-if (!ruta.length) ruta = porPeso.length ? porPeso : nodos.filter((n) => n.t === 'prioridad');
+if (!ruta.length) ruta = principales.length ? principales : nodos.filter((n) => n.t === 'prioridad');
 
 /* ---------- Lienzo, cámara y medidas ---------- */
 const lienzo = $('#lienzo'), ctx = lienzo.getContext('2d');
@@ -376,13 +391,15 @@ function cajaRot(n) {
   return { x: n.x - k.w / 2 - 10, y: arriba ? n.y - n.r - 12 - k.h - 5 : n.y + n.r + 9, w: k.w + 20, h: k.h + 10 };
 }
 
-/* ---------- Disposición: persona al centro, prioridades cerca, proyectos alrededor, lóbulos en las esquinas ---------- */
+/* ---------- Disposición: persona al centro, metas cerca, proyectos y gente alrededor, lóbulos en las esquinas ---------- */
 let LIM_X = 915, LIM_Y = 436;
 const LOB = {
   skill:       { sx: -1, sy: -1, cw: 100, ch: 52 },
   decision:    { sx: 1,  sy: -1, cw: 188, ch: 96 },
   agente:      { sx: 1,  sy: 1,  cw: 128, ch: 96 },
   aprendizaje: { sx: -1, sy: 1,  cw: 188, ch: 96 },
+  pendiente:   { sx: -1, sy: -1, cw: 188, ch: 96 },
+  documento:   { sx: 1,  sy: 1,  cw: 188, ch: 96 },
 };
 const DIAGONAL = [[-1, -1], [1, 1], [1, -1], [-1, 1]]; // con menos de 4 lóbulos se reparten en diagonal: la red queda centrada
 const lobulos = [];
@@ -392,18 +409,22 @@ function disponer() {
   for (const e of enlaces) e.rnd = semilla(e.o.id + '>' + e.d.id);
   nodos.forEach(rotular);
   // el marco se ajusta al tamaño: una red pequeña queda compacta y se ve más grande
-  const N = proyectos.length, KL = PROY ? 1.22 : 1;
+  // Solo hay cuatro esquinas: en una red que apenas empieza, lo que tiene por hacer y sus documentos van en la elipse
+  const hay = Object.keys(LOB).filter((t) => nodos.some((n) => n.t === t)), presentes = hay.length > 4 ? hay.filter((t) => t !== 'pendiente' && t !== 'documento') : hay;
+  const enElipse = nodos.filter((n) => CENTRO.has(n.t) || (hay.includes(n.t) && !presentes.includes(n.t)));
+  const N = enElipse.length, KL = PROY ? 1.22 : 1;
   const A = N > 14 ? 680 : clamp(380 + N * 26, 430, 628), B = N > 14 ? 318 : clamp(215 + N * 10, 240, 306);
   LIM_X = (N > 14 ? 915 : A + 287) + (PROY ? 60 : 0); LIM_Y = (N > 14 ? 436 : B + 130) + (PROY ? 30 : 0);
-  const presentes = Object.keys(LOB).filter((t) => nodos.some((n) => n.t === t));
+  const enSuEsquina = new Set(presentes.map((t) => `${LOB[t].sx} ${LOB[t].sy}`)).size === presentes.length && presentes.length === 4;
   yo.x = 0; yo.y = 0; yo.arriba = true;
   const pri = nodos.filter((n) => n.t === 'prioridad');
   pri.forEach((n, i) => { const a = (-30 + i * 360 / pri.length) * Math.PI / 180; n.x = 236 * Math.cos(a); n.y = 142 * Math.sin(a); });
 
   lobulos.length = 0;
-  for (const [tipo, L0] of Object.entries(LOB)) {
+  for (const tipo of presentes) {
+    const L0 = LOB[tipo];
     const ns = nodos.filter((n) => n.t === tipo).sort((a, b) => b.peso - a.peso); if (!ns.length) continue;
-    const [sx, sy] = presentes.length === 4 ? [L0.sx, L0.sy] : DIAGONAL[presentes.indexOf(tipo)], conRot = tipo !== 'skill';
+    const [sx, sy] = enSuEsquina ? [L0.sx, L0.sy] : DIAGONAL[presentes.indexOf(tipo)], conRot = tipo !== 'skill';
     const L = { sx, sy, cw: L0.cw * (conRot ? KL : 1), ch: L0.ch * (conRot ? KL : 1) };
     const cols = clamp(Math.round(Math.sqrt(ns.length * L.ch / L.cw * 2.2)), 1, ns.length), filas = Math.ceil(ns.length / cols);
     const w = (cols - 1 + (filas > 1 ? .5 : 0)) * L.cw, h = (filas - 1) * L.ch;
@@ -435,12 +456,12 @@ function disponer() {
       const hueco = compacta ? -cerca.reduce((a, b) => a + b, 0) : Math.min(9, ...cerca); if (hueco > mejorHueco + .01) { mejorHueco = hueco; ran = r; }
     }
     if (compacta) lobulos.forEach((l, i) => { let m = null; for (const r of ran) if (!r.de && (!m || dAng(r.ang, haces[i]) < dAng(m.ang, haces[i]))) m = r; if (m) m.de = l; });
-    for (const n of proyectos) {
+    for (const n of enElipse) {
       let sx = 0, sy = 0, c = 0;
-      for (const v of n.vec) { if (v === yo || v.t === 'proyecto') continue; const vx = v.lob ? v.lob.cx : v.x, vy = v.lob ? v.lob.cy : v.y, l = Math.hypot(vx, vy) || 1, p = v.t === 'prioridad' ? 3 : 1; sx += vx / l * p; sy += vy / l * p; c++; }
+      for (const v of n.vec) { if (v === yo || enElipse.includes(v)) continue; const vx = v.lob ? v.lob.cx : v.x, vy = v.lob ? v.lob.cy : v.y, l = Math.hypot(vx, vy) || 1, p = v.t === 'prioridad' ? 3 : 1; sx += vx / l * p; sy += vy / l * p; c++; }
       n.des = c ? Math.atan2(sy, sx) : null;
     }
-    const orden = [...proyectos].sort((a, b) => (a.des == null) - (b.des == null) || b.peso - a.peso);
+    const orden = [...enElipse].sort((a, b) => (a.des == null) - (b.des == null) || b.peso - a.peso);
     for (const n of orden) {
       const libres = ran.filter((r) => !r.de); let mejor = libres[0];
       if (n.des != null) for (const r of libres) { if (dAng(r.ang, n.des) < dAng(mejor.ang, n.des)) mejor = r; }
@@ -453,7 +474,7 @@ function disponer() {
       n.x = A * Math.cos(mejor.th) * esc; n.y = B * Math.sin(mejor.th) * esc;
     }
   }
-  for (const n of nodos) { if (n !== yo) n.arriba = n.t === 'proyecto' && n.y < -190; n.ax = n.x; n.ay = n.y; }
+  for (const n of nodos) { if (n !== yo) n.arriba = enElipse.includes(n) && n.y < -190; n.ax = n.x; n.ay = n.y; }
   relajar();
   for (const lob of lobulos) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -461,7 +482,7 @@ function disponer() {
     lob.cx = (x0 + x1) / 2; lob.cy = (y0 + y1) / 2; lob.hw = (x1 - x0) / 2; lob.hh = (y1 - y0) / 2;
     const l = Math.hypot(lob.cx, lob.cy) || 1, ux = -lob.cx / l, uy = -lob.cy / l, t = Math.min(lob.hw / Math.abs(ux || 1e-6), lob.hh / Math.abs(uy || 1e-6));
     lob.hx = lob.cx + ux * (t + 26); lob.hy = lob.cy + uy * (t + 26);
-    lob.rotY = lob.sy < 0 ? y0 - 20 : y1 + 30 * KL; lob.alfa = lob.alfa == null ? 1 : lob.alfa; lob.txt = `${TIPOS[lob.tipo].varios} · ${lob.ns.length}`.toUpperCase();
+    lob.rotY = lob.sy < 0 ? y0 - 20 : y1 + 30 * KL; lob.alfa = lob.alfa == null ? 1 : lob.alfa; lob.txt = `${T(TIPOS[lob.tipo].varios)} · ${lob.ns.length}`.toUpperCase();
   }
   enlaces.forEach(trazar);
   nodos.forEach(ramificar);
@@ -617,7 +638,9 @@ function encajar(lista, zmax) {
       const cs = [{ x: n.x - n.r * 1.5, y: n.y - n.r * 1.5, w: n.r * 3, h: n.r * 3 }, { x: n.x - w / 2, y: n.arriba ? c.y + c.h - h : c.y, w, h }];
       for (const q of cs) { x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x + q.w); y1 = Math.max(y1, q.y + q.h); }
     }
-    if (lista === nodos) for (const l of lobulos) { y0 = Math.min(y0, l.rotY - 22); y1 = Math.max(y1, l.rotY + 8); }
+    if (lista === nodos) for (const l of lobulos) { // el título de un grupo puede ser más ancho que sus neuronas
+      const m = l.txt.length * (PROY ? 7.5 : 6.2); x0 = Math.min(x0, l.cx - m); x1 = Math.max(x1, l.cx + m); y0 = Math.min(y0, l.rotY - 22); y1 = Math.max(y1, l.rotY + 8);
+    }
     v = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, z: Math.min(F.w / (x1 - x0 + 30), F.h / (y1 - y0 + 30), zmax || 9) };
   }
   return v;
@@ -637,7 +660,7 @@ const tarjeta = $('#tarjeta');
 function chip(n, de) { // el verbo del enlace va del lado de quien lo hace: "sirve a · X" o "X · construyó"
   const b = document.createElement('button'); b.type = 'button'; b.style.setProperty('--c', n.col);
   const i = document.createElement('i'), e = de && enlaceEntre(de, n); let v = null; i.className = 'punto';
-  if (e && e.tipo) { v = document.createElement('small'); v.textContent = e.tipo; }
+  if (e && e.tipo) { v = document.createElement('small'); v.textContent = T(e.tipo); }
   if (v && e.o === de) b.append(v, i, n.nombre); else if (v) b.append(i, n.nombre, v); else b.append(i, n.nombre);
   b.addEventListener('click', () => seleccionar(n)); return b;
 }
@@ -648,7 +671,7 @@ const demo = { url: '', estado: '', reloj: 0, turno: 0 };
 function pintarDemo(toque) {
   const p = $('#t-estado'); p.hidden = !demo.url; $('#abrir').classList.toggle('espera', demo.estado === 'no'); if (!demo.url) return;
   p.className = 't-estado' + (demo.estado ? ' ' + demo.estado : '');
-  $('#t-aviso').textContent = demo.estado === 'si' ? 'Demo local encendida.' : demo.estado === 'no' ? 'Demo local apagada. Enciende su servidor y vuelve a dar clic.' : 'Demo local: revisando si está encendida…';
+  $('#t-aviso').textContent = T(demo.estado === 'si' ? 'Demo local encendida.' : demo.estado === 'no' ? 'Demo local apagada. Enciende su servidor y vuelve a dar clic.' : 'Demo local: revisando si está encendida…');
   if (toque) { void p.offsetWidth; p.classList.add('toque'); }
 }
 async function sondear() {
@@ -664,16 +687,16 @@ function vigilarDemo(destino) {
 }
 function abrirTarjeta(n) {
   tarjeta.style.setProperty('--c', n.col);
-  $('#t-tipo').textContent = TIPOS[n.t].uno; const tk = $('#t-tecla'); tk.hidden = !n.tecla; tk.textContent = n.tecla || ''; tk.title = 'La tecla ' + (n.tecla || '') + ' abre este proyecto';
+  $('#t-tipo').textContent = T(TIPOS[n.t].uno); const tk = $('#t-tecla'); tk.hidden = !n.tecla; tk.textContent = n.tecla || ''; tk.title = T('La tecla {x} te trae aquí', { x: n.tecla });
   $('#t-nombre').textContent = n.nombre; $('#t-frase').textContent = n.frase || ''; $('#t-frase').hidden = !n.frase;
   const caja = $('#t-img'); caja.hidden = !n.imagen; if (n.imagen) { $('#t-foto').src = n.imagen; $('#t-foto').alt = 'Vista de ' + n.nombre; }
   const vec = $('#t-vec'); vec.replaceChildren();
   const orden = [...n.vec].sort((a, b) => (a.t === 'skill') - (b.t === 'skill') || b.r - a.r), ver = orden.slice(0, 9);
-  if (ver.length) { const s = document.createElement('span'); s.textContent = 'Conecta con'; vec.append(s, ...ver.map((v) => chip(v, n))); }
+  if (ver.length) { const s = document.createElement('span'); s.textContent = T('Conecta con'); vec.append(s, ...ver.map((v) => chip(v, n))); }
   if (orden.length > ver.length) { const m = document.createElement('button'); m.type = 'button'; m.disabled = true; m.textContent = '+' + (orden.length - ver.length); vec.append(m); }
   const destino = aEnlace(n), acc = $('#t-acc'); acc.hidden = !destino;
   if (destino) {
-    $('#abrir').href = destino; $('#t-dest').textContent = n.url && destino === n.url ? n.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : n.ruta;
+    $('#abrir').href = destino; $('#t-dest').textContent = n.url && destino === n.url ? n.url.replace(/^https?:\/\//, '').replace(/\/$/, '') : n.t === 'documento' ? String(n.ruta).split(/[\\/]/).pop() : n.ruta;
     const carpeta = n.url && destino === n.url ? aArchivo(n.ruta) : ''; $('#otro').hidden = !carpeta; if (carpeta) $('#otro').href = carpeta;
   }
   vigilarDemo(destino);
@@ -681,10 +704,10 @@ function abrirTarjeta(n) {
   tarjeta.scrollTop = 0; tarjeta.classList.add('abierta'); tarjetaAbierta = true;
 }
 function cerrarTarjeta() { tarjeta.classList.remove('abierta'); tarjetaAbierta = false; tarjeta.dataset.de = ''; vigilarDemo(''); }
-function zoomDe(n) { return casa.z * ({ persona: 1.1, prioridad: 1.25, proyecto: 1.3, agente: 1.6, skill: 2.3, decision: 1.7, aprendizaje: 1.7 })[n.t]; }
+function zoomDe(n) { return casa.z * (({ persona: 1.1, prioridad: 1.25, proyecto: 1.3, cliente: 1.3, agente: 1.6, skill: 2.3 })[n.t] ?? 1.7); }
 // Un proyecto o una prioridad se encuadra con su camino hasta la persona; lo pequeño se mira de cerca
 function marcoDe(n) {
-  if (n.t === 'proyecto' || n.t === 'prioridad') return encajar([n, ...camino(yo, n)], zoomDe(n));
+  if (CENTRO.has(n.t) || n.t === 'prioridad') return encajar([n, ...camino(yo, n)], zoomDe(n));
   return { x: n.x, y: n.y + (n.arriba ? -n.rot.h * .3 : n.rot.h * .3), z: zoomDe(n) };
 }
 function seleccionar(n, enRecorrido) {
@@ -709,10 +732,10 @@ function pintarFiltros() {
     b.append(texto); if (cuantos) { const s = document.createElement('small'); s.textContent = cuantos; b.append(s); }
     b.addEventListener('click', () => { filtrar(tipo); b.blur(); }); return b;
   };
-  barraFiltros.replaceChildren(hacer(null, 'Todo', nodos.length));
+  barraFiltros.replaceChildren(hacer(null, T('Todo'), nodos.length));
   for (const [tipo, t] of Object.entries(TIPOS)) {
     const c = nodos.filter((n) => n.t === tipo).length; if (!c || tipo === 'persona') continue;
-    barraFiltros.append(hacer(tipo, t.varios, c, t.c));
+    barraFiltros.append(hacer(tipo, T(t.varios), c, t.c));
   }
   acomodarPie();
 }
@@ -727,14 +750,14 @@ function limpiarBusqueda() { campo.value = ''; busq = null; encontrados = []; ha
 campo.addEventListener('input', () => {
   const q = norm(campo.value.trim()); if (tour.on) pararTour(true); salirFin();
   if (!q) { limpiarBusqueda(); refrescar(); if (!sel) ir(casa); return; }
-  encontrados = nodos.filter((n) => norm(n.nombre + ' ' + (n.frase || '') + ' ' + TIPOS[n.t].uno).includes(q));
+  encontrados = nodos.filter((n) => norm(n.nombre + ' ' + (n.frase || '') + ' ' + T(TIPOS[n.t].uno)).includes(q));
   encontrados.sort((a, b) => norm(b.nombre).includes(q) - norm(a.nombre).includes(q) || b.r - a.r);
   if (sel) { sel = null; cerrarTarjeta(); }
   busq = new Set(encontrados); hallazgos.replaceChildren(); hallazgos.hidden = false;
-  if (!encontrados.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = 'Nada con ese nombre'; hallazgos.append(li); }
+  if (!encontrados.length) { const li = document.createElement('li'); li.className = 'nada'; li.textContent = T('Nada con ese nombre'); hallazgos.append(li); }
   for (const n of encontrados.slice(0, 6)) {
     const li = document.createElement('li'), b = document.createElement('button'), i = document.createElement('i'), s = document.createElement('small');
-    b.type = 'button'; i.className = 'punto'; i.style.setProperty('--c', n.col); s.textContent = TIPOS[n.t].uno; b.append(i, n.nombre, s);
+    b.type = 'button'; i.className = 'punto'; i.style.setProperty('--c', n.col); s.textContent = T(TIPOS[n.t].uno); b.append(i, n.nombre, s);
     if (n === encontrados[0]) li.className = 'primero';
     b.addEventListener('click', () => { limpiarBusqueda(); seleccionar(n); }); li.append(b); hallazgos.append(li);
   }
@@ -746,7 +769,7 @@ const tour = { on: false, pausa: false, i: -1, t: 0, dur: clamp(+(Q.get('paso') 
 const barraTour = $('#recorrido');
 function pintarTour() {
   barraTour.hidden = !tour.on; barraTour.classList.toggle('pausa', tour.pausa);
-  $('#paso').textContent = (tour.pausa ? 'En pausa' : 'Recorrido') + ' · ' + (tour.i + 1) + ' de ' + ruta.length;
+  $('#paso').textContent = T(tour.pausa ? 'En pausa' : 'Recorrido') + ' · ' + T('{i} de {n}', { i: tour.i + 1, n: ruta.length });
 }
 function iniciarTour() {
   if (!ruta.length) return;
@@ -1007,25 +1030,25 @@ function ajustar() {
   if (enCasa) ir(casa); else if (sel) ir(marcoDe(sel));
 }
 async function iniciar() {
-  document.title = RED.titulo || document.title; $('#titulo').textContent = RED.titulo || 'Mi red';
+  document.title = RED.titulo || document.title; $('#titulo').textContent = RED.titulo || T('Mi red');
   $('#quien').textContent = yo.nombre + (yo.rol ? ' · ' + yo.rol : '');
   // Red pequeña: una línea dice qué se ve y cómo crece ("nota" en el JSON la cambia; vacía la quita)
-  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.t !== 'skill' && n.t !== 'agente').length <= 10 ? 'Tú al centro, tus prioridades cerca y tus proyectos alrededor. Cada proyecto, decisión o aprendizaje que guardes suma una neurona.' : '');
+  const nota = typeof RED.nota === 'string' ? RED.nota : (nodos.filter((n) => n.t !== 'skill' && n.t !== 'agente').length <= 10 ? T('Tú al centro; alrededor, tus metas, tu gente y tus documentos. Cada cosa que trabajas aquí suma una neurona.') : '');
   // La misma red en 3D, si se construyó. Si el 3D se devolvió solo (?desde3d=motivo), una línea dice por qué.
   if (window.TRESD) {
     $('#a-3d').href = window.TRESD; $('#a-3d').hidden = false; $('#a-3d-aviso').href = window.TRESD + '?3d'; // ?3d: quedarse en 3D pase lo que pase
     const porque = Q.get('desde3d'); if (porque && !LIMPIO) {
-      $('#d-porque').textContent = porque === 'sin-webgl' ? 'Versión plana: este navegador no tiene el 3D encendido.' : porque === 'error' ? 'Versión plana: el 3D no alcanzó a cargar.' : 'Versión plana: este equipo dibuja el 3D muy despacio.';
+      $('#d-porque').textContent = T(porque === 'sin-webgl' ? 'Versión plana: este navegador no tiene el 3D encendido.' : porque === 'error' ? 'Versión plana: el 3D no alcanzó a cargar.' : 'Versión plana: este equipo dibuja el 3D muy despacio.');
       const d = $('#desde3d'); d.hidden = false; setTimeout(() => d.classList.add('ido'), 12000);
     }
   }
   conNota = !!nota && !LIMPIO; $('#nota').textContent = nota; $('#nota').hidden = !nota;
-  const nP = principales.length; $('#a-rango').textContent = $('#t-rango').textContent = nP > 1 ? '1 a ' + nP : '1';
+  const nP = principales.length; $('#a-rango').textContent = $('#t-rango').textContent = nP > 1 ? T('1 a {n}', { n: nP }) : '1';
   $('#a-num').hidden = $('#t-num').hidden = $('#t-numd').hidden = !nP;
-  $('#c-total').textContent = nodos.length + ' neuronas conectadas';
+  $('#c-total').textContent = T('{n} neuronas conectadas', { n: nodos.length });
   for (const [tipo, t] of Object.entries(TIPOS)) {
     const c = nodos.filter((n) => n.t === tipo).length; if (!c || tipo === 'persona') continue;
-    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'punto'; i.style.setProperty('--c', t.c); s.append(i, c + ' ' + (c === 1 ? t.uno : t.varios)); $('#c-cifras').append(s);
+    const s = document.createElement('span'), i = document.createElement('i'); i.className = 'punto'; i.style.setProperty('--c', t.c); s.append(i, c + ' ' + T(c === 1 ? t.uno : t.varios)); $('#c-cifras').append(s);
   }
   try { await Promise.race([Promise.all([document.fonts.load(`800 24px ${SANS}`), document.fonts.load(`700 21px ${SANS}`), document.fonts.load(`600 16px ${MONO}`)]), new Promise((r) => setTimeout(r, 1500))]); } catch (_) { /* se usa la fuente del sistema */ }
   medir(); disponer(); hacerFibras(); nodos.forEach(cargarImagen);
@@ -1034,7 +1057,7 @@ async function iniciar() {
   if (!QUIETO) cam.z = med.z = casa.z * .86;
   pintarFiltros(); refrescar();
   const indice = $('#indice');
-  for (const n of nodos) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = TIPOS[n.t].uno + ': ' + n.nombre; b.addEventListener('click', () => seleccionar(n));
+  for (const n of nodos) { const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button'; b.textContent = T(TIPOS[n.t].uno) + ': ' + n.nombre; b.addEventListener('click', () => seleccionar(n));
     // con Tab, la neurona enfocada se marca en el lienzo
     b.addEventListener('focus', () => { if (!b.matches(':focus-visible')) return; foc = hov = n; tLatido = 0; refrescar(); });
     b.addEventListener('blur', () => { if (foc !== n) return; foc = null; if (hov === n) hov = null; refrescar(); });

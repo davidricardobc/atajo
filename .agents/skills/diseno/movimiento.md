@@ -1,6 +1,6 @@
 # Movimiento sin librerías: tokens, soporte y recetas
 
-Recetas armadas a partir de guías oficiales de navegadores y de sistemas de diseño públicos. No todas se han probado en un celular real: al cerrar un proyecto, anota en `conocimiento/` cuál funcionó y cuál no.
+Recetas armadas a partir de guías oficiales de navegadores y de sistemas de diseño públicos. No todas se han probado en un celular real: al cerrar un proyecto, anota en `mis-cosas/conocimiento/` cuál funcionó y cuál no.
 
 ## 1. Tokens
 
