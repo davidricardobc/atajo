@@ -411,6 +411,12 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'Primero, arregla el menú. Segundo, cambia el horario. Que quede en la página de verdad.',
     'pon en vivo estos tres cambios',
     'Quiero en la tienda real:\n- el cupón\n- el envío gratis',
+    // y si le deja a Claude decidir cuándo
+    "Opening a day takes 200 queries, I'd like two. And phones in international format. Get it onto the real one once it's good.",
+    'Put it live as soon as the tests pass',
+    'cuando esté bien, súbelo a producción',
+    'arregla el menú y apenas funcione lo dejas en la página de verdad',
+    'si pasan las pruebas, que quede en vivo',
   ])
     assert.equal(pideSubirSola(si), true, si);
   for (const no of [
@@ -431,6 +437,13 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'nos vemos en línea a las dos, que hay clase',
     'the real one is blue, the other is a copy',
     'me quedé en la página 40, me voy a dormir',
+    // quiere verlo antes, o lo sube ella
+    "When it's ready show me before it goes to production",
+    'cuando esté listo muéstrame, y ahí vemos si va a producción',
+    'si queda bien, a producción lo subo yo',
+    // no habla de subir nada
+    'si estás listo empezamos',
+    'cuando termines de leer la página dime qué dice',
     '',
     undefined,
   ])

@@ -72,10 +72,24 @@ const VARIAS = new RegExp(
   'imu',
 );
 
-/** ¿Pide que quede en vivo sin que le pregunten en cada paso? Lo dice, se está yendo, o son varias cosas. */
+// «Súbelo cuando esté bien»: le está dejando a Claude decidir cuándo. Eso también es un sí por adelantado, y se firma.
+const CUANDO_ESTE_BIEN = new RegExp(
+  [
+    String.raw`(?:once|when|as soon as|if|after) (?:[\p{L}'’]+ ){0,4}(?:good|ready|done|fine|ok(?:ay)?|right|work(?:s|ing)?|solid|green|pass(?:es|ed|ing)?|finished|tested|safe)`,
+    String.raw`(?:cuando|apenas|en cuanto|una vez|si) (?:\p{L}+ ){0,4}(?:bien|list[oa]s?|funcion(?:e|en|a|an)|sirv(?:a|an|e|en)|pas(?:e|en|a|an)|termin(?:es?|en|ad[oa]s?)|probad[oa]s?|en verde|ok)`,
+  ]
+    .map((x) => `(?<!\\p{L})(?:${x})(?!\\p{L})`)
+    .join('|'),
+  'iu',
+);
+const QUIERE_VERLO =
+  /show me|let me (?:see|look|check|review)|i['’]?ll (?:look|check|review|deploy|do|put)|mu[eé]stra(?:me|melo)|d[eé]jame (?:ver|mirar)|av[ií]same antes|(?:lo|la|los|las) (?:reviso|miro|subo|publico) yo|yo (?:lo|la|los|las) (?:reviso|miro|subo|publico)/i;
+
+/** ¿Pide que quede en vivo sin que le pregunten en cada paso? Lo dice, se está yendo, son varias cosas, o «cuando esté bien». */
 export const pideSubirSola = (texto) => {
   const t = String(texto ?? '').slice(0, 8000);
-  return (AL_AIRE.test(t) && SIN_PREGUNTAR.test(t)) || (EN_VIVO.test(t) && VARIAS.test(t));
+  if (AL_AIRE.test(t) && SIN_PREGUNTAR.test(t)) return true;
+  return EN_VIVO.test(t) && (VARIAS.test(t) || (CUANDO_ESTE_BIEN.test(t) && !QUIERE_VERLO.test(t)));
 };
 
 // ---------- La segunda red: si Claude publica por su cuenta, la guardia se lo devuelve una vez ----------
@@ -151,14 +165,16 @@ export function saleConElPush({ palabras = [], carpeta }) {
 
 export const primeroLaFirma = () =>
   di(
-    'No corrió, y es a propósito: esto publica y no hay nada firmado. Si pidió varios cambios, o ya se fue, va por su firma: publicando ' +
-      'tú sale un permiso cada vez, y nadie lo va a contestar. Lee `.claude/skills/produccion/SKILL.md`, arma la lista con `node ' +
-      'scripts/firma.mjs produccion …`, muéstrale el bloque y termina el turno. Si es un solo cambio y está ahí para mirarlo, repite ' +
-      'este comando: ahora sí se le pregunta.',
-    "It didn't run, on purpose: this publishes and nothing is signed. If they asked for several changes, or have already left, it goes " +
-      'through their signature: by hand, each one is a permission prompt nobody will answer. Read `.claude/skills/production/SKILL.md`, ' +
-      'build the list with `node scripts/firma.mjs production …`, show them the block and end your turn. If it is a single change and ' +
-      "they're there to look at it, run this command again: this time it asks them.",
+    'No corrió, y es a propósito: esto publica y no hay nada firmado. Cuenta primero lo que pidió: dos cosas son dos cambios, aunque ' +
+      'las hayas dejado en un solo commit. Si son dos o más, o ya se fue, va por su firma: firma una vez, otro agente revisa cada ' +
+      'cambio, y nadie tiene que estar ahí para contestar un permiso. Lee `.claude/skills/produccion/SKILL.md`, arma la lista con ' +
+      '`node scripts/firma.mjs produccion …`, muéstrale el bloque y termina el turno. Solo si pidió una cosa y está ahí para ' +
+      'mirarla, repite este comando: ahora sí se le pregunta.',
+    "It didn't run, on purpose: this publishes and nothing is signed. First count what they asked for: two things are two changes, even " +
+      'if you left them in one commit. If there are two or more, or they have already left, it goes through their signature: they sign ' +
+      'once, another agent reviews each change, and nobody has to be there to answer a prompt. Read ' +
+      '`.claude/skills/production/SKILL.md`, build the list with `node scripts/firma.mjs production …`, show them the block and end ' +
+      "your turn. Only if they asked for one thing and they're there to look at it, run this command again: this time it asks them.",
   );
 
 export const avisoDeLaFirma = () =>
