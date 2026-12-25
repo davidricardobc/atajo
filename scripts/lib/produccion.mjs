@@ -5,10 +5,12 @@
 //    commit exacto y lo apunta el hook (cierre.mjs), no quien hizo el cambio.
 // 2. Producción tiene que estar sana antes de tocarla.
 // 3. El cambio se junta en un solo commit y las pruebas corren sobre el resultado, que es lo que de verdad va a salir.
-// 4. Sube, espera a que salga y mira que siga sana.
-// 5. Si no: vuelve a la versión sana, confirma que volvió y le dice a Claude qué falló, para corregir y volver a intentar.
-//    A la tercera lo aparta y sigue con el siguiente. La lista no se para por un cambio.
-// 6. Si ni al volver queda sana, nada más sube hasta recuperarla.
+// 4. Si la firma dice dónde ensayar (lib/ensayo.mjs), eso mismo va primero a una copia y se mira ahí. Si no está sana, no sale: producción
+//    ni se toca, y la rama de producción de aquí solo se mueve cuando pasó.
+// 5. Sube, espera a que salga y mira que siga sana.
+// 6. Si no: vuelve a la versión sana, confirma que volvió y le dice a Claude qué falló, para corregir y volver a intentar.
+//    A la tercera, contando los ensayos malos, lo aparta y sigue con el siguiente. La lista no se para por un cambio.
+// 7. Si ni al volver queda sana, nada más sube hasta recuperarla.
 //
 // Se usa lo que se firmó: los comandos quedan copiados en la firma, y cambiar un archivo después no los cambia.
 // Pagar, leer claves y escribirle a un cliente no están aquí ni firmando. Borrar datos y cambiar cómo se despliega esperan un sí aparte.
@@ -24,12 +26,13 @@ import { anotarEnDiario, deAUno, enUnaLinea, fechaHoy, horaAhora, leerParaEscrib
 import { bloqueDelEquipo, DICE_FIRMO, firmar, guardarFirma, leerFirma, nombreDelCanal, proponerFirma } from './firmas.mjs';
 import { BORRA_DATOS } from './conectores.mjs';
 import { finalDe, partes } from './conversacion.mjs';
+import { comoEnsayar, enLaCopia, esProduccion, mismoSitio, tocaProduccion, ultimaDireccion } from './ensayo.mjs';
 import { soloAvisa } from './git.mjs';
 import { di, enLista } from './idiomas.mjs';
 import { rutaDe } from './lugares.mjs';
 import { nombreEsSecreto, pareceClave, pareceLlave } from './secretos.mjs';
 
-const INTENTOS = 3; // los que llegan a producción y la dañan
+const INTENTOS = 3; // los que no pasan el ensayo o dañan producción
 const MINUTO = 60_000;
 const HORAS_MAX = 72;
 const NADIE_S = 180; // lo que espera un permiso en la pantalla antes de seguir sin él
@@ -53,20 +56,22 @@ function deGit(carpeta, ...args) {
   return r.sale;
 }
 
-/** Corre un comando de los que la persona firmó, y devuelve si salió bien y lo último que dijo. */
-function correr(comando, carpeta, { minutos = 10, mas = {}, callado = false } = {}) {
+/** Corre un comando de los que la persona firmó, y devuelve si salió bien y lo último que dijo (`sale`), y aparte la salida y los avisos. */
+function correr(comando, carpeta, { minutos = 10, tope = minutos * MINUTO, mas = {}, callado = false } = {}) {
   return new Promise((listo) => {
     const p = spawn(comando, { shell: true, cwd: carpeta, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...SIN_VENTANAS, ...mas }, detached: process.platform !== 'win32' });
     let dijo = '';
-    const oir = (x) => { dijo = (dijo + x).slice(-20_000); };
-    for (const s of [p.stdout, p.stderr]) { s.setEncoding('utf8'); s.on('data', oir); }
+    const aparte = { salida: '', avisos: '' };
+    for (const [s, cual] of [[p.stdout, 'salida'], [p.stderr, 'avisos']]) { s.setEncoding('utf8'); s.on('data', (x) => { dijo = (dijo + x).slice(-20_000); aparte[cual] = (aparte[cual] + x).slice(-20_000); }); }
     const reloj = setTimeout(() => {
       if (!callado) dijo += `\n${di(`Se pasó de ${minutos} minutos y lo paré.`, `It went over ${minutes(minutos)} and I stopped it.`)}`;
       if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(p.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
       else try { process.kill(-p.pid, 'SIGKILL'); } catch { /* ya terminó */ }
-    }, minutos * MINUTO);
-    p.on('error', (e) => { clearTimeout(reloj); listo({ ok: false, sale: e.message }); });
-    p.on('close', (codigo) => { clearTimeout(reloj); listo({ ok: codigo === 0, sale: cola(dijo) }); });
+      // Si algo que dejó suelto todavía tiene la salida tomada, el cierre no llega nunca: no se espera
+      setTimeout(() => { for (const s of [p.stdout, p.stderr]) s.destroy(); listo({ ok: false, sale: cola(dijo), ...aparte }); }, 5000).unref();
+    }, tope);
+    p.on('error', (e) => { clearTimeout(reloj); listo({ ok: false, sale: e.message, ...aparte }); });
+    p.on('close', (codigo) => { clearTimeout(reloj); listo({ ok: codigo === 0, sale: cola(dijo), ...aparte }); });
   });
 }
 const minutes = (n) => `${n} minute${n === 1 ? '' : 's'}`;
@@ -78,14 +83,16 @@ function loQueDijo(texto) {
   const x = String(texto).replace(/<(script|style)\b[^]*?<\/\1>|<[^>]*>/gi, ' ').replace(/\s+/g, ' ').trim().slice(0, 300);
   return x && !pareceClave(x) ? di(`. Lo que dice: «${x}»`, `. What it says: "${x}"`) : '';
 }
-async function mirar({ url, dice }, otraVez = true) {
+async function mirar({ url, dice, copia }, otraVez = true) {
   try {
     const r = await fetch(url, { signal: AbortSignal.timeout(10_000), headers: { 'cache-control': 'no-cache', 'user-agent': 'Atajo' } });
     const texto = await r.text();
-    if (!r.ok) return `${di(`${url} contestó ${r.status}`, `${url} answered ${r.status}`)}${loQueDijo(texto)}`;
+    // Una copia que manda a otro lado (a producción, a iniciar sesión) no dice nada de este cambio
+    if (copia && !mismoSitio(r.url, copia)) return di(`${url} no se queda en la copia: manda a ${new URL(r.url).host}`, `${url} doesn't stay on the copy: it sends you to ${new URL(r.url).host}`);
+    if (!r.ok) return `${di(`${url} contestó ${r.status}`, `${url} answered ${r.status}`)}${copia && [401, 403].includes(r.status) ? di(' (la copia tiene que abrir sin iniciar sesión)', ' (the copy has to open without signing in)') : ''}${loQueDijo(texto)}`;
     return dice && !texto.includes(dice) ? `${di(`${url} ya no dice «${dice}»`, `${url} no longer says "${dice}"`)}${loQueDijo(texto)}` : '';
   } catch (e) {
-    if (otraVez) { await segundos(2); return mirar({ url, dice }, false); } // una conexión que se cayó sola no es una página caída
+    if (otraVez) { await segundos(2); return mirar({ url, dice, copia }, false); } // una conexión que se cayó sola no es una página caída
     return di(`${url} no contesta (${e.cause?.code ?? e.name})`, `${url} does not answer (${e.cause?.code ?? e.name})`);
   }
 }
@@ -104,7 +111,7 @@ async function quedoSana(f, commit) {
   if (f.sale) {
     const hasta = 15 * 6;
     let salio = false;
-    for (let i = 0; i < hasta && !salio; i++) { salio = !(await mirar({ url: f.sale, dice: corta(commit) })); if (!salio) await segundos(10); }
+    for (let i = 0; i < hasta && !salio; i++) { salio = !(await mirar({ url: f.sale, dice: corta(commit), copia: f.enCopia })); if (!salio) await segundos(10); }
     if (!salio) return di(`en 15 minutos no salió la versión nueva: ${f.sale} no dice ${corta(commit)}`, `the new version wasn't out after 15 minutes: ${f.sale} doesn't say ${corta(commit)}`);
   } else await segundos(f.tarda);
   let [buenas, mal] = [0, ''];
@@ -129,13 +136,13 @@ function pruebasDe(carpeta) {
   return hay('Cargo.toml') ? 'cargo test' : '';
 }
 
-/** Qué falta para poder firmar. Devuelve { falta: [frases], como: lo que se va a firmar }. */
-export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = '', volver = '', registro = '', sana = [], tarda, sale = '' } = {}) {
+/** Qué falta para poder firmar. Devuelve { falta: [frases], como: lo que se va a firmar, aviso: si no hay dónde ensayar, cómo podría }. */
+export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = '', ensayar = '', copia = '', volver = '', registro = '', sana = [], tarda, sale = '' } = {}) {
   const falta = [];
   if (soloAvisa() || !git(carpeta, 'rev-parse', '--git-dir').ok) return { falta: [di('no está en git: sin eso no hay a qué volver', "it's not in git: without that there's nothing to go back to")], como: {} };
   const remoto = git(carpeta, 'remote').sale.split('\n').filter(Boolean).sort((a, b) => (b === 'origin') - (a === 'origin'))[0] ?? '';
   const suya = rama || (remoto && git(carpeta, 'symbolic-ref', '--short', `refs/remotes/${remoto}/HEAD`).sale.replace(`${remoto}/`, '')) || ['main', 'master'].find((r) => git(carpeta, 'rev-parse', '--verify', '-q', `refs/heads/${r}`).ok) || git(carpeta, 'branch', '--show-current').sale;
-  const como = { rama: suya, remoto, pruebas: pruebas || pruebasDe(carpeta), desplegar, volver, registro, sana, sale, tarda: Number(tarda) || (desplegar ? 5 : 0) };
+  const como = { rama: suya, remoto, pruebas: pruebas || pruebasDe(carpeta), desplegar, ensayar: ensayar.trim(), copia: copia.trim(), volver, registro, sana, sale, tarda: Number(tarda) || (desplegar ? 5 : 0) };
   if (!suya || !git(carpeta, 'rev-parse', '--verify', '-q', `refs/heads/${suya}`).ok) falta.push(di(`no encontré la rama de producción${suya ? ` «${suya}»` : ''} (--rama main)`, `I didn't find the production branch${suya ? ` "${suya}"` : ''} (--rama main)`));
   if (!git(carpeta, 'config', 'user.email').sale) falta.push(di('git no sabe a nombre de quién guardar (git config user.name y user.email)', "git doesn't know whose name to save under (git config user.name and user.email)"));
   if (sinGuardar(carpeta)) falta.push(di('hay cambios sin guardar en git', 'there are changes not committed to git'));
@@ -145,11 +152,22 @@ export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = 
   if (!sana.length) falta.push(di('no sé cómo ver si está sana: dame una dirección que conteste (--sana https://…)', "I don't know how to tell if it's healthy: give me an address that answers (--sana https://…)"));
   else { const mal = await queLePasa(sana, { segura: true }); if (mal) falta.push(di(`hoy no está sana: ${mal}`, `it's not healthy today: ${mal}`)); }
   if (remoto && !desplegar && !como.tarda && !sale) falta.push(di('no sé cuándo sale después de subir: cuántos segundos se demora (--tarda 120) o una dirección que diga el commit (--sale https://…/version)', "I don't know when it's out after a push: how many seconds it takes (--tarda 120) or an address that shows the commit (--sale https://…/version)"));
+  falta.push(...elEnsayo({ ...como, carpeta }));
   if (!falta.length) {
     const r = await correr(como.pruebas, carpeta, { mas: { CI: '1' } });
     if (!r.ok) falta.push(`${di(`las pruebas fallan desde antes (${como.pruebas})`, `the tests were already failing (${como.pruebas})`)}:\n${cola(r.sale, 600)}`);
   }
-  return { falta, como };
+  return { falta, como, aviso: como.ensayar ? '' : comoEnsayar(carpeta) };
+}
+/** Lo que no deja firmar ese ensayo: que la copia no sea una copia, o que no haya cómo reconocerla. */
+function elEnsayo(f) {
+  if (!f.ensayar) return f.copia ? [di("la copia (--copia) necesita el comando que pone el cambio ahí (--ensayar '…')", "the copy (--copia) needs the command that puts the change there (--ensayar '…')")] : [];
+  const mal = tocaProduccion(f.ensayar, f);
+  return [
+    mal && di(`el ensayo no puede ir a producción: ${mal}`, `the rehearsal can't go to production: ${mal}`),
+    f.copia && esProduccion(f.copia, f) && di(`la copia (${f.copia}) es la misma dirección de producción: tiene que ser otra`, `the copy (${f.copia}) is the same address as production: it has to be another one`),
+    f.sana.length && !f.sana.some((s) => s.dice) && di("no hay cómo reconocer la copia: dame una palabra que solo salga cuando tu página carga bien (--dice 'Carrito')", "there's no way to recognize the copy: give me a word that only shows when your page loads well (--dice 'Cart')"),
+  ].filter(Boolean);
 }
 const sinGuardar = (carpeta) => git(carpeta, 'status', '--porcelain', '--untracked-files=no').sale;
 /** Archivos nuevos que nadie ha metido a git: aquí las pruebas los ven y en producción no van a estar. */
@@ -184,9 +202,12 @@ export function bloqueParaFirmar(f) {
     `${di('HASTA PRODUCCIÓN', 'ALL THE WAY TO PRODUCTION')}: ${f.proyecto}`,
     ...f.lista.map((c) => `${c.n}. ${c.que}`),
     `${di('Hasta', 'Until')}: ${cuando(f.hasta)}`,
+    f.ensayar ? di('Cada cambio: prueba, revisión, ensayo en una copia, producción', 'Each change: test, review, rehearsal on a copy, production') : di('Cada cambio: prueba, revisión, producción', 'Each change: test, review, production'),
     `${di('Se prueba con', 'Tested with')}: ${f.pruebas}`,
+    f.ensayar ? `${di('Se ensaya con', 'Rehearsed with')}: ${f.ensayar}\n${di('La copia se abre en', 'The copy opens at')}: ${f.copia || di('la dirección que diga ese comando', 'the address that command gives')}` : di('Sin copia para ensayar: cada cambio sale directo a producción', 'No copy to rehearse on: each change goes straight to production'),
     `${di('Sube con', 'Goes up with')}: ${comoSube(f)}`,
     `${di('Está sana si', "It's healthy if")}: ${sana}`,
+    f.ensayar ? di('Si no pasa el ensayo: no sale, y tu página sigue igual', "If it doesn't pass the rehearsal: it doesn't go out, and your page stays the same") : '',
     di(`Si un cambio la daña: vuelve a la versión sana${f.volver ? ` (${f.volver})` : ''}, lo corrige y lo intenta otra vez, hasta ${INTENTOS} veces`, `If a change breaks it: back to the healthy version${f.volver ? ` (${f.volver})` : ''}, fix it and try again, up to ${INTENTOS} times`),
     f.registro ? `${di('Si falla, primero mira', 'If it breaks, it looks first at')}: ${f.registro}` : '',
     f.equipo?.length ? `${di('Dudas', 'Questions')}: ${enLista(f.equipo.map(nombreDelCanal))}` : '',
@@ -204,7 +225,7 @@ export async function proponer(raiz, carpeta, cosas, { hasta, equipo = [], tambi
   const lista = cosas.map(enUnaLinea).filter(Boolean).map((que, i) => ({ n: i + 1, que, estado: 'falta', intentos: [] }));
   if (!lista.length) throw new Error(di("falta la lista: node scripts/firma.mjs produccion <carpeta> 'Primer cambio' 'Segundo cambio'", "the list is missing: node scripts/firma.mjs production <folder> 'First change' 'Second change'"));
   const abierta = leerFirma(raiz, 'produccion');
-  if (abierta) libre(abierta);
+  if (abierta) { libre(abierta); repararCorte(abierta); }
   const { falta, como } = await estaListo(donde, pide);
   if (falta.length) return { falta };
   const quedaba = abierta && !abierta.cerrada && ahora.getTime() < abierta.hasta ? abierta.lista.filter((c) => !FINAL.has(c.estado)).map((c) => c.que) : [];
@@ -264,6 +285,8 @@ function andando(raiz) {
 /** El programa se cortó antes de subir nada, con el cambio ya junto en la rama de producción de aquí: se quita y se vuelve a su rama. */
 function repararCorte(f) {
   const c = f.sube && f.lista.find((x) => x.n === f.sube);
+  // Se cortó ensayando: la rama de producción no se ha movido, y basta con volver a la del cambio
+  if (c?.antes && c.estado === 'falta' && c.rama && !git(f.carpeta, 'branch', '--show-current').sale && git(f.carpeta, 'log', '-1', '--format=%s').sale === c.que) { git(f.carpeta, 'switch', '--quiet', c.rama); delete f.sube; return; }
   if (!c?.antes || c.estado !== 'falta' || git(f.carpeta, 'branch', '--show-current').sale !== f.rama) return;
   const suyo = git(f.carpeta, 'rev-parse', 'HEAD').sale === c.antes || (git(f.carpeta, 'rev-parse', 'HEAD^').sale === c.antes && git(f.carpeta, 'log', '-1', '--format=%s').sale === c.que);
   if (!suyo) return; // alguien siguió trabajando ahí: no se le toca
@@ -354,7 +377,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
     `# ${c.que}`, '',
     `- ${di('Proyecto', 'Project')}: ${f.carpeta}`, `- ${di('Commit que se revisa', 'Commit under review')}: ${corta(commit)}`,
     `- ${di('Borrar datos', 'Deleting data')}: ${f.tambien?.includes('datos') ? di('ella lo firmó. Compruébalo en', 'they signed it. Check it in') : di('no está firmado. Lo que firmó está en', "it isn't signed. What they signed is in")} ${path.join(raiz, '.atajo', 'firmas', 'produccion.json')}`,
-    ...(c.intentos.length ? [`- ${di('Antes falló', 'It failed before')}: ${c.intentos.map((i) => enUnaLinea(i.detalle).slice(0, 300)).join(' · ')}`] : []), '',
+    ...(c.intentos.length ? [`- ${di('Antes falló', 'It failed before')}: ${c.intentos.map((i) => loQueFallo(i).slice(0, 300)).join(' · ')}`] : []), '',
     `## ${di('Commits', 'Commits')}`, '', deGit(f.carpeta, 'log', '--format=- %s', `${base}..${rama}`), '',
     `## ${di('Archivos', 'Files')}`, '', archivos.map((a) => `- ${a}`).join('\n'), '',
     `## ${di('El cambio', 'The change')}`, '', '````diff', dif, '````',
@@ -387,6 +410,17 @@ export function apuntarVeredicto(raiz, { agent_type: tipo = '', last_assistant_m
 }
 
 // ---------- Subir ----------
+
+const enElEnsayo = (c) => c.intentos.filter((i) => i.ensayo).length;
+const veces = (n) => di(n === 1 ? 'una vez' : `${n} veces`, n === 1 ? 'once' : `${n} times`);
+const loQueFallo = (i) => `${i.ensayo ? di('en el ensayo, ', 'in the rehearsal, ') : ''}${enUnaLinea(i.detalle)}`;
+/** Por qué queda apartado uno que no salió bien: dañar producción y no pasar el ensayo no son lo mismo. */
+function porqueNoSalio(c) {
+  const [van, ensayos, ultima] = [c.intentos.length, enElEnsayo(c), enUnaLinea(c.intentos.at(-1).detalle).slice(0, 200)];
+  if (!ensayos) return di(`dañó producción ${van} veces; la última: ${ultima}`, `it broke production ${van} times; the last one: ${ultima}`);
+  if (ensayos === van) return di(`no pasó el ensayo ${van} veces; la última: ${ultima}`, `it didn't pass the rehearsal ${van} times; the last one: ${ultima}`);
+  return di(`no pasó el ensayo ${veces(ensayos)} y dañó producción ${veces(van - ensayos)}; lo último: ${ultima}`, `it didn't pass the rehearsal ${veces(ensayos)} and broke production ${veces(van - ensayos)}; the last thing: ${ultima}`);
+}
 
 const enPalabras = (c) => ({
   falta: di('falta', 'to do'), subiendo: di('subiendo', 'going up'), arriba: di(`arriba y sana (${corta(c.subio)})`, `live and healthy (${corta(c.subio)})`),
@@ -461,12 +495,90 @@ async function sePudoVolver(raiz, f, c, loQuePaso, { fuera = false } = {}) {
     return { mal: detalle, apartada: true };
   }
   const van = c.intentos.length;
-  if (van >= INTENTOS) Object.assign(c, { estado: 'apartada', porque: di(`dañó producción ${van} veces; la última: ${enUnaLinea(detalle).slice(0, 200)}`, `it broke production ${van} times; the last one: ${enUnaLinea(detalle).slice(0, 200)}`) });
+  if (van >= INTENTOS) Object.assign(c, { estado: 'apartada', porque: porqueNoSalio(c) });
   f.empujones = 0;
   guardar(raiz, f, c);
   if (c.estado !== 'apartada' && c.rama) git(f.carpeta, 'switch', '--quiet', c.rama);
   apuntarSi(raiz, f, c, di(`dañó producción y volvió a la versión sana (intento ${van})`, `it broke production and went back to the healthy version (attempt ${van})`), { volvio });
-  return { mal: detalle, van, apartada: c.estado === 'apartada' };
+  return { mal: detalle, van, ensayos: enElEnsayo(c), apartada: c.estado === 'apartada' };
+}
+
+// ---------- El ensayo en una copia ----------
+
+const alDiario = (raiz, f, c, resultado) => { try { anotarEnDiario(raiz, `- ${horaAhora()} · ${di('Ensayo', 'Rehearsal')} (${f.proyecto}): ${enUnaLinea(c.que)} · ${resultado}.`); } catch { /* es una ayuda */ } };
+
+/** No pasó: no sale, cuenta como un intento y queda por corregir. Producción no se ha tocado. */
+function noPasoElEnsayo(raiz, f, c, detalle, suPagina) {
+  c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle, ensayo: true });
+  delete c.revisado; // lo corregido se revisa otra vez
+  const van = c.intentos.length;
+  if (van >= INTENTOS && f.emergencia !== c.n) Object.assign(c, { estado: 'apartada', porque: porqueNoSalio(c) }); // el que recupera producción no se aparta
+  f.empujones = 0;
+  guardar(raiz, f, c);
+  alDiario(raiz, f, c, di(`no pasó (intento ${van}), y producción no se tocó`, `didn't pass (attempt ${van}), and production wasn't touched`));
+  return { ensayo: true, mal: detalle, van, ensayos: enElEnsayo(c), apartada: c.estado === 'apartada', suPagina };
+}
+
+/** Lo que se firmó no sirve para ensayar, porque llega a producción. No se corre otra vez: hace falta otra firma. */
+function noEsUnaCopia(raiz, f, c, porque) {
+  f.ensayoNo = di(`${porque}. Hay que firmar otra vez, con una copia que sea otra página`, `${porque}. It has to be signed again, with a copy that is another page`);
+  alDiario(raiz, f, c, di('no se pudo ensayar: lo que se firmó llega a producción', "it couldn't be rehearsed: what was signed reaches production"));
+  return esperar(raiz, f, c, f.ensayoNo);
+}
+
+/**
+ * Pone en la copia lo que va a salir y lo mira con las mismas reglas de producción. Devuelve null si pasó, o lo que contesta `subir`.
+ * Mientras tanto la rama de producción de aquí sigue donde estaba: si esto se corta, el cambio no queda junto en ella.
+ */
+async function ensayar(raiz, f, c, { rama, commit, antes, nuevo }) {
+  const { carpeta, remoto } = f;
+  // Lo que se revisó, en su rama. Si producción avanzó desde entonces, lo que va a salir es eso junto con lo nuevo, y es lo que se ensaya
+  const igual = deGit(carpeta, 'rev-parse', `${commit}^{tree}`) === deGit(carpeta, 'rev-parse', `${nuevo}^{tree}`);
+  deGit(carpeta, 'switch', '--quiet', ...(igual ? [rama] : ['--detach', nuevo])); // nunca desde la rama de producción: hay servicios que por ella deciden a dónde va
+  try {
+    const peligro = tocaProduccion(f.ensayar, f); // otra vez: el package.json lo pudo cambiar este mismo cambio
+    if (peligro) return noEsUnaCopia(raiz, f, c, di(`el comando de ensayar va a producción (${peligro})`, `the rehearsal command goes to production (${peligro})`));
+    const como = sinGuardar(carpeta);
+    f.desde = Date.now();
+    guardar(raiz, f, c);
+    const r = await correr(f.ensayar, carpeta, { minutos: 15, tope: Number(process.env.ATAJO_ENSAYO_TOPE) || undefined }); // el tope, en milisegundos, es solo para las pruebas
+    const impresa = ultimaDireccion(r.salida, r.avisos);
+    const copia = f.copia || impresa;
+
+    // ¿Llegó a producción? Por la dirección que dijo, o por la rama
+    const suya = async () => { const mal = f.emergencia ? '' : await queLePasa(f.sana, { segura: true }); return mal && di(`OJO: tu página no está sana: ${mal}`, `CAREFUL: your page is not healthy: ${mal}`); };
+    const llego = async (porque) => { const mal = await suya(); return noEsUnaCopia(raiz, f, c, mal ? `${mal}. ${porque}` : porque); };
+    for (const x of [impresa, copia]) if (x && esProduccion(x, f)) return await llego(di(`la copia resultó ser la misma dirección de producción (${x})`, `the copy turned out to be the same address as production (${x})`));
+    if (remoto) {
+      deGit(carpeta, 'fetch', '--quiet', remoto, f.rama);
+      const alla = deGit(carpeta, 'rev-parse', `${remoto}/${f.rama}`);
+      if (alla !== antes) {
+        const arbol = (x) => deGit(carpeta, 'rev-parse', `${x}^{tree}`);
+        if (arbol(alla) === arbol(nuevo) || [commit, nuevo].some((x) => git(carpeta, 'merge-base', '--is-ancestor', x, alla).ok)) return await llego(di(`el comando de ensayar subió el cambio a ${f.rama}, que es producción`, `the rehearsal command pushed the change to ${f.rama}, which is production`));
+        return { no: di('alguien más subió algo a producción mientras se ensayaba. Córrelo otra vez: se ensaya con eso adentro', 'someone else shipped something to production during the rehearsal. Run it again: it gets rehearsed with that in it') };
+      }
+    }
+
+    const dijo = r.sale.split('\n').filter((l) => l.trim() && !pareceClave(l)).join('\n');
+    const conLoQueDijo = (mal) => `${mal}${dijo && `\n${di('Lo que dijo el comando', 'What the command said')}:\n${dijo}`}`;
+    const enCopia = (url) => enLaCopia(url, copia);
+    const mal = !r.ok ? di('el comando de ensayar falló', 'the rehearsal command failed')
+      : !copia ? di('el comando de ensayar no dijo en qué dirección quedó la copia. Si siempre es la misma, se firma con --copia', "the rehearsal command didn't say at which address the copy is. If it's always the same one, it's signed with --copia")
+      : await quedoSana({ ...f, enCopia: copia, sana: f.sana.map((s) => ({ ...s, url: enCopia(s.url), copia })), sale: f.sale && enCopia(f.sale) }, igual ? commit : nuevo);
+    const suPagina = await suya(); // un ensayo no debería moverla. Si comparte algo con la copia, se sabe aquí
+    if (mal) return noPasoElEnsayo(raiz, f, c, conLoQueDijo(mal), f.emergencia ? di('Tu página sigue mala desde antes, y esto no la tocó', 'Your page is still broken from before, and this did not touch it') : suPagina);
+    if (suPagina) return { no: di(`${suPagina}. Pasó mientras se ensayaba, y no se subió nada. Mira si la copia comparte algo con producción, como la base de datos`, `${suPagina}. It happened during the rehearsal, and nothing went up. Check whether the copy shares something with production, like the database`) };
+    if (sinGuardar(carpeta) !== como) return { no: di(`pasó el ensayo, pero el comando dejó archivos cambiados: ${enUnaLinea(sinGuardar(carpeta)).slice(0, 200)}. Guárdalos en la rama del cambio, o que el comando no los toque, y repite la revisión`, `it passed the rehearsal, but the command left changed files: ${enUnaLinea(sinGuardar(carpeta)).slice(0, 200)}. Commit them on the change's branch, or keep the command from touching them, and get it reviewed again`) };
+    if ([[f.rama, antes], [rama, commit]].some(([x, sha]) => git(carpeta, 'rev-parse', `refs/heads/${x}`).sale !== sha)) return { no: di('las ramas cambiaron mientras se ensayaba, y lo que se vio en la copia ya no es lo que saldría. Córrelo otra vez', "the branches changed during the rehearsal, and what was seen on the copy is no longer what would go out. Run it again") };
+
+    // Ensayar se demora. Si mientras tanto la persona pidió parar, o la firma se acabó, todavía es tiempo: no sale
+    f.desde = Date.now();
+    guardar(raiz, f, c);
+    const hoy = firmada(raiz);
+    if (!hoy || hoy.firmada !== f.firmada) return { no: di('pasó el ensayo, pero la firma se acabó mientras tanto: no salió', 'it passed the rehearsal, but the signature ended in the meantime: it did not go out') };
+    if (hoy.pausa) return { no: di('pasó el ensayo, pero la persona pidió parar: no salió. Cuando escriba «sigue», súbelo', 'it passed the rehearsal, but the person asked to stop: it did not go out. When they type "go on", ship it') };
+    return null;
+  } finally { git(carpeta, 'switch', '--quiet', rama); }
 }
 
 /** Mientras hace algo largo con el proyecto, nadie más lo toca. */
@@ -509,6 +621,7 @@ async function subirlo(raiz, f, c, pedida) {
   if (!archivos.length) return { no: di('esa rama no cambia nada', 'that branch changes nothing') };
   if (llave) return { no: di(`el cambio lleva una clave (${llave})`, `the change has a key in it (${llave})`) };
   if (espera) return esperar(raiz, f, c, espera);
+  if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
   if (!f.emergencia) {
     const mal = await queLePasa(f.sana, { segura: true });
     if (mal) return { no: di(`producción ya está mala antes de tocarla: ${mal}. Si fue el último que subió, node scripts/produccion.mjs volver N`, `production is already broken before touching it: ${mal}. If it was the last one shipped, node scripts/produccion.mjs rollback N`) };
@@ -532,6 +645,14 @@ async function subirlo(raiz, f, c, pedida) {
 
   const prueba = await correr(f.pruebas, carpeta, { mas: { CI: '1' } });
   if (!prueba.ok) { deshacer(); return { no: `${di('las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada', "the tests fail with the change on top of what's in production. Nothing went up")}:\n${prueba.sale}` }; }
+
+  if (f.ensayar) {
+    deshacer();
+    const noSale = await ensayar(raiz, f, c, { rama, commit, antes, nuevo });
+    if (noSale) return noSale;
+    deGit(carpeta, 'switch', '--quiet', f.rama);
+    deGit(carpeta, 'merge', '--ff-only', '--quiet', nuevo); // exactamente lo que se ensayó
+  }
 
   Object.assign(c, { estado: 'subiendo', subio: nuevo });
   Object.assign(f, { empujones: 0, trabaja: process.env.CLAUDE_CODE_SESSION_ID ?? f.trabaja });
@@ -582,6 +703,12 @@ export function apartar(raiz, n, porque, { espera = false } = {}) {
 
 // ---------- Cómo va ----------
 
+function antesFallo(c) {
+  const [ensayos, danos] = [enElEnsayo(c), c.intentos.length - enElEnsayo(c)];
+  return `${ensayos ? di(` · no pasó el ensayo ${veces(ensayos)}`, ` · didn't pass the rehearsal ${veces(ensayos)}`) : ''}${danos ? di(` · la dañó ${veces(danos)} y volvió`, ` · broke it ${veces(danos)} and went back`) : ''}`;
+}
+/** El que está en camino todavía no llega a producción: se está probando o ensayando. */
+const enEnsayo = (f, n) => Boolean(n && f.ensayar && f.lista.find((x) => x.n === n)?.estado === 'falta');
 export function comoVa(raiz) {
   const f = leerFirma(raiz, 'produccion');
   if (!f) return di('No hay una lista firmada.', "There's no signed list.");
@@ -590,7 +717,7 @@ export function comoVa(raiz) {
   return [
     `${f.proyecto}: ${di(`${arriba} de ${f.lista.length} en producción`, `${arriba} of ${f.lista.length} in production`)}. ${cabeza}.`,
     f.emergencia ? di(`OJO: producción quedó mala con el ${f.emergencia}. Primero se recupera.`, `CAREFUL: production was left broken by ${f.emergencia}. That comes first.`) : '',
-    ...f.lista.map((c) => `${c.n}. ${c.que} · ${enPalabras(c)}${c.intentos.length && c.estado !== 'apartada' ? di(` · la dañó ${c.intentos.length === 1 ? 'una vez' : `${c.intentos.length} veces`} y volvió`, ` · broke it ${c.intentos.length === 1 ? 'once' : `${c.intentos.length} times`} and went back`) : ''}`),
+    ...f.lista.map((c) => `${c.n}. ${c.que} · ${enPalabras(c)}${c.estado === 'apartada' ? '' : antesFallo(c)}`),
     sinRespuesta(f).length ? di(`Nadie contestó, y siguió sin eso: ${enLista(sinRespuesta(f).map((x) => `«${x.que}»`))}.`, `Nobody answered, and it went on without it: ${enLista(sinRespuesta(f).map((x) => `"${x.que}"`))}.`) : '',
     f.lista.some((c) => seRetoma(f, c)) ? di('Lo apartado se retoma con esta misma firma apenas esté lo que falta: node scripts/produccion.mjs empezar N', 'What was set aside is picked up again with this same signature as soon as the missing piece is there: node scripts/produccion.mjs start N') : '',
     arriba ? di('Quitar uno: node scripts/produccion.mjs volver N', 'Take one out: node scripts/produccion.mjs rollback N') : '',
@@ -605,7 +732,7 @@ export function alEmpezar(raiz, sesion) {
   const [n, suya] = [ocupado(f), (f.trabaja ?? f.sesion) === sesion];
   return [
     di('## Lo que firmó para llevar hasta producción', '## What they signed to take all the way to production'), comoVa(raiz),
-    n ? di(`El ${n} está subiendo en este momento.`, `${n} is going up right now.`) : '',
+    enEnsayo(f, n) ? di(`El ${n} se está probando y ensayando en este momento: todavía no llega a producción.`, `${n} is being tested and rehearsed right now: it hasn't reached production yet.`) : n ? di(`El ${n} está subiendo en este momento.`, `${n} is going up right now.`) : '',
     !c || f.pausa ? '' : suya ? di(`Sigue con el ${c.n} sin preguntarle.`, `Go on with ${c.n} without asking.`) : di(`La llevaba otra conversación. Dile cómo va; si quiere que siga aquí: \`node scripts/produccion.mjs empezar ${c.n}\`.`, `Another conversation had it. Tell them where it stands; if they want it to go on here: \`node scripts/produccion.mjs start ${c.n}\`.`),
     di('Cómo se trabaja: .claude/skills/produccion/SKILL.md', "How it's done: .claude/skills/production/SKILL.md"),
   ].filter(Boolean).join('\n');
@@ -659,8 +786,8 @@ export function queSigue(raiz, sesion, tareas) {
   if (!c) return '';
   const quedan = f.lista.filter((x) => x.estado === 'falta' || x.estado === 'subiendo').length;
   if (f.emergencia) return di(`Atajo: producción sigue mala desde el ${f.emergencia}. No pares: mira qué contesta, corrige en su rama, pásalo por el guardián y súbelo. Si te acaba de pedir que pares: \`node scripts/produccion.mjs pausar\`.`, `Atajo: production has been broken since ${f.emergencia}. Don't stop: see what it answers, fix it on its branch, get it past the guardian and ship it. If they just asked you to stop: \`node scripts/produccion.mjs pause\`.`);
-  return di(`Atajo: ${quedan === 1 ? 'falta uno' : `faltan ${quedan}`} de lo que firmó. Sigue con el ${c.n}: «${c.que}»${c.intentos.length ? `, que antes falló así: ${enUnaLinea(c.intentos.at(-1).detalle).slice(0, 200)}` : ''}. Si depende de una decisión suya, apártalo con el porqué (\`node scripts/produccion.mjs apartar ${c.n} --porque '…'\`) y pasa al siguiente. Si te acaba de pedir que pares: \`node scripts/produccion.mjs pausar\`.`,
-    `Atajo: ${quedan === 1 ? 'one is left' : `${quedan} are left`} from what they signed. Go on with ${c.n}: "${c.que}"${c.intentos.length ? `, which failed like this before: ${enUnaLinea(c.intentos.at(-1).detalle).slice(0, 200)}` : ''}. If it depends on a decision of theirs, set it aside with the reason (\`node scripts/produccion.mjs skip ${c.n} --porque '…'\`) and move on. If they just asked you to stop: \`node scripts/produccion.mjs pause\`.`);
+  return di(`Atajo: ${quedan === 1 ? 'falta uno' : `faltan ${quedan}`} de lo que firmó. Sigue con el ${c.n}: «${c.que}»${c.intentos.length ? `, que antes falló así: ${loQueFallo(c.intentos.at(-1)).slice(0, 200)}` : ''}. Si depende de una decisión suya, apártalo con el porqué (\`node scripts/produccion.mjs apartar ${c.n} --porque '…'\`) y pasa al siguiente. Si te acaba de pedir que pares: \`node scripts/produccion.mjs pausar\`.`,
+    `Atajo: ${quedan === 1 ? 'one is left' : `${quedan} are left`} from what they signed. Go on with ${c.n}: "${c.que}"${c.intentos.length ? `, which failed like this before: ${loQueFallo(c.intentos.at(-1)).slice(0, 200)}` : ''}. If it depends on a decision of theirs, set it aside with the reason (\`node scripts/produccion.mjs skip ${c.n} --porque '…'\`) and move on. If they just asked you to stop: \`node scripts/produccion.mjs pause\`.`);
 }
 
 // El mensaje entero, para no confundir «para» con «para el 3 usa azul»
@@ -688,7 +815,7 @@ export async function alOirla(raiz, { prompt = '', session_id: sesion = '', perm
   if (f && !f.pausa && (f.trabaja ?? f.sesion) === sesion && DICE_PARA.test(prompt)) {
     pausar(raiz);
     const n = ocupado(f);
-    return { dice: di(`Pidió parar: la lista de producción quedó en pausa y no sigues con ella.${n ? ` El ${n} ya iba subiendo: termina solo, y si daña algo se devuelve solo. Díselo.` : ''} Dile en una línea cómo quedó (${lista} como-va\`) y que con «sigue» continúa.`, `They asked to stop: the production list is paused and you don't go on with it.${n ? ` ${n} was already going up: it finishes by itself, and if it breaks anything it goes back by itself. Tell them.` : ''} Tell them in one line where it stands (${lista} status\`) and that "go on" picks it up again.`) };
+    return { dice: di(`Pidió parar: la lista de producción quedó en pausa y no sigues con ella.${enEnsayo(f, n) ? ` El ${n} se estaba ensayando: termina el ensayo y no sale. Díselo.` : n ? ` El ${n} ya iba subiendo: termina solo, y si daña algo se devuelve solo. Díselo.` : ''} Dile en una línea cómo quedó (${lista} como-va\`) y que con «sigue» continúa.`, `They asked to stop: the production list is paused and you don't go on with it.${enEnsayo(f, n) ? ` ${n} was being rehearsed: the rehearsal finishes and it doesn't go out. Tell them.` : n ? ` ${n} was already going up: it finishes by itself, and if it breaks anything it goes back by itself. Tell them.` : ''} Tell them in one line where it stands (${lista} status\`) and that "go on" picks it up again.`) };
   }
   if (f?.pausa && DICE_SIGUE.test(prompt)) {
     cambiar(raiz, (x) => { delete x.pausa; x.empujones = 0; });

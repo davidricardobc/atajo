@@ -8,6 +8,8 @@
 //        --hasta '2026-12-25 06:00'    hasta cuándo vale (12 horas si no se dice; 72 como mucho)
 //        --pruebas 'npm test'          cómo se prueba (casi siempre lo encuentra solo)
 //        --desplegar '…'               el comando que lo pone en producción, si no basta con el push
+//        --ensayar '…'                 el comando que pone el cambio en una copia, para mirarlo ahí antes: si no está sana, no sale
+//        --copia 'https://…'           dónde se abre esa copia, si el comando no lo dice (si no, es la última dirección que imprima)
 //        --volver '…'                  un comando más rápido para devolverse, si el servicio lo tiene
 //        --registro 'npx vercel logs …'   de dónde sale lo que el servidor deja escrito: si algo falla, se copia antes de volver
 //        --tarda 120 | --sale 'https://…/version'   cuánto se demora en salir después del push, o una página que diga el commit
@@ -41,21 +43,22 @@ function lasSanas(argv) {
 
 async function principal() {
   encontrarRaiz();
-  const { banderas: b, posicionales: [pedida = '', ...resto] } = leerArgumentos(process.argv.slice(2), { sinValor: ['ya-no'], conValor: ['sana', 'dice', 'hasta', 'pruebas', 'desplegar', 'volver', 'registro', 'tarda', 'sale', 'rama', 'equipo', 'tambien'] });
+  const { banderas: b, posicionales: [pedida = '', ...resto] } = leerArgumentos(process.argv.slice(2), { sinValor: ['ya-no'], conValor: ['sana', 'dice', 'hasta', 'pruebas', 'desplegar', 'ensayar', 'copia', 'volver', 'registro', 'tarda', 'sale', 'rama', 'equipo', 'tambien'] });
   const raiz = encontrarRaiz([b.raiz]);
   if (!raiz) throw new Error(di('no encontré kit.json hacia arriba', "I couldn't find kit.json in this folder or above it"));
   const pide = () => {
     const sana = lasSanas(process.argv.slice(2));
-    const rara = [...sana.map((s) => s.url), b.sale].filter(Boolean).find((u) => !/^https?:\/\/\S+$/i.test(u));
+    const rara = [...sana.map((s) => s.url), b.sale, b.copia].filter(Boolean).find((u) => !/^https?:\/\/\S+$/i.test(u));
     if (rara) throw new Error(di(`«${rara}» no es una dirección que empiece por https://`, `"${rara}" is not an address that starts with https://`));
-    return { sana, pruebas: b.pruebas, desplegar: b.desplegar, volver: b.volver, registro: b.registro, tarda: b.tarda, sale: b.sale, rama: b.rama };
+    return { sana, pruebas: b.pruebas, desplegar: b.desplegar, ensayar: b.ensayar, copia: b.copia, volver: b.volver, registro: b.registro, tarda: b.tarda, sale: b.sale, rama: b.rama };
   };
   const noSePuede = (falta) => { process.exitCode = 1; return `${di('Todavía no se puede firmar. Falta', "It can't be signed yet. Missing")}:\n${falta.map((x) => `- ${x}`).join('\n')}\n${di('Ayúdale a resolverlo y repite.', 'Help them sort it out and try again.')}`; };
 
   const hace = {
     async listo() {
-      const { falta, como } = await estaListo(resto[0] ?? '.', pide());
-      return falta.length ? noSePuede(falta) : di(`Se puede llevar hasta producción. Rama: ${como.rama}. Pruebas: ${como.pruebas}.`, `It can go all the way to production. Branch: ${como.rama}. Tests: ${como.pruebas}.`);
+      const { falta, como, aviso } = await estaListo(resto[0] ?? '.', pide());
+      const ensayo = aviso ? `\n${di('No hay dónde ensayar: cada cambio saldría directo a producción. Podría ser así', "There's nowhere to rehearse: each change would go straight to production. It could be like this")}: ${aviso}.\n${di('Antes de proponerlo, confirma que esa copia no escribe en la base de datos de producción.', "Before proposing it, make sure that copy doesn't write to the production database.")}` : falta.length || !como.ensayar ? '' : `\n${di('Se ensaya con', 'Rehearsed with')}: ${como.ensayar}`;
+      return (falta.length ? noSePuede(falta) : di(`Se puede llevar hasta producción. Rama: ${como.rama}. Pruebas: ${como.pruebas}.`, `It can go all the way to production. Branch: ${como.rama}. Tests: ${como.pruebas}.`)) + ensayo;
     },
     async produccion() {
       const tambien = lista(b.tambien).map((x) => ({ deploy: 'despliegue', deployment: 'despliegue', data: 'datos' })[x] ?? x);
