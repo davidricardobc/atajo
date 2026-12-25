@@ -1,5 +1,5 @@
 // La tienda de práctica para probar scripts/lib/produccion.mjs: un proyecto en git con su remoto y su «producción» en este computador,
-// que se daña a propósito. La usan produccion-*.test.mjs, que están partidas para correr a la vez.
+// que se daña a propósito, y una copia para ensayar. La usan produccion-*.test.mjs, que están partidas para correr a la vez.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -28,13 +28,13 @@ function armarMolde() {
   escribir(carpeta, 'package.json', JSON.stringify({ scripts: { test: 'node prueba.mjs' } }));
   escribir(carpeta, 'prueba.mjs', "import fs from 'node:fs';\nif (fs.readFileSync('pagina.txt', 'utf8').includes('MALA')) { console.error('la página está MALA'); process.exit(1); }\n");
   // NOVUELVE: una publicación que se queda pegada, para cuando devolverse no alcanza
-  escribir(carpeta, 'publicar.mjs', "import fs from 'node:fs';\nconst a = '../publicado/pagina.txt';\nconst hoy = fs.existsSync(a) ? fs.readFileSync(a, 'utf8') : '';\nconst va = fs.readFileSync('pagina.txt', 'utf8');\nif (!hoy.includes('NOVUELVE') || va.includes('RECUPERA')) fs.writeFileSync(a, va);\n");
+  escribir(carpeta, 'publicar.mjs', "import fs from 'node:fs';\nfs.appendFileSync('../publicaciones.txt', 'x');\nconst a = '../publicado/pagina.txt';\nconst hoy = fs.existsSync(a) ? fs.readFileSync(a, 'utf8') : '';\nconst va = fs.readFileSync('pagina.txt', 'utf8');\nif (!hoy.includes('NOVUELVE') || va.includes('RECUPERA')) fs.writeFileSync(a, va);\n");
   git('add', '-A'); git('commit', '-q', '-m', 'primera'); git('remote', 'add', 'origin', '../remoto.git'); git('push', '-q', '-u', 'origin', 'main');
   return base;
 }
 
 /** Una tienda en git, con pruebas y un comando que la publica. Si la página dice ROMPE, el servidor contesta 500. */
-export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 'Cambiar el título'], firma = true } = {}) {
+export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 'Cambiar el título'], firma = true, copia = false } = {}) {
   const raiz = fs.realpathSync(crearKit({ conEspacio: true }));
   const base = fs.realpathSync(carpetaTemporal());
   const [carpeta, remoto, publicado] = ['tienda', 'remoto.git', 'publicado'].map((x) => path.join(base, x));
@@ -44,10 +44,23 @@ export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 
   fs.copyFileSync(path.join(carpeta, 'pagina.txt'), path.join(publicado, 'pagina.txt'));
   const servidor = http.createServer((q, r) => { const t = fs.readFileSync(path.join(publicado, 'pagina.txt'), 'utf8'); r.statusCode = t.includes('ROMPE') ? 500 : 200; r.end(t); });
   await new Promise((si) => { servidor.listen(0, '127.0.0.1', si); });
+  // La copia: otra página, en otro puerto. `ensayar.mjs` le pone lo que haya en el proyecto y dice dónde quedó. Vive por fuera del proyecto.
+  const [enCopia, bitacora] = ['copia/pagina.txt', 'ensayos.txt'].map((x) => path.join(base, x));
+  escribir(base, 'copia/pagina.txt', 'nada todavía');
+  const otra = http.createServer((q, r) => { const t = fs.readFileSync(enCopia, 'utf8'); const manda = /MANDA (\S+)/.exec(t)?.[1]; r.statusCode = manda ? 302 : /ROMPE|FALLA/.test(t) ? 500 : 200; if (manda) r.setHeader('location', manda); r.end(t); });
+  await new Promise((si) => { otra.listen(0, '127.0.0.1', si); });
+  const urlCopia = `http://127.0.0.1:${otra.address().port}`;
+  escribir(base, 'ensayar.mjs', `import fs from 'node:fs';\nimport { execSync } from 'node:child_process';\nconst git = (x) => execSync('git ' + x, { encoding: 'utf8' }).trim();\nfs.appendFileSync('../ensayos.txt', [git('rev-parse HEAD'), git('branch --show-current') || 'suelto', git('rev-parse main')].join(' ') + '\\n');\nfs.copyFileSync('pagina.txt', '../copia/pagina.txt');\nconsole.log('Ayuda: https://ayuda.example.com/copias');\nconsole.log('Quedó en ${urlCopia}.');\nconsole.error('Avisos: https://avisos.example.com');\n`);
+  if (copia) pide = { ensayar: 'node ../ensayar.mjs', ...pide };
   const sana = [{ url: `http://127.0.0.1:${servidor.address().port}/`, dice: 'Carrito' }];
   const t = {
-    raiz, carpeta, publicado, git, sana,
+    raiz, base, carpeta, publicado, git, sana, urlCopia,
+    enLaCopia: () => fs.readFileSync(enCopia, 'utf8'),
+    /** Cada ensayo que corrió: en qué commit, en qué rama y dónde estaba la rama de producción de aquí. */
+    ensayos: () => (fs.existsSync(bitacora) ? fs.readFileSync(bitacora, 'utf8').trim().split('\n').map((l) => { const [commit, rama, main] = l.split(' '); return { commit, rama, main }; }) : []),
     enVivo: () => fs.readFileSync(path.join(publicado, 'pagina.txt'), 'utf8'),
+    /** Cuántas veces se llamó el comando que publica. */
+    publicaciones: () => { try { return fs.readFileSync(path.join(base, 'publicaciones.txt'), 'utf8').length; } catch { return 0; } },
     enRemoto: () => spawnSync('git', ['--git-dir', remoto, 'show', 'main:pagina.txt'], { encoding: 'utf8' }).stdout,
     lista: () => leerFirma(raiz, 'produccion'),
     async firma(cuales = cosas, mas = {}) { const r = await proponer(raiz, carpeta, cuales, { sana, desplegar: 'node publicar.mjs', pruebas: 'node prueba.mjs', sesion: 's1', ...pide, ...mas }); assert.ok(r.bloque, r.falta?.join('\n')); assert.equal(firmar(raiz, { sesion: 's1', palabras: 'firmo' }, { entrada: 'cli' }).clase, 'produccion'); return r.bloque; },
@@ -63,5 +76,5 @@ export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 
       return r;
     },
   };
-  try { if (firma) await t.firma(); await hacer(t); } finally { servidor.close(); borrarKit(raiz); }
+  try { if (firma) await t.firma(); await hacer(t); } finally { servidor.close(); otra.close(); borrarKit(raiz); }
 }

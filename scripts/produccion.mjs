@@ -5,7 +5,7 @@
 // Uso:
 //   node scripts/produccion.mjs empezar N                        abre la rama de ese cambio
 //   node scripts/produccion.mjs revisar N [--guardar 'qué cambió']   lo deja listo para el guardián
-//   node scripts/produccion.mjs subir N                          lo sube, mira que quede sana y, si no, se devuelve
+//   node scripts/produccion.mjs subir N                          lo ensaya en la copia firmada, lo sube y mira que quede sana; si no, se devuelve
 //   node scripts/produccion.mjs volver N [--corregir]            quita uno que ya estaba arriba; con --corregir, para arreglarlo y volverlo a subir
 //   node scripts/produccion.mjs apartar N --porque '…'           no va a salir: se sigue con los demás
 //   node scripts/produccion.mjs espera N --porque '…'            depende de alguien
@@ -25,8 +25,15 @@ const loQueSigue = (c) => (c ? di(`Sigue el ${c.n}: «${c.que}». ${orden('empez
 function contar(n, r) {
   if (r.arriba) return di(`El ${n} quedó en producción y sana (${r.arriba}). ${loQueSigue(r.sigue)}`, `${n} is live and healthy (${r.arriba}). ${loQueSigue(r.sigue)}`);
   if (r.espera) return di(`El ${n} no sube sin el sí de la persona: ${r.espera}. Quedó esperando. Sigue con los demás.`, `${n} doesn't go up without the person's yes: ${r.espera}. It's waiting. Go on with the others.`);
+  if (r.ensayo) {
+    const [corto, igual] = [r.mal, r.suPagina ? `${r.suPagina}.` : di('Tu página sigue igual.', 'Your page is the same as before.')];
+    return r.apartada ? di(`El ${n} no pasó el ensayo y ya van ${r.van} intentos: quedó apartado. ${igual} Lo último: ${corto}`, `${n} didn't pass the rehearsal, and that makes ${r.van} attempts: it's set aside. ${igual} The last thing: ${corto}`)
+      : di(`El ${n} no pasó el ensayo: ${corto}\n${igual} Corrígelo en su rama, agrégale una prueba que lo habría visto, pásalo otra vez por el guardián y súbelo (intento ${r.van + 1}${r.van < 3 ? ' de 3' : ''}).`,
+        `${n} didn't pass the rehearsal: ${corto}\n${igual} Fix it on its branch, add a test that would have caught it, get it past the guardian again and ship it (attempt ${r.van + 1}${r.van < 3 ? ' of 3' : ''}).`);
+  }
   if (r.sigueMal) return di(`OJO: el ${n} dañó producción (${r.mal}) y al devolverlo sigue mal: ${r.sigueMal}. Nada más sube hasta recuperarla. Mira qué pasa, corrige en su rama, pásalo por el guardián y sube el ${n}.`,
     `CAREFUL: ${n} broke production (${r.mal}) and it's still bad after going back: ${r.sigueMal}. Nothing else goes up until it recovers. Find out what's wrong, fix it on its branch, get it past the guardian and ship ${n}.`);
+  if (r.apartada && r.ensayos) return di(`El ${n} dañó producción y ya volvió a la versión sana. Con los ensayos van ${r.van} intentos: quedó apartado. Lo último: ${r.mal}`, `${n} broke production and it's already back on the healthy version. With the rehearsals that makes ${r.van} attempts: it's set aside. The last thing: ${r.mal}`);
   if (r.apartada) return di(`El ${n} dañó producción ${r.van} veces y volvió a la versión sana cada vez. Quedó apartado. Lo último: ${r.mal}`, `${n} broke production ${r.van} times and it went back to the healthy version each time. It's set aside. The last thing: ${r.mal}`);
   if (r.mal) return di(`El ${n} dañó producción y ya volvió a la versión sana. Qué pasó: ${r.mal}\nCorrígelo en su rama, agrégale una prueba que lo habría visto, pásalo otra vez por el guardián y súbelo (intento ${r.van + 1} de 3).`,
     `${n} broke production and it's already back on the healthy version. What happened: ${r.mal}\nFix it on its branch, add a test that would have caught it, get it past the guardian again and ship it (attempt ${r.van + 1} of 3).`);
