@@ -112,9 +112,9 @@ Si programas y quieres que suba solo, eso lo escoges tú: es la pregunta que sig
 
 Sí, si se lo firmas. Dile «súbelo todo hasta producción» y te muestra una lista cerrada: qué cambios, en qué proyecto, cómo se prueba, cómo se sabe que la página está sana y hasta qué hora vale. Escribes «firmo» y arranca.
 
-Cada cambio va de a uno. Lo prueba, lo revisa otro agente que no vio cómo se hizo, lo sube y mira la página. Si la dañó, vuelve a la versión de antes, lo corrige y lo intenta otra vez; a la tercera lo aparta y sigue con el próximo. Escribes «para» y se detiene; «sigue» y continúa. Si Claude Code te pide un permiso y no estás, espera tres minutos, lo deja apuntado y sigue con lo demás.
+Cada cambio va de a uno. Lo prueba, lo revisa otro agente que no vio cómo se hizo y lo ensaya en una copia de tu página que nadie más ve. Si algo sale mal, sale mal ahí: lo corrige y lo ensaya otra vez, y a la tercera lo aparta y sigue con el próximo. Solo sube lo que pasó, y después mira que tu página siga sana. Si trabajas con más gente, cada cambio llega como un PR y lo une una persona. Escribes «para» y se detiene; «sigue» y continúa. Si Claude Code te pide un permiso y no estás, espera tres minutos, lo deja apuntado y sigue con lo demás.
 
-No paga, no lee claves y no les escribe a tus clientes, ni firmando. Borrar datos espera un sí aparte. Necesita un proyecto en git, con pruebas y con una dirección que conteste: si falta algo, te ayuda a ponerlo. Y es bajo tu riesgo: que la página conteste no prueba que todo en ella esté bien.
+No paga, no lee claves y no les escribe a tus clientes, ni firmando. Borrar datos espera un sí aparte. Necesita un proyecto en git, con pruebas, con una dirección que conteste y con dónde ensayar: si falta algo, te ayuda a ponerlo. Y es bajo tu riesgo: que la copia y la página contesten no prueba que todo en ellas esté bien.
 
 ### ¿Y los datos de mis clientes?
 

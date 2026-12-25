@@ -96,16 +96,24 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 5. The change is squashed onto the production branch and the tests run again on the result, which is
    what will ship. The command that ships it is the one copied into the signature, whatever the
    project says by then.
-6. The program wants three good looks at the site in a row. Without them it reverts, checks that the
-   site came back, and tells Claude what the page answered. After three tries the change is set aside.
-   If the site did not come back, nothing else ships until it does.
+6. That same result goes to a copy first, an address nobody else visits, and the copy has to answer
+   what production must answer. What fails, fails there: nothing ships, Claude gets what the copy
+   answered, and after three tries the change is set aside. The program refuses a rehearsal command
+   that would land on production.
+7. Only then does it ship, and the program wants three good looks at the site in a row. The backup, if
+   something still slips through, is a revert that has to prove the site is healthy before anything
+   else moves.
 
-What it costs: it is slow, and a project without tests or a page to check cannot use it. The guardian
-is also Claude, so author and reviewer can miss the same thing. The revert is for what gets past both.
+On a protected branch, or on a team, the last step changes: the program pushes only the branch and
+opens a pull request with the evidence, and a person merges it.
 
-Code: [`produccion.mjs`](../scripts/lib/produccion.mjs).
+What it costs: it is slow, and a project without tests or a page to check cannot use it. A copy is only
+as good as what is in it, and it must not share its database with production. The guardian is also
+Claude, so author and reviewer can miss the same thing.
+
+Code: [`produccion.mjs`](../scripts/lib/produccion.mjs), [`ensayo.mjs`](../scripts/lib/ensayo.mjs).
 Tests: [`produccion-sube.test.mjs`](../scripts/pruebas/produccion-sube.test.mjs),
-[`produccion-dana.test.mjs`](../scripts/pruebas/produccion-dana.test.mjs).
+[`produccion-ensayo.test.mjs`](../scripts/pruebas/produccion-ensayo.test.mjs).
 
 ### 4. Memory is files, and the person's own files win
 
@@ -165,8 +173,8 @@ the count:
 
 - In double quotes, Bash turns `$150.000` into `50.000`. The guard sends that command back, so that no
   customer reads the wrong price.
-- The production tests run a small shop with its own git remote, publish script and web server. They
-  break it on purpose, once so that the revert fixes it and once so that it does not.
+- The production tests run a small shop with its own git remote, publish script, web server and copy.
+  They hand it bad changes on purpose and check that each one stops where it should.
 - In the slowest, a minute and a half on a Windows machine, three folders play the person's computer,
   GitHub and a machine in the cloud. Somebody pushes a changed guard to the private repository by hand,
   and it must not come down.
@@ -190,8 +198,8 @@ and four is few. [The numbers and the misses](measurements.md) are on one page, 
   before deleting the person's own data.
 - Without Node, with Claude Code older than 2.1.139, or in Codex, there is no guard. Codex gets a copy
   of the instructions and nothing that enforces them.
-- A good look at a site means that the page answers and, at most, that a chosen phrase is still on it.
-  A mistake that no test covers and the guardian does not see will ship.
+- A good look at a copy or a site means that the page answers and, at most, that a chosen phrase is
+  still on it. A mistake that no test covers and the guardian does not see will ship.
 - What Claude reads goes to Anthropic, as in any use of Claude Code.
 - On a Mac it has only been tested on GitHub's machines, not by a person using it.
 

@@ -24,4 +24,4 @@ La más nueva. Para actualizar, corre otra vez el comando de instalación.
 - Las páginas locales escuchan solo en tu computador y piden una llave. Si algo de afuera logra leerlas o escribir en ellas, eso es una falla: avisa.
 - Lo que Claude lee para contestar viaja a Anthropic, como en cualquier conversación con Claude. No es una falla de Atajo.
 
-El detalle de cada capa está en [docs/arquitectura.md](../docs/arquitectura.md#barreras-de-seguridad).
+El detalle de cada capa está en [docs/arquitectura.md](../docs/arquitectura.md#barreras-de-seguridad). In English, what gets past it: [docs/architecture.md](../docs/architecture.md#what-it-does-not-do-and-what-gets-past-it).

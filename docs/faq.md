@@ -112,9 +112,9 @@ If you write code and want it to go live on its own, that's yours to choose: it'
 
 Yes, if you sign for it. Say "take it all the way to production" and it shows you a closed list: which changes, in which project, how they're tested, how it knows the site is healthy and until when it holds. You type "I sign" and it starts.
 
-They go one at a time. It tests the change, another agent who didn't see how it was made reviews it, it goes up and it looks at the site. If it broke it, it goes back to the version from before, fixes it and tries again; after the third time it sets it aside and goes on with the next. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
+They go one at a time. It tests the change, another agent who didn't see how it was made reviews it, and it's rehearsed on a copy of your site that nobody else sees. If something goes wrong, it goes wrong there: it fixes it and rehearses again, and after the third time it sets it aside and goes on with the next. Only what passed goes up, and then it checks that your site is still healthy. If you work with other people, each change arrives as a PR and a person merges it. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
 
-It doesn't pay, read keys or write to your clients, not even signed. Deleting data waits for a separate yes. It needs a project in git, with tests and with an address that answers: if something's missing, it helps you put it in. And it's at your own risk: a site that answers isn't proof that everything on it is right.
+It doesn't pay, read keys or write to your clients, not even signed. Deleting data waits for a separate yes. It needs a project in git, with tests, an address that answers and somewhere to rehearse: if something's missing, it helps you put it in. And it's at your own risk: a copy and a site that answer aren't proof that everything on them is right.
 
 ### What about my clients' data?
 

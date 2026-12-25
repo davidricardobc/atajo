@@ -49,7 +49,7 @@ Cada sí se registra en `mis-cosas/bitacora/aprobaciones.md` con fecha, acción 
 
 Para no contestarte lo mismo diez veces, hay tres cosas que puedes firmar de una vez. Atajo te muestra qué es y tú escribes «firmo»; lo registra un programa, no Claude, y vale solo para eso.
 
-- **Una lista de cambios hasta producción** (`/produccion`). Una lista cerrada, un proyecto y una hora de vencimiento. Atajo sube cada cambio después de probarlo y de que lo revise otro agente, mira que producción siga sana y, si no, la devuelve, corrige y vuelve a intentar. A la tercera lo aparta y sigue con el próximo.
+- **Una lista de cambios hasta producción** (`/produccion`). Una lista cerrada, un proyecto y una hora de vencimiento. Atajo prueba cada cambio, lo revisa otro agente y lo ensaya en una copia. Solo sube lo que pasó, y después mira que producción siga sana. Lo que no pasa lo corrige y lo ensaya otra vez; a la tercera lo aparta y sigue con el próximo. Con la rama protegida, cada cambio queda como un PR.
 - **Un canal de tu equipo**, para que pregunte ahí sin pedirte permiso cada vez.
 - **Algo que se hace solo cada tanto** (`/cada`). El encargo completo, los días y la hora. Lo hace sin ti y te lo deja escrito: mandar, pagar, publicar y borrar siguen esperando tu sí. Cada vez se detiene a los 30 minutos, o a los USD 2 si se pagara por uso.
 

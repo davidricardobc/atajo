@@ -49,7 +49,7 @@ Estas vienen apagadas, para que no le estorben a quien no las necesita. Atajo la
 | Dile algo como | Qué hace | Nombre |
 |---|---|---|
 | "toma el issue 42" | Del issue a un PR en borrador, con pruebas y un revisor. Nunca hace merge. | `/implementar` |
-| "súbelo todo hasta producción" | Firmas una lista de cambios y los lleva hasta tu página en vivo sin preguntarte en cada uno: prueba, otro agente revisa, sube y mira que siga sana. Si algo se daña, vuelve atrás, corrige y sigue. | `/produccion` |
+| "súbelo todo hasta producción" | Firmas una lista de cambios y los lleva hasta tu página en vivo sin preguntarte en cada uno: prueba, otro agente revisa, lo ensaya en una copia y solo sube lo que pasó. En un equipo, cada cambio llega como un PR. | `/produccion` |
 | "revisa el PR 42" | El veredicto primero y cada hallazgo probado. No cambia archivos. | `/revisar-pr` |
 | "constrúyeme una app de…" | De la idea a publicada, con un equipo de agentes y tu sí en cada salida. | `/app` |
 | "que se vea premium" | Sube el nivel visual de un sitio que ya existe, con medidas del antes y el después. | `/diseno` |

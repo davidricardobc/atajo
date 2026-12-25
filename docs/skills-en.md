@@ -49,7 +49,7 @@ These come turned off, so they don't get in the way of people who don't need the
 | Say something like | What it does | Name |
 |---|---|---|
 | "take issue 42" | From the issue to a draft PR, with tests and a reviewer. It never merges. | `/implement` |
-| "take it all the way to production" | You sign a list of changes and it takes them to your live site without asking about each one: it tests, another agent reviews, it goes up and it checks the site is still healthy. If something breaks, it goes back, fixes it and carries on. | `/production` |
+| "take it all the way to production" | You sign a list of changes and it takes them to your live site without asking about each one: it tests, another agent reviews, it rehearses on a copy and only what passed goes up. On a team, each change arrives as a PR. | `/production` |
 | "review PR 42" | The verdict first and every finding proven. It doesn't change files. | `/review-pr` |
 | "build me an app for…" | From idea to published, with a team of agents and your yes each time something goes out. | `/app` |
 | "make it look premium" | Raises the visual level of a site that already exists, measured before and after. | `/design` |
