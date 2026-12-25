@@ -30,30 +30,14 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { KIT, leerStdin, encontrarRaiz, esEjecucionDirecta } from './lib/comun.mjs';
-import { di, enLista } from './lib/idiomas.mjs';
-import { EN_LA_RAIZ, EN_LA_RAIZ_ANTES, lugar } from './lib/lugares.mjs';
-import { rutaReal, esCarpeta, esDeRed, ponerTope, aTiempo, Demasiado, BARRA, CON_VALOR_PS } from './lib/consola.mjs';
+import { mandaAfuera } from './lib/afuera.mjs';
 import { enBandeja, esSuelto, estaAparte } from './lib/bandeja.mjs';
-import {
-  nombreDeClaves,
-  nombreEsSecreto,
-  comodinAlcanzaSecreto,
-  expandir,
-  losDe,
-  olvidarDisco,
-} from './lib/secretos.mjs';
-import {
-  comoRuta,
-  limpia,
-  nombreDe,
-  lecturasDe,
-  traslado,
-  queEscribe,
-  tiene,
-  GIT,
-  NO_CORREN,
-} from './lib/programas.mjs';
+import { encontrarRaiz, esEjecucionDirecta, KIT, leerStdin } from './lib/comun.mjs';
+import { alConector, BORRA_DATOS } from './lib/conectores.mjs';
+import { aTiempo, BARRA, CON_VALOR_PS, Demasiado, esCarpeta, esDeRed, ponerTope, rutaReal } from './lib/consola.mjs';
+import { canalesDelEquipo, DICE_FIRMO } from './lib/firmas.mjs';
+import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './lib/guardia/reglas.mjs';
+import { di, enLista } from './lib/idiomas.mjs';
 import {
   claveCorriente,
   claveEn,
@@ -63,9 +47,16 @@ import {
   enOtroEquipo,
   secretoEnComando,
 } from './lib/lecturas.mjs';
-import { mandaAfuera } from './lib/afuera.mjs';
-import { alConector, BORRA_DATOS } from './lib/conectores.mjs';
-import { canalesDelEquipo, DICE_FIRMO } from './lib/firmas.mjs';
+import { EN_LA_RAIZ, EN_LA_RAIZ_ANTES, lugar } from './lib/lugares.mjs';
+import { comoRuta, lecturasDe, limpia, NO_CORREN, nombreDe, queEscribe, tiene, traslado } from './lib/programas.mjs';
+import {
+  comodinAlcanzaSecreto,
+  expandir,
+  losDe,
+  nombreDeClaves,
+  nombreEsSecreto,
+  olvidarDisco,
+} from './lib/secretos.mjs';
 
 export { nombreEsSecreto, secretoEnComando };
 
@@ -80,251 +71,6 @@ const CITADO = String.raw`'[^'‘’‚‛]*'|"[^"\\\x60$“”„]*"`;
 const SOLO_GUARDA = new RegExp(
   String.raw`^(?!.*--raiz)\s*node[ \t]+(?:\.\/)?scripts\/(?:(?:anotar|diario)\.mjs|memoria\.mjs[ \t]+(?:guardar|buscar|conoce|corregir)|chequeos\.mjs[ \t]+agregar)(?:[ \t]+(?:--[\w-]+=)?(?:${CITADO}|[\w,.:/-]+))*\s*$`,
 );
-
-// ---------- Publicar, borrar o descartar ----------
-
-const con = (resto, banderas = 'i') => new RegExp(String.raw`(?:^|[\s/\\])${resto}`, banderas);
-const git = (resto, banderas) => con(GIT + resto, banderas);
-const TODO = String.raw`(?:\.\/?|:\/|\*)(?=\s|$)`; // git restore ., :/ o *
-const PUBLICA = String.raw`(?:(?:re)?deploy|publish|publicar|desplegar)`;
-const ARCHIVO_QUE_PUBLICA = String.raw`${PUBLICA}(?:[-_.](?:prod\w*|live|site|web|app|all|todo|sitio|pagina))?`;
-const CORRE_ARCHIVOS = String.raw`(?:node|deno|bun|tsx|ts-node|python[\d.]*|py|bash|sh|zsh|pwsh|powershell|ruby|php|perl)(?:\.exe)?`;
-const NO_ES_DE_VERDAD = String.raw`--?(?:dry-?run|help|staging|stage|preview|copy|copia|local|test|check|plan|status)|-h|-n`;
-
-const PUBLICACION = [
-  {
-    patron: git(String.raw`push\b(?=.*\s--(?:force|delete)\b)`),
-    motivo: [
-      'git push con --force o --delete reescribe o borra en el remoto',
-      'git push with --force or --delete rewrites or deletes things in the remote repository',
-    ],
-  },
-  {
-    patron: git(
-      String.raw`(?:(?:subtree|lfs)\s+)?push\b(?!(?!.*\s--no-dr)(?:.*\s)?(?<!\s(?:-o|--push-option|--repo|--receive-pack|--exec)\s)(?:--dry-run|-n)(?=\s|$))`,
-    ),
-    motivo: [
-      'git push publica tus cambios en el repositorio remoto y puede disparar un despliegue',
-      'git push publishes your changes to the remote repository and can set off a deploy',
-    ],
-  },
-  {
-    patron: git(String.raw`reset\s+(?:\S+\s+)*--hard\b`),
-    motivo: [
-      'git reset --hard descarta cambios sin pasar por el archivo',
-      'git reset --hard throws changes away for good',
-    ],
-  },
-  {
-    patron: git(
-      String.raw`(?:reset\s(?:.*\s)?--merge|worktree\s+remove\s(?:.*\s)?(?:-f|--force)|reflog\s+(?:expire|delete))(?=\s|$)`,
-    ),
-    motivo: [
-      'este comando de git descarta trabajo o la forma de recuperarlo',
-      'this git command throws away work, or the way to get it back',
-    ],
-  },
-  {
-    patron: git(String.raw`clean\b(?=.*\s(?:-[a-zA-Z]*[fF]|--force(?=\s|$)))`),
-    motivo: [
-      'git clean con -f borra archivos sin rastrear de forma irreversible',
-      'git clean -f deletes untracked files for good',
-    ],
-  },
-  {
-    patron: git(String.raw`checkout\s+(?:\S+\s+)*${TODO}`),
-    motivo: ['git checkout . descarta todos los cambios locales', 'git checkout . throws away every local change'],
-  },
-  {
-    patron: git(String.raw`(?:checkout|switch)\s+(?:\S+\s+)*(?:-f|--force|--discard-changes)(?=\s|$)`),
-    motivo: ['git con --force descarta los cambios locales', 'git with --force throws away local changes'],
-  },
-  {
-    patron: git(String.raw`restore\s+(?!.*--staged\b)(?:\S+\s+)*${TODO}`),
-    motivo: ['git restore . descarta todos los cambios locales', 'git restore . throws away every local change'],
-  },
-  {
-    patron: git(String.raw`restore\s+(?:\S+\s+)*--worktree\b`),
-    motivo: ['git restore --worktree descarta cambios locales', 'git restore --worktree throws away local changes'],
-  },
-  {
-    patron: git(String.raw`stash\s+(?:drop|clear)\b`),
-    motivo: ['git stash drop o clear borra trabajo guardado', 'git stash drop or clear deletes saved work'],
-  },
-  {
-    patron: git(
-      String.raw`branch\s(?:(?=.*\s?-(?!-)\w*D)|(?=(?:.*\s)?(?:--delete|-(?!-)\w*d\w*)(?=\s|$))(?=(?:.*\s)?(?:--force|-(?!-)\w*f\w*)(?=\s|$)))`,
-      '',
-    ),
-    motivo: [
-      'git branch -D borra una rama aunque no esté fusionada',
-      'git branch -D deletes a branch even if it was never merged',
-    ],
-  },
-  {
-    patron: git(
-      String.raw`rm\s(?!(?:(?!--\s)\S+\s+)*--cached(?=\s|$))(?:(?:.*\s)?-(?!-)\w*r\w*(?=\s|$)|(?:.*\s)?(?:\S*[\\/])?\*(?:\.\*)?(?=\s|$))`,
-    ),
-    motivo: ['git rm con -r o con * borra carpetas completas', 'git rm with -r or * deletes whole folders'],
-  }, // con --cached se quedan en el disco
-  {
-    patron: git(String.raw`(?:log|diff|show)\b.*\s--ou\w*(?=[\s=]|$)`),
-    motivo: [
-      'git con --output escribe un archivo sin pasar por los permisos de edición',
-      'git with --output writes a file without going through the editing permissions',
-    ],
-  },
-  {
-    patron: con(
-      String.raw`vercel(?:@\S+)?(?=\s|$)(?!\s+(?:--version|-v|--help|help|whoami|ls|list|logs|inspect|dev|build|login|logout|env\s+ls)(?=\s|$))`,
-    ),
-    enVivo: true,
-    motivo: ['vercel puede desplegar o cambiar el sitio publicado', 'vercel can deploy or change the published site'],
-  },
-  {
-    patron: con(
-      String.raw`netlify(?:@\S+)?(?=\s|$)(?!\s+(?:--version|--help|help|status|dev|build|serve|login|logout)(?=\s|$))`,
-    ),
-    enVivo: true,
-    motivo: ['netlify puede desplegar o cambiar el sitio publicado', 'netlify can deploy or change the published site'],
-  },
-  {
-    patron: con(
-      String.raw`wrangler(?:@\S+)?\s+(?:(?:pages|versions)\s+)?(?:deploy|publish)(?=\s|$)(?!.*\s--dry-run\b)`,
-    ),
-    enVivo: true,
-    motivo: ['wrangler deploy publica en Cloudflare', 'wrangler deploy publishes to Cloudflare'],
-  },
-  {
-    patron: con(String.raw`firebase\s+deploy\b`),
-    enVivo: true,
-    motivo: ['firebase deploy publica en producción', 'firebase deploy publishes to production'],
-  },
-  {
-    patron: con(
-      String.raw`az\s+(?:(?:webapp|staticwebapp|functionapp|containerapp|deployment)\b(?!\s+(?:list|show|log\s+(?:tail|show|download))(?=\s|$))|network\s+dns\b(?!(?:\s+[a-z][\w-]*)*\s+(?:list|show)(?=\s|$)))`,
-    ),
-    enVivo: true,
-    motivo: [
-      'este comando de Azure toca recursos publicados o DNS',
-      'this Azure command touches published resources or DNS',
-    ],
-  },
-  {
-    patron: con(
-      String.raw`gh\s+(?:release\s+(?!list|view|download)|pr\s+(?:merge|create|comment|review)|issue\s+(?:create|comment|delete|transfer)|repo\s+(?:create|delete|edit|sync)|gist\s+create|workflow\s+run)\b`,
-    ),
-    motivo: ['este comando publica o cambia algo en GitHub', 'this command publishes or changes something on GitHub'],
-  },
-  {
-    patron: con(
-      String.raw`gh\s+api\s(?:.*\s)?(?:(?:-X|--method)[\s=]*(?!GET\b)\w|(?:-[fF]|--(?:raw-)?field|--input)(?=[\s=]))`,
-      '',
-    ),
-    motivo: ['gh api con esas opciones cambia algo en GitHub', 'gh api with those options changes something on GitHub'],
-  },
-  {
-    patron: con(String.raw`(?:npm|pnpm|yarn|bun)\s+(?:un)?publish\b`),
-    motivo: ['publish sube un paquete público', 'publish uploads a public package'],
-  },
-  {
-    patron: /^(?:(?:npx|pnpx|bunx|npm|pnpm|yarn|bun)\s(?:.*\s)?)?gh-pages(?:@\S+)?(?=\s|$)/,
-    enVivo: true,
-    motivo: ['gh-pages publica una carpeta en GitHub Pages', 'gh-pages publishes a folder on GitHub Pages'],
-  },
-  // npm run deploy, pnpm deploy:prod, fly deploy, supabase functions deploy, cargo publish…
-  {
-    patron: con(
-      String.raw`(?:npm|pnpm|yarn|bun|npx|bunx|make|just|turbo|nx|fly|flyctl|railway|gcloud|supabase|amplify|serverless|sls|sst|cdk|cargo|poetry|uv|convex|eb|cap)\s+(?:\S+\s+)*(?:[\w-]+:)?${PUBLICA}(?::\S+)?(?=\s|$)(?!.*\s--(?:dry-run|help)\b)`,
-    ),
-    enVivo: true,
-    motivo: ['este comando publica o despliega', 'this command publishes or deploys'],
-  },
-  // Y el programa propio de cada proyecto: ./deploy.sh, node scripts/publicar.mjs, python deploy_prod.py. Si dice que es a una copia, pasa.
-  {
-    patron: new RegExp(
-      String.raw`^(?:${CORRE_ARCHIVOS}\s+(?:-\S+\s+)*(?:run\s+)?)?(?:\S*[\\/])?${ARCHIVO_QUE_PUBLICA}(?:\.\w{1,4})?(?=\s|$)(?!.*\s(?:${NO_ES_DE_VERDAD})(?=[\s=]|$))`,
-      'i',
-    ),
-    enVivo: true,
-    motivo: ['ese programa publica lo del proyecto', 'that program publishes the project'],
-  },
-  {
-    patron: con(
-      String.raw`(?:(?:docker|podman|gem|nuget)\s+push|twine\s+upload|eas\s+(?:submit|update)|terraform\s+(?:apply|destroy)|ansible-playbook|kubectl\s+(?:apply|delete)|aws\s+s3\s+(?:sync|cp|mv|rm)|heroku\s+\S*(?:release|promote|destroy)\S*|clasp\s+(?:push|deploy)|supabase\s+db\s+(?:push|reset)|surge)(?=\s|$)`,
-    ),
-    enVivo: true,
-    motivo: [
-      'este comando publica o cambia algo que ya está en línea',
-      'this command publishes or changes something that is already online',
-    ],
-  },
-  {
-    patron: /^(?:rsync|scp)\s.*\s[\w.@-]{2,}:\S*$/,
-    enVivo: true,
-    motivo: ['sube archivos a otro computador', 'uploads files to another computer'],
-  }, // si lo remoto va de primero, los trae
-  {
-    patron: /^(?:rsync\s(?:.*\s)?--del(?:ete\S*)?|robocopy\s.*\s\/(?:mir|purge))(?=\s|$)/i,
-    motivo: [
-      'borra del destino lo que no está en el origen',
-      'deletes from the destination whatever is not in the source',
-    ],
-  },
-  {
-    patron: con(String.raw`rm\s+(?:\S+\s+)*(?:-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(?=\s|$)`, ''),
-    motivo: [
-      'rm recursivo borra carpetas completas sin pasar por el archivo',
-      'recursive rm deletes whole folders for good',
-    ],
-  },
-  {
-    patron: con(String.raw`(?:rm|Remove-Item|ri|del|erase)\s(?:.*\s)?(?:\S*[\\/])?\*(?:\.\*)?(?=\s|$)`),
-    motivo: [
-      'borra todos los archivos de la carpeta sin pasar por el archivo',
-      'deletes every file in the folder for good',
-    ],
-  },
-  {
-    patron: /^(?:xargs\s(?:.*\s)?(?:rm|unlink|shred)|(?:(?:npx|bunx|pnpx|pnpm|yarn)\s(?:.*\s)?)?rimraf)(?=\s|$)/,
-    motivo: ['borra archivos en bloque sin pasar por el archivo', 'deletes files in bulk, for good'],
-  },
-  {
-    patron: con(String.raw`(?:Remove-Item|ri|rmdir|rd|del|erase)\s(?:.*\s)?-(?:r|re|rec|recu|recur|recurs|recurse)\b`),
-    motivo: [
-      'Remove-Item -Recurse borra carpetas completas sin pasar por el archivo',
-      'Remove-Item -Recurse deletes whole folders for good',
-    ],
-  },
-  {
-    patron: con(String.raw`(?:rmdir|rd)\s+(?:\S+\s+)*\/s(?=\s|$)`),
-    motivo: ['rmdir /s borra carpetas completas', 'rmdir /s deletes whole folders'],
-  },
-  {
-    patron: con(String.raw`del\s+(?:\S+\s+)*\/[sq](?=\s|$)`),
-    motivo: ['del con /s o /q borra sin preguntar', 'del with /s or /q deletes without asking'],
-  },
-  {
-    patron: con(String.raw`find\s.*\s-(?:delete\b|exec(?:dir)?\s+(?:rm|del|Remove-Item)\b)`),
-    motivo: [
-      'find con -delete o -exec rm borra archivos en bloque sin pasar por el archivo',
-      'find with -delete or -exec rm deletes files in bulk, for good',
-    ],
-  },
-];
-
-const SOLO_GIT = con(GIT).source;
-/** La regla que aplica a un programa, o undefined. Una rama que se llama vercel no es vercel: a git solo le tocan las suyas. */
-const reglaDe = (c) =>
-  PUBLICACION.find((r) => (c.programa !== 'git' || r.patron.source.startsWith(SOLO_GIT)) && r.patron.test(c.linea));
-
-// Instalar o consultar un paquete no lo corre: npm install vercel. Y pedir ayuda tampoco: gh pr create --help.
-const CON_NOMBRE = 'prefix|cwd|dir|filter|workspace';
-const SOLO_PAQUETES = new RegExp(
-  String.raw`^(?:npm|pnpm|yarn|bun)(?:\s+(?:(?:--(?:${CON_NOMBRE})|-[CFw])\s+\S+|--(?!(?:${CON_NOMBRE})\s)\S+|-(?![CFw]\s|-)\S+))*\s+(?:i|install|add|ci|view|info|show|ls|list|outdated|why|explain|un|uninstall|remove|up|update|upgrade|audit|search|docs|repo|help)(?=\s|$)`,
-);
-const PIDE_AYUDA =
-  /^(?:git|gh|glab|vercel|netlify|wrangler|firebase|az|docker|podman|kubectl|terraform|supabase|fly|flyctl|railway|gcloud)(?:\s+[a-z][\w-]*)*\s+--help$/;
 
 // ---------- Lo del kit ----------
 
