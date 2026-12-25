@@ -27,152 +27,39 @@
 // Las reglas de CLAUDE.md y el sí explícito de la persona siguen siendo la primera línea.
 //
 // Uso manual: echo '{"tool_name":"Bash","tool_input":{"command":"git push"}}' | node scripts/guardia.mjs
+//
+// EN: Atajo's guard, a PreToolUse hook. It looks at every command, at the files Claude reads or searches, and at every
+// call to a connected service, before they run. This file is the door: it reads what came in, decides and prints. With
+// nothing to say it prints nothing, and the tool goes on.
+//
+// Las piezas, en lib/guardia/ (the pieces):
+//   comando                en qué orden se mira un comando: se empieza a leer por aquí (the order: start reading here)
+//   reglas                 la tabla de lo que publica, borra en bloque o descarta (the table of rules)
+//   leer, borrar, cambiar  lo que no se lee porque sí, lo que se borra y no vuelve, los programas de Atajo
+//                          (what isn't just read, what doesn't come back, Atajo's own programs)
+//   firmar                 lo que solo puede decir la persona (what only the person can say)
+//   kit                    los programas de Atajo que necesitan un sí (Atajo's programs that need a yes)
+//   computador             lo que baja y corre, queda andando o va a otro equipo (what can happen to the computer)
+//   archivos, respuestas   qué archivos toca un programa, y cómo se contesta (which files, and how it answers)
 
-import { mandaAfuera } from './lib/afuera.mjs';
 import { encontrarRaiz, esEjecucionDirecta, leerStdin } from './lib/comun.mjs';
 import { alConector } from './lib/conectores.mjs';
-import { Demasiado, ponerTope } from './lib/consola.mjs';
+import { Demasiado } from './lib/consola.mjs';
 import { canalesDelEquipo } from './lib/firmas.mjs';
-import { BORRAN, dentroDe, olvidarRutas } from './lib/guardia/archivos.mjs';
-import { borraDatos, borraDeLaBase } from './lib/guardia/borrar.mjs';
-import { cambiaElKit } from './lib/guardia/cambiar.mjs';
-import { correLoQueBaja, quedaCorriendo, vaLejos } from './lib/guardia/computador.mjs';
-import {
-  aflojaUnCandado,
-  firmaPorElla,
-  hablaPorElla,
-  loEscribeAdentro,
-  loFirma,
-  SOLO_ELLA,
-} from './lib/guardia/firmar.mjs';
-import { delKit, quitaMateria, soloEstaEscrito } from './lib/guardia/kit.mjs';
-import { alLeer, dejandolos, noVan, porQueNo, sinEsaClave } from './lib/guardia/leer.mjs';
-import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './lib/guardia/reglas.mjs';
-import { negar, pedirSi, preguntar } from './lib/guardia/respuestas.mjs';
+import { revisarComando } from './lib/guardia/comando.mjs';
+import { loEscribeAdentro, loFirma, SOLO_ELLA } from './lib/guardia/firmar.mjs';
+import { alLeer } from './lib/guardia/leer.mjs';
+import { negar, preguntar } from './lib/guardia/respuestas.mjs';
 import { di } from './lib/idiomas.mjs';
-import { claveCorriente, claveEn, claveSinNombrar, corrientesDePaso, secretoEnComando } from './lib/lecturas.mjs';
-import { comoRuta, lecturasDe, NO_CORREN, nombreDe, queEscribe } from './lib/programas.mjs';
-import { comodinAlcanzaSecreto, nombreEsSecreto, olvidarDisco } from './lib/secretos.mjs';
+import { secretoEnComando } from './lib/lecturas.mjs';
+import { comodinAlcanzaSecreto, nombreEsSecreto } from './lib/secretos.mjs';
 
 export { nombreEsSecreto, secretoEnComando };
 
 const HERRAMIENTAS_DE_COMANDO = new Set(['Bash', 'PowerShell']);
 const AL_ESCRIBIR = /^(?:Write|Edit|MultiEdit)$/;
 
-// Guardar un texto con el kit no publica ni lee nada, aunque el texto diga "git push" o ".env".
-// Solo vale si la línea completa es ese comando con textos entre comillas simples (literales en Bash y en
-// PowerShell), comillas dobles sin variables ni escapes, u opciones sueltas, todo en una línea (fuera de las
-// comillas, un salto de línea es otro comando). Cualquier otra cosa se revisa. Borrar no está en la lista.
-const CITADO = String.raw`'[^'‘’‚‛]*'|"[^"\\\x60$“”„]*"`;
-const SOLO_GUARDA = new RegExp(
-  String.raw`^(?!.*--raiz)\s*node[ \t]+(?:\.\/)?scripts\/(?:(?:anotar|diario)\.mjs|memoria\.mjs[ \t]+(?:guardar|buscar|conoce|corregir)|chequeos\.mjs[ \t]+agregar)(?:[ \t]+(?:--[\w-]+=)?(?:${CITADO}|[\w,.:/-]+))*\s*$`,
-);
-
 // ---------- La decisión ----------
-
-const TOPE_MS = 3000; // de trabajo. El hook tiene 15 segundos: si se pasa, Claude Code bloquea el comando sin decir por qué
-
-function revisarComando(comando, ps, cwd) {
-  olvidarRutas();
-  olvidarDisco(cwd);
-  ponerTope(TOPE_MS);
-  const raiz = encontrarRaiz([cwd]);
-  const afloja = aflojaUnCandado(comando);
-  if (afloja) return { permissionDecision: 'deny', permissionDecisionReason: afloja };
-  if (SOLO_GUARDA.test(comando) && (!raiz || dentroDe('scripts', 'scripts/anotar.mjs', cwd, raiz))) return null;
-  let decision = null;
-  for (const programas of lecturasDe(comando, ps, cwd)) {
-    // de cada forma de leerlo queda la respuesta más estricta
-    const esta = decidirSobre(programas, raiz);
-    if (esta?.permissionDecision === 'deny') return esta;
-    decision ??= esta;
-  }
-  return decision;
-}
-
-function decidirSobre(programas, raiz) {
-  for (const c of programas) {
-    const h = claveEn(c);
-    if (h) return negar(h.nombre, h.tipo);
-  }
-  const pide = (k) =>
-    k.repite
-      ? { permissionDecision: 'deny', permissionDecisionReason: k.repite }
-      : { ...preguntar(k.motivo), ...(k.borra ? { borra: k.borra, porPalabras: k.porPalabras } : {}) };
-  for (const c of programas) {
-    const k = firmaPorElla(c, raiz);
-    if (k) return pide(k);
-  }
-  programas = programas.filter((c) => !soloEstaEscrito(c, raiz));
-  for (const c of programas) {
-    const k = delKit(c, raiz) ?? hablaPorElla(c, raiz) ?? vaLejos(c) ?? borraDeLaBase(c);
-    if (k) return pide(k);
-  }
-  // Lo de aquí en adelante ya mira el disco
-  for (const c of programas) {
-    const k = cambiaElKit(c, raiz) ?? borraDatos(c, raiz) ?? correLoQueBaja(c) ?? quedaCorriendo(c) ?? quitaMateria(c);
-    if (k) return pide(k);
-  }
-  const deEsos = noVan(raiz);
-  for (const c of programas) {
-    const r = claveCorriente(c, deEsos);
-    if (r) return preguntar(porQueNo(r));
-  }
-  const enteras = programas.map((c) => claveSinNombrar(c, programas)).filter(Boolean);
-  if (enteras.some((h) => !h.copia)) return sinEsaClave(enteras.find((h) => !h.copia));
-  for (const c of programas) {
-    const l = corrientesDePaso(c, programas, deEsos);
-    if (l.length) return dejandolos(l);
-  }
-  for (const c of programas) {
-    if (
-      c.palabras.some((x) => /^(?:powershell|pwsh)$/.test(nombreDe(x))) &&
-      c.palabras.some((x) => /^-e(?:c|n(?:c\w*)?)?$/i.test(x))
-    ) {
-      return pedirSi(
-        di(
-          'powershell con -EncodedCommand oculta el comando real y la guardia no puede revisarlo',
-          'powershell with -EncodedCommand hides the real command, and the guard cannot check it',
-        ),
-      );
-    }
-    const apodo = /^\$\{?(\w+)\}?$/.exec(c.programa)?.[1]; // & $git push: una variable que se llama como el programa casi siempre lo es
-    const x = apodo ? { programa: apodo, linea: apodo + c.linea.slice(c.programa.length) } : c;
-    const regla =
-      NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
-    if (regla && (!apodo || regla.patron.exec(x.linea).index === 0))
-      return {
-        ...pedirSi(di(...regla.motivo)),
-        publica: { enVivo: regla.enVivo, palabras: c.palabras.map(comoRuta), carpeta: c.carpeta },
-      };
-    const afuera = mandaAfuera(c, programas);
-    if (afuera) return pedirSi(afuera);
-    const enBloque =
-      c.recibe ||
-      c.palabras.some((w) => /^\$_(?:\.\w+)?$/.test(w)) ||
-      c.hijos?.some((y) => y.enGrupo && /^(?:get-childitem|gci|dir|ls)$/.test(y.programa));
-    if (c.ps && enBloque && BORRAN.test(c.programa))
-      return pedirSi(
-        di(
-          'borra en bloque todo lo que le llega, sin pasar por el archivo',
-          'it deletes in bulk everything it is given, for good',
-        ),
-      ); // gci x | Remove-Item, gci x | % { Remove-Item $_ }
-    if (c.ps && c.recibe && /^(?:set-content|sc)$/.test(c.programa) && !queEscribe(c).conRuta)
-      return pedirSi(
-        di('cambia en bloque todos los archivos que le llegan', 'it changes in bulk every file it is given'),
-      ); // gci x | Set-Content -Value ''
-  }
-  const [h] = enteras;
-  return h
-    ? preguntar(
-        di(
-          `va a copiar todos los archivos de ${h.donde === '.' ? 'esta carpeta' : h.donde}, también ${h.clave}. Dale una carpeta concreta o deja la clave por fuera`,
-          `it will copy every file in ${h.donde === '.' ? 'this folder' : h.donde}, ${h.clave} included. Give it one specific folder or leave the key out`,
-        ),
-      )
-    : null;
-}
 
 /** Devuelve la decisión para una entrada de PreToolUse, o null si no aplica. */
 export function decidir(entrada) {
