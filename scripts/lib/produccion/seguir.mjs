@@ -99,6 +99,12 @@ function sigueCon(f, c) {
   ].join(' ');
 }
 
+/** ¿Todavía le toca hacer algo de lo que firmó en esta conversación? Solo mira: no cuenta como empujón. */
+export function quedaAlgo(raiz, sesion) {
+  const f = firmada(raiz);
+  return Boolean(f && !f.pausa && (f.trabaja ?? f.sesion) === sesion && siguiente(f));
+}
+
 /** Claude se detuvo. Devuelve cuál sigue, o '' si en esta conversación no hay una lista firmada con algo por hacer. */
 export function queSigue(raiz, sesion, tareas) {
   const suya = firmada(raiz);

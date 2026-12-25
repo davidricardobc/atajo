@@ -12,7 +12,7 @@
 // En la misma vuelta corre las reglas que se revisan solas (scripts/chequeos.mjs), si la persona prendió alguna.
 //
 // Con una lista firmada para llevar hasta producción (lib/produccion.mjs), además: en Stop, si queda algo por hacer, no se detiene y sigue
-// con lo que falta; en SubagentStop apunta el veredicto del guardián; y en PermissionRequest espera a que la persona conteste, con el
+// con lo que falta, y cuando termina, lo que avisó el revisor llega a la persona aunque Claude no lo cuente; en SubagentStop apunta el veredicto del guardián; y en PermissionRequest espera a que la persona conteste, con el
 // permiso en la pantalla. Si en tres minutos nadie contesta, dice que no, lo deja apuntado y el trabajo sigue.
 //
 // PreCompact: anota en el diario del día "compactación a las HH:MM" y deja seguir.
@@ -211,6 +211,10 @@ const SOLO_LO_NUEVO = [
   'Tu respuesta ya la tiene en pantalla: no la repitas. Atiende el aviso. Si cambia algo de lo que le dijiste, dile solo eso, en una línea; si no, contesta «Listo» y nada más.',
   'Your answer is already on their screen: do not repeat it. Deal with the note above. If it changes something you told them, tell them only that, in one line; if it does not, answer "Done" and nothing else.',
 ];
+const SIGUE_LA_LISTA = [
+  'Tu respuesta ya la tiene en pantalla: no la repitas. Sigue con la lista que firmó.',
+  'Your answer is already on their screen: do not repeat it. Go on with the list they signed.',
+];
 const NO_AGREGA =
   /^(?:¡?listo|hecho|anotad|apuntad|guardad|(?:ya )?qued[oó] (?:anotad|apuntad|guardad|list)|(?:para \S+ )?(?:no cambia nada|nada cambia)|done|saved|noted|all (?:set|done)|got it|nothing (?:else )?changes)/iu; // «Listo, anotado.»
 const GUARDA = /\bscripts[\\/](?:anotar|perfil|memoria)\.mjs/;
@@ -279,13 +283,15 @@ async function principal() {
   }
   const cerrar = async (dijo) => {
     comprobarLoFirmado(raiz);
+    let texto = dijo;
     try {
       exigirRetorno(raiz, { ...entrada, last_assistant_message: dijo });
       if (evento === 'Stop') await seguirLaLista(raiz, entrada);
+      if (process.exitCode !== 2) texto = await conLosAvisos(raiz, entrada, dijo);
     } finally {
-      await alTablero({ texto: dijo, sigue: process.exitCode === 2 });
+      await alTablero({ texto, sigue: process.exitCode === 2 });
     }
-    await apuntarLoHablado(raiz, entrada, dijo);
+    await apuntarLoHablado(raiz, entrada, texto);
     if (/^\s*(?:>|```)/m.test(dijo ?? '')) await guardarLoEscrito(raiz, dijo);
     if (process.exitCode !== 2) await alDiaConLaNube(raiz, entrada);
   };
@@ -295,7 +301,11 @@ async function principal() {
   }
   if (!charla) return; // en la consola no: ahí Claude Code lo cuenta en inglés, como si algo hubiera fallado
   const { dijo, fallo } = loQueYaDijo(entrada);
-  const falta = !dijo ? FALTA_CONTESTAR : fallo || !terminaAhi(entrada.tool_response?.stdout) ? SOLO_LO_NUEVO : null;
+  // Preguntó cómo va a mitad de una lista firmada: lee la respuesta ya, y Claude sigue
+  const enMedio = Boolean(dijo) && (await leQuedaLista(raiz, entrada));
+  if (enMedio) await alTablero({ texto: dijo, sigue: true });
+  const hayAlgoMas = fallo || !terminaAhi(entrada.tool_response?.stdout);
+  const falta = !dijo ? FALTA_CONTESTAR : hayAlgoMas ? SOLO_LO_NUEVO : enMedio ? SIGUE_LA_LISTA : null;
   if (falta) {
     console.log(
       JSON.stringify({ hookSpecificOutput: { hookEventName: 'PostToolUse', additionalContext: di(...falta) } }),
@@ -307,6 +317,16 @@ async function principal() {
     console.log(
       JSON.stringify({ continue: false, suppressOutput: true, stopReason: di('Atajo contestó.', 'Atajo answered.') }),
     );
+}
+
+async function leQuedaLista(raiz, { session_id: sesion }) {
+  if (!leerFirma(raiz, 'produccion')) return false;
+  try {
+    return (await import('./lib/produccion/seguir.mjs')).quedaAlgo(raiz, sesion);
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, si queda lista', e);
+    return false;
+  }
 }
 
 /** Si queda algo de lo que firmó para llevar a producción, Claude no se detiene: sigue. */
@@ -321,6 +341,26 @@ async function seguirLaLista(raiz, { session_id: sesion, background_tasks: tarea
   } catch (e) {
     apuntarFalla(raiz, 'cierre, seguir la lista', e); // no deja a la persona sin su respuesta
   }
+}
+
+/**
+ * Lo que avisó el revisor le llega a la persona aunque Claude no se lo cuente: en su página se agrega a la respuesta; en
+ * la consola, donde ya la leyó, Claude se lo dice en una vuelta más.
+ */
+async function conLosAvisos(raiz, { session_id: sesion }, dijo) {
+  if (!leerFirma(raiz, 'produccion')) return dijo;
+  try {
+    const { avisosSinContar, comoSeLee, queLoCuente } = await import('./lib/produccion/avisos.mjs');
+    const avisos = avisosSinContar(raiz, sesion, dijo);
+    if (avisos && process.env.ATAJO_CHARLA) return `${dijo}\n\n${comoSeLee(avisos)}`;
+    if (avisos) {
+      process.stderr.write(`${queLoCuente(avisos)}\n`);
+      process.exitCode = 2;
+    }
+  } catch (e) {
+    apuntarFalla(raiz, 'cierre, los avisos del revisor', e); // no deja a la persona sin su respuesta
+  }
+  return dijo;
 }
 
 /** El veredicto del guardián, y un permiso que nadie contesta. */

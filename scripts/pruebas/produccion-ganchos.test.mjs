@@ -2,6 +2,8 @@
 // cuando los llama Claude Code. Correr con: node --test "scripts/pruebas/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { borrarKit, correr, crearKit } from './ayuda.mjs';
 import { guardarFirma, leerFirma, proponerFirma } from '../lib/firmas.mjs';
 
@@ -108,6 +110,108 @@ test('al terminar una respuesta sigue con lo que falta, y «para» lo detiene', 
     assert.equal(termina().codigo, 0);
     assert.match(escribe(raiz, 'sigue').hookSpecificOutput.additionalContext, /ya no está en pausa/);
     assert.equal(termina().codigo, 2);
+  }));
+
+const conAvisos = (raiz, mas = {}) =>
+  firmada(raiz, {
+    lista: [
+      {
+        n: 1,
+        que: 'Poner el cupón',
+        estado: 'arriba',
+        intentos: [],
+        revisado: { pasa: true, avisos: ['el cupón no se vence: sigue sirviendo hasta que alguien lo quite'] },
+      },
+      { n: 2, que: 'Arreglar los teléfonos', estado: 'arriba', intentos: [], revisado: { pasa: true, avisos: [] } },
+    ],
+    ...mas,
+  });
+const TERMINO = 'Quedaron los dos en producción y la página está bien. El cupón ya se puede usar en la caja.';
+
+test('lo que avisó el revisor le llega a la persona aunque Claude no se lo cuente, y una sola vez', () =>
+  conKit((raiz) => {
+    const termina = (last_assistant_message, mas, entorno) =>
+      gancho(raiz, 'cierre.mjs', { hook_event_name: 'Stop', last_assistant_message, ...mas }, entorno);
+    conAvisos(raiz);
+    assert.equal(termina(TERMINO, { session_id: 'otra' }).codigo, 0, 'otra conversación no tiene que ver');
+    const r = termina(TERMINO, { stop_hook_active: true });
+    assert.equal(r.codigo, 2, 'aunque venga de otro empujón');
+    assert.match(r.error, /en tu respuesta no está[^]*\n- Poner el cupón: el cupón no se vence/);
+    assert.equal(termina('Listo.', { stop_hook_active: true }).codigo, 0, 'se pide una vez');
+
+    conAvisos(raiz);
+    const lo = `${TERMINO} Ojo: ese cupón no se vence, sigue sirviendo hasta que alguien lo quite.`;
+    assert.equal(termina(lo).codigo, 0, 'ya se lo contó');
+    assert.equal(termina(TERMINO).codigo, 0, 'y queda apuntado');
+
+    conAvisos(raiz, {
+      lista: [
+        { n: 1, que: 'Poner el cupón', estado: 'arriba', intentos: [], revisado: { avisos: ['no se vence'] } },
+        { n: 2, que: 'Arreglar los teléfonos', estado: 'falta', intentos: [] },
+      ],
+    });
+    assert.match(termina(TERMINO).error, /Sigue con el 2/, 'mientras la lista sigue, no');
+    assert.doesNotMatch(termina(TERMINO).error, /no se vence/);
+  }));
+
+test('en su página, lo que avisó el revisor va dentro de la respuesta', () =>
+  conKit((raiz) => {
+    conAvisos(raiz);
+    const r = gancho(
+      raiz,
+      'cierre.mjs',
+      { hook_event_name: 'Stop', last_assistant_message: TERMINO },
+      { ATAJO_CHARLA: 'c1' },
+    );
+    assert.equal(r.codigo, 0, 'sin otra vuelta');
+    const { texto, estado } = JSON.parse(
+      fs.readFileSync(path.join(raiz, '.atajo', 'charla', 'respuesta.json'), 'utf8'),
+    );
+    assert.match(
+      texto,
+      /en la caja\.\n\nEl revisor aprobó los cambios y avisó esto:\n- Poner el cupón: el cupón no se/,
+    );
+    assert.equal(estado, 'lista');
+  }));
+
+test('si pregunta cómo va desde su página, le contesta y la lista sigue', () =>
+  conKit((raiz) => {
+    const conversacion = path.join(raiz, 'conversacion.jsonl');
+    const dijo = 'Van cero de dos. El botón está en revisión y sale en unos minutos; después sigue el título.';
+    const command = "node scripts/anotar.mjs 'Preguntó cómo va' --ya-conteste";
+    const parte = (c) => JSON.stringify({ type: 'assistant', message: { id: 'm1', content: [c] } });
+    fs.writeFileSync(
+      conversacion,
+      [
+        JSON.stringify({ type: 'user', message: { content: '¿cómo va?' } }),
+        parte({ type: 'text', text: dijo }),
+        parte({ type: 'tool_use', id: 't1', name: 'Bash', input: { command } }),
+      ].join('\n'),
+    );
+    const guarda = () => {
+      const r = gancho(
+        raiz,
+        'cierre.mjs',
+        {
+          hook_event_name: 'PostToolUse',
+          tool_name: 'Bash',
+          tool_input: { command },
+          tool_response: { stdout: 'Quedó guardado y ya le contestaste: aquí termina.' },
+          tool_use_id: 't1',
+          transcript_path: conversacion,
+        },
+        { ATAJO_CHARLA: 'c1' },
+      );
+      const pagina = JSON.parse(fs.readFileSync(path.join(raiz, '.atajo', 'charla', 'respuesta.json'), 'utf8'));
+      return { json: r.json, pagina };
+    };
+    firmada(raiz);
+    const { json, pagina } = guarda();
+    assert.equal(json.continue, undefined, 'el turno no termina a mitad de la lista');
+    assert.match(json.hookSpecificOutput.additionalContext, /ya la tiene en pantalla.* Sigue con la lista que firmó/);
+    assert.deepEqual([pagina.texto, pagina.estado], [dijo, 'sigue'], 'y ella ya la lee');
+    firmada(raiz, { pausa: Date.now() });
+    assert.equal(guarda().json.continue, false, 'en pausa, sí termina ahí');
   }));
 
 test('un permiso que nadie contesta se niega; sin una lista firmada, no se mete', () =>

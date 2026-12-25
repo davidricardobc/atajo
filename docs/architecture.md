@@ -120,6 +120,8 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 2. Changes go one at a time, each on its own branch.
 3. The `guardian`, an agent that can only read, gets a sheet with the whole diff and says yes or no.
    Its answer counts for that exact commit, and only if its transcript shows it opened the sheet.
+   What it notes without blocking reaches the person: when the list ends, a hook compares those notes
+   with what Claude just told them and hands back the ones it left out.
 4. A secret in the diff stops the change. Deleting data or touching the deploy setup waits for its own
    yes.
 5. The change is squashed onto the production branch and the tests run again on the result, which is
