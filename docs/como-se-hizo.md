@@ -8,7 +8,7 @@ Atajo lo hizo una persona, con Claude Code. Aquí está quién hizo qué, para q
 
 Claude, casi todo, y cada commit lo dice en su último renglón. David Bajonero decidió qué tenía que hacer, qué no puede hacer nunca y cuándo estaba listo. Trabajó en una sola conversación larga, no en un editor.
 
-No ha leído las 50.000 líneas, y ninguna otra persona tampoco. Por eso buena parte del trabajo se fue en comprobaciones que no dependen de creerle a quien escribió el código. De eso trata el resto de esta página.
+No lo ha leído todo, y ninguna otra persona tampoco: son más de 50.000 líneas, sin contar las pruebas. Por eso buena parte del trabajo se fue en comprobaciones que no dependen de creerle a quien escribió el código. De eso trata el resto de esta página.
 
 La 1.0.0 salió en un solo commit, así que sus pasos no son públicos. Desde la 1.1.0 la historia es la de verdad, commit por commit.
 

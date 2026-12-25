@@ -8,7 +8,7 @@ One person made Atajo, with Claude Code. This page says who did what, so you don
 
 Claude did, nearly all of it, and every commit says so in its last line. David Bajonero decided what it had to do, what it must never do and when it was done. He worked in one long conversation, not in an editor.
 
-He hasn't read all 50,000 lines, and neither has any other person. That is why so much of the work went into checks that don't depend on trusting whoever wrote the code, and the rest of this page is about those.
+He hasn't read all of it, and neither has any other person: it's over 50,000 lines, tests aside. That is why so much of the work went into checks that don't depend on trusting whoever wrote the code, and the rest of this page is about those.
 
 Version 1.0.0 went up as a single commit, so its steps aren't public. From 1.1.0 on, the history is the real one, commit by commit.
 
