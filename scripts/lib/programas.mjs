@@ -228,7 +228,7 @@ const correArchivos = (c) => ABREN_Y_CORREN.test(c.programa) || !!laQueCorre(c, 
 
 /**
  * Qué programa corre después lo que otro guarda en un archivo: cat > x.sh <<… ; bash x.sh. También si lo copia con otro
- * nombre, o si otro lo lee para una consola: cat x.sh | bash. Devuelve un Map de cada uno a { por, suelto, ps }.
+ * nombre, o si otro lo lee para una consola: cat x.sh | bash. Devuelve un Map de cada uno a { por, nombre, suelto, ps }.
  */
 function quienesCorren(programas) {
   const quien = new Map();
@@ -257,7 +257,7 @@ function quienesCorren(programas) {
       for (const n of lee)
         for (const c of escrito.get(n))
           if (!quien.has(c))
-            quien.set(c, { por, suelto: suelto || ABREN_Y_CORREN.test(por.programa), ps: /\.ps1$/.test(n) });
+            quien.set(c, { por, nombre: n, suelto: suelto || ABREN_Y_CORREN.test(por.programa), ps: /\.ps1$/.test(n) });
     if (LLEVAN.test(x.programa))
       for (const n of lee)
         for (const c of [...escrito.get(n)]) {
@@ -269,6 +269,22 @@ function quienesCorren(programas) {
     }
   }
   return quien;
+}
+
+const DE_OTRO_LENGUAJE = /\.(?:[cm]?[jt]sx?|py|rb|php|json|css|html?|sql|md|ya?ml)$/;
+/**
+ * bash correr.sh prueba.mts: la prueba es un dato de correr.sh, y si alguien la corre es con su lenguaje. En bash
+ * prueba.mts no: ahí la lee la consola, renglón por renglón.
+ */
+function esDatoDeUnScript({ por, nombre }) {
+  if (!DE_OTRO_LENGUAJE.test(nombre)) return false;
+  const p = por.palabras.map(limpia);
+  const suGuion = (j) => {
+    for (; /^[-+]/.test(p[j] ?? ''); j++) if (/^[-+](?:[a-z]*o|-rcfile|-init-file)$/i.test(p[j])) j++; // -o pipefail
+    return nombreDe(p[j] ?? '');
+  };
+  const consolas = [...p.keys()].filter((k) => /^(?:ba|da|fi|k|z)?sh$/.test(nombreDe(p[k])));
+  return consolas.length > 0 && consolas.every((k) => suGuion(k + 1) !== nombre);
 }
 
 /** Lo que un programa le pasa a otra consola para que lo corra. Devuelve [[código, si es de PowerShell, si puede ser solo una frase]] y marca esas palabras. */
@@ -309,11 +325,12 @@ function codigoDe(c, corren, quien) {
   if (dice) {
     const corre = quien.get(c);
     const van = [...(c.datos ? [c] : []), ...vaA(c), ...(corre ? [corre.por] : [])];
-    const consola = van.map((x) => laQueCorre(x, esConsola)).find(Boolean);
+    const esDato = !!corre && !corre.suelto && esDatoDeUnScript(corre);
+    const consola = van.map((x) => (esDato && x === corre.por ? undefined : laQueCorre(x, esConsola))).find(Boolean);
     const enVariable = rodean(c).some((x) => guardadosEn(x).some(([nombre]) => corren.has(nombre))); // X=$(cat <<…); eval "$X"
     if (consola || corre?.suelto || enVariable)
       codigos.push([dice, DE_POWERSHELL.test(nombreDe(consola ?? '')) || !!corre?.ps || (enVariable && c.ps)]);
-    if (van.some((x) => laQueCorre(x, esInterprete))) c.codigo += dice;
+    if (esDato || van.some((x) => laQueCorre(x, esInterprete))) c.codigo += dice;
   }
 
   // node -e, python -c: el código no son palabras sueltas, pero puede llamar a otro programa.

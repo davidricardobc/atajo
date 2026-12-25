@@ -369,6 +369,7 @@ test('proponer o contar un despliegue no es desplegar: firma.mjs y produccion.mj
         "node scripts/firma.mjs listo . --desplegar='npm run deploy'",
         "node scripts/produccion.mjs revisar 1 --guardar 'npm run deploy ya dice la versión'",
         "node scripts/produccion.mjs skip 2 --porque 'npm publish needs their account'",
+        "node scripts/produccion.mjs subir 1 --mensaje 'fix: git push ya no se corta'",
       ])
         assert.equal(dice(c, tool), 'pasa', `${tool}: ${c}`);
       for (const c of [

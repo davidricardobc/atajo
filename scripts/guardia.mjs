@@ -1054,7 +1054,7 @@ function revisarComando(comando, ps, cwd) {
  */
 const SOLO_SE_ESCRIBE = {
   'firma.mjs': { conValor: ['desplegar', 'volver', 'registro', 'ensayar'], sinValor: ['por-pr', 'ya-no'] },
-  'produccion.mjs': { conValor: ['guardar', 'porque'], sinValor: ['corregir'] },
+  'produccion.mjs': { conValor: ['guardar', 'mensaje', 'porque'], sinValor: ['corregir'] },
 };
 function soloEstaEscrito(c, raiz) {
   for (let x = c; x; x = x.dentro) if (enLaPropuesta(x.dentro, x.deLaPalabra, raiz)) return true;

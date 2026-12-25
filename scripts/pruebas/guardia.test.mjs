@@ -13,6 +13,29 @@ import { saleConElPush } from '../lib/pide-subir.mjs';
 const bash = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } });
 const ps = (command) => ({ hook_event_name: 'PreToolUse', tool_name: 'PowerShell', tool_input: { command } });
 
+test('lo que se escribe para dárselo a un script no se lee como comandos; lo que corre la consola, sí', () => {
+  const con = (archivo, texto, corre) => `cat > ${archivo} <<'E'\n${texto}\nE\n${corre}`;
+  const comentario = '/** Solo la consulta, sin `base`. */\nconst dos = 2 ** 2;';
+  for (const comando of [
+    con('prueba.mts', comentario, 'bash correr.sh prueba.mts qa > prueba.txt 2>&1'),
+    con('C:/qa/prueba.mts', comentario, "(D='x' bash correr.sh C:/qa/prueba.mts qa 2>&1) | tail -20"),
+    con('prueba.py', '\"\"\"Las ** negritas **\"\"\"\nprint(2 ** 3)', 'sh -x correr.sh --con prueba.py'),
+  ])
+    assert.equal(decidir(bash(comando)), null, comando);
+  const leeClave = "import fs from 'node:fs';\nconsole.log(fs.readFileSync('.env', 'utf8'));";
+  for (const comando of [
+    con('prueba.mts', 'cat .env', 'bash prueba.mts'),
+    con('prueba.mts', 'cat .env', 'bash -o pipefail prueba.mts'),
+    con('prueba.mts', 'cat .env', 'bash --rcfile x -eu prueba.mts bash'),
+    con('prueba.mts', 'cat .env', 'source prueba.mts'),
+    con('prueba.sh', 'cat .env', 'bash correr.sh prueba.sh'),
+    con('prueba.txt', 'cat .env', 'bash correr.sh prueba.txt'),
+    con('prueba.mts', leeClave, 'bash correr.sh prueba.mts'),
+    "tee prueba.mts <<'E' | bash\ncat .env\nE\nbash correr.sh prueba.mts",
+  ])
+    assert.equal(decidir(bash(comando))?.permissionDecision, 'deny', comando);
+});
+
 test('pide confirmación para publicar o descartar trabajo (Bash)', () => {
   for (const comando of [
     'git push origin main',
