@@ -34,8 +34,22 @@ import { mandaAfuera } from './lib/afuera.mjs';
 import { enBandeja, esSuelto, estaAparte } from './lib/bandeja.mjs';
 import { encontrarRaiz, esEjecucionDirecta, KIT, leerStdin } from './lib/comun.mjs';
 import { alConector, BORRA_DATOS } from './lib/conectores.mjs';
-import { aTiempo, BARRA, CON_VALOR_PS, Demasiado, esCarpeta, esDeRed, ponerTope, rutaReal } from './lib/consola.mjs';
+import { BARRA, Demasiado, esCarpeta, ponerTope, rutaReal } from './lib/consola.mjs';
 import { canalesDelEquipo, DICE_FIRMO } from './lib/firmas.mjs';
+import {
+  AQUI_MISMO,
+  argumentos,
+  BORRAN,
+  COPIAN,
+  CORRE_CODIGO,
+  dentro,
+  dentroDe,
+  entreComillas,
+  ESCRIBEN,
+  MUEVEN,
+  olvidarRutas,
+  sinEnlaces,
+} from './lib/guardia/archivos.mjs';
 import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './lib/guardia/reglas.mjs';
 import { di, enLista } from './lib/idiomas.mjs';
 import {
@@ -73,36 +87,6 @@ const SOLO_GUARDA = new RegExp(
 );
 
 // ---------- Lo del kit ----------
-
-const igual = (x) => (process.platform === 'linux' ? x : x.toLowerCase()); // en Windows y en Mac, SCRIPTS es scripts
-const reales = new Map(); // lo que ya se le preguntó al disco en este comando
-/** La ruta sin enlaces ni nombres cortos. Si no existe, la de la carpeta más cercana que sí. */
-function sinEnlaces(x) {
-  if (!reales.has(x)) {
-    aTiempo();
-    let r = x;
-    if (!esDeRed(x))
-      try {
-        r = fs.realpathSync.native(x);
-      } catch {
-        if (path.dirname(x) !== x) r = path.join(sinEnlaces(path.dirname(x)), path.basename(x));
-      }
-    reales.set(x, r);
-  }
-  return reales.get(x);
-}
-
-/** Por dónde va una ruta dentro de otra: '' si es la misma, null si queda afuera o no se sabe. */
-function dentro(padre, hija) {
-  if (!padre || !hija) return null;
-  for (const real of [(x) => x, sinEnlaces]) {
-    const rel = path.relative(igual(real(padre)), igual(real(hija)));
-    if (!/^\.\.(?:[\\/]|$)/.test(rel) && !path.isAbsolute(rel)) return rel;
-  }
-  return null;
-}
-const dentroDe = (carpetaDelKit, ruta, desde, raiz) =>
-  dentro(path.join(raiz, carpetaDelKit), rutaReal(ruta, desde && sinEnlaces(desde)));
 
 /** ¿Es una página de este computador? http://localhost:x@otra.com no lo es, aunque empiece igual. */
 function esLocal(direccion) {
@@ -265,22 +249,6 @@ function delKit(c, raiz) {
   return null;
 }
 
-// En el modo que acepta ediciones, estos corren sin preguntar.
-const BORRAN = /^(?:rm|unlink|shred|truncate|del|erase|remove-item|ri|clear-content|clc)$/;
-const ESCRIBEN = /^(?:tee|tee-object|touch|set-content|sc|add-content|ac|out-file|new-item|ni)$/;
-const MUEVEN = /^(?:mv|move|move-item|mi|ren|rename-item|rni)$/;
-const COPIAN = /^(?:cp|copy|copy-item|cpi|ln|install)$/;
-/** Lo que se le da a un programa, sin sus opciones ni el texto que escribe en un archivo. */
-function argumentos(c) {
-  const texto = new Set(c.ps && ESCRIBEN.test(c.programa) ? queEscribe(c).texto : []);
-  return c.palabras.map(comoRuta).filter((w, j, todas) => {
-    if (j <= c.desde || !w || texto.has(j) || (w.startsWith('-') && !c.citadas.has(j))) return false;
-    let k = j;
-    while (c.comas.has(k - 1)) k--; // -Exclude a, b: los dos son de -Exclude
-    return !(c.ps && CON_VALOR_PS.test(todas[k - 1] ?? ''));
-  });
-}
-
 // No dicen nada: > x, echo "" > x, cat /dev/null > x, $null > x, Set-Content x ''
 const NADA = /^(?::|true|echo|printf|cat|type|write-output|-[en]+|\/dev\/null|nul|\$null|\\n|)$/i;
 const callado = (c, palabras) =>
@@ -326,17 +294,14 @@ function estaEnGit(ruta, raiz) {
   return false;
 }
 
-const AQUI_MISMO = /^\.{1,2}[\\/]?$/;
 // sed -i '1,$d' x, y lo que borra desde un programa escrito ahí mismo: shutil.rmtree('mis-cosas'), [IO.File]::Delete("bandeja/x")
 const BORRA_CON_SED = /\s-(?!-)[a-zA-Z]*i\S*\s[^]*(?:[\d$\/\s;'"])d(?=['";}\s]|$)/;
-const CORRE_CODIGO = /^(?:python[\d.]*|py|node|deno|bun|perl|ruby|php)$/i;
 const BORRA_CON_CODIGO =
   /\b(?:rmtree|rmSync|rmdirSync|unlinkSync|unlink|rmdir|removedirs|truncateSync)\s*\(|\bos\.remove\s*\(|\bfs(?:\.promises)?\.rm\s*\(/;
 // Lo que escribe un programa escrito ahí mismo: fs.writeFileSync('scripts/x.mjs', …), open('scripts/x.mjs', 'w'), [IO.File]::WriteAllText("scripts/x.mjs", …)
 const ESCRIBE_CON_CODIGO =
   /\b(?:writeFile|appendFile|copyFile|createWriteStream|cpSync|rename|write_text|write_bytes|shutil\.(?:copy|move))\w*\s*\(|\bopen\s*\([^)]*,\s*(?:mode\s*=\s*)?['"][wax]/;
 const ESCRIBE_CON_NET = /^\[(?:system\.)?io\.file\]::(?:write|append|create|copy|move|replace|openwrite)/i;
-const entreComillas = (codigo) => [...codigo.matchAll(/(['"`])([\p{L}\p{N} ._\-\\/:()&]{1,300})\1/gu)].map((m) => m[2]);
 const DATOS = [...EN_LA_RAIZ, ...Object.keys(EN_LA_RAIZ_ANTES)]; // y donde estaban antes de la 1.0, por si no se han mudado
 /** Los datos de la persona no están en git: lo que se borra de ahí, se vacía o se saca del kit no vuelve. Un temporal que crea y borra el mismo comando todavía no existe. */
 function borraDatos(c, raiz) {
@@ -777,7 +742,7 @@ const pedirSi = (motivo) =>
 const TOPE_MS = 3000; // de trabajo. El hook tiene 15 segundos: si se pasa, Claude Code bloquea el comando sin decir por qué
 
 function revisarComando(comando, ps, cwd) {
-  reales.clear();
+  olvidarRutas();
   olvidarDisco(cwd);
   ponerTope(TOPE_MS);
   const raiz = encontrarRaiz([cwd]);
