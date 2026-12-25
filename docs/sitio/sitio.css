@@ -15,6 +15,7 @@
 @property --boton { syntax: "<length>"; inherits: true; initial-value: 58px; }
 @property --columna { syntax: "<length>"; inherits: true; initial-value: 668px; }
 @property --bajo { syntax: "<length>"; inherits: true; initial-value: 76px; }
+@property --car { syntax: "<length>"; inherits: true; initial-value: 33px; }
 
 :root {
   --bosque: #0d4735; --hondo: #07241b; --menta: #57e3ad; --oro: #ffcf5c; --crema: #f7f3e8; --suave: #c4d6cc; --tenue: #b1cbbf; --tinta: #062a1f; --verde: #0a6b4a;
@@ -86,6 +87,9 @@ h1 { padding: .02em 0 .1em; font-size: min(var(--h1, 6.03vw), 115px); line-heigh
 
 .escena { position: relative; }
 .quien { font-size: 1.0625em; color: var(--suave); }
+/* que la gente es inventada se dice ahí mismo, no al final de la página */
+.quien small { margin-left: .9em; font-size: 1em; color: var(--tenue); white-space: nowrap; }
+.e-v .quien small { margin: 0; white-space: normal; }
 .pide { font-size: 1.4375em; font-weight: 500; line-height: 1.24; letter-spacing: -.01em; }
 .archivo { display: flex; flex-wrap: wrap; column-gap: 1.6em; font: 500 max(.875em, 12.5px)/1.4 var(--mono); }
 .archivo span { color: var(--tenue); }
@@ -119,7 +123,7 @@ ol.lupa { position: absolute; left: 0; top: 0; margin: 0; }
 
 /* La raya, quieta: entra por el borde de la pantalla, sostiene el renglón y sigue hasta el botón */
 .va { position: relative; }
-.renglones .va, p.va, .cosa .va { z-index: 1; color: var(--tinta); font-weight: 800; }
+.renglones .va, p.va, .cosa .va, .evidencia .va { z-index: 1; color: var(--tinta); font-weight: 800; }
 .va::before { content: ''; position: absolute; z-index: -1; inset: 0 -.8em 0 -100vw; background: var(--menta); border-radius: 0 99px 99px 0; }
 .va::after { content: ''; position: absolute; z-index: -1; left: 100%; width: calc(var(--columna) + 4px - 100%); top: 50%; height: .5em; margin-top: -.25em; background: var(--menta); }
 .lupa .va::before, .lupa .va::after { display: none; }
@@ -151,6 +155,7 @@ ol.lupa { position: absolute; left: 0; top: 0; margin: 0; }
 .nota b { color: var(--oro); font-weight: 600; }
 .nota > * { display: block; }
 .via { position: absolute; height: var(--g); }
+.via s { display: none; }
 .via::before { content: ''; position: absolute; inset: 0; background: linear-gradient(var(--menta) 0 0) 0 0 / calc(var(--a, 1) * 100%) 100% no-repeat, #35695a; }
 .via i { position: absolute; z-index: 1; top: 50%; width: 1.5em; height: 1.5em; margin: -.75em 0 0 -.75em; border-radius: 50%; background: color-mix(in srgb, var(--color, var(--menta)) calc(min(var(--k, 1), 1) * 100%), #35695a); scale: calc(.62 + .38 * var(--k, 1)); }
 .via i:nth-child(1), [data-bucle="1"] u { left: var(--e1); }
@@ -164,6 +169,7 @@ ol.lupa { position: absolute; left: 0; top: 0; margin: 0; }
 /* Estudio: lo gigante es la respuesta */
 .pregunta { font-weight: 700; letter-spacing: -.022em; line-height: 1; text-wrap: balance; }
 .respuesta { position: relative; width: max-content; color: var(--menta); font-weight: 700; letter-spacing: -.022em; line-height: .95; }
+.respuesta b { font-size: .3em; letter-spacing: -.01em; }
 .laminas { display: flex; align-items: flex-end; }
 .laminas i { flex: calc(1 + 1.4 * var(--c, 0)) 1 0; height: calc(1em + 1.1em * var(--c, 0)); margin-right: .32em; border-radius: .14em; background: color-mix(in srgb, var(--menta) calc(var(--e, 0) * 100%), #3a6d5e); transform-origin: 0 100%; }
 .laminas [data-c="3"] { --c: 1; --e: 1; }
@@ -200,7 +206,12 @@ p.va { width: max-content; max-width: 28.4em; padding: .41em 0; font: 800 1.375e
 /* ── Las secciones: bosque, papel y hondo ── */
 .tramo { position: relative; padding: clamp(60px, 5.9vw, 112px) var(--lado); font-size: clamp(16px, 1.25vw, 22px); overflow-x: clip; --boton: 3.4em; }
 /* lo de abajo se maqueta después del primer pintado; sitio.js lo suelta apenas la página respira */
-.js:not(.todo) main > .tramo:not(.de-paso) { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+.js:not(.todo) main > .tramo:not(.de-paso, .prueba) { content-visibility: auto; contain-intrinsic-size: auto 1100px; }
+/* cada público empieza por lo suyo: quien programa ve la prueba, cómo está hecho y quién lo hizo.
+   sitio.js deja la página en este mismo orden, para que el teclado y el lector de pantalla vayan por donde se ve */
+.js main { display: flex; flex-direction: column; }
+.js:not([data-publico="p"]) .prueba { display: none; }
+.js[data-publico="p"] :is(.prueba, .hecho, .cierre) { order: -1; }
 .papel { background: var(--papel); color: var(--negro); }
 .bosque { background: var(--bosque); }
 .hondo { background: var(--hondo); }
@@ -209,6 +220,49 @@ h2 { font-size: max(min(14vw, 64px), min(8.7vw, 160px)); line-height: .92; lette
 .papel .entra, .papel .quien { color: var(--gris); }
 .entra { text-wrap: balance; }
 .enlaces { display: flex; flex-wrap: wrap; gap: .6em 2em; margin-top: 1.6em; font-weight: 600; }
+
+/* La prueba: lo que el revisor vio y las pruebas no. Son dos rayas. La dorada baja de sus palabras, pasa por el espacio
+   del número guardado y cae en el 0 que sobra; la verde sostiene el número que salió y termina en la corrida.
+   --car es lo que ocupa una letra del número y --cae, dónde baja la dorada: en la mitad de la cuarta */
+.prueba { --car: 1.86em; --rotulo: 11.2em; --cae: calc(var(--rotulo) + 3.5 * var(--car)); --baja: 2em; }
+.prueba h2 span { display: block; }
+.prueba h2 span:first-child { color: var(--verde); }
+.caso { margin-top: 2.3em; }
+.reviso, .evidencia { position: relative; }
+.reviso blockquote { font-size: 1em; }
+.reviso blockquote p { font-size: 1.6em; line-height: 1.3; letter-spacing: -.015em; }
+.reviso strong, .salio strong { color: var(--negro); font-weight: 600; }
+.reviso .arch { font-size: .92em; }
+.reviso figcaption { color: var(--gris); line-height: 1.35; }
+.reviso figcaption::before { content: ''; position: absolute; z-index: 1; left: calc(var(--cae) - .75em); width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--oro); }
+.reviso figcaption::after, .evidencia::before { content: ''; position: absolute; left: calc(var(--cae) - var(--g) / 2); width: var(--g); background: var(--oro); transform-origin: 0 0; }
+.reviso figcaption::after { bottom: calc(-1px - var(--baja)); }
+.evidencia { margin-top: var(--baja); }
+.evidencia::before { top: 0; bottom: var(--sobra); }
+.evidencia .archivo { font-size: 1em; }
+.evidencia .archivo span { color: var(--verde); }
+.evidencia dl, .evidencia dd { margin: 0; }
+.evidencia dt { color: var(--gris); font-size: 1.05em; }
+.evidencia dd { font: 500 calc(var(--car) / .6)/1.3 var(--mono); white-space: nowrap; }
+.evidencia small { display: block; width: max-content; margin-top: .3em; padding: .1em .65em .16em; border-radius: 99px; background: var(--oro); color: var(--tinta); font-size: .9em; font-weight: 600; line-height: 1.4; }
+.evidencia mark { z-index: 0; margin: 0; padding: 0; background: none; color: inherit; font-weight: 800; }
+.evidencia mark::after { content: ''; position: absolute; z-index: -1; inset: .1em -.05em; border-radius: 99px; background: var(--oro); }
+.evidencia .va { width: max-content; }
+.evidencia .va dt { color: inherit; font-weight: 700; }
+.evidencia .va dd { font-weight: 800; }
+.salio > p:first-child { color: var(--gris); font-size: 1.15em; line-height: 1.42; }
+.salio .tuyo { font-size: 1.1em; }
+.salio .aclara { color: var(--gris); }
+/* baja la dorada, marca el 0, y solo entonces entra la verde */
+.reviso figcaption::after { transition: scale .3s cubic-bezier(.5, 0, 1, 1); }
+.evidencia::before { transition: scale .4s .3s cubic-bezier(0, 0, .3, 1); }
+.evidencia mark::after { transition: scale .3s .62s cubic-bezier(.3, 1.7, .5, 1); }
+.evidencia .va::before { transition: translate .6s 1s cubic-bezier(.3, .8, .3, 1); }
+.evidencia .va::after { transition: scale .3s 1.45s; transform-origin: 0 0; }
+.anima .prueba:not(.vista) .reviso figcaption::after, .anima .prueba:not(.vista) .evidencia::before { scale: 1 0; }
+.anima .prueba:not(.vista) .evidencia mark::after { scale: 0; }
+.anima .prueba:not(.vista) .evidencia .va::before { translate: -100% 0; }
+.anima .prueba:not(.vista) .evidencia .va::after { scale: 0 1; }
 
 /* Lo dijo de paso: la misma raya, de lo que dijo a lo que sirvió */
 .wilmar { margin-top: .9em; font-size: 1.35em; color: var(--gris); }
@@ -249,8 +303,8 @@ mark { position: relative; display: inline-block; margin-left: -.32em; padding: 
 .horas h3 { margin: .2em 0 .45em; font-size: 2em; line-height: 1.04; letter-spacing: -.03em; }
 .dice > p:last-child { color: var(--gris); }
 .dice > .quien { font-size: 1em; }
-/* la hoja sigue: se ve hasta el total */
-.hoja { aspect-ratio: 1156 / 604; margin: -18px -28px 0; padding: 18px 28px 0; overflow: hidden; }
+/* la hoja sigue: se ve hasta el total y lo demás se va perdiendo en el papel */
+.hoja { aspect-ratio: 1156 / 700; margin: -18px -28px 0; padding: 18px 28px 0; overflow: hidden; -webkit-mask: linear-gradient(#000 83%, #0000 99%); mask: linear-gradient(#000 83%, #0000 99%); }
 .hoja img { width: 100%; box-shadow: 0 1px 2px #10231c1f, 0 6px 34px -6px #10231c33; }
 blockquote { font-size: 1.35em; line-height: 1.42; color: var(--gris); }
 blockquote b { display: block; margin-bottom: .4em; color: var(--negro); font-size: 1.6em; line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
@@ -369,13 +423,13 @@ footer .enlaces { margin-top: 1em; }
   /* lo que hay del botón al último renglón: por eso la raya llega derecha */
   .moraleja { height: calc(5.67125 * var(--renglon) + 2.734395 * var(--crece) - var(--boton) / 2); padding-top: .8em; }
 
-  .e-p { --p1: 6.1em; --p: 4.7em; --aviso: 3.25em; --e1: 50.5%; --e2: 62.5%; --e3: 75%; display: grid; grid-template-columns: 12.5em minmax(0, 1fr); align-content: start; }
+  .e-p { --p1: 6.1em; --p: 4.7em; --aviso: 3.25em; --e1: 53%; --e2: 66.5%; --e3: 80%; display: grid; grid-template-columns: 12.5em minmax(0, 1fr); align-content: start; }
   .e-p > .contesta { grid-column: 1 / -1; display: flex; align-items: flex-end; gap: 1.1em; margin: .4em 0 .6em; }
   .e-p > .contesta b { font-size: 2.286em; line-height: 1; white-space: nowrap; }
   .produccion { grid-column: 1 / -1; }
   .firma { grid-area: 4 / 1 / 6 / 2; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; z-index: 1; height: calc(2.4em + var(--p1) + var(--boton) / 2); padding-top: .5em; }
   .firma p { max-width: 11.4em; text-wrap: balance; }
-  .carriles .copia { left: calc(var(--e3) - 4em); width: 8em; top: 0; bottom: -1.4em; }
+  .carriles .copia { left: calc(var(--e3) - 3.5em); width: 7em; top: 0; bottom: -1.4em; } /* empieza donde termina la nota dorada */
   .copia span { top: .6em; }
   .paradas { grid-area: 4 / 2; height: 2.1em; margin-bottom: .3em; }
   .paradas span:nth-child(1) { left: var(--e1); }
@@ -398,8 +452,14 @@ footer .enlaces { margin-top: 1em; }
 
   .pregunta { margin-top: clamp(.4em, 5.4vh, 1.2em); font-size: 3.25em; }
   .e-e .respuesta { grid-column: 1; margin-top: .14em; font-size: 8.4em; }
+  :lang(en) .e-e .respuesta { font-size: 7em; } /* al lado va «(vitamin B1).» */
+  :lang(en) .escena.e-e .contesta b { font-size: 1.86em; } /* un solo renglón: así no se arrima a la pregunta */
   .e-e .lee { grid-column: 1; margin-top: clamp(.8em, 3.8vh, 2.6em); }
-  .e-e .archivo:first-child { column-gap: 1.3em; font-size: max(.78em, 12.5px); }
+  .e-e .archivo:first-child { display: block; font-size: max(.78em, 12.5px); }
+  .e-e .archivo span { margin-left: 1.3em; }
+  .e-e .archivo .otros { margin-left: 0; }
+  .otros + .otros::before { content: '\2003'; }
+  :not(.otros) + .otros::before { content: '\A'; white-space: pre; } /* los otros dos archivos, en su propio renglón */
   .laminas { width: 36em; margin-top: .4em; }
   .sale { height: var(--bajo); padding-top: .8em; }
   .e-e .deja { grid-area: 4 / 2 / 6 / 3; }
@@ -408,6 +468,26 @@ footer .enlaces { margin-top: 1em; }
   :lang(en) .pregunta { margin-top: .5em; }
   :lang(en) .e-e .lee { margin-top: clamp(.4em, 1.6vh, 2em); }
   :lang(en) .e-e { --barra: 4.565em; --bajo: 4.2em; } /* en inglés el renglón ocupa dos líneas */
+
+  .prueba { font-size: min(1.25vw, 22px); --barra: 4.5em; --boton: 3.2em; --bajo: 2.7em; --columna: calc(11.2em + 16 * 1.86em + 3em); --sobra: calc(var(--bajo) + var(--barra) + 2.65em); }
+  .prueba h2 { font-size: min(8vw, 150px); }
+  :lang(es) .prueba h2 { font-size: min(7.05vw, 136px); }
+  .caso { display: grid; grid-template-columns: var(--columna) minmax(0, 1fr); }
+  .reviso { grid-column: 1 / -1; display: grid; grid-template-columns: var(--rotulo) minmax(0, 1fr); }
+  .reviso figcaption { grid-area: 1 / 1; width: 15.4em; padding-top: .32em; text-wrap: balance; }
+  .reviso figcaption::before { top: .29em; }
+  .reviso figcaption::after { top: 1em; }
+  .reviso blockquote { grid-area: 1 / 2; padding-left: calc(3.5 * var(--car) + 1.5em); }
+  .evidencia { align-self: end; padding-bottom: var(--bajo); }
+  .evidencia .archivo { display: grid; grid-template-columns: calc(var(--cae) + 1.5em) max-content; column-gap: 0; margin-bottom: .9em; }
+  .evidencia dl > div { display: grid; grid-template-columns: var(--rotulo) max-content; align-items: center; height: 4.3em; }
+  .evidencia dl > .va { height: var(--barra); margin-top: .5em; }
+  .salio { align-self: end; }
+  .salio > p:first-child { text-wrap: balance; }
+  .corrida { display: flex; align-items: center; gap: .7em; margin-top: 1.2em; font-size: 1em; white-space: nowrap; }
+  :lang(es) .salio .tuyo { font-size: 1.02em; } /* al lado va «(en inglés)» */
+  /* lo que hay del botón al final: por eso la raya llega derecha */
+  .salio .aclara { height: calc(var(--bajo) + (var(--barra) - var(--boton)) / 2); padding-top: .75em; }
 
   .dias { display: grid; font-size: min(1em, 1.25vw); grid-template-columns: 8em 23.2em minmax(0, 1fr); column-gap: 1.6em; align-items: start; }
   .dia { grid-column: 1; margin-top: .55em; }
@@ -501,10 +581,8 @@ footer .enlaces { margin-top: 1em; }
   .e-e .respuesta { font-size: 6.6em; }
   .publico .e-e .lee { margin-top: .5em; }
   .semana { margin: .6em 0 .8em; }
-  .otros:last-child { display: none; }
+  .otros { display: none; }
 }
-
-@media (min-width: 1100px) and (max-width: 1239px) { .otros:last-child { display: none; } }
 
 /* ── Celular y tableta ──────────────────────────────────── */
 @media (max-width: 1099px) {
@@ -515,9 +593,13 @@ footer .enlaces { margin-top: 1em; }
   .js .publico { flex-direction: column; }
   :is([data-publico="v"] .publico[data-de="v"], [data-publico="p"] .publico[data-de="p"], [data-publico="e"] .publico[data-de="e"]) { display: flex; }
   html:not(.js) .publico[data-de] { display: block; }
-  .escena { order: -1; margin: .5em 0 1.9em; }
+  /* primero qué es, después el ejemplo y al final cómo se consigue */
+  .bajada { order: -2; margin-top: .45em; font-size: 1.07em; line-height: 1.38; }
+  .escena { order: -1; margin: 1.5em 0 1.9em; }
   .bajar { margin-top: 1.2em; }
   .bajada { text-wrap: pretty; }
+  .quien { padding-right: 1.9em; }
+  .escena:not(.e-v) .quien small { display: block; margin: 0; }
   .evalua { display: block; }
   .mira { margin-top: 1.4em; gap: 1.1em 1.6em; font-size: 1.05em; }
   .orden button { height: 44px; }
@@ -570,12 +652,17 @@ footer .enlaces { margin-top: 1em; }
   .via u { width: 2.8em; height: 2.8em; margin-left: -1.4em; }
   [data-bucle] .via { margin-top: 3em; }
   .carriles .nota { padding: .35em 1.4em 0 1.1em; font-size: .97em; }
-  /* la copia: una franja que cruza los cuatro cambios a la altura del ensayo */
-  .carriles .copia { left: calc(1.3em + (100% - 1.3em) * .66 - 2.1em); width: 4.2em; top: .2em; bottom: -1.7em; border-radius: 1em; }
-  .copia span { bottom: .3em; font-size: .92em; }
+  /* la copia: cada cambio tiene su pedazo detrás del ensayo, y ningún texto la cruza */
+  .via s { display: block; position: absolute; z-index: -1; left: calc(var(--e3) - 2.1em); width: 4.2em; top: -.85em; bottom: -.85em; border-radius: .95em; background: #08302499; }
+  .carriles { margin-bottom: 2.7em; }
+  .carriles li:nth-child(4) s { bottom: -2.6em; } /* en el último va el letrero */
+  .carriles .copia { left: calc(1.3em + (100% - 1.3em) * .66 - 2.1em); width: 4.2em; bottom: -1.95em; background: none; }
+  .carriles [data-bucle] + li { padding-top: 1.2em; }
+  .copia span { position: static; display: block; font-size: .92em; }
 
   .pregunta { margin-top: .35em; font-size: 2em; letter-spacing: -.028em; }
   .respuesta { margin-top: .06em; font-size: min(4.7em, 18.4vw); letter-spacing: -.03em; }
+  .respuesta b { display: block; margin: .1em 0 .3em; font-size: .36em; line-height: 1.1; }
   .e-e .lee { margin-top: .5em; }
   .laminas { margin-top: .5em; }
   .laminas i { height: calc(.75em + .8em * var(--c, 0)); margin-right: .22em; }
@@ -585,6 +672,24 @@ footer .enlaces { margin-top: 1em; }
   .e-e .deja { margin-top: -2.1em; padding-top: 3em; }
   .semana { margin: .9em 0 1.1em; }
   .semana b { font-size: 1.3em; }
+
+  .prueba { --car: min((100vw - 2 * var(--lado)) / 16.1, 2.1em); --rotulo: 0em; --baja: 1.1em; --sobra: calc(3.25 * var(--car) + 3.1em); }
+  :lang(es) .prueba h2 { font-size: max(min(11.9vw, 64px), 8.7vw); }
+  .reviso blockquote p { font-size: 1.32em; }
+  .reviso figcaption { position: relative; margin-top: 1em; padding-left: calc(var(--cae) + 1.2rem); }
+  .reviso figcaption::before { top: -.08em; }
+  .reviso figcaption::after { top: .6em; }
+  .evidencia .archivo, .evidencia dt { padding-left: calc(var(--cae) + 1.2rem); }
+  .evidencia dt { margin-top: 1.1em; font-size: 1em; line-height: 1.4; }
+  .evidencia .va { margin-top: .5em; padding: .6em 0 .7em; }
+  .evidencia .va dt { margin: 0; }
+  .evidencia .va::before { border-radius: 0 1.4em 1.4em 0; }
+  .evidencia .va::after { display: none; }
+  .salio { position: relative; padding: 1.5em 0 0 1.5em; clip-path: inset(0 -100vw -100vw); }
+  .corrida { margin: 1.4em 0 1.1em; }
+  .salio .aclara { text-wrap: balance; }
+  .salio .tuyo { height: auto; min-height: var(--boton); padding: .6em 1.35em; line-height: 1.15; white-space: normal; text-align: center; text-wrap: balance; }
+  .salio .tuyo::before { content: ''; position: absolute; left: -1.364em; bottom: calc(50% - var(--g) / 2); width: 3em; height: 200vh; border: solid var(--menta); border-width: 0 0 var(--g) var(--g); border-bottom-left-radius: 1.2em; pointer-events: none; }
 
   .lunes { margin-top: .2em; font-size: 1.62em; }
   :lang(en) .lunes { font-size: 1.5em; }
@@ -670,6 +775,7 @@ footer .enlaces { margin-top: 1em; }
   :lang(en) { --h1c: 15.6vw; }
   [data-publico="e"]:lang(es) { --h1c: 13vw; }
   .renglones, .e-e .lee { font-size: min(1em, 3.975vw); }
+  .evidencia .archivo { font-size: max(.8em, 12.5px); }
   .horas picture img { width: 100%; }
   .horas li:first-child img { -webkit-mask: linear-gradient(90deg, #0000, #000 4% 96%, #0000); mask: linear-gradient(90deg, #0000, #000 4% 96%, #0000); }
 }

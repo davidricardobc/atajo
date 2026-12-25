@@ -2,7 +2,16 @@
 (function (r, n, h) {
   var ua = n.userAgent;
   var mac = /Mac/.test(ua);
-  var publico = { vendo: 'v', business: 'v', programo: 'p', code: 'p', estudio: 'e', study: 'e' }[h.slice(1)];
+  var publico = {
+    vendo: 'v',
+    business: 'v',
+    programo: 'p',
+    code: 'p',
+    revisor: 'p',
+    reviewer: 'p',
+    estudio: 'e',
+    study: 'e',
+  }[h.slice(1)];
   r.className =
     'js' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : ' anima') + (h && !publico ? ' todo' : '');
   r.dataset.sistema =

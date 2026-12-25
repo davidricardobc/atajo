@@ -638,8 +638,17 @@
     });
     document.title = `${uno('h1').firstChild.data.trim()} ${uno(`.tu[data-de="${publico}"]`).textContent}`;
     escena.prepend(mandos);
+    acomoda();
     desde(0);
   };
+  /* La hoja de estilos dice qué va primero para cada público y en cada tamaño (`order`); aquí la página queda en ese mismo orden */
+  const cajas = [uno('main'), ...todos('.publico')].map((c) => [c, [...c.children]]);
+  const acomoda = () =>
+    cajas.forEach(([c, hijos]) => {
+      const puesto = new Map(hijos.map((h) => [h, +getComputedStyle(h).order]));
+      const van = [...hijos].sort((a, b) => puesto.get(a) - puesto.get(b));
+      if (van.some((h, i) => h !== c.children[i])) c.append(...van);
+    });
   const delEnlace = () => enlaces.find((a) => a.hash === location.hash)?.dataset.publico;
   uno('.publicos').addEventListener('click', (e) => {
     const a = e.target.closest('a');
@@ -670,6 +679,7 @@
       deAncho = innerWidth;
       frena();
       pon_en(dura());
+      acomoda();
       rotula();
       hilo();
     }
@@ -852,6 +862,7 @@
     elige(raiz.dataset.publico);
     raiz.classList.add('lista');
     hilo();
+    alVer('.evidencia', 0.6);
     alVer('.dias', 0.5);
     alVer('.recorrido', 0.7);
     alVer('.pasos', 0.4);

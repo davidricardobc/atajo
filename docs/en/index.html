@@ -49,7 +49,7 @@
     <p class="bajar"><a class="boton" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip"><span class="s-win">Download for Windows</span><span class="s-mac">Install it on your Mac</span><span class="s-linux">Install it on Linux</span><span class="s-cel">Send it to my computer</span></a> <a class="toca" data-otro href="#en-mac">Mac or Linux?</a></p>
 
     <section class="escena e-v" aria-label="What Dana wrote and what Atajo got ready for her">
-      <p class="quien">Dana sells party dresses. She wrote to Atajo:</p>
+      <p class="quien">Dana sells party dresses. <small>Made-up person, real answer.</small> She wrote to Atajo:</p>
       <p class="pide" data-corte="what">I left you my orders, my bank transactions and how I work. what do I still have to get out before the 31st?</p>
       <div class="lee">
         <p class="archivo">december transactions.csv <span>23 lines</span></p>
@@ -98,7 +98,7 @@
     </div>
 
     <section class="escena e-p" aria-label="The four changes Theo signed, on their way to production">
-      <p class="quien">Theo, backend engineer on a medical appointments API</p>
+      <p class="quien">Theo, backend engineer on a medical appointments API <small>Made-up clinic, real run.</small></p>
       <p class="contesta"><b>Production stayed up the whole time.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">1,584 of 1,584 checks</a>.</small> <small>What didn't pass never got there.</small></span></p>
       <p class="produccion" aria-hidden="true"><span>200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   </span></p>
       <div class="firma">
@@ -107,11 +107,11 @@
       </div>
       <p class="paradas" aria-hidden="true"><span>tests</span><span>review</span><span>rehearsal</span><span class="vivo">live</span></p>
       <ol class="carriles">
-        <li><p><span>A day's schedule took 202 queries. Now it takes 1</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
-        <li><p><span>A limit on sign-in attempts</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
-        <li data-bucle="2"><p><span>Phone numbers in international format, no duplicates</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><u></u></span>
-          <p class="nota"><b>It warned Theo before he signed: 7 patients share 3 numbers, possibly families. Nobody loses theirs.</b> <span>The reviewer found a way for a duplicate to slip in. Atajo fixed it and added a test.</span></p></li>
-        <li><p><span><span class="arch">/health</span> says which version is live</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
+        <li><p><span>A day's schedule took 202 queries. Now it takes 1</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><s></s></span></li>
+        <li><p><span>A limit on sign-in attempts</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><s></s></span></li>
+        <li data-bucle="2"><p><span>Phone numbers in international format, no duplicates</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><u></u><s></s></span>
+          <p class="nota"><b>It warned Theo before he signed: 7 patients share 3 numbers, possibly families. Nobody loses theirs.</b> <span>The reviewer found a way for a duplicate to slip in. Atajo fixed it and added the case to the tests.</span></p></li>
+        <li><p><span><span class="arch">/health</span> says which version is live</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><s></s></span></li>
         <li class="copia" aria-hidden="true"><span>the copy</span></li>
       </ol>
     </section>
@@ -123,10 +123,10 @@
     <p class="bajar"><a class="boton" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip"><span class="s-win">Download for Windows</span><span class="s-mac">Install it on your Mac</span><span class="s-linux">Install it on Linux</span><span class="s-cel">Send it to my computer</span></a> <a class="toca" data-otro href="#en-mac">Mac or Linux?</a></p>
 
     <section class="escena e-e" aria-label="What Maya wrote and the question Atajo asked her">
-      <p class="quien">Maya, nursing</p>
+      <p class="quien">Maya, nursing <small>Made-up person, real answer.</small></p>
       <p class="pide">I have a biochem midterm on friday and I haven't started</p>
       <p class="pregunta">A patient with alcohol use disorder needs glucose. What do you give before or with it?</p>
-      <p class="respuesta">Thiamine (vitamin B1).</p>
+      <p class="respuesta">Thiamine <b>(vitamin B1).</b></p>
       <div class="lee">
         <p class="archivo">Cellular respiration.pptx <span>31 slides</span> <span class="otros">my notes glycolysis and krebs.docx</span> <span class="otros">midterm 1 guide.pdf</span></p>
         <p class="laminas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-c="1"></i><i data-c="2"></i><i data-c="3"></i><i data-c="2"></i><i data-c="1"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></p>
@@ -152,6 +152,29 @@
 </header>
 
 <main id="resto">
+<section class="tramo papel prueba" id="reviewer" aria-labelledby="t-prueba">
+  <h2 id="t-prueba"><span>The tests were green.</span> <span>The reviewer said no.</span></h2>
+  <div class="caso">
+    <figure class="reviso">
+      <blockquote><p><strong>“Commit <span class="arch">053579c</span> should not go to production yet.</strong> Migration 003 runs only once, so it is cheaper to fix before it goes out.”</p></blockquote>
+      <figcaption>The reviewer, a second agent that starts with a fresh context</figcaption>
+    </figure>
+    <div class="evidencia">
+      <p class="archivo">migrations/003_phones.sql <span>15 pass, 0 fail</span></p>
+      <dl>
+        <div><dt>Stored</dt><dd>+44 07700 900101</dd></div>
+        <div><dt>About to become <small>wrong: an extra 0</small></dt><dd>+44<mark>0</mark>7700900101</dd></div>
+        <div class="va"><dt>Should be</dt><dd>+447700900101</dd></div>
+      </dl>
+    </div>
+    <div class="salio">
+      <p>Another patient could then be given the same number. Atajo fixed the migration, added the case to the tests, passed a second review and shipped it. <strong>Four changes, 11 minutes, $1.36 at API prices.</strong></p>
+      <p class="corrida"><a class="tuyo" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">The whole run, word for word</a></p>
+      <p class="aclara">Theo and his clinic are made up. The run is real.</p>
+    </div>
+  </div>
+</section>
+
 <section class="tramo papel de-paso" id="in-passing" aria-labelledby="t-paso">
   <h2 id="t-paso">She mentioned it once, on Tuesday</h2>
   <p class="wilmar">Gráinne is a stage manager at a theater in Ireland. It's the last week of the Christmas show.</p>
@@ -290,7 +313,7 @@
   <figure class="david"><img src="../sitio/img/david.webp" width="1000" height="1250" loading="lazy" alt="David Bajonero, arms crossed, looking at the camera."></figure>
   <div class="el">
     <h2 id="t-quien">David Bajonero made it.</h2>
-    <p class="entra">Open to Forward Deployed Engineer roles, remote from Bogotá (UTC-5). He sits in the client meeting, sets the architecture and the acceptance criteria, and checks what coding agents build against the tests. His own online store has been in production since 2023. First place at Claude Code Build Day, Bogotá, 2026.</p>
+    <p class="entra">Forward deployed AI engineer in Bogotá (UTC-5). He sits in the client meeting, sets the architecture and the acceptance criteria, and checks what coding agents build against the tests. His own online store has been in production since 2023. First place at Claude Code Build Day, Bogotá, 2026.</p>
     <p class="necesita">Need someone to put agents near production?</p>
     <p class="remate"><a class="ultima" href="https://davidbajonero.com/hire/">Talk to David</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/in-a-company.md">Atajo in a company</a></p>
   </div>
