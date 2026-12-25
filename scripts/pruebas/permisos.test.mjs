@@ -69,7 +69,7 @@ test('lo que corre sin preguntar está nombrado: cada script de Atajo por su nom
   // Y como corren sin preguntar, cambiarlos sí pregunta: al editar y por la consola. Lo mismo con las plantillas que traen código.
   const conCodigo = fs.readdirSync(path.join(KIT, 'plantillas'), { withFileTypes: true }).filter((d) => d.isDirectory())
     .map((d) => `plantillas/${d.name}`).filter((d) => fs.readdirSync(path.join(KIT, d)).some((f) => /\.m?js$/.test(f)));
-  assert.deepEqual(ajustes.permissions.ask.filter((r) => r.startsWith('Edit(')), ['scripts', ...conCodigo].map((c) => `Edit(/${c}/**)`));
+  assert.deepEqual(ajustes.permissions.ask.filter((r) => r.startsWith('Edit(') && !r.includes('guardian')), ['scripts', ...conCodigo].map((c) => `Edit(/${c}/**)`));
   for (const c of ['scripts', ...conCodigo]) assert.equal(decidir({ tool_name: 'Bash', tool_input: { command: `cp x ${c}/x.mjs` }, cwd: KIT })?.permissionDecision, 'ask', c);
 });
 

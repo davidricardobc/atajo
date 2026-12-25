@@ -271,7 +271,7 @@ function borraDatos(c, raiz) {
 }
 
 // Lo que corre sin preguntar, o lo que abre un script de Atajo, y los ajustes que dicen qué corre.
-const CORREN = ['scripts', '.claude/settings.json', '.claude/settings.local.json', 'plantillas/memoria', 'plantillas/red', 'plantillas/revisor', 'plantillas/tablero'];
+const CORREN = ['.claude/agents/guardian.md', 'scripts', '.claude/settings.json', '.claude/settings.local.json', 'plantillas/memoria', 'plantillas/red', 'plantillas/revisor', 'plantillas/tablero'];
 
 
 /** Dónde queda cada cosa que se copia o se mueve, como [ruta de origen o null, ruta final o null si no se sabe el nombre]. */

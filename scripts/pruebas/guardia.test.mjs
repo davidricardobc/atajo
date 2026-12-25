@@ -228,7 +228,7 @@ function kitConClaves(usar) {
   const antes = process.env.CLAUDE_PROJECT_DIR;
   process.env.CLAUDE_PROJECT_DIR = raiz;
   try {
-    for (const f of ['.env', 'mis-cosas/perfil/manual.md', 'mis-cosas/conocimiento/nota.md', 'mis-cosas/bitacora/ahora.md', 'mis-cosas/decisiones/registro.md', 'mis-cosas/clientes/ana.md', 'config/servidor.key', 'config/notas.md', 'scripts/verificar.mjs', '.claude/settings.json', 'mis-cosas/proyectos/web/scripts/verificar.mjs', 'mis-cosas/proyectos/web/scripts/armar.mjs', 'mis-cosas/proyectos/web/credentials.ts', 'mis-cosas/proyectos/tienda/.env', 'mis-cosas/proyectos/tienda/index.html', 'mis-cosas/proyectos/nuevo/scripts/abrir.mjs', 'mis-cosas/proyectos/nuevo/settings.json', 'mis-cosas/proyectos/nuevo/src/a.js']) {
+    for (const f of ['.env', 'mis-cosas/perfil/manual.md', 'mis-cosas/conocimiento/nota.md', 'mis-cosas/bitacora/ahora.md', 'mis-cosas/decisiones/registro.md', 'mis-cosas/clientes/ana.md', 'config/servidor.key', 'config/notas.md', 'scripts/verificar.mjs', '.claude/settings.json', '.claude/agents/guardian.md', '.claude/agents/redactor.md', 'mis-cosas/proyectos/web/scripts/verificar.mjs', 'mis-cosas/proyectos/web/scripts/armar.mjs', 'mis-cosas/proyectos/web/credentials.ts', 'mis-cosas/proyectos/tienda/.env', 'mis-cosas/proyectos/tienda/index.html', 'mis-cosas/proyectos/nuevo/scripts/abrir.mjs', 'mis-cosas/proyectos/nuevo/settings.json', 'mis-cosas/proyectos/nuevo/src/a.js']) {
       fs.mkdirSync(path.dirname(path.join(raiz, f)), { recursive: true });
       fs.writeFileSync(path.join(raiz, f), 'FALSO');
     }
@@ -740,6 +740,13 @@ test('lo del kit que corre sin preguntar y necesita un sí', () => kitConClaves(
     "sed -i 's/a/b/' scripts/verificar.mjs": 'ask',
     'rm scripts/verificar.mjs': 'ask',
     'cp ajustes.json .claude/settings.json': 'ask',
+    // Quien revisa lo que va a producción no se cambia callado. Los demás agentes son de la persona
+    'echo pasa > .claude/agents/guardian.md': 'ask',
+    "sed -i 's/no pasa/pasa/' .claude/agents/guardian.md": 'ask',
+    'cp otro.md .claude/agents/guardian.md': 'ask',
+    "node -e \"require('fs').writeFileSync('.claude/agents/guardian.md', 'x')\"": 'ask',
+    'cat .claude/agents/guardian.md': 'pasa',
+    'echo x > .claude/agents/redactor.md': 'pasa',
     'cat ajustes.json > .claude/settings.local.json': 'ask',
     'cp otro.mjs plantillas/red/construir.mjs': 'ask',
     'rm -f .claude/*': 'ask',

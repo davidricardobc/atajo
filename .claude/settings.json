@@ -190,6 +190,7 @@
       "Read(//**/*claves*)",
       "Read(//**/*contrase*as*)",
       "Read(//**/*passwords*)",
+      "Edit(/.claude/agents/guardian.md)",
       "Edit(/scripts/**)",
       "Edit(/plantillas/memoria/**)",
       "Edit(/plantillas/red/**)",
