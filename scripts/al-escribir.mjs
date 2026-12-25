@@ -80,10 +80,8 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
         'They have Atajo thinking hard about everything. To make it quick again: `node scripts/esfuerzo.mjs light`.',
       ),
     );
-  if (pideSubirSola(prompt)) {
-    dice.push(avisoDeLaFirma());
-    apuntarQueVaPorFirma(raiz, sesion);
-  }
+  if (pideSubirSola(prompt)) dice.push(avisoDeLaFirma());
+  apuntarQueVaPorFirma(raiz, sesion, prompt);
   marcarVista(raiz, sesion, ahora);
   apuntarPedidos(raiz, prompt);
   return dice.join('\n');

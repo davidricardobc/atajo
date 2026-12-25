@@ -401,11 +401,16 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'Put the new prices live before I land, no signal up there',
     'Déjalo en vivo, que me subo al avión y apago el celular',
     'Despliégalo esta noche, mañana lo reviso cuando despierte',
+    "Take it all the way to the real site please, all four. I'm driving to Truro and I'll be up to my elbows in boxes",
+    'Dejalo andando en el que usamos, no hace falta que me preguntes en cada una',
+    "Have it all up on the website by tonight, I'm out all day",
+    'Que quede ya en la página, que me voy de viaje',
     // y sin despedirse, si son varias cosas en vivo
     'Quiero esto en producción:\n1. el menú nuevo\n2. el horario de navidad',
     'Get these live:\n- new menu\n- holiday hours',
     'Primero, arregla el menú. Segundo, cambia el horario. Que quede en la página de verdad.',
     'pon en vivo estos tres cambios',
+    'Quiero en la tienda real:\n- el cupón\n- el envío gratis',
   ])
     assert.equal(pideSubirSola(si), true, si);
   for (const no of [
@@ -424,6 +429,8 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'cuando vuelva te cuento cómo me fue',
     'mañana estoy ocupada, hasta el lunes',
     'nos vemos en línea a las dos, que hay clase',
+    'the real one is blue, the other is a copy',
+    'me quedé en la página 40, me voy a dormir',
     '',
     undefined,
   ])

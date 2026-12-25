@@ -1780,3 +1780,36 @@ test('pidió varias cosas en vivo y Claude publica por su cuenta: se devuelve un
     borrarKit(raiz);
   }
 });
+
+test('lo pidió con otras palabras: si son varias cosas o se va, publicar en el sitio también se devuelve una vez', () => {
+  const raiz = crearKit();
+  try {
+    const dice = (prompt, session_id = 's1') =>
+      correr('al-escribir.mjs', { raiz, entrada: { prompt, session_id, cwd: raiz } }).salida;
+    const responde = (command, session_id = 's1') => {
+      const { salida } = correr('guardia.mjs', { raiz, entrada: { ...bash(command), session_id, cwd: raiz } });
+      return salida ? JSON.parse(salida).hookSpecificOutput : null;
+    };
+    const RARO =
+      'Have the three of them where folks can order, I am elbow deep in flour:\n1. new hours\n2. the sourdough price';
+    assert.doesNotMatch(dice(RARO), /signature|firma/); // con esas palabras no se nota, y no se le dice nada a Claude
+    assert.equal(responde('git push origin main').permissionDecision, 'ask'); // puede ser una rama: se le pregunta, y no gasta el aviso
+    const primera = responde('git commit -qam "hours" && python publish.py && curl -s http://127.0.0.1:8080/');
+    assert.equal(primera.permissionDecision, 'deny');
+    assert.match(primera.permissionDecisionReason, /va por su firma/);
+    assert.equal(responde('python publish.py').permissionDecision, 'ask'); // una sola vez
+    // Vale mientras contesta ese mensaje: si después pide una sola cosa y está ahí, se le pregunta a ella
+    dice(RARO);
+    dice('publica solo lo del horario');
+    assert.equal(responde('npx vercel --prod').permissionDecision, 'ask');
+    // Lo que pidió en vivo con todas sus letras vale el resto de la conversación, y no se mezcla con otra
+    dice('Deja en vivo estos cuatro cambios, que me voy', 's2');
+    dice('¿cómo va?', 's2');
+    dice(RARO, 's3');
+    assert.equal(responde('netlify deploy --prod', 's2').permissionDecision, 'deny');
+    assert.equal(responde('netlify deploy --prod', 's3').permissionDecision, 'deny');
+    assert.equal(fs.existsSync(path.join(raiz, '.atajo', 'va-por-firma.json')), false); // y no deja nada guardado
+  } finally {
+    borrarKit(raiz);
+  }
+});

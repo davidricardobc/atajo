@@ -178,28 +178,33 @@ const PUBLICACION = [
     patron: con(
       String.raw`vercel(?:@\S+)?(?=\s|$)(?!\s+(?:--version|-v|--help|help|whoami|ls|list|logs|inspect|dev|build|login|logout|env\s+ls)(?=\s|$))`,
     ),
+    enVivo: true,
     motivo: ['vercel puede desplegar o cambiar el sitio publicado', 'vercel can deploy or change the published site'],
   },
   {
     patron: con(
       String.raw`netlify(?:@\S+)?(?=\s|$)(?!\s+(?:--version|--help|help|status|dev|build|serve|login|logout)(?=\s|$))`,
     ),
+    enVivo: true,
     motivo: ['netlify puede desplegar o cambiar el sitio publicado', 'netlify can deploy or change the published site'],
   },
   {
     patron: con(
       String.raw`wrangler(?:@\S+)?\s+(?:(?:pages|versions)\s+)?(?:deploy|publish)(?=\s|$)(?!.*\s--dry-run\b)`,
     ),
+    enVivo: true,
     motivo: ['wrangler deploy publica en Cloudflare', 'wrangler deploy publishes to Cloudflare'],
   },
   {
     patron: con(String.raw`firebase\s+deploy\b`),
+    enVivo: true,
     motivo: ['firebase deploy publica en producción', 'firebase deploy publishes to production'],
   },
   {
     patron: con(
       String.raw`az\s+(?:(?:webapp|staticwebapp|functionapp|containerapp|deployment)\b(?!\s+(?:list|show|log\s+(?:tail|show|download))(?=\s|$))|network\s+dns\b(?!(?:\s+[a-z][\w-]*)*\s+(?:list|show)(?=\s|$)))`,
     ),
+    enVivo: true,
     motivo: [
       'este comando de Azure toca recursos publicados o DNS',
       'this Azure command touches published resources or DNS',
@@ -224,6 +229,7 @@ const PUBLICACION = [
   },
   {
     patron: /^(?:(?:npx|pnpx|bunx|npm|pnpm|yarn|bun)\s(?:.*\s)?)?gh-pages(?:@\S+)?(?=\s|$)/,
+    enVivo: true,
     motivo: ['gh-pages publica una carpeta en GitHub Pages', 'gh-pages publishes a folder on GitHub Pages'],
   },
   // npm run deploy, pnpm deploy:prod, fly deploy, supabase functions deploy, cargo publish…
@@ -231,6 +237,7 @@ const PUBLICACION = [
     patron: con(
       String.raw`(?:npm|pnpm|yarn|bun|npx|bunx|make|just|turbo|nx|fly|flyctl|railway|gcloud|supabase|amplify|serverless|sls|sst|cdk|cargo|poetry|uv|convex|eb|cap)\s+(?:\S+\s+)*(?:[\w-]+:)?${PUBLICA}(?::\S+)?(?=\s|$)(?!.*\s--(?:dry-run|help)\b)`,
     ),
+    enVivo: true,
     motivo: ['este comando publica o despliega', 'this command publishes or deploys'],
   },
   // Y el programa propio de cada proyecto: ./deploy.sh, node scripts/publicar.mjs, python deploy_prod.py. Si dice que es a una copia, pasa.
@@ -239,12 +246,14 @@ const PUBLICACION = [
       String.raw`^(?:${CORRE_ARCHIVOS}\s+(?:-\S+\s+)*(?:run\s+)?)?(?:\S*[\\/])?${ARCHIVO_QUE_PUBLICA}(?:\.\w{1,4})?(?=\s|$)(?!.*\s(?:${NO_ES_DE_VERDAD})(?=[\s=]|$))`,
       'i',
     ),
+    enVivo: true,
     motivo: ['ese programa publica lo del proyecto', 'that program publishes the project'],
   },
   {
     patron: con(
       String.raw`(?:(?:docker|podman|gem|nuget)\s+push|twine\s+upload|eas\s+(?:submit|update)|terraform\s+(?:apply|destroy)|ansible-playbook|kubectl\s+(?:apply|delete)|aws\s+s3\s+(?:sync|cp|mv|rm)|heroku\s+\S*(?:release|promote|destroy)\S*|clasp\s+(?:push|deploy)|supabase\s+db\s+(?:push|reset)|surge)(?=\s|$)`,
     ),
+    enVivo: true,
     motivo: [
       'este comando publica o cambia algo que ya está en línea',
       'this command publishes or changes something that is already online',
@@ -252,6 +261,7 @@ const PUBLICACION = [
   },
   {
     patron: /^(?:rsync|scp)\s.*\s[\w.@-]{2,}:\S*$/,
+    enVivo: true,
     motivo: ['sube archivos a otro computador', 'uploads files to another computer'],
   }, // si lo remoto va de primero, los trae
   {
@@ -1116,7 +1126,7 @@ function decidirSobre(programas, raiz) {
     const regla =
       NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
     if (regla && (!apodo || regla.patron.exec(x.linea).index === 0))
-      return { ...pedirSi(di(...regla.motivo)), publica: true };
+      return { ...pedirSi(di(...regla.motivo)), publica: regla.enVivo ? 'en vivo' : 'algo' };
     const afuera = mandaAfuera(c, programas);
     if (afuera) return pedirSi(afuera);
     const enBloque =
@@ -1295,7 +1305,7 @@ async function primeroPorFirma({ cwd, session_id: sesion }, decision) {
   if (!decision?.publica) return decision;
   try {
     const { primeroLaFirma, tocaLaFirma } = await import('./lib/pide-subir.mjs');
-    if (tocaLaFirma(encontrarRaiz([cwd]), sesion))
+    if (tocaLaFirma(encontrarRaiz([cwd]), sesion, decision.publica === 'en vivo'))
       return { permissionDecision: 'deny', permissionDecisionReason: primeroLaFirma() };
   } catch {
     /* sin eso, se le pregunta a ella, como siempre */

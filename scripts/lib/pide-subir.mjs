@@ -13,10 +13,15 @@ import path from 'node:path';
 import { leerFirma } from './firmas.mjs';
 import { di } from './idiomas.mjs';
 
+// «The real site», «andando en el que usamos»: la de verdad, dicha de otra forma.
+const LA_DE_VERDAD = String.raw`(?:the|our|my|your) (?:real|actual|public) (?:\p{L}+ )?(?:site|page|website|shop|store|app|one|thing|server|system)|(?:p[aá]gina|sitio|web|tienda|app) real|(?:and|funcion|corr)i?[ea]ndo en (?:el|la) que (?:us|ve|entr|compr)\p{L}*`;
 const AL_AIRE = new RegExp(
   [
+    LA_DE_VERDAD,
     String.raw`producci[oó]n|en vivo|al aire|en l[ií]nea|(?:p[aá]gina|sitio|web|tienda|app|la|el) de verdad|despl(?:i[eé]g|eg)\p{L}*`,
     String.raw`publ[ií]qu\p{L}*|publi(?:ca|cá|que|car|cado)\p{L}*|s[uú]b(?:e|a|í|ir|an)(?:l[oae]s?|melo)?`,
+    String.raw`(?:quede[ns]?|d[eé]j[ae]\p{L}*|p[oó]n\p{L}*) (?:\p{L}+ ){0,3}en (?:la|el|mi|nuestr[ao]) (?:p[aá]gina|sitio|web|tienda|app)`,
+    String.raw`(?:up|put (?:it|them|this|these|everything|all(?: of (?:it|them|this))?)) on(?:to)? (?:the|our|my) (?:site|website|web ?page|shop|store|app)`,
     String.raw`(?:el|la|los) de (?:los|las) (?:client|pap[aá]|usuari|alumn|pacient)\p{L}*`,
     String.raw`(?:tak|put|push|get|gett|mak|go|bring|ship)(?:e|es|ing)?(?![\p{L}])[^.?!\n]{0,60} live|to live|production|prod|deploy\p{L}*|ship(?:ped)?|publish\p{L}*`,
     String.raw`(?:done|finished|up) and live|live (?:while|before|by|tonight|today)|roll(?:ed|ing)?(?: (?:it|them|these|all))? out|releas(?:e|ed|ing)`,
@@ -48,6 +53,7 @@ const SIN_PREGUNTAR = new RegExp(
 // Varias cosas, y en vivo. Aquí «sube» solo no alcanza: también se suben tres archivos a una carpeta.
 const EN_VIVO = new RegExp(
   [
+    LA_DE_VERDAD,
     String.raw`producci[oó]n|en vivo|al aire|en l[ií]nea|(?:p[aá]gina|sitio|web|tienda|app) de verdad|despl(?:i[eé]g|eg)\p{L}*`,
     String.raw`(?:el|la|los) de (?:los|las) (?:client|pap[aá]|usuari|alumn|pacient)\p{L}*|publ[ií]\p{L}*[^.?!\n]{0,60} (?:cambios?|p[aá]gina|sitio|web|tienda|app)`,
     String.raw`(?:tak|put|push|get|gett|mak|go|bring|ship)(?:e|es|ing)?(?![\p{L}])[^.?!\n]{0,60} live|to live|(?:done|finished|up) and live|production|prod|deploy\p{L}*`,
@@ -71,23 +77,57 @@ export const pideSubirSola = (texto) => {
   return (AL_AIRE.test(t) && SIN_PREGUNTAR.test(t)) || (EN_VIVO.test(t) && VARIAS.test(t));
 };
 
+/** Son varias cosas, o se está yendo. No dice que las quiera en vivo: eso lo dirá el comando con que Claude las publique. */
+const pideVariasOSeVa = (texto) => {
+  const t = String(texto ?? '').slice(0, 8000);
+  return SIN_PREGUNTAR.test(t) || VARIAS.test(t);
+};
+
 // ---------- La segunda red: si Claude publica por su cuenta, la guardia se lo devuelve una vez ----------
+//
+// Siempre habrá una forma de decir «en vivo» que arriba no esté. Pero si Claude publica en el sitio, el comando ya lo dijo por ella:
+// ahí basta con que haya pedido varias cosas o se esté yendo. Eso (`quiza`) vale mientras le contesta ese mensaje; lo que pidió en
+// vivo con todas sus letras, todo el día.
 
 const marca = (raiz) => path.join(raiz, '.atajo', 'va-por-firma.json');
 const DIA = 24 * 3600_000;
+const deEsa = (sesion) => String(sesion).slice(0, 80);
 
-export function apuntarQueVaPorFirma(raiz, sesion, ahora = Date.now()) {
-  if (!sesion) return;
+function leerMarcas(raiz, ahora) {
+  try {
+    const todas = Object.entries(JSON.parse(fs.readFileSync(marca(raiz), 'utf8')));
+    return Object.fromEntries(todas.filter(([, m]) => ahora - m?.cuando < DIA));
+  } catch {
+    return {};
+  }
+}
+function guardarMarcas(raiz, marcas) {
+  if (!Object.keys(marcas).length) return fs.rmSync(marca(raiz), { force: true });
   fs.mkdirSync(path.dirname(marca(raiz)), { recursive: true });
-  fs.writeFileSync(marca(raiz), `${JSON.stringify({ sesion: String(sesion).slice(0, 80), cuando: ahora })}\n`);
+  fs.writeFileSync(marca(raiz), `${JSON.stringify(marcas)}\n`);
 }
 
-/** true una sola vez por conversación, y solo si ahí lo pidió y no hay una lista firmada andando. */
-export function tocaLaFirma(raiz, sesion, ahora = Date.now()) {
+/** Con cada mensaje suyo, lo que hay que recordar por si Claude publica por su cuenta. */
+export function apuntarQueVaPorFirma(raiz, sesion, texto, ahora = Date.now()) {
+  if (!sesion) return;
+  const marcas = leerMarcas(raiz, ahora);
+  const antes = marcas[deEsa(sesion)];
+  if (pideSubirSola(texto)) marcas[deEsa(sesion)] = { cuando: ahora };
+  else if (antes && !antes.quiza) return;
+  else if (pideVariasOSeVa(texto)) marcas[deEsa(sesion)] = { cuando: ahora, quiza: true };
+  else if (antes) delete marcas[deEsa(sesion)];
+  else return;
+  guardarMarcas(raiz, marcas);
+}
+
+/** true una sola vez, si lo pidió en esa conversación y no hay una lista firmada andando. `enVivo`: ese comando publica en el sitio. */
+export function tocaLaFirma(raiz, sesion, enVivo = false, ahora = Date.now()) {
   if (!raiz || !sesion || !fs.existsSync(marca(raiz))) return false;
-  const { sesion: cual, cuando } = JSON.parse(fs.readFileSync(marca(raiz), 'utf8'));
-  if (cual !== String(sesion).slice(0, 80) || !(ahora - cuando < DIA)) return false;
-  fs.rmSync(marca(raiz), { force: true });
+  const marcas = leerMarcas(raiz, ahora);
+  const suya = marcas[deEsa(sesion)];
+  if (!suya || (suya.quiza && !enVivo)) return false;
+  delete marcas[deEsa(sesion)];
+  guardarMarcas(raiz, marcas);
   const f = leerFirma(raiz, 'produccion');
   return !(f && !f.cerrada && ahora < f.hasta);
 }
