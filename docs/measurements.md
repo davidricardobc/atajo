@@ -145,7 +145,9 @@ The guard looks at every command before it runs. Each version was asked what it 
 
 0.5.1 blocked 500 out of clumsiness, not caution. 466 of them are no longer blocked, and 445 of those had a loose `*` that it took for something that could reach a key file. From 1.0 to 1.1 the answer changed for 11: eight publish through the project's own script, which 1.0 let through and 1.1 asks about.
 
-The commands come from real work, so they aren't published.
+The commands come from real work, so they aren't published and you can't repeat that count. You can do it on yours: `node scripts/medir.mjs --guard` reads the Claude Code sessions already on your computer and asks the guard about each command. It runs none of them, writes nothing, uses none of your plan, and nothing leaves your computer.
+
+The guard answers with your disk as it is today, so a file that has changed since can change an answer. `--days 7` changes the period, and `--json` gives you the full count, with the keys it recognizes covered.
 
 ## What this doesn't tell you
 
@@ -161,8 +163,9 @@ node scripts/medir.mjs                              says how many sessions it op
 node scripts/medir.mjs --si                         measures your folder with the five requests
 node scripts/medir.mjs --si --contra v0.5.1         compares it with a published version
 node scripts/medir.mjs --si --pedidos aprender      only the part about learning from the person
+node scripts/medir.mjs --guard                      what the guard would have done with your own commands
 ```
 
-It uses the plan of the Claude account you have open. Everything happens in `~/.atajo-medicion/`, with a made-up person: your data isn't copied or touched. **Read the answers it leaves, not just the table.**
+With `--si` it uses the plan of the Claude account you have open; the rest uses nothing. Everything happens in `~/.atajo-medicion/`, with a made-up person: your data isn't copied or touched. **Read the answers it leaves, not just the table.**
 
 The two exams don't come in the kit: they need the other assistants, two judges and someone to answer. [Their programs are with the evidence](https://github.com/davidricardobc/atajo/tree/evidencia), with the steps to run them on your own plan.

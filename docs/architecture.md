@@ -123,12 +123,13 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    What it notes without blocking reaches the person: when the list ends, a hook compares those notes
    with what Claude just told them and hands back the ones it left out.
 4. A secret in the diff stops the change. Deleting data or touching the deploy setup waits for its own
-   yes. A migration runs on the real data as it ships, so any `DELETE` in one waits, `WHERE` or not. In
-   the app's own code, only what empties or drops a whole table does.
+   yes. A migration runs on the real data as it ships, so any `DELETE` in one waits, `WHERE` or not; the
+   part that undoes the migration (`down`) doesn't run then, and doesn't count. In the app's own code,
+   only what empties or drops a whole table waits.
 5. The change is squashed onto the production branch and the tests run again on the result, which is
    what will ship. The repo's own commit hooks run too. If one of them refuses the commit, or changes a
-   file the guardian didn't see, nothing ships and the project goes back to the change's branch. The command that ships it is the text copied into the signature; a
-   script it calls can still change.
+   file the guardian didn't see, nothing ships and the project goes back to the change's branch. The
+   command that ships it is the text copied into the signature; a script it calls can still change.
 6. If the person signed a copy, that same result goes there first, and the copy has to answer what
    production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy
    answered, and after three tries the change is set aside. The program refuses the rehearsal commands

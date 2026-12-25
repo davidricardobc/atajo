@@ -145,7 +145,9 @@ La guardia mira cada comando antes de que corra. A cada versión se le preguntó
 
 La 0.5.1 frenaba 500 por torpe, no por prudente. 466 ya no se frenan, y 445 de esos tenían un `*` suelto que tomaba por algo capaz de alcanzar un archivo de claves. De la 1.0 a la 1.1 cambió la respuesta en 11: ocho publican con el script del propio proyecto, que la 1.0 dejaba pasar y por el que la 1.1 pregunta.
 
-Los comandos salen de trabajo de verdad, así que no se publican.
+Los comandos salen de trabajo de verdad, así que no se publican, y esa cuenta no la puedes repetir. Con los tuyos sí: `node scripts/medir.mjs --guardia` lee las sesiones de Claude Code que ya están en tu computador y le pregunta a la guardia por cada comando. No corre ninguno, no escribe nada, no gasta de tu plan y nada sale de tu computador.
+
+La guardia contesta con tu disco como está hoy: si un archivo cambió, la respuesta puede cambiar. `--dias 7` cambia el período, y `--json` te da la cuenta completa, con las claves que reconoce tapadas.
 
 ## Lo que esto no dice
 
@@ -161,8 +163,9 @@ node scripts/medir.mjs                              dice cuántas sesiones abre 
 node scripts/medir.mjs --si                         mide tu carpeta con los cinco pedidos
 node scripts/medir.mjs --si --contra v0.5.1         la compara con una versión publicada
 node scripts/medir.mjs --si --pedidos aprender      solo lo de aprender de la persona
+node scripts/medir.mjs --guardia                    qué habría hecho la guardia con tus propios comandos
 ```
 
-Usa el plan de la cuenta de Claude que tengas abierta. Todo pasa en `~/.atajo-medicion/`, con una persona inventada: lo tuyo no se copia ni se toca. **Lee las respuestas que deja, no solo la tabla.**
+Con `--si` usa el plan de la cuenta de Claude que tengas abierta; lo demás no gasta nada. Todo pasa en `~/.atajo-medicion/`, con una persona inventada: lo tuyo no se copia ni se toca. **Lee las respuestas que deja, no solo la tabla.**
 
 Los dos exámenes no vienen en el kit: necesitan los otros asistentes, dos jueces y alguien que conteste. [Sus programas están con la evidencia](https://github.com/davidricardobc/atajo/tree/evidencia), con los pasos para correrlos en tu propio plan.

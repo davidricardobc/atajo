@@ -21,6 +21,8 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 
 - **Cada cambio se ensaya en una copia**, si le dices dónde, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
 - **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
+- **Respeta las reglas de tu repo.** Si commitlint, un pre-commit o la firma GPG rechazan el commit, el proyecto vuelve a la rama del cambio y te dice por qué; con `subir N --mensaje 'feat: …'` sale con el mensaje que pide tu repo. Lo que un gancho cambia al guardar no sale sin que el revisor lo vea.
+- **Prueba la guardia con tu propio historial:** `node scripts/medir.mjs --guardia` te dice qué habría dejado pasar, preguntado o frenado en tus últimos 30 días. No corre nada, no gasta de tu plan y nada sale de tu computador.
 - **Sacar un cambio también empieza por mirar.** Si producción está sana, sale para mejorarlo y no pasa nada más. Si otros van encima, se arregla hacia adelante.
 - **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo. Y si le preguntas «¿cómo va?» desde tu página, te contesta y sigue; antes de esta versión, ahí se quedaba.
 - **El revisor compara con lo que tu página ya promete** y con lo que hoy puede hacer tu cliente. Si dice «envío gratis en tres municipios» y el cambio se lo da a todo el mundo, lo devuelve. Si con Enter ya no sale el pedido, también. Y lo que no frena pero te sirve saber, como un cupón que no se vence, te llega siempre: si Claude no te lo contó al terminar, un programa se lo devuelve para que te lo diga.
@@ -32,9 +34,12 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 
 - **Una firma vale solo si tu «firmo» está en la conversación donde la pusiste.** Un programa que deje el archivo escrito no firma por ti. Lo que todavía queda abierto está en [Límites conocidos](docs/arquitectura.md#límites-conocidos). Lo que firmaste con la 1.0 se firma una vez más.
 - **Si la guardia no arranca, el comando no corre** (desde Claude Code 2.1.295).
+- **En una migración, cualquier `DELETE` espera tu sí**, también con `WHERE`: corre sobre los datos de verdad apenas sale. Lo que trae para deshacerse no cuenta, y quitar algo del carrito en el código de la tienda no frena nada.
 - La guardia pregunta antes de cambiar las instrucciones del revisor, no deja aflojar un control con una variable y abre una vez el programa que se va a correr, para ver que no toque tus firmas.
 - La guardia pregunta también cuando el proyecto se publica con un programa propio, como `./deploy.sh` o `node publicar.mjs`. Antes solo conocía las herramientas de siempre.
 - Con el computador muy ocupado, un gancho podía perder lo que le había llegado y la guardia preguntaba de más. Ya no.
+- Escribir un archivo y dárselo a un script en el mismo comando (`bash correr.sh prueba.ts`) ya no se frena por lo que diga un comentario del archivo.
+- La firma y el cambio están descritos campo por campo, y GitHub revisa el formato y los tipos del código que sube a producción.
 - Si no se pudo guardar tu «firmo» o tu «para», te lo dice ahí mismo. Antes nadie se enteraba. Lo demás que falle por dentro queda escrito en `.atajo/fallas.log`, para quien lo tenga que arreglar.
 
 ## 1.0.0 · 2026-12-24
