@@ -25,14 +25,15 @@ Varias ideas llegaron de la comunidad de código abierto. Aquí está cada fuent
 | Kit público de sistema operativo personal de Nate Herk ([github.com/nateherkai](https://github.com/nateherkai)) | MIT | La categoría misma: un kit que arranca con una entrevista y se revisa solo. Referencia de categoría |
 | [anthropics/skills](https://github.com/anthropics/skills) y la [documentación de Claude Code](https://code.claude.com/docs) | según cada fuente | El formato de skills, hooks, plugins y marketplaces |
 
-## Fuentes tipográficas de la red
+## Fuentes tipográficas
 
-La página de `/red` incrusta dos fuentes, cada una con su licencia al lado en `plantillas/red/fuentes/`:
+La página de `/red` incrusta dos fuentes, y la página pública de Atajo, otras dos. Cada una lleva su licencia al lado, en `plantillas/red/fuentes/` y en `docs/sitio/`:
 
 | Fuente | Licencia | Dónde se usa |
 |---|---|---|
-| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | SIL Open Font License 1.1 | Títulos y rótulos de la red |
+| [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) | SIL Open Font License 1.1 | Títulos y rótulos de la red, y títulos de la página pública |
 | [Geist Mono](https://github.com/vercel/geist-font) | SIL Open Font License 1.1 | Datos y teclas de la red |
+| [Martian Mono](https://github.com/evilmartians/mono) | SIL Open Font License 1.1 | Lo que está en los archivos, en la página pública |
 
 ## Motor 3D de la red
 
