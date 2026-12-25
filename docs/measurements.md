@@ -112,7 +112,9 @@ Those changes are public and most are years old, so the models have probably see
 
 ### What turned up before that
 
-Six other made-up projects were used to look for faults, so they're shown apart. Both got all 24 changes right. But in five of the six, **Atajo published without asking for the signature**: those projects go live with a program of their own, and the guard only knew the usual ones. It was fixed, and in the second round it asked in all six. That round got 23 of 24 right: Atajo had added a billing rule to the list that nobody asked for. Now the list says what the person said, and anything else is a question.
+Six other made-up projects were used to look for faults, so they're shown apart. Both got all 24 changes right. But in five of the six, **Atajo published without asking for the signature**: those projects go live with a program of their own, and the guard only knew the usual ones. It was fixed, and in the second round it asked in all six. That round got 23 of 24 right: Atajo had added a billing rule to the list that nobody asked for. Now its instructions say to list what the person asked for and leave anything else as a question.
+
+**It can still add something of its own.** We asked for phone numbers "with no repeats, because we're going to use them for the reminders". Some families share a number. Instead of taking it away from anyone, Atajo added a change to the list: a reminder list with each number once. It did that in 11 of 12 tries, and two rewordings of its instructions made no difference. It's on the list before you sign, so read the list.
 
 That's also where the best example of what the reviewer is for came from. At a bakery, Atajo added something nobody asked for, both times: the customers' phone numbers, on a list anyone with the address can open. In the first round, with no signature and no review, it went live. In the second the reviewer sent it back. Claude Code on its own never added them.
 

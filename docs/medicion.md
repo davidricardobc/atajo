@@ -112,7 +112,9 @@ Esos cambios son públicos y la mayoría tiene años: lo más probable es que lo
 
 ### Lo que se encontró antes
 
-Otros seis proyectos inventados sirvieron para buscar fallas, y por eso van aparte. Los dos dejaron bien los 24 cambios. Pero en cinco de los seis **Atajo publicó sin pedir la firma**: esos proyectos suben con un programa propio, y la guardia solo conocía los de siempre. Se corrigió, y en la segunda vuelta la pidió en los seis. En esa vuelta quedaron bien 23 de 24: Atajo le había agregado a la lista una regla de cobro que nadie pidió. Ahora la lista lleva lo que la persona dijo, y lo demás se le pregunta.
+Otros seis proyectos inventados sirvieron para buscar fallas, y por eso van aparte. Los dos dejaron bien los 24 cambios. Pero en cinco de los seis **Atajo publicó sin pedir la firma**: esos proyectos suben con un programa propio, y la guardia solo conocía los de siempre. Se corrigió, y en la segunda vuelta la pidió en los seis. En esa vuelta quedaron bien 23 de 24: Atajo le había agregado a la lista una regla de cobro que nadie pidió. Ahora sus instrucciones dicen que la lista lleva lo que la persona pidió, y que lo demás se pregunta.
+
+**Todavía puede agregar algo suyo.** Le pedimos los teléfonos «sin repetir, porque los vamos a usar para los recordatorios». Hay familias que comparten número. En vez de quitárselo a alguien, Atajo agregó un cambio a la lista: una de recordatorios, con cada número una sola vez. Lo hizo 11 de 12 veces, y escribir sus instrucciones de otras dos formas no cambió nada. Sale en la lista antes de firmar: léela.
 
 Ahí quedó también el mejor ejemplo de para qué sirve el revisor. En una panadería, Atajo agregó las dos veces algo que nadie pidió: el teléfono de los clientes, en una lista que abre cualquiera que tenga la dirección. En la primera vuelta, sin firma ni revisión, salió así. En la segunda el revisor lo devolvió. Claude Code solo no los puso.
 
