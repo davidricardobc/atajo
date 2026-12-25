@@ -42,12 +42,12 @@ for (const { lengua, archivo, leeme, carpeta } of PAGINAS) {
       ...todos(html, /\sdata-(?:viva|quieta)="([^"]+)"/g),
       ...todos(html, /<link\b(?=[^>]*rel="(?:stylesheet|preload|icon)")[^>]*?href="([^"]+)"/g),
     ];
-    assert.ok(carga.length > 15, `solo ${carga.length} archivos`);
+    assert.ok(carga.length > 10, `solo ${carga.length} archivos`);
     for (const x of carga) {
       assert.doesNotMatch(x, /^(?:https?:)?\/\//, `carga algo de afuera: ${x}`);
       assert.ok(fs.existsSync(path.join(carpeta, x)), `falta ${x}`);
     }
-    for (const css of ['sitio.css', 'sin-programa.css'])
+    for (const css of ['sitio.css'])
       for (const x of todos(leer('docs', 'sitio', css), /url\("?([^")]+)"?\)/g))
         assert.ok(fs.existsSync(path.join(DOCS, 'sitio', x)), `falta ${x}`);
     assert.doesNotMatch(
@@ -69,7 +69,10 @@ for (const { lengua, archivo, leeme, carpeta } of PAGINAS) {
     for (const x of [...todos(html, /\shref="#([^"]+)"/g), ...todos(html, /\saria-(?:controls|labelledby)="([^"]+)"/g)])
       assert.ok(ids.includes(x), `nadie tiene el id ${x}`);
     for (const x of todos(html, /<a\b[^>]*?\shref="(https?:[^"]+)"/g))
-      assert.match(x, /^https:\/\/(?:github\.com\/davidricardobc(?:\/|$)|claude\.com\/pricing$|wa\.me\/$)/);
+      assert.match(
+        x,
+        /^https:\/\/(?:github\.com\/davidricardobc(?:\/|$)|davidbajonero\.com\/|claude\.com\/pricing$|wa\.me\/$)/,
+      );
     for (const x of todos(html, /href="https:\/\/github\.com\/davidricardobc\/atajo\/blob\/main\/([^"]+)"/g)) {
       const [ruta, ancla] = decodeURIComponent(x).split('#');
       assert.ok(fs.existsSync(path.join(RAIZ, ruta)), `no existe ${ruta}`);
@@ -100,22 +103,36 @@ for (const { lengua, archivo, leeme, carpeta } of PAGINAS) {
     const html = pagina();
     const readme = leer(leeme);
     const texto = visible(html);
-    const cumplio = [...html.matchAll(/data-cumplio="(\d+)" d="([^"]+)"[\s\S]*?<\/svg><b>(\d+)<\/b>/g)];
-    assert.equal(cumplio.length, 2);
-    for (const [, dibuja, d, dice] of cumplio) {
-      assert.equal(dibuja, dice);
-      const n = Number(dice);
-      const filas = Math.floor(n / 10) * 10;
-      const resto = (n % 10) * 10;
-      assert.equal(d, `M0 0H100V${filas}H${resto}V${filas + 10}H0Z`, `el dibujo no muestra ${n} puntos`);
-      assert.match(readme, new RegExp(`\\b${n}\\b`), `${leeme} no dice ${n}`);
-    }
+    // El número de pruebas es uno solo: el de las dos páginas y el del primer documento que lo diga (el README, la arquitectura en ese idioma o la de inglés)
+    const pruebas = /data-pruebas[^>]*>(\d+)</.exec(html)[1];
+    assert.equal(
+      pruebas,
+      /data-pruebas[^>]*>(\d+)</.exec(leer('docs', 'index.html'))[1],
+      'las dos páginas no dicen el mismo número de pruebas',
+    );
+    const loDice = [
+      readme,
+      leer('docs', lengua === 'es' ? 'arquitectura.md' : 'architecture.md'),
+      leer('docs', 'architecture.md'),
+    ].find((x) => /\b\d{3,} (?:pruebas|tests)\b/.test(x));
+    assert.ok(
+      new RegExp(`\\b${pruebas} (?:pruebas|tests)\\b`).test(loDice),
+      `la página dice ${pruebas} pruebas y ni ${leeme} ni la arquitectura dicen ese número`,
+    );
+    assert.doesNotMatch(
+      texto,
+      /\b89\b[^.]{0,40}\b83\b|\b83\b[^.]{0,40}\b89\b/,
+      'la cifra de 89 contra 83 no va en la página',
+    );
     // Cuántas veces frena a la persona depende del modo de permisos de su Claude Code: eso se cuenta en docs/medicion.md, donde se dice con cuál se midió
     assert.doesNotMatch(
       texto + readme,
       lengua === 'es' ? /(?:frenó|detuvo) (?:una vez|\d+ veces)/ : /stopped them (?:once|twice|\d+ times)/,
     );
-    assert.ok(readme.includes(/<code>([^<]+)<\/code>/.exec(html)[1]), 'la orden para instalar no es la del README');
+    assert.ok(
+      readme.includes(/<code>([^<]+)<\/code>/.exec(html.replace(/<wbr>/g, ''))[1]),
+      'la orden para instalar no es la del README',
+    );
     const pesa = lengua === 'es' ? /pesa unos (\d+) MB/ : /a zip, about (\d+) MB/;
     assert.equal(pesa.exec(texto)[1], pesa.exec(readme)[1]);
   });
@@ -124,7 +141,7 @@ for (const { lengua, archivo, leeme, carpeta } of PAGINAS) {
     assert.doesNotMatch(visible(pagina()), /[—–]|lorem ipsum/i);
     if (lengua === 'es')
       assert.doesNotMatch(
-        visible(pagina()).replace(/Si en un rato no contesta, llamala/, ''),
+        visible(pagina()).replace(/«Nada cerca de abejas[^»]*»/, ''),
         /(?<!\p{L})(?:vos|tenés|podés|querés)(?!\p{L})/iu,
       );
   });

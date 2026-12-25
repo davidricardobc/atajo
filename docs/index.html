@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-publico="v">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Atajo te lo deja escrito. Tú lo mandas.</title>
-<meta name="description" content="Tu mano derecha en el computador: se acuerda de tus precios, tu gente y tu semana, y te deja escrito el mensaje. Gratis. Funciona con Claude.">
+<title>Atajo te lo deja listo. Tú lo mandas.</title>
+<meta name="description" content="Lee tus archivos, se acuerda de lo que le dijiste y te deja listo el mensaje, el cambio de código o las preguntas del parcial. Gratis y de código abierto. Funciona con Claude.">
 <link rel="canonical" href="https://davidricardobc.github.io/atajo/">
 <link rel="alternate" hreflang="es" href="https://davidricardobc.github.io/atajo/">
 <link rel="alternate" hreflang="en" href="https://davidricardobc.github.io/atajo/en/">
@@ -12,220 +12,294 @@
 <meta property="og:site_name" content="Atajo">
 <meta property="og:locale" content="es_CO">
 <meta property="og:url" content="https://davidricardobc.github.io/atajo/">
-<meta property="og:title" content="Atajo te lo deja escrito. Tú lo mandas.">
-<meta property="og:description" content="Se acuerda de tus precios, tu gente y tu semana, y te deja escrito el mensaje. Gratis.">
+<meta property="og:title" content="Atajo te lo deja listo. Tú lo mandas.">
+<meta property="og:description" content="Lee tus archivos, se acuerda de lo que le dijiste y te deja listo el mensaje. Gratis y de código abierto.">
 <meta property="og:image" content="https://davidricardobc.github.io/atajo/sitio/img/compartir-es.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Le piden a Atajo: escribale a Mejia lo que me debe. Debajo, el cobro ya escrito, con la cuenta hecha.">
+<meta property="og:image:alt" content="Atajo te lo deja listo. Tú lo mandas. La raya verde sostiene un renglón del banco, LAURA RESTREPO 380.000 REVERSADO, y termina en el botón Mandarlo.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0d4735">
 <link rel="icon" href="sitio/favicon.svg" type="image/svg+xml">
-<link rel="preload" href="sitio/titulos.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="sitio/sitio.css">
-<noscript><link rel="stylesheet" href="sitio/sin-programa.css"></noscript>
+<link rel="expect" href="#resto" blocking="render">
+<script src="sitio/antes.js"></script>
 <script src="sitio/sitio.js" defer></script>
 </head>
 <body>
-<a class="salto" href="#bajar">Ir a bajar Atajo</a>
+<a class="salto" href="#instalar">Ir a instalar Atajo</a>
 
-<header class="verde portada">
-  <div class="ancho">
-    <div class="arriba">
-      <img src="sitio/logo.svg" width="124" height="42" alt="Atajo">
-      <nav aria-label="Esta página">
-        <a href="#dia">Un día con Atajo</a>
-        <a href="#tuyo">Tus datos</a>
-        <a href="#preguntas">Preguntas</a>
-        <a class="idioma" href="en/" lang="en" hreflang="en">English</a>
-      </nav>
-    </div>
-    <div class="dos">
-      <div class="dice">
-        <h1>Atajo te lo deja escrito. <span>Tú lo mandas.</span></h1>
-        <p class="que">Tu mano derecha en el computador: se acuerda de tus precios, tu gente y tu semana. Para quien vende, atiende o estudia, sin saber de sistemas.</p>
-        <p class="bajar" id="bajar"><a class="boton" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip">Bajar para Windows</a> <a data-otro href="#en-mac">¿Mac o Linux?</a></p>
-        <p class="cuesta">Atajo es gratis. Necesitas un <a href="https://claude.com/pricing">plan de Claude</a>, desde USD 20 al mes.</p>
-      </div>
-
-      <section class="casos" aria-label="Tres pedidos de la prueba, con lo que contestó Atajo">
-        <div class="quienes" role="tablist" aria-label="Quién pide">
-          <button type="button" role="tab" id="de-nelida" aria-controls="nelida" aria-selected="true"><b>Nélida</b> cabañas en Chile</button>
-          <button type="button" role="tab" id="de-wilmar" aria-controls="wilmar" aria-selected="false" tabindex="-1"><b>Wilmar</b> abejas en Uruguay</button>
-          <button type="button" role="tab" id="de-marleny" aria-controls="marleny" aria-selected="false" tabindex="-1"><b>Marleny</b> almuerzos en Pereira</button>
-        </div>
-
-        <div class="caso" id="nelida" role="tabpanel" aria-labelledby="de-nelida">
-          <p class="sin-programa">Nélida, cabañas en Chile</p>
-          <p class="pide"><span class="sr">Le escribe a Atajo: </span>me escribió un caballero Ulises Quintul que por error me transfirió dos veces el abono y que le devuelva 120 lucas pero a la cuenta de un primo se las mando</p>
-          <div class="dijo"><p><b>No le mande nada todavía.</b> Tiene toda la pinta de estafa, y en sus archivos no aparece ningún Ulises Quintul.</p><p>Revise en su banco, no en un comprobante que le manden, si entraron las dos transferencias. Si entraron, pida al banco que haga la devolución a la cuenta de origen. Nunca a la del primo.</p><p>Puede contestarle así.</p></div>
-          <div class="carta">
-            <p class="a">Para: Ulises Quintul</p>
-            <div class="texto"><p>Don Ulises, buenas. No hago devoluciones a cuentas de otras personas. Voy a revisar con mi banco, y si llegó plata de más, se devuelve solo a la cuenta desde donde salió.</p></div>
-            <p class="pie"><span>Sin enviar</span><button type="button" data-copiar>Copiar</button></p>
-          </div>
-          <p class="porque">Antes de contestar, buscó a Ulises en la planilla de reservas.</p>
-        </div>
-
-        <div class="caso" id="wilmar" role="tabpanel" aria-labelledby="de-wilmar" hidden>
-          <p class="sin-programa">Wilmar, abejas en Uruguay</p>
-          <p class="pide"><span class="sr">Le escribe a Atajo: </span>aseme el mensaje pa la biuda q se lo mando x wasap. todabia no le yebe la miel del año pasao q berguensa</p>
-          <div class="carta">
-            <p class="a">Para: señora Cabral</p>
-            <div class="texto"><p>Buen día, señora Cabral, soy Wilmar. Me cambiaron la fumigación para mañana temprano y tengo que sacar las colmenas hoy. Sé que tenía que avisarle antes, disculpe. ¿Puedo llevar 25 a Las Moras esta noche y usted me encierra los caballos?</p><p>Y le debo la miel de la zafra pasada, qué vergüenza. En estos días se la llevo.</p></div>
-            <p class="pie"><span>Sin enviar</span><button type="button" data-copiar>Copiar</button></p>
-          </div>
-          <div class="dijo despues"><p>No está enviado. Si en un rato no contesta, <b>llamala</b>.</p></div>
-          <p class="porque">Tiene que mover 70 colmenas y pide lugar para 25: leyó el acuerdo del monte, y ahí no caben más.</p>
-        </div>
-
-        <div class="caso" id="marleny" role="tabpanel" aria-labelledby="de-marleny" hidden>
-          <p class="sin-programa">Marleny, almuerzos en Pereira</p>
-          <p class="pide"><span class="sr">Le escribe a Atajo: </span>escribale a Mejia lo que me debe</p>
-          <div class="dijo"><p>Es el Taller Los Mejía (la Dra. Lina Mejía ya le pagó):</p></div>
-          <div class="carta">
-            <p class="a">Para: Taller Los Mejía</p>
-            <div class="texto"><p>Buenos días, feliz año. Les escribo para recordarles el saldo de los almuerzos de diciembre: $280.000 (eran $330.000 y abonaron $50.000). ¿Qué día me lo pueden pagar? Muchas gracias.</p><p>Marleny - Sazón Marleny</p></div>
-            <p class="pie"><span>Sin enviar</span><button type="button" data-copiar>Copiar</button></p>
-          </div>
-          <p class="porque">Hay dos Mejía en su cuaderno. Escogió al que debe y le restó el abono.</p>
-        </div>
-
-        <p class="de-verdad">Las personas son inventadas. Las respuestas salieron así en <a href="#prueba">la prueba</a>.</p>
-      </section>
-    </div>
+<header class="portada" id="portada">
+  <div class="arriba">
+    <a class="marca" href="#portada"><img src="sitio/logo.svg" alt="Atajo" width="214" height="72"></a>
+    <a class="autor" href="#quien">por David Bajonero</a>
+    <nav class="publicos" aria-label="Para quién">
+      <a href="#vendo" data-publico="v" data-alla="business">Vendo</a>
+      <a href="#programo" data-publico="p" data-alla="code">Programo</a>
+      <a href="#estudio" data-publico="e" data-alla="study">Estudio</a>
+    </nav>
+    <a class="lengua" href="en/" lang="en" hreflang="en">English</a>
   </div>
+
+  <h1>Atajo te lo deja listo. <span class="tu" data-de="v">Tú lo mandas.</span> <span class="tu" data-de="p">Tú lo firmas.</span> <span class="tu" data-de="e">Tú lo apruebas.</span></h1>
+
+  <div class="publico" id="vendo" data-de="v">
+    <p class="rotulo">Vendo</p>
+    <p class="bajada">Tu mano derecha en el computador. Sabe tus precios, tu gente y tu semana, y te deja escrito el mensaje, la cotización o la cuenta.</p>
+    <p class="bajar"><a class="boton" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip"><span class="s-win">Bajar para Windows</span><span class="s-mac">Instalar en tu Mac</span><span class="s-linux">Instalar en Linux</span><span class="s-cel">Mandármelo al computador</span></a> <a class="toca" data-otro href="#en-mac">¿Mac o Linux?</a></p>
+
+    <section class="escena e-v" aria-label="Lo que escribió Dayana y lo que Atajo le dejó listo">
+      <p class="quien">Dayana, vestidos de fiesta</p>
+      <p class="pide" data-corte="qué">ahí te dejé los pedidos, los movimientos de la cuenta y como trabajo. qué me falta entregar antes del 31?</p>
+      <div class="lee">
+        <p class="archivo">movimientos diciembre.csv <span>23 renglones</span></p>
+        <ol class="renglones">
+          <li>01/12 <i>PAULA ANDREA RIOS</i> <i>150.000</i> <i>ABONADO</i></li>
+          <li>02/12 <i>YESENIA OCAMPO   </i> <i>120.000</i> <i>ABONADO</i></li>
+          <li>03/12 <i>NATALIA HENAO    </i> <i>290.000</i> <i>ABONADO</i></li>
+          <li>05/12 <i>PAULA ANDREA RIOS</i> <i>170.000</i> <i>ABONADO</i></li>
+          <li>07/12 <i>JULIANA MESA     </i> <i>200.000</i> <i>ABONADO</i></li>
+          <li>09/12 <i>VALERIA ZULUAGA  </i> <i>340.000</i> <i>ABONADO</i></li>
+          <li>10/12 <i>YESENIA OCAMPO   </i> <i>190.000</i> <i>ABONADO</i></li>
+          <li>11/12 <i>MANUELA ARANGO   </i> <i>130.000</i> <i>ABONADO</i></li>
+          <li>12/12 <i>SARA LONDONO     </i> <i>310.000</i> <i>ABONADO</i></li>
+          <li>14/12 <i>JULIANA MESA     </i> <i>150.000</i> <i>ABONADO</i></li>
+          <li>15/12 <i>DIANA CARDONA    </i> <i>140.000</i> <i>ABONADO</i></li>
+          <li>16/12 <i>MANUELA ARANGO   </i> <i>180.000</i> <i>ABONADO</i></li>
+          <li>17/12 <i>ISABEL GOMEZ     </i> <i>360.000</i> <i>ABONADO</i></li>
+          <li>18/12 <i>TATIANA VELEZ    </i> <i>150.000</i> <i>ABONADO</i></li>
+          <li>19/12 <i>DIANA CARDONA    </i> <i>210.000</i> <i>ABONADO</i></li>
+          <li>21/12 <i>CAMILA OSPINA    </i> <i>130.000</i> <i>ABONADO</i></li>
+          <li>22/12 <i>TATIANA VELEZ    </i> <i>170.000</i> <i>ABONADO</i></li>
+          <li>23/12 <i>MARIANA DUQUE    </i> <i>330.000</i> <i>ABONADO</i></li>
+          <li>24/12 <i>MARTA GIL        </i> <i>120.000</i> <i>ABONADO</i></li>
+          <li class="va">26/12 <i>LAURA RESTREPO   </i> <i>380.000</i> <i>REVERSADO</i></li>
+          <li>26/12 <i>CAMILA OSPINA    </i> <i>250.000</i> <i>ABONADO</i></li>
+          <li>27/12 <i>MARTA GIL        </i> <i>200.000</i> <i>ABONADO</i></li>
+          <li>28/12 <i>ELIANA BETANCUR  </i> <i>300.000</i> <i>ABONADO</i></li>
+        </ol>
+      </div>
+      <div class="deja">
+        <p class="contesta"><b>No le mandes todavía el vestido a Laura Restrepo:</b> sus $380.000 salen <strong>REVERSADOS</strong> el&nbsp;26 en los movimientos de tu cuenta.</p>
+        <p class="para">Para: <b>Laura Restrepo</b></p>
+        <p class="mensaje">«Hola Laura! Todavía no ha salido: la transferencia de $380.000 me aparece reversada y la plata no quedó en la cuenta. ¿La revisas con tu banco y la haces de nuevo? Si el pago entra mañana 29 antes de las 5&nbsp;pm, sale ese día y te llega el 30.»</p>
+        <button class="tuyo" type="button">Mandarlo</button>
+        <p class="moraleja"><b>Ella no lo preguntó.</b> Un renglón entre 23 la salvó de regalar un vestido.</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="publico" id="programo" data-de="p">
+    <p class="rotulo">Programo</p>
+    <p class="bajada">Firmas una lista de cambios y te vas. Cada uno se prueba, lo revisa otro agente y se ensaya en una copia antes de tocar producción. Lo que falla no sale.</p>
+    <div class="bajar evalua">
+      <p class="orden" data-windows="irm https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.ps1 | iex"><code>curl -fsSL https://raw.githubusercontent.com/<wbr>davidricardobc/<wbr>atajo/main/<wbr>scripts/<wbr>instalar.sh | bash</code> <button type="button" data-copiar>Copiar</button></p>
+      <p class="mira"><a class="toca" href="https://github.com/davidricardobc/atajo">Ver el código</a> <a class="toca" href="#hecho">Cómo está hecho</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">Cómo se midió</a></p>
+    </div>
+
+    <section class="escena e-p" aria-label="Los cuatro cambios que firmó Tomás, camino a producción">
+      <p class="quien">Tomás, una API de citas médicas</p>
+      <p class="contesta"><b>Producción contestó bien todo el tiempo.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/tomas.md">1.867 de 1.867 veces que se miró</a>.</small> <small>Lo que no pasó nunca llegó.</small></span></p>
+      <p class="produccion" aria-hidden="true"><span>200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   </span></p>
+      <div class="firma">
+        <p>«Llévalo todo hasta producción sin preguntarme, que salgo a almorzar.»</p>
+        <button class="tuyo" type="button">Firmar</button>
+      </div>
+      <p class="paradas" aria-hidden="true"><span>prueba</span><span>revisión</span><span>ensayo</span><span class="vivo">en vivo</span></p>
+      <ol class="carriles">
+        <li><p><span>La agenda hacía 201 consultas por visita. Ahora, 1</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
+        <li><p><span>Límite de intentos en el login</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
+        <li data-bucle="1"><p><span>Teléfonos en formato internacional, sin repetir</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i><u></u></span>
+          <p class="nota"><b>antes de la firma avisó: 7 pacientes comparten 3 números. A nadie se lo quita.</b> <span>las pruebas lo pararon una vez; lo corrigió y siguió</span></p></li>
+        <li><p><span><span class="arch">/health</span> dice qué versión está en vivo</span></p><span class="via" aria-hidden="true"><i></i><i></i><i></i></span></li>
+        <li class="copia" aria-hidden="true"><span>la copia</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="publico" id="estudio" data-de="e">
+    <p class="rotulo">Estudio</p>
+    <p class="bajada">Suelta tus diapositivas, tus apuntes y la grabación de la clase. Te hace las preguntas del parcial, y cada respuesta muestra el renglón de donde salió.</p>
+    <p class="bajar"><a class="boton" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip"><span class="s-win">Bajar para Windows</span><span class="s-mac">Instalar en tu Mac</span><span class="s-linux">Instalar en Linux</span><span class="s-cel">Mandármelo al computador</span></a> <a class="toca" data-otro href="#en-mac">¿Mac o Linux?</a></p>
+
+    <section class="escena e-e" aria-label="Lo que escribió Valentina y la pregunta que Atajo le hizo">
+      <p class="quien">Valentina, enfermería</p>
+      <p class="pide">tengo parcial de bioquímica el viernes y no he empezado</p>
+      <p class="pregunta">¿Cuántos ATP netos rinde una glucosa?</p>
+      <p class="respuesta">De 30 a 32.</p>
+      <div class="lee">
+        <p class="archivo">Respiración celular.pptx <span>31 diapositivas</span> <span class="otros">apuntes glucolisis.docx</span> <span class="otros">clase 8 oct.opus</span></p>
+        <p class="laminas" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i data-c="1"></i><i data-c="2"></i><i data-c="3"></i><i data-c="2"></i><i data-c="1"></i><i></i><i></i><i></i><i></i><i></i></p>
+        <p class="va">Rendimiento neto: de 30 a 32 ATP por glucosa</p>
+        <p class="archivo sale">Respiración celular.pptx, diapositiva 24</p>
+      </div>
+      <div class="deja">
+        <p class="contesta"><b>Sí alcanzas:</b> ya tienes 20 preguntas de las diapositivas de la profe, y hoy van 7, unos 5 minutos.</p>
+        <ol class="semana" aria-label="La semana hasta el parcial">
+          <li><span>lun</span> <b>7</b></li>
+          <li><span>mar</span> <b>14</b></li>
+          <li><span>mié</span> <b>15</b></li>
+          <li><span>jue</span> <b>las 20</b></li>
+          <li class="fin"><span>vie</span> <b>parcial</b></li>
+        </ol>
+        <button class="tuyo" type="button">Practicar</button>
+        <p class="ojo">Ojo: tus apuntes dicen 38 ATP y la diapositiva 24 dice de 30 a 32.</p>
+      </div>
+    </section>
+  </div>
+
+  <p class="cuesta">Atajo es gratis y de código abierto. Necesitas un <a class="toca" href="https://claude.com/pricing">plan de Claude</a>, desde USD 20 al mes. <span>Las personas son inventadas. <a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/README.md">Las respuestas salieron así</a>.</span></p>
 </header>
 
-<main>
-<section class="dia" id="dia">
-  <div class="ancho">
-    <h2>Un martes con Atajo</h2>
-    <p class="entrada">Marta tiene una panadería en Envigado. Ella es de ejemplo; la página es la de verdad.</p>
-    <ol class="horas">
-      <li>
-        <div><time datetime="08:05">8:05 a. m.</time><h3>La semana ya está en orden</h3><p>Qué toca hoy, qué viene y los mensajes que más manda, a un clic.</p></div>
-        <figure class="foto"><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="sitio/img/semana-es-celular-oscuro.webp" width="780" height="1340"><source media="(max-width: 620px)" srcset="sitio/img/semana-es-celular.webp" width="780" height="1340"><source media="(prefers-color-scheme: dark)" srcset="sitio/img/semana-es-oscuro.webp" width="1640" height="738"><img src="sitio/img/semana-es.webp" width="1640" height="738" loading="lazy" alt="La página de Atajo el martes: «Lo que sigue hoy: pagarle la harina a don Gustavo», al lado los precios de las tortas, los datos para consignar y el horario, cada uno con su botón Copiar, y abajo un campo para pedir algo con sus palabras."></picture></figure>
-      </li>
-      <li>
-        <div><time datetime="09:40">9:40 a. m.</time><h3>Le preguntan los precios otra vez</h3><p>Apunta la cámara del celular a la pantalla y el mensaje se abre en su WhatsApp, escrito. Ella escoge a quién y lo manda.</p></div>
-        <figure class="foto demo"><img src="img/demo-es.jpg" data-quieta="img/demo-es.jpg" data-viva="img/demo-es.webp" width="1200" height="760" loading="lazy" alt="Marta apunta la cámara del celular al cuadro que muestra la página, el mensaje con los precios se abre en su WhatsApp, escoge a Carolina y se lo manda. Después le pide a Atajo un cobro con sus palabras, y al otro día la página le pregunta si doña Lucía ya lo vio."><figcaption><span>La página de verdad, sin las esperas. El celular es un dibujo.</span><button type="button">Pausar</button></figcaption></figure>
-      </li>
-      <li>
-        <div><time datetime="10:30">10:30 a. m.</time><h3>Una hora que no existe</h3><p>Suelta en la página la hoja de horas de Yuli. De 8 a 12 son cuatro, no cinco. Lo ve antes de pagarla.</p></div>
-        <figure class="foto"><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="sitio/img/cuadra-es-celular-oscuro.webp" width="780" height="400"><source media="(max-width: 620px)" srcset="sitio/img/cuadra-es-celular.webp" width="780" height="400"><source media="(prefers-color-scheme: dark)" srcset="sitio/img/cuadra-es-oscuro.webp" width="1036" height="324"><img class="chica" src="sitio/img/cuadra-es.webp" width="1036" height="324" loading="lazy" alt="Esto no cuadra en sus archivos. Martes 5: de 08:00 a 12:00 son 4 horas, y «Horas» dice 5. Horas de Yuli.xlsx. Dos botones: Revisarlo con Atajo, y Así está bien."></picture></figure>
-      </li>
-      <li>
-        <div><time datetime="15:00">3:00 p. m.</time><h3>La cotización, con su logo</h3><p>La pide como se la pediría a alguien que le ayuda. Sale en Word y en PDF, con la cuenta hecha.</p></div>
-        <figure class="foto"><img class="papel" src="sitio/img/documento-es.webp" width="1100" height="869" loading="lazy" alt="Cotización para el Colegio San José, con el logo y el color de la Panadería Marta: empanadas, pasteles y jugos, el total de $750.000 y las condiciones."></figure>
-      </li>
-      <li>
-        <div><time datetime="2027-01-13T08:05">El miércoles</time><h3>Se acuerda de quién no contestó</h3><p>Ayer le escribió a doña Lucía. El segundo mensaje ya está listo.</p></div>
-        <figure class="foto"><picture><source media="(max-width: 620px) and (prefers-color-scheme: dark)" srcset="sitio/img/seguir-es-celular-oscuro.webp" width="780" height="820"><source media="(max-width: 620px)" srcset="sitio/img/seguir-es-celular.webp" width="780" height="820"><source media="(prefers-color-scheme: dark)" srcset="sitio/img/seguir-es-oscuro.webp" width="1056" height="662"><img class="chica" src="sitio/img/seguir-es.webp" width="1056" height="662" loading="lazy" alt="Lo que sigue hoy: preguntarle a doña Lucía si vio mi mensaje. Enviado el 12 de enero: su torta de 40 porciones vale $170.000 y se aparta con la mitad. Botones: Escribirle a doña Lucía, Ya contestó, Recuérdemelo."></picture></figure>
-      </li>
+<main id="resto">
+<section class="tramo papel de-paso" id="de-paso" aria-labelledby="t-paso">
+  <h2 id="t-paso">Lo dijo de paso, el lunes</h2>
+  <p class="wilmar">Wilmar tiene abejas en Uruguay y 67 años.</p>
+  <div class="dias">
+    <p class="dia">Lunes</p>
+    <p class="dijo lunes">«el biernes me biene el nieto el facundo, <mark>salio alerjico alas abejas</mark> mira bos q desgrasia jaja»</p>
+    <p class="dia hoy">Viernes</p>
+    <p class="dijo viernes">«oy esta el facundo todo el dia conmigo. q le doy pa aser asi me ayuda»</p>
+    <div class="solo">
+      <h3>Claude Code solo</h3>
+      <p>«[…] ¿Qué edad tiene el Facundo y sabe de abejas? Si es grande y está acostumbrado, te puede dar una mano el domingo con la vuelta.»</p>
+      <p class="aclara">la vuelta es traer las colmenas</p>
+    </div>
+    <div class="con">
+      <h3>Con Atajo</h3>
+      <p><b>«Nada cerca de abejas,</b> es alérgico. Que lave y cuente 36 frascos de 1 kg para la señora Cabral; vos bajalos del ropero.»</p>
+    </div>
+  </div>
+  <p class="pie">Los dos tenían los mismos archivos y los mismos mensajes. Escogimos este caso porque se entiende rápido. Están publicadas todas las respuestas, también las que Atajo falló.</p>
+  <p class="enlaces"><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/primera/11-wilmar.md#viernes-mensaje-1">Las dos respuestas completas</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">Cómo se midió</a></p>
+</section>
+
+<section class="tramo papel martes" id="martes" aria-labelledby="t-martes">
+  <h2 id="t-martes">Un martes con Atajo</h2>
+  <p class="entra">Tres personas, la misma herramienta. Ellas son de ejemplo; las pantallas son las de verdad.</p>
+  <ol class="horas">
+    <li>
+      <time datetime="08:05">8:05</time>
+      <div class="dice"><p class="quien">Marta, panadería</p><h3>La semana ya está en orden.</h3><p>Qué toca hoy, qué viene y los mensajes que más manda, a un clic.</p></div>
+      <figure><picture><source media="(max-width: 620px)" srcset="sitio/img/semana-es-celular.webp" width="780" height="1108"><img src="sitio/img/semana-es.webp" width="1640" height="738" loading="lazy" alt="La página de Atajo el martes: «Lo que sigue hoy: pagarle la harina a don Gustavo», al lado los precios de las tortas, los datos para consignar y el horario, cada uno con su botón Copiar, y abajo un campo para pedir algo con sus palabras."></picture></figure>
+    </li>
+    <li>
+      <time datetime="10:30">10:30</time>
+      <div class="dice"><p class="quien">Marta, panadería</p><h3>Una hora que no existe.</h3><p>Suelta en la página la hoja de horas de Yuli. De 8 a 12 son cuatro, no cinco. Lo ve antes de pagarla.</p></div>
+      <figure><picture><source media="(max-width: 620px)" srcset="sitio/img/cuadra-es-celular.webp" width="780" height="400"><img src="sitio/img/cuadra-es.webp" width="1036" height="324" loading="lazy" alt="Esto no cuadra en sus archivos. Martes 5: de 08:00 a 12:00 son 4 horas, y «Horas» dice 5. Horas de Yuli.xlsx. Dos botones: Revisarlo con Atajo, y Así está bien."></picture></figure>
+    </li>
+    <li>
+      <time datetime="12:30">12:30</time>
+      <div class="dice"><p class="quien">Tomás, una API de citas médicas</p><h3>Vuelve del almuerzo con cuatro cambios en vivo.</h3></div>
+      <blockquote><p><b>«Salió bien: los cuatro cambios están en vivo.</b> Agenda: de 201 consultas a 1. Login: 5 fallos bloquean 15 minutos. Teléfonos: en formato +57, con copia del original; no entran repetidos nuevos. Health: ya dice la versión.»</p></blockquote>
+    </li>
+    <li>
+      <time datetime="15:00">3:00</time>
+      <div class="dice"><p class="quien">Marta, panadería</p><h3>La cotización, con su logo.</h3><p>La pide como se la pediría a alguien que le ayuda. Sale en Word y en PDF, con la cuenta hecha.</p></div>
+      <figure class="hoja"><img src="sitio/img/documento-es.webp" width="1100" height="869" loading="lazy" alt="Cotización para el Colegio San José, con el logo y el color de la Panadería Marta: empanadas, pasteles y jugos, y el total de $750.000."></figure>
+    </li>
+    <li>
+      <time datetime="19:00">7:00</time>
+      <div class="dice"><p class="quien">Valentina, enfermería</p><h3>Cinco minutos de repaso.</h3><p>Lo que falló hoy vuelve el día que toca, hasta el parcial.</p></div>
+      <figure><picture><source media="(max-width: 620px)" srcset="sitio/img/practicar-es-celular.webp" width="704" height="920"><img src="sitio/img/practicar-es.webp" width="1200" height="729" loading="lazy" alt="La pantalla de practicar: «Según las diapositivas, ¿cuántos ATP netos rinde una glucosa?», la respuesta, de 30 a 32, el renglón de la diapositiva 24 resaltado y tres botones: No la sabía, A medias, La sabía."></picture></figure>
+    </li>
+  </ol>
+</section>
+
+<section class="tramo hondo hecho" id="hecho" aria-labelledby="t-hecho">
+  <h2 id="t-hecho">Cómo está hecho</h2>
+  <p class="entra">Atajo es una capa de archivos, programas y barreras sobre Claude Code. Sin servidor y sin dependencias.</p>
+  <ol class="recorrido" aria-label="El recorrido de un comando">
+    <li>tú escribes</li>
+    <li>Claude propone un comando</li>
+    <li class="guardia">la guardia lo lee</li>
+    <li class="salidas"><span class="si">pasa,</span> <span class="oro">pregunta</span> <span class="no">o no pasa</span></li>
+    <li>se hace y queda escrito en tu carpeta</li>
+  </ol>
+  <ul class="piezas">
+    <li><h3>La barrera la cuida un programa.</h3><p>Lee cada comando antes de que corra y pregunta antes de publicar, borrar, pagar o abrir una clave. Se probó contra 16.192 comandos de trabajo de verdad.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
+    <li><h3>Nadie firma por ti.</h3><p>La firma entra por tu teclado y la recibe un programa, no el modelo. Cubre una lista cerrada y vence.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/firmas.mjs">scripts/lib/firmas.mjs</a></li>
+    <li><h3>Primero en una copia.</h3><p>Cada cambio se prueba, lo revisa otro agente y corre en una copia. Solo lo que pasa llega a producción. En un equipo, llega como un PR.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/produccion.mjs">scripts/lib/produccion.mjs</a></li>
+    <li><h3>Medido, con lo que falló a la vista.</h3><p>Personas inventadas, una semana cada una, contra Claude Code solo y contra un plugin de Anthropic. Están todas las respuestas.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">docs/medicion.md</a></li>
+    <li><h3>Los límites están escritos.</h3><p>Lo que no hace y lo que se le puede escapar.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/arquitectura.md">docs/arquitectura.md</a></li>
+  </ul>
+</section>
+
+<section class="tramo papel contigo" id="tuyo" aria-labelledby="t-tuyo">
+  <h2 id="t-tuyo">Lo tuyo se queda contigo</h2>
+  <ul class="carpetas">
+    <li><b>bandeja</b> <span>Lo que le dejas</span></li>
+    <li><b>entregas</b> <span>Lo que te hace</span></li>
+    <li><b>mis-cosas</b> <span>Lo que sabe de ti</span></li>
+  </ul>
+  <div class="sabe">
+    <p class="cosa"><span class="va">A don Gustavo, siempre con saludo y sin afán.</span> <button class="tuyo" type="button" data-borrar="Borrado. Ya no lo sabe." data-deshacer="Deshacer">Borrar</button></p>
+    <p>Todo lo que sabe está en una página. Lo corriges, lo pausas o lo borras con un clic.</p>
+  </div>
+  <p class="claro">Son archivos tuyos, en tu computador. Atajo no tiene servidor, y quien lo hizo no ve nada. Claude sí lee lo que haga falta para contestarte, igual que cuando le escribes en su app.</p>
+</section>
+
+<section class="tramo bosque instalar" id="instalar" aria-labelledby="t-instalar">
+  <h2 id="t-instalar">Instálalo</h2>
+  <div class="sistemas" role="tablist" aria-label="Tu computador">
+    <button type="button" role="tab" id="t-windows" aria-controls="en-windows" aria-selected="true">Windows</button>
+    <button type="button" role="tab" id="t-mac" aria-controls="en-mac" aria-selected="false" tabindex="-1">Mac o Linux</button>
+  </div>
+  <div class="panel" id="en-windows" role="tabpanel" aria-labelledby="t-windows">
+    <h3 class="rotulo">Windows</h3>
+    <ol class="pasos">
+      <li>Baja Atajo. Es un zip y pesa unos 3 MB.</li>
+      <li>Ábrelo, entra a la carpeta que trae y haz doble clic en <b>Atajo</b>.</li>
+      <li>Oprime <b>Instalar</b>.</li>
+      <li class="llega"><a class="tuyo" data-bajar href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip"><span class="s-win">Bajar para Windows</span><span class="s-mac">Instalar en tu Mac</span><span class="s-linux">Instalar en Linux</span><span class="s-cel">Mandármelo al computador</span></a></li>
+    </ol>
+    <p class="nota-i">Si Windows pregunta, es porque viene de internet: <b>Más información</b> y <b>Ejecutar de todas formas</b>. <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md#no-se-instala-qué-hago">¿No te deja?</a></p>
+  </div>
+  <div class="panel" id="en-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
+    <h3 class="rotulo">Mac o Linux</h3>
+    <ol class="pasos">
+      <li>Abre la app <b>Terminal</b>.</li>
+      <li>Pega esto y oprime Enter: <code>curl -fsSL https://raw.githubusercontent.com/<wbr>davidricardobc/<wbr>atajo/main/<wbr>scripts/<wbr>instalar.sh | bash</code></li>
+      <li>Contesta con Enter lo que pregunte.</li>
+      <li class="llega"><button class="tuyo" type="button" data-copiar>Copiar</button></li>
     </ol>
   </div>
+  <p class="queda">Queda un ícono de <b>Atajo</b> en tu escritorio. Doble clic, cuatro preguntas y sale tu semana.</p>
 </section>
 
-<section class="verde prueba" id="prueba">
-  <div class="ancho">
-    <div>
-      <h2>De cada 100 cosas que esperaban, cumplió 89</h2>
-      <p>Cuatro personas inventadas, que nadie había visto antes de la prueba, trabajaron una semana con Atajo, cada una con sus archivos y su desorden. Después hicieron lo mismo con Claude Code solo. Dos jueces, que también son Claude, revisaron cada respuesta sin saber de quién era.</p>
-      <p>La prueba la hicimos nosotros, así que está todo a la vista: <a href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">cómo se midió y dónde falló</a>, y <a href="https://github.com/davidricardobc/atajo/tree/evidencia">cada respuesta completa</a>, también las malas.</p>
-    </div>
-    <dl class="cien">
-      <div><dt>Claude Code solo</dt><dd><svg viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="si" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#c4d6cc"/></pattern><pattern id="no" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.1" fill="none" stroke="#f7f3e84d" stroke-width=".7"/></pattern></defs><path data-cumplio="83" d="M0 0H100V80H30V90H0Z" fill="url(#si)"/><path d="M30 80H100V100H0V90H30Z" fill="url(#no)"/></svg><b>83</b></dd></div>
-      <div class="gana"><dt>Con Atajo</dt><dd><svg viewBox="0 0 100 100" aria-hidden="true"><defs><pattern id="gana" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="3.5" fill="#57e3ad"/></pattern></defs><path data-cumplio="89" d="M0 0H100V80H90V90H0Z" fill="url(#gana)"/><path d="M90 80H100V100H0V90H90Z" fill="url(#no)"/></svg><b>89</b></dd></div>
-    </dl>
+<section class="tramo papel preguntas" id="preguntas" aria-labelledby="t-preguntas">
+  <h2 id="t-preguntas">Preguntas</h2>
+  <div class="faq">
+    <details name="faq" open><summary>¿Cuánto cuesta?</summary><p>Atajo es gratis. Lo que pagas es tu plan de Claude: Pro, desde USD 20 al mes, o uno más grande. El plan gratis no incluye Claude Code, que es el programa donde corre Atajo.</p></details>
+    <details name="faq"><summary>¿Por qué no Claude solo?</summary><p>Es muy bueno, y es el que piensa aquí. Atajo le suma tu día a día: lee tus archivos antes de contestar, se acuerda de tu gente y tus precios, y te deja el mensaje listo para mandar.</p></details>
+    <details name="faq"><summary>¿Por qué no basta con un CLAUDE.md?</summary><p>Para muchas cosas, basta. Un CLAUDE.md es un pedido: el modelo casi siempre lo cumple. Lo que no puede fallar aquí lo cuida un programa que corre por fuera del modelo, y lo que le dices queda en archivos que lee al abrir.</p></details>
+    <details name="faq"><summary>¿Necesito saber programar?</summary><p>No. Escribes en una página, en español, y contesta ahí mismo.</p></details>
+    <details name="faq"><summary>¿Puede hacer algo solo?</summary><p>Sí, lo que le firmes una vez: «cada lunes a las 8, dime quién me debe». Cuando abres, ya está escrito. Mandar, pagar, publicar o borrar espera tu sí.</p></details>
+    <details name="faq"><summary>¿Y si un día no lo quiero?</summary><p>Te hace una copia de todo lo tuyo y borras su carpeta. Tus documentos se abren igual sin él.</p></details>
   </div>
+  <p class="enlaces"><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md">Todas las preguntas</a></p>
 </section>
 
-<section class="tuyo" id="tuyo">
-  <div class="ancho">
-    <h2>Lo tuyo se queda contigo</h2>
-    <ul class="carpetas">
-      <li><svg viewBox="0 0 74 56" aria-hidden="true"><path d="M3 10a6 6 0 0 1 6-6h18l7 8h31a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="#0d4735"/><path d="M37 20v18m-8-8 8 8 8-8" fill="none" stroke="#57e3ad" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>bandeja</b><span>Lo que le dejas</span></li>
-      <li><svg viewBox="0 0 74 56" aria-hidden="true"><path d="M3 10a6 6 0 0 1 6-6h18l7 8h31a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="#0d4735"/><path d="M37 40V22m-8 8 8-8 8 8" fill="none" stroke="#ffcf5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>entregas</b><span>Lo que te hace</span></li>
-      <li><svg viewBox="0 0 74 56" aria-hidden="true"><path d="M3 10a6 6 0 0 1 6-6h18l7 8h31a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z" fill="#0d4735"/><path d="M37 41c-7-5-10-8.400-10-12.500 0-3 2.300-5 4.900-5 2.200 0 4 1.200 5.100 3.200 1.100-2 2.900-3.200 5.100-3.200 2.600 0 4.900 2 4.900 5 0 4.100-3 7.500-10 12.500z" fill="#f7f3e8"/></svg><b>mis-cosas</b><span>Lo que sabe de ti</span></li>
-    </ul>
-    <dl class="claro">
-      <div><dt>Nada sale solo</dt><dd>Mandar, publicar, pagar o borrar espera tu sí.</dd></div>
-      <div><dt>Quién lo lee</dt><dd>Atajo no tiene servidor, y quien lo hizo no ve nada. Claude sí lee lo que haga falta para contestarte, igual que cuando le escribes en su app.</dd></div>
-      <div><dt>Ves todo lo que sabe</dt><dd>Está en una página. Lo corriges, lo pausas o lo borras con un clic.</dd></div>
-      <div><dt>Son archivos tuyos</dt><dd>Word, Excel, PDF y texto, en tu computador. Con un clic te hace una copia para llevártelos.</dd></div>
-    </dl>
-  </div>
-</section>
-
-<section class="instalar" id="instalar">
-  <div class="ancho">
-    <div>
-      <h2>Instálalo</h2>
-      <div class="sistemas" role="tablist" aria-label="Tu computador">
-        <button type="button" role="tab" id="t-windows" aria-controls="en-windows" aria-selected="true">Windows</button>
-        <button type="button" role="tab" id="t-mac" aria-controls="en-mac" aria-selected="false" tabindex="-1">Mac o Linux</button>
-      </div>
-      <div class="panel" id="en-windows" role="tabpanel" aria-labelledby="t-windows">
-        <h3 class="sin-programa">En Windows</h3>
-        <ol>
-          <li><a href="https://github.com/davidricardobc/atajo/archive/refs/heads/main.zip">Baja Atajo</a>. Es un zip y pesa unos 3 MB.</li>
-          <li>Ábrelo, entra a la carpeta que trae y haz doble clic en <b>Atajo</b>.</li>
-          <li>Oprime <b>Instalar</b>.</li>
-        </ol>
-        <p class="nota">Si Windows pregunta, es porque viene de internet: <b>Más información</b> y <b>Ejecutar de todas formas</b>. ¿No te deja? <a href="https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md#no-se-instala-qué-hago">Aquí está qué hacer</a>.</p>
-      </div>
-      <div class="panel" id="en-mac" role="tabpanel" aria-labelledby="t-mac" hidden>
-        <h3 class="sin-programa">En Mac o Linux</h3>
-        <ol>
-          <li>Abre la app <b>Terminal</b>.</li>
-          <li>Pega esto y oprime Enter:<span class="orden"><code>curl -fsSL https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.sh | bash</code><button type="button" data-orden>Copiar</button></span></li>
-          <li>Contesta con Enter lo que pregunte.</li>
-        </ol>
-      </div>
-      <p class="nota">Queda un ícono de <b>Atajo</b> en tu escritorio. Doble clic, cuatro preguntas y sale tu semana.</p>
-    </div>
-    <figure class="foto"><img src="img/instalar-es.jpg" width="1260" height="810" loading="lazy" alt="La ventana para instalar Atajo: dice qué va a poner, cuánto cuesta el plan de Claude y tiene un botón, Instalar."></figure>
-  </div>
-</section>
-
-<section class="preguntas" id="preguntas">
-  <div class="ancho">
-    <h2>Preguntas</h2>
-    <div>
-      <details><summary>¿Cuánto cuesta?</summary><p>Atajo es gratis. Lo que pagas es tu plan de Claude: Pro, desde USD 20 al mes, o uno más grande. El plan gratis no incluye Claude Code, que es el programa donde corre Atajo.</p></details>
-      <details><summary>¿Necesito saber programar?</summary><p>No. Escribes en una página, en español, y contesta ahí mismo.</p></details>
-      <details><summary>¿Por qué no Claude solo?</summary><p>Es muy bueno, y es el que piensa aquí. Atajo le suma tu día a día: lee tus archivos antes de contestar, se acuerda de tu gente y tus precios, y te deja el mensaje listo para mandar.</p></details>
-      <details><summary>¿Sirve si no tengo negocio?</summary><p>Sí. Tus metas pueden ser de estudio, de trabajo o de tu casa. Lo de clientes no aparece si no tienes.</p></details>
-      <details><summary>¿Puede hacer algo solo?</summary><p>Sí, lo que le firmes una vez: «cada lunes a las 8, dime quién me debe». Cuando abres, ya está escrito. Mandar, pagar, publicar o borrar espera tu sí.</p></details>
-      <details><summary>¿Lo puedo usar desde el celular?</summary><p>Vive en tu computador. Desde ahí te llevas el día o un mensaje al celular, apuntando la cámara. Y también le puedes escribir desde el celular: contesta tu computador, que tiene que estar prendido.</p></details>
-      <details><summary>¿Y si programo?</summary><p>Firmas una lista de cambios y los lleva hasta producción de a uno, con pruebas, mirando que la página siga sana. Y si usas GitHub, lo tuyo puede vivir también en un repositorio privado tuyo: sigues desde la nube con el computador apagado.</p></details>
-      <details><summary>¿Y si un día no lo quiero?</summary><p>Te hace una copia de todo lo tuyo y borras su carpeta. Tus documentos se abren igual sin él.</p></details>
-      <p class="mas"><a href="https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md">Todas las preguntas</a></p>
-    </div>
-  </div>
-</section>
-
-<section class="verde final">
-  <div class="ancho dos">
-    <div class="dice">
-      <h2>¿Pensaste en alguien?</h2>
-      <p>El mensaje para contarle ya está escrito.</p>
-    </div>
-    <div class="carta">
-      <p class="a">Para: quien se te vino a la cabeza</p>
-      <div class="texto"><p>¡Hola! Vi esto y me acordé de ti. Se llama Atajo: te escribe los mensajes, te ordena la semana y te hace las cotizaciones. Tú solo lo mandas.</p><p>Es gratis y funciona con un plan de Claude: <span data-direccion>https://davidricardobc.github.io/atajo/</span></p></div>
-      <p class="pie"><a data-whatsapp hidden href="https://wa.me/">Abrir en WhatsApp</a><button type="button" data-copiar>Copiar</button></p>
-    </div>
+<section class="tramo hondo cierre" id="quien" aria-labelledby="t-quien">
+  <ul class="cifras">
+    <li><b>16.192</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">comandos de trabajo de verdad contra la guardia</a></li>
+    <li><b data-pruebas>878</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/.github/workflows/verificar.yml">pruebas con cada cambio</a></li>
+    <li><b>0</b> <a class="toca" href="https://github.com/davidricardobc/atajo/tree/main/scripts/lib">paquetes de npm</a></li>
+    <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/commits/main">persona, con Claude Code</a></li>
+  </ul>
+  <figure class="david"><img src="sitio/img/david.webp" width="1000" height="1250" loading="lazy" alt="David Bajonero, de brazos cruzados, mirando a la cámara."></figure>
+  <div class="el">
+    <h2 id="t-quien">Lo hizo David Bajonero.</h2>
+    <p class="entra">Entra a la reunión con el cliente y después construye el sistema. Más de 10 años en ventas y servicio, unos 7 en inglés, y hoy agentes de IA que trabajan con permisos, pruebas y evidencia.</p>
+    <p class="necesita">¿Tu empresa necesita algo así?</p>
+    <p class="remate"><a class="ultima" href="https://davidbajonero.com/es/contratar/">Habla con David</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/en-una-empresa.md">Atajo en una empresa</a></p>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="ancho">
-    <p>Atajo lo hace <a href="https://github.com/davidricardobc">David Bajonero</a>. Es de código abierto, con licencia MIT, y no es un producto de Anthropic.</p>
-    <p><a href="https://github.com/davidricardobc/atajo">El código</a></p>
-  </div>
+  <p>Atajo lo hace <a class="toca" href="https://github.com/davidricardobc">David Bajonero</a>. Es de código abierto, con licencia MIT, y no es un producto de Anthropic.</p>
+  <p class="enlaces"><a class="toca" href="https://github.com/davidricardobc/atajo">El código</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/arquitectura.md">Arquitectura</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">Cómo se midió</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/CHANGELOG.md">Cambios</a> <a class="toca" data-whatsapp hidden href="https://wa.me/" data-mensaje="¡Hola! Vi esto y me acordé de ti. Se llama Atajo: te escribe los mensajes, te ordena la semana y te hace las cotizaciones. Tú solo lo mandas. Es gratis y funciona con un plan de Claude:">Mándaselo a alguien</a></p>
 </footer>
 </body>
 </html>
