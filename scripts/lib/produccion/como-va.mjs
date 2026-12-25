@@ -31,9 +31,15 @@ function hastaCuando(f) {
   return di(`Firmada hasta ${cuando(f.hasta)}`, `Signed until ${cuando(f.hasta)}`);
 }
 
+/** Lo que avisó quien revisó, sin frenar el cambio. Se cuenta cuando ya salió: antes todavía puede cambiar. */
+const susAvisos = (c) =>
+  ['arriba', 'revision'].includes(c.estado)
+    ? (c.revisado?.avisos ?? []).map((a) => `\n   ${di('Aviso del revisor', 'The reviewer says')}: ${a}`).join('')
+    : '';
+
 function renglon(c, van) {
   const pr = c.estado === 'revision' && van?.has(c.pr) ? ` (${di(...EN_QUE_VA_EL_PR[van.get(c.pr)])})` : '';
-  return `${c.n}. ${c.que} · ${enPalabras(c)}${pr}${c.estado === 'apartada' ? '' : antesFallo(c)}`;
+  return `${c.n}. ${c.que} · ${enPalabras(c)}${pr}${c.estado === 'apartada' ? '' : antesFallo(c)}${susAvisos(c)}`;
 }
 
 function loQueNadieContesto(f) {
@@ -58,7 +64,7 @@ export function comoVa(raiz) {
   const hayApartado = f.lista.some((c) => c.estado === 'apartada' && seRetoma(f, c));
   const hayConCambios = f.lista.some((c) => van?.get(c.pr) === 'cambios' && seRetoma(f, c));
   return [
-    `${f.proyecto}: ${total}. ${hastaCuando(f)}.`,
+    `${f.proyecto}: ${total}. ${hastaCuando(f).replace(/\.?$/, '.')}`,
     f.emergencia &&
       di(
         `OJO: producción quedó mala con el ${f.emergencia}. Primero se recupera.`,

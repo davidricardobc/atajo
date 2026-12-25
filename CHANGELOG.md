@@ -21,7 +21,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 - **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
 - **Sacar un cambio también empieza por mirar.** Si producción está sana, sale para mejorarlo y no pasa nada más. Si otros van encima, se arregla hacia adelante.
 - **Un corte a la mitad no lo pierde:** sigue desde lo que de verdad está en vivo.
-- **El revisor compara con lo que tu página ya promete.** Si dice «envío gratis en tres municipios» y el cambio se lo da a todo el mundo, lo devuelve.
+- **El revisor compara con lo que tu página ya promete** y con lo que hoy puede hacer tu cliente. Si dice «envío gratis en tres municipios» y el cambio se lo da a todo el mundo, lo devuelve. Si con Enter ya no sale el pedido, también. Y lo que no frena pero te sirve saber, como un cupón que no se vence, te lo cuenta al final.
 - **La firma sale de primera.** «Llévalo todo a producción y no me preguntes, que me voy»: te muestra la lista en los primeros minutos, antes de construir nada, y ahí sí te puedes ir. Vale igual si pides varias cosas en vivo y te despides de cualquier otra forma; y si Claude intenta publicar por su cuenta, la guardia se lo devuelve.
 - [Atajo en una empresa](docs/en-una-empresa.md): qué cambia cuando trabaja más gente, y qué no aguantaría. Y [cómo está hecho](docs/architecture.md), en inglés.
 

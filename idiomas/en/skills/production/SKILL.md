@@ -68,7 +68,7 @@ If the list will take long, leave an hourly reminder in this conversation (`Cron
 
 `node scripts/produccion.mjs watch --minutos 15`, in the background. If something broke after going up, `rollback N --corregir`. To improve one that's healthy, the same: if others are on top it leaves it there and tells you how to go on.
 
-Tell them in a few lines: what's live or in review, with the link; what was set aside and why; what's waiting for their yes; and whether anything had to be put back. `status` has all of it. What you set aside for a missing piece is picked up with `start N` as soon as they give it to you, with the same signature if it still holds.
+Tell them in a few lines: what's live or in review, with the link; what was set aside and why; what's waiting for their yes; what the reviewer wants them to know; and whether anything had to be put back. `status` has all of it. What you set aside for a missing piece is picked up with `start N` as soon as they give it to you, with the same signature if it still holds.
 
 ## What's never in, not even signed
 

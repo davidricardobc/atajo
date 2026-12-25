@@ -34,6 +34,29 @@ test('un cambio revisado sube, queda sana y deja su rastro', () =>
     assert.match((await subir(raiz, 1)).no, /ya está/);
   }));
 
+test('lo que el guardián avisa sin frenar le llega a la persona cuando el cambio ya salió', () =>
+  conTienda(async ({ raiz, hacer, lista }) => {
+    const dijo = [
+      'Pasa. No encontré nada que frene.',
+      '- Revisé la página y las pruebas. Aviso que no va solo en su renglón.',
+      '- **Aviso:** el cupón no se vence: sigue sirviendo hasta que lo quiten.',
+      'Heads-up: the lavender shows as a shade plant.',
+      ...[3, 4].map((n) => `Aviso: el número ${n}`),
+    ].join('\n');
+    hacer(1, { 'pagina.txt': 'Tienda de Ana\nCarrito\nBotón\n' }, 'pasa', dijo);
+    assert.deepEqual(lista().lista[0].revisado.avisos, [
+      'el cupón no se vence: sigue sirviendo hasta que lo quiten.',
+      'the lavender shows as a shade plant.',
+      'el número 3',
+    ]);
+    assert.doesNotMatch(comoVa(raiz), /Aviso del revisor/, 'todavía no ha salido');
+    assert.ok((await subir(raiz, 1)).arriba);
+    assert.match(
+      comoVa(raiz),
+      /1\. Poner el botón · arriba y sana.*\n {3}Aviso del revisor: el cupón no se vence.*\n {3}Aviso del revisor: the lav/,
+    );
+  }));
+
 test('sin la revisión de ese commit exacto, no sube', () =>
   conTienda(async ({ raiz, hacer, carpeta, enVivo, lista }) => {
     hacer(1, { 'pagina.txt': 'Tienda de Ana\nCarrito\nUno\n' }, '');

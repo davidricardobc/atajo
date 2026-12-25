@@ -12,6 +12,17 @@ import { cambiar, firmada } from './lista.mjs';
 const VEREDICTO =
   /(?:VEREDICTO|VERDICT)\s+`?([0-9a-f]{7,40})`?\s*:\s*\**\s*(no\s+pasa|pasa|fails?|pass(?:es)?)(?!\p{L})/iu;
 
+// Lo que no frena el cambio, pero ella debe saber: el guardián lo escribe así, y si solo se quedara en su respuesta
+// nadie se lo contaría.
+const AVISO = /^[\s>*•-]*(?:Aviso|Heads-?up)\**\s*:\**\s*/i;
+const losAvisos = (dijo) =>
+  String(dijo)
+    .split('\n')
+    .filter((l) => AVISO.test(l))
+    .map((l) => l.replace(AVISO, '').trim().slice(0, 300))
+    .filter(Boolean)
+    .slice(0, 3);
+
 /** ¿Leyó la hoja con la herramienta, o contestó de memoria? */
 function abrioLaHoja(conversacion, c) {
   try {
@@ -69,6 +80,7 @@ export function apuntarVeredicto(
     pasa: !/^(?:no|fail)/i.test(como),
     cuando: ahora.getTime(),
     dijo: sinVeredicto.slice(0, 1500),
+    avisos: losAvisos(dijo),
   };
   cambiar(raiz, (hoy) => {
     hoy.lista.find((x) => x.n === c.n).revisado = revisado;

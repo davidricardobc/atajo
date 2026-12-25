@@ -66,7 +66,7 @@ Si la lista va para largo, deja un recordatorio cada hora en esta conversación 
 
 `node scripts/produccion.mjs mirar --minutos 15`, en segundo plano. Si algo se dañó después de subir, `volver N --corregir`. Para mejorar uno que está sano, lo mismo: si otros van encima no lo saca y te dice cómo seguir.
 
-Cuéntale en pocas líneas: qué quedó en vivo o en revisión, con el enlace; qué se apartó y por qué; qué espera su sí; y si hubo que devolver algo. `como-va` lo trae todo. Lo que apartaste por un dato se retoma con `empezar N` apenas ella lo dé, con la misma firma si sigue vigente.
+Cuéntale en pocas líneas: qué quedó en vivo o en revisión, con el enlace; qué se apartó y por qué; qué espera su sí; los avisos del revisor; y si hubo que devolver algo. `como-va` lo trae todo. Lo que apartaste por un dato se retoma con `empezar N` apenas ella lo dé, con la misma firma si sigue vigente.
 
 ## Lo que no entra, ni firmando
 
