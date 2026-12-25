@@ -2,7 +2,7 @@
 // Mide una versión de Atajo con Claude Code de verdad y una persona inventada (Camila, diseñadora de marca):
 // cuánto pesa al abrir, cuánto tarda, cuánto gasta y si la respuesta sigue sirviendo.
 //
-// Gasta cupo de la cuenta de Claude que esté abierta. Sin --si solo dice cuánto.
+// Gasta cupo de la cuenta de Claude que esté abierta. Sin --si solo dice cuánto. Lo de --guardia no gasta nada.
 //
 // Uso:
 //   node scripts/medir.mjs                        qué hace y cuánto gasta
@@ -14,6 +14,12 @@
 //     --disparos          prueba también qué skill abre con 37 frases
 //     --conservar         no borra las copias al terminar
 //
+//   node scripts/medir.mjs --guardia   (--guard)  qué habría hecho la guardia con los comandos de tus sesiones de Claude Code.
+//                                                 No gasta cupo, no corre ningún comando, no escribe nada y nada sale de aquí
+//     --dias 30           (--days)      desde cuándo
+//     --ejemplos 10       (--examples)  cuántos muestra de cada lista
+//     --json              la cuenta completa, con las claves tapadas
+//
 // Nunca toca ni copia tus datos: trabaja en ~/.atajo-medicion/ con los archivos que git rastrea.
 // No usa la carpeta temporal del sistema: en Windows, Claude Code no carga ahí el CLAUDE.md.
 
@@ -24,8 +30,10 @@ import { spawn, spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { copiarCarpeta, encontrarRaiz, esEjecucionDirecta, fechaHoy, leerArgumentos } from './lib/comun.mjs';
 import { PEDIDOS, DISPAROS } from './medicion/pedidos.mjs';
+import { di } from './lib/idiomas.mjs';
 import { rutaDe } from './lib/lugares.mjs';
 import { llenarConCamila } from './medicion/camila.mjs';
+import { medirGuardia } from './medicion/guardia.mjs';
 
 const TOPE_USD = '0.8'; // por sesión: si algo se enreda, para ahí
 
@@ -366,19 +374,22 @@ export function leerPlan(banderas) {
 if (esEjecucionDirecta(import.meta.url)) {
   try {
     const { banderas } = leerArgumentos(process.argv.slice(2), {
-      sinValor: ['si', 'disparos', 'conservar'],
-      conValor: ['contra', 'repeticiones', 'pedidos', 'modelo', 'a-la-vez'],
+      sinValor: ['si', 'disparos', 'conservar', 'guardia', 'guard', 'json'],
+      conValor: ['contra', 'repeticiones', 'pedidos', 'modelo', 'a-la-vez', 'dias', 'days', 'ejemplos', 'examples'],
     });
     const raiz = encontrarRaiz([]);
     if (!raiz) throw new Error('no encontré kit.json hacia arriba');
     const o = leerPlan(banderas);
-    if (banderas.si !== true) {
+    if (banderas.guardia || banderas.guard) await medirGuardia(raiz, banderas);
+    else if (banderas.si !== true) {
       console.log(`Mide Atajo con Claude Code de verdad y una persona inventada. Abre ${o.sesiones} sesiones cortas (${o.modelo}) en ${path.join(os.homedir(), '.atajo-medicion')}, sin tocar tus datos.
 Gasta cupo de la cuenta de Claude que tengas abierta: cerca de USD ${(o.sesiones * 0.09).toFixed(1)} equivalentes. Tarda un par de minutos.
-Para correrla, repite el comando con --si.`);
+Para correrla, repite el comando con --si.
+
+Para ver qué habría hecho la guardia con tus propios comandos, sin gastar nada: node scripts/medir.mjs --guardia`);
     } else await medir(raiz, o);
   } catch (error) {
-    console.error(`Atajo: no pude medir: ${error.message}`);
+    console.error(di(`Atajo: no pude medir: ${error.message}`, `Atajo: could not measure: ${error.message}`));
     process.exitCode = 1;
   }
 }
