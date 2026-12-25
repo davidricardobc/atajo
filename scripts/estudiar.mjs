@@ -25,13 +25,13 @@ import { rutaDe } from './lib/lugares.mjs';
 
 const EN_INGLES = { save: 'guardar', practice: 'practicar', list: 'lista', today: 'hoy', mark: 'marca', exam: 'examen', remove: 'quitar' };
 const cuantas = (n) => di(`${n} ${n === 1 ? 'pregunta' : 'preguntas'}`, `${n} ${n === 1 ? 'question' : 'questions'}`);
-const rato = (n) => di(`unos ${minutos(n)} min`, `about ${minutos(n)} min`);
+const rato = (n) => (minutos(n) === 1 ? di('un minuto', 'a minute') : di(`unos ${minutos(n)} minutos`, `about ${minutos(n)} minutes`));
 
 function comoVa(m) {
   const r = elRepaso(m);
   const firmes = m.preguntas.filter((p) => firme(p.e)).length;
   const hoy = r.cola.length ? di(`hoy ${cuantas(r.cola.length)}, ${rato(r.cola.length)}`, `today ${cuantas(r.cola.length)}, ${rato(r.cola.length)}`) : di('hoy no toca nada', 'nothing due today');
-  return `- ${[m.nombre, m.examen ? `${m.llama} ${cuandoEs(m.examen, r.hoy)} (${m.examen})` : di('sin fecha de examen', 'no exam date'), r.D !== null && r.D < 0 ? di('ya pasó', 'already past') : hoy, di(`${firmes} firmes de ${m.preguntas.length}`, `${firmes} solid out of ${m.preguntas.length}`)].join(' · ')}`;
+  return `- ${[m.nombre, m.examen ? `${m.llama} ${cuandoEs(m.examen, r.hoy)} (${m.examen})` : di('sin fecha de examen', 'no exam date'), r.D !== null && r.D < 0 ? di('ya pasó', 'already past') : hoy, di(`firmes: ${firmes} de ${m.preguntas.length}`, `solid: ${firmes} of ${m.preguntas.length}`)].join(' · ')}`;
 }
 const avisoSinVer = (r) => (r.sinVer ? di(`Ojo: a 20 nuevas por día, ${r.sinVer} se quedan sin ver antes del examen. Dile que escojan juntos cuáles van primero.`, `Heads up: at 20 new ones a day, ${r.sinVer} won't be seen before the exam. Offer to choose together which go first.`) : '');
 

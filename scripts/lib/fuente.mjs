@@ -179,7 +179,7 @@ export function resaltar(cita, respuesta) {
     if (!suyas.has(l[i].p)) continue;
     let [hasta, cuantas] = [i, 1];
     for (let j = i + 1; j < l.length && j - hasta <= 3; j++) if (suyas.has(l[j].p)) { hasta = j; cuantas += 1; } else if (!VACIAS.has(l[j].p)) break;
-    if (!mejor || cuantas > mejor.cuantas) mejor = { de: l[i].en, a: l[hasta].hasta, cuantas };
+    if (!mejor || cuantas > mejor.cuantas) mejor = { de: l[i].en, a: l[hasta].hasta + (/^[+%°]+/.exec(cita.slice(l[hasta].hasta))?.[0].length ?? 0), cuantas };
   }
   return mejor ? [cita.slice(0, mejor.de), cita.slice(mejor.de, mejor.a), cita.slice(mejor.a)] : ['', cita, ''];
 }

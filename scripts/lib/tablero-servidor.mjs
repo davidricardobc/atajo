@@ -20,6 +20,7 @@ import { aSuNombre, leerContactos, quienEs } from './contactos.mjs';
 import { ultimaCopia } from './copia.mjs';
 import { elDia } from './dia.mjs';
 import { dijoQueNo, elEncargo, elResultado, hacerYa, marcar, paraSuTablero, pausar, ponerseAlDia, quitar } from './encargos.mjs';
+import { laMateria } from './estudiar.mjs';
 import { dejarEnBandeja } from './escoger.mjs';
 import { aLaVista, armarFila, corregirFila, pasar, quitarFila, verFila } from './fila.mjs';
 import { borrarLoHablado, claudeConCuenta, claudeSinEstrenar, hablar, pasarAlCelular, terminar } from './hablar.mjs';
@@ -30,9 +31,10 @@ import { notaSuelta } from './nota-suelta.mjs';
 import { apagarSinUso, huella } from './pagina-local.mjs';
 import { archivoQuieto } from './pagina-quieta.mjs';
 import { comoLeHablo, enSuTrato } from './persona.mjs';
+import { crearPracticar } from './practicar.mjs';
 import { region } from './region.mjs';
 import { leerListas, sinEmpezar } from './semana.mjs';
-import { crearServidorLocal, enviarJson, estaticosDe } from './servidor-local.mjs';
+import { crearServidorLocal, enviarJson, estaticosDe, PLANTILLAS } from './servidor-local.mjs';
 import { alAbrir, estado, hacer, mensajes, unArchivo, unaEntrega, usarMensaje } from './tablero.mjs';
 import { TEXTOS, textosPara } from './tablero-textos.mjs';
 import { di, hablarComo } from './idiomas.mjs';
@@ -51,7 +53,7 @@ export function saludar(como, ahora = new Date()) {
 }
 
 /** Sin el idioma ni el trato: la página los toma cada vez, así que la que está abierta sirve igual si cambian. */
-export const huellaDelTablero = (raiz) => huella(raiz, '', ['scripts/anotar.mjs', 'scripts/preparar.mjs', 'scripts/lib/semana.mjs', 'scripts/lib/a-mano.mjs', 'scripts/lib/citas.mjs', 'scripts/lib/cuadra.mjs', 'scripts/lib/repetidas.mjs', 'scripts/lib/renglon.mjs', 'scripts/lib/region.mjs', 'scripts/lib/vista.mjs', 'scripts/lib/fechas.mjs', 'scripts/lib/nota-suelta.mjs', 'scripts/lib/tablero.mjs', 'scripts/lib/tablero-textos.mjs', 'scripts/lib/tablero-servidor.mjs', 'scripts/lib/buscador.mjs', 'scripts/lib/buscar.mjs', 'scripts/lib/dia.mjs', 'scripts/lib/encargos.mjs', 'scripts/lib/cuando.mjs', 'scripts/lib/fila.mjs', 'scripts/lib/hecho.mjs', 'scripts/lib/hablar.mjs', 'scripts/lib/charla.mjs', 'scripts/lib/borradores.mjs', 'scripts/lib/contactos.mjs', 'scripts/lib/seguir.mjs', 'scripts/lib/copia.mjs']);
+export const huellaDelTablero = (raiz) => huella(raiz, '', ['scripts/anotar.mjs', 'scripts/preparar.mjs', 'scripts/lib/semana.mjs', 'scripts/lib/a-mano.mjs', 'scripts/lib/citas.mjs', 'scripts/lib/cuadra.mjs', 'scripts/lib/repetidas.mjs', 'scripts/lib/renglon.mjs', 'scripts/lib/region.mjs', 'scripts/lib/vista.mjs', 'scripts/lib/fechas.mjs', 'scripts/lib/nota-suelta.mjs', 'scripts/lib/tablero.mjs', 'scripts/lib/tablero-textos.mjs', 'scripts/lib/tablero-servidor.mjs', 'scripts/lib/buscador.mjs', 'scripts/lib/buscar.mjs', 'scripts/lib/dia.mjs', 'scripts/lib/encargos.mjs', 'scripts/lib/cuando.mjs', 'scripts/lib/fila.mjs', 'scripts/lib/hecho.mjs', 'scripts/lib/hablar.mjs', 'scripts/lib/charla.mjs', 'scripts/lib/borradores.mjs', 'scripts/lib/contactos.mjs', 'scripts/lib/seguir.mjs', 'scripts/lib/copia.mjs', 'scripts/lib/estudiar.mjs', 'scripts/lib/fuente.mjs', 'scripts/lib/repaso.mjs', 'scripts/lib/practicar.mjs']);
 
 /** Corre la copia de seguridad aparte, para que la página siga viva mientras tanto. Si no se puede, falla con lo que dijo. */
 function correrCopia(raiz, orden) {
@@ -62,6 +64,14 @@ function correrCopia(raiz, orden) {
     hijo.on('error', falla);
     hijo.on('close', (codigo) => (codigo === 0 ? listo() : falla(new Error(dijo.replace(/^(?:No pude|I couldn't): /, '').trim().split('\n')[0] || di('no se pudo hacer la copia', "the backup couldn't be made")))));
   });
+}
+
+const DE_PRACTICAR = Object.fromEntries([['/practicar', 'html', 'text/html'], ['/practicar.css', 'css', 'text/css'], ['/practicar.js', 'js', 'text/javascript']].map(([ruta, ext, tipo]) => [ruta, [path.join(PLANTILLAS, 'tablero', `practicar.${ext}`), `${tipo}; charset=utf-8`]]));
+/** «Practicar bioquímica», escrito en la caja: abre la página, sin conversación ni tokens. Si no es una materia suya, es para Claude. */
+const A_PRACTICAR = /^(?:practicar|practiquemos|repasar|estudiar|practice|study|review)(?:\s+(.+?))?[.!\s]*$/i;
+function quePractica(raiz, texto) {
+  const m = A_PRACTICAR.exec(String(texto).trim());
+  try { return m ? laMateria(raiz, m[1] ?? '').id : ''; } catch { return ''; }
 }
 
 const LA_APP = cuadro('https://claude.ai/mobile');
@@ -88,7 +98,7 @@ export function crearServidor({ raiz, minutos = 600, llave = crypto.randomBytes(
   };
 
   const servidor = crearServidorLocal({
-    estaticos: { ...estaticosDe('tablero'), '/fechas.js': [FECHAS, 'text/javascript; charset=utf-8'] },
+    estaticos: { ...estaticosDe('tablero'), ...DE_PRACTICAR, '/fechas.js': [FECHAS, 'text/javascript; charset=utf-8'] },
     llave: { valor: llave, falta: TEXTOS[comoLeHablo(raiz)].sin_llave, quien: huellaDelTablero(raiz) },
     publicar: {
       '/api/hacer': (datos) => { const hecho = hacer(raiz, datos); return { ...vista(), ...hecho }; },
@@ -103,6 +113,8 @@ export function crearServidor({ raiz, minutos = 600, llave = crypto.randomBytes(
         }
         const cosa = suya && !(sigue && leerCharla(raiz)?.pregunto) ? yaEsta(texto, ['cola', 'suyas'].flatMap((k) => leerListas(raiz)[k])) : null;
         if (cosa) { const hecho = hacer(raiz, { accion: 'hecho', id: cosa.id }); return { ...vista(), ...hecho, cerrada: cosa.texto }; }
+        const practicar = suya && !(sigue && leerCharla(raiz)?.pregunto) ? quePractica(raiz, texto) : '';
+        if (practicar) return { ...vista(), practicar };
         const llego = await hablar(raiz, texto, { sigue: sigue === true, ya: ya === true });
         return { ...vista(), ...llego };
       },
@@ -147,6 +159,7 @@ export function crearServidor({ raiz, minutos = 600, llave = crypto.randomBytes(
         if (!texto) return { titulo, texto };
         try { return { titulo, texto, whatsapp: cuadro(enWhatsapp('', texto)), correo: cuadro(enCorreo('programa', '', titulo, texto)) }; } catch (e) { throw fallo(400, e.message); }
       },
+      '/api/practicar': crearPracticar(raiz),
       '/api/buscar': ({ texto }) => verArchivos(raiz, texto),
       '/api/leer': ({ id }) => leerNota(raiz, id),
       '/api/abrir': async ({ id, archivo, hallado, carpeta, que, si }) => {

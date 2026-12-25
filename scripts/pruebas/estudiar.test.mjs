@@ -237,7 +237,7 @@ test('las órdenes, en los dos idiomas: guardar, lista, hoy, marca, examen y qui
     alSitio(raiz, 'mis-cosas/estudio/borrador.md', BORRADOR);
     assert.match(orden(raiz, 'guardar', 'mis-cosas/estudio/borrador.md', '--materia', 'Bioquímica', '--examen', examen).dice, /Quedaron 2 preguntas en Bioquímica[\s\S]*Respiración celular\.pptx \(2\)/);
     assert.equal(fs.existsSync(path.join(raiz, 'mis-cosas/estudio/borrador.md')), false, 'el borrador ya no hace falta');
-    assert.match(orden(raiz, 'lista').dice, /Bioquímica · examen el .* · hoy 1 pregunta, unos 1 min · 0 firmes de 2/);
+    assert.match(orden(raiz, 'lista').dice, /Bioquímica · examen el .* · hoy 1 pregunta, un minuto · firmes: 0 de 2/);
     assert.match(orden(raiz, 'hoy', 'bioquimica').dice, /1\. ¿Qué enzima[\s\S]*diapositiva 3/);
     assert.match(orden(raiz, 'marca', 'bioquímica', '1', '--si').dice, /1: vuelve mañana\. Por hoy está completo\./);
     assert.match(orden(raiz, 'mark', 'bio', '9', '--yes').dice, /no hay una pregunta 9/);
