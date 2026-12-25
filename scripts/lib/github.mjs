@@ -106,11 +106,17 @@ export function paraElEquipo(texto, carpetas) {
   return limpio.trim();
 }
 
-function queCambia({ que, archivos }) {
+function queCambia({ que, hizo, archivos }) {
   const primeros = archivos.slice(0, 12).map((a) => `- \`${a}\``);
   const demas = archivos.length - primeros.length;
   if (demas > 0) primeros.push(di(`- y ${demas} más`, `- and ${demas} more`));
-  return [`## ${di('Qué cambia', 'What changes')}`, '', que, '', ...primeros];
+  const suyas = hizo && [
+    '',
+    di('En palabras del agente que lo hizo:', 'In the words of the agent that made it:'),
+    '',
+    ...hizo.split('\n').map((l) => `> ${l}`.trimEnd()),
+  ];
+  return [`## ${di('Qué cambia', 'What changes')}`, '', que, ...(suyas || []), '', ...primeros];
 }
 
 function comoSeProbo({ prueba, rama, base }) {
@@ -148,12 +154,22 @@ function dondeSeEnsayo({ ensayo }) {
   ];
 }
 
-function queDijoElRevisor({ revision }) {
+function queDijoElRevisor({ revision: { commit, dijo, devueltas = [] } }) {
+  const antes = ({ commit: cual, dijo: porque }) => [
+    '',
+    di(
+      `Antes había devuelto el commit ${cual}, y esto se corrigió:`,
+      `Before that, it sent back commit ${cual}, and this got fixed:`,
+    ),
+    '',
+    enBloque(porque),
+  ];
   return [
     `## ${di('Qué dijo el revisor', 'What the reviewer said')}`,
     '',
-    di(`Pasa, sobre el commit ${revision.commit}.`, `Pass, on commit ${revision.commit}.`),
-    ...(revision.dijo ? ['', enBloque(revision.dijo)] : []),
+    di(`Pasa, sobre el commit ${commit}.`, `Pass, on commit ${commit}.`),
+    ...(dijo ? ['', enBloque(dijo)] : []),
+    ...devueltas.flatMap(antes),
   ];
 }
 

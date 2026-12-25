@@ -12,16 +12,31 @@
 import { di } from '../idiomas.mjs';
 import { abrirPr, cuerpoDelPr, paraElEquipo } from '../github.mjs';
 import { apuntarSi } from './apuntes.mjs';
-import { corta, git } from './comandos.mjs';
+import { corta, deGit, git } from './comandos.mjs';
 import { yaNoSale } from './ensayar.mjs';
 import { guardar, siguiente } from './lista.mjs';
 
-const ultimosRenglones = (texto) =>
-  texto
-    .split('\n')
-    .filter((l) => l.trim())
-    .slice(-5)
-    .join('\n');
+// Cuántas pruebas pasaron. Con «npm test && npm run lint» ese renglón queda lejos del final.
+const TOTALES =
+  /^\s*(?:[ℹ#] (?:tests|pass|fail) \d+|Tests:? .*\d.*|=*\s*\d+ (?:passed|passing|failed|failing)(?!\p{L}).*|test result: .*)$/iu;
+
+/** Los totales y los últimos cinco renglones. */
+export function loQueImporta(texto) {
+  const renglones = texto.split('\n').filter((l) => l.trim());
+  const fin = renglones.splice(-5);
+  return [...renglones.filter((l) => TOTALES.test(l)).slice(-6), ...fin].join('\n');
+}
+
+/**
+ * Lo que quien hizo el cambio dejó escrito en su commit: ahí está lo que midió. Sin las firmas del final, y sin repetir
+ * lo que ya dice el título.
+ * @param {string} mensaje
+ * @param {string} que
+ */
+export function loQueHizo(mensaje, que) {
+  const texto = mensaje.replace(/(?:\n[A-Z][\w-]+-by: .*)+\s*$/i, '').trim();
+  return texto === que ? '' : texto.slice(0, 1500);
+}
 
 /**
  * Si se corta en la mitad, correrlo otra vez termina: el PR que ya exista se pone al día.
@@ -48,12 +63,17 @@ export function dejarEnUnPr(raiz, f, c, { rama, commit, antes, archivos, prueba 
   const limpio = (texto) => paraElEquipo(texto, [f.carpeta, raiz]); // sin las carpetas de este computador
   const cuerpo = cuerpoDelPr({
     que: c.que,
+    hizo: loQueHizo(limpio(deGit(f.carpeta, 'log', '-1', '--format=%B', commit)), c.que),
     archivos,
     rama: f.rama,
     base: corta(antes),
-    prueba: { comando: limpio(f.pruebas), dijo: ultimosRenglones(limpio(prueba.sale)) },
+    prueba: { comando: limpio(f.pruebas), dijo: loQueImporta(limpio(prueba.sale)) },
     ensayo: c.ensayado && { ...c.ensayado, comando: limpio(c.ensayado.comando) },
-    revision: { commit: corta(commit), dijo: limpio(c.revisado?.dijo) },
+    revision: {
+      commit: corta(commit),
+      dijo: limpio(c.revisado?.dijo),
+      devueltas: (c.devueltas ?? []).map((d) => ({ commit: corta(d.commit), dijo: limpio(d.dijo) })),
+    },
   });
   const [titulo] = (c.mensaje ?? c.que).split('\n'); // hay equipos que también revisan el título
   const pr = abrirPr(f.carpeta, { repo: f.repo, rama, base: f.rama, titulo, cuerpo });

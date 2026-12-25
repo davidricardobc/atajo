@@ -179,6 +179,8 @@ export interface Cambio {
     avisos: string[];
     contado?: boolean;
   };
+  /** Las veces que el guardián lo devolvió antes, hasta tres: en qué commit y qué dijo. Va en el PR. */
+  devueltas?: { commit: string; dijo: string }[];
   /** El mensaje del commit, si el repo no acepta como título lo que se firmó. */
   mensaje?: string;
   /** Con qué se ensayó y qué se miró. Va en el PR. */

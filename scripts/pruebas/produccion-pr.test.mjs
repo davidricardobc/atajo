@@ -8,6 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { conTienda, SANA } from './tienda.mjs';
 import { firmar, guardarFirma } from '../lib/firmas.mjs';
+import { loQueHizo, loQueImporta } from '../lib/produccion/por-pr.mjs';
 import { cuerpoDelPr, paraElEquipo, repoDeGitHub } from '../lib/github.mjs';
 import {
   alEmpezar,
@@ -33,10 +34,24 @@ test('cada cambio queda en su PR, desde lo último de producción, y la rama de 
         { 'uno.txt': 'el uno\n' },
         'pasa',
         `Miré ${path.join(carpeta, 'uno.txt')} y quien lo usa.\nclave: sk-${'a1b2c3d4'.repeat(4)}`,
+        `Puse el botón en ${path.join(carpeta, 'uno.txt')}: 3 de 3.`,
+      );
+      assert.equal(
+        git('log', '-1', '--format=%B', commit),
+        'Puse el botón en uno.txt: 3 de 3.',
+        'el commit también sale',
       );
       let r = await subir(raiz, 1);
       assert.equal(r.pr, `${PR}1`, r.no);
       assert.equal(r.sigue.n, 2);
+      // El revisor lo devuelve una vez: el PR lo cuenta, porque es lo que le dice a la persona que alguien sí miró
+      const devuelto = hacer(
+        2,
+        { 'dos.txt': 'el dos, mal\n' },
+        'no pasa',
+        `Falla con ${path.join(carpeta, 'dos.txt')} vacío.`,
+      );
+      assert.match((await subir(raiz, 2)).no, /el guardián dijo que no pasa/);
       hacer(2, { 'dos.txt': 'el dos\n' });
       assert.equal(git('merge-base', 'main', 'atajo/2-cambiar-el-titulo'), antes, 'no va encima del anterior');
       r = await subir(raiz, 2);
@@ -57,7 +72,7 @@ test('cada cambio queda en su PR, desde lo último de producción, y la rama de 
       assert.deepEqual([uno.titulo, uno.rama, uno.base], ['Poner el botón', 'atajo/1-poner-el-boton', 'main']);
       assert.match(
         uno.cuerpo,
-        /^Lo preparó un agente y lo revisó otro\. Falta la revisión de una persona\.\n\n## Qué cambia\n\nPoner el botón\n\n- `uno\.txt`\n/,
+        /^Lo preparó un agente y lo revisó otro\. Falta la revisión de una persona\.\n\n## Qué cambia\n\nPoner el botón\n\nEn palabras del agente que lo hizo:\n\n> Puse el botón en uno\.txt: 3 de 3\.\n\n- `uno\.txt`\n/,
       );
       assert.match(
         uno.cuerpo,
@@ -74,6 +89,13 @@ test('cada cambio queda en su PR, desde lo último de producción, y la rama de 
       assert.match(uno.cuerpo, /## Cómo quitarlo\n\nAntes de unirlo, cierra el PR/);
       assert.doesNotMatch(uno.cuerpo, /sk-|Atajo|Claude/);
       assert.doesNotMatch(dos.cuerpo, /uno\.txt/);
+      assert.doesNotMatch(uno.cuerpo, /había devuelto/);
+      assert.match(
+        dos.cuerpo,
+        new RegExp(
+          `Pasa, sobre el commit [0-9a-f]{7}\\.[^]+Antes había devuelto el commit ${devuelto.commit.slice(0, 7)}, y esto se corrigió:\\n\\n\`\`\`text\\nFalla con dos\\.txt vacío\\.\\n\`\`\``,
+        ),
+      );
       assert.match(
         fs.readFileSync(path.join(raiz, 'mis-cosas/bitacora/aprobaciones.md'), 'utf8'),
         /\| Abrir un PR · Poner el botón · [0-9a-f]{7} \| tienda: https:\S+\/pull\/1 \| .* \| gh pr close https:\S+\/pull\/1 \| espera la revisión de una persona \|/,
@@ -267,6 +289,25 @@ test('de qué repositorio es, y lo que no va en el cuerpo', () => {
     `en ~ hay ~/notas.txt y ~/otras.txt. https://ana.com//x`,
     'de la carpeta personal no queda ni el nombre de usuario',
   );
+  // «npm test && npm run lint»: cuántas pasaron no se pierde entre lo que dice el formato
+  const despues = ['> eslint .', 'a.js', 'b.js', 'c.js', 'Listo.'];
+  for (const totales of [
+    ['ℹ tests 12', 'ℹ pass 12', 'ℹ fail 0'],
+    ['Tests:       12 passed, 12 total'],
+    ['  12 passing (3s)'],
+    ['===== 12 passed in 0.5s ====='],
+    ['test result: ok. 12 passed; 0 failed'],
+  ])
+    assert.equal(
+      loQueImporta(['✔ suma (1ms)', ...totales, '', '> lint', ...despues].join('\n')),
+      [...totales, ...despues].join('\n'),
+    );
+  // Lo que midió quien lo hizo está en su commit: llega al PR, sin las firmas del final ni el título repetido
+  assert.equal(
+    loQueHizo('Va más rápido\n\nDe 137 a 124 ms.\n\nCo-Authored-By: Claude <x@y.com>\n', 'Va rápido'),
+    'Va más rápido\n\nDe 137 a 124 ms.',
+  );
+  assert.equal(loQueHizo('Va rápido\n', 'Va rápido'), '');
   const largo = cuerpoDelPr({
     que: 'x',
     archivos: Array.from({ length: 20 }, (_, i) => `a${i}`),

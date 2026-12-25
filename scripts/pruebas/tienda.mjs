@@ -205,10 +205,10 @@ export async function conTienda(
       return r.bloque;
     },
     /** Lo que hace Claude: rama, cambio, commit, y el guardián lo mira. */
-    hacer(n, archivos, veredicto = 'pasa', dice = 'Miré todo.') {
+    hacer(n, archivos, veredicto = 'pasa', dice = 'Miré todo.', guardar = `cambio ${n}`) {
       empezar(raiz, n);
       for (const [rel, texto] of Object.entries(archivos)) escribir(carpeta, rel, texto);
-      const r = revisar(raiz, n, { guardar: `cambio ${n}` });
+      const r = revisar(raiz, n, { guardar });
       if (!r.hoja) return r;
       const conversacion = path.join(base, 'agente.jsonl');
       fs.writeFileSync(

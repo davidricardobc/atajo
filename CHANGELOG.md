@@ -20,7 +20,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 ### Para quien programa
 
 - **Cada cambio se ensaya en una copia**, si le dices dónde, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
-- **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Si la rama está protegida, subir directo no se deja firmar.
+- **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Ahí está lo que midió quien lo hizo, cuántas pruebas pasaron, qué miró el revisor y, si lo había devuelto, por qué. Si la rama está protegida, subir directo no se deja firmar.
 - **«Arréglalo y déjamelo en un PR»** pasa por el revisor, aunque no nombres ninguna skill: rama propia, pruebas y otro agente que lee el cambio sin saber cómo te fue. Y en el texto de un PR no quedan las carpetas de tu computador ni tu nombre de usuario.
 - **Respeta las reglas de tu repo.** Si commitlint, un pre-commit o la firma GPG rechazan el commit, el proyecto vuelve a la rama del cambio y te dice por qué; con `subir N --mensaje 'feat: …'` sale con el mensaje que pide tu repo. Lo que un gancho cambia al guardar no sale sin que el revisor lo vea.
 - **Prueba la guardia con tu propio historial:** `node scripts/medir.mjs --guardia` te dice qué habría dejado pasar, preguntado o frenado en tus últimos 30 días. No corre nada, no gasta de tu plan y nada sale de tu computador.

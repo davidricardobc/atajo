@@ -26,6 +26,13 @@ const losAvisos = (dijo) =>
     .filter(Boolean)
     .slice(0, 3);
 
+/** Lo que frenó va de primero: los renglones enteros que quepan. */
+function elComienzo(texto, tope = 900) {
+  if (texto.length <= tope) return texto;
+  const hasta = texto.lastIndexOf('\n', tope);
+  return `${texto.slice(0, hasta > 0 ? hasta : tope).trimEnd()}\n…`;
+}
+
 /**
  * ¿Leyó la hoja con la herramienta, o contestó de memoria?
  * @param {Cambio} c
@@ -89,9 +96,13 @@ export function apuntarVeredicto(
     avisos: losAvisos(dijo),
   };
   cambiar(raiz, (hoy) => {
-    const suyo = hoy.lista.find((x) => x.n === c.n);
-    if (suyo) suyo.revisado = revisado; // si mientras tanto firmó otra lista más corta, ya no está
     hoy.empujones = 0;
+    const suyo = hoy.lista.find((x) => x.n === c.n);
+    if (!suyo) return; // mientras tanto firmó otra lista más corta, y ya no está
+    suyo.revisado = revisado;
+    if (revisado.pasa) return;
+    const esta = { commit: c.commit, dijo: elComienzo(sinVeredicto) };
+    suyo.devueltas = [...(suyo.devueltas ?? []), esta].slice(-3); // el PR las cuenta
   });
   return revisado;
 }

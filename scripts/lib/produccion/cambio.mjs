@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { enUnaLinea } from '../comun.mjs';
+import { paraElEquipo } from '../github.mjs';
 import { di } from '../idiomas.mjs';
 import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
 import { elQueBorra, esMigracion } from './borra-datos.mjs';
@@ -297,7 +298,8 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   if (mensaje && ramaDeAhora(f.carpeta) === rama) {
     deGit(f.carpeta, 'add', '-A');
     if (!git(f.carpeta, 'diff', '--cached', '--quiet').ok) {
-      const guardado = git(f.carpeta, 'commit', '-q', '-m', mensaje);
+      const sinRutas = paraElEquipo(mensaje, [f.carpeta, raiz]); // el commit sale de este computador
+      const guardado = git(f.carpeta, 'commit', '-q', '-m', sinRutas || c.que);
       if (!guardado.ok) throw new Error(noLoAcepto(guardado.error, `${di('revisar', 'review')} ${c.n} --guardar`));
     }
   }
