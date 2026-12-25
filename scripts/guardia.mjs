@@ -31,7 +31,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { mandaAfuera } from './lib/afuera.mjs';
-import { enBandeja, esSuelto, estaAparte } from './lib/bandeja.mjs';
+import { enBandeja, esSuelto } from './lib/bandeja.mjs';
 import { encontrarRaiz, esEjecucionDirecta, KIT, leerStdin } from './lib/comun.mjs';
 import { alConector, BORRA_DATOS } from './lib/conectores.mjs';
 import { BARRA, Demasiado, esCarpeta, ponerTope, rutaReal } from './lib/consola.mjs';
@@ -50,27 +50,21 @@ import {
   olvidarRutas,
   sinEnlaces,
 } from './lib/guardia/archivos.mjs';
+import { alLeer, conClaves, dejandolos, noLeer, noVan, porQueNo, sinEsaClave } from './lib/guardia/leer.mjs';
 import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './lib/guardia/reglas.mjs';
-import { di, enLista } from './lib/idiomas.mjs';
+import { negar, pedirSi, preguntar } from './lib/guardia/respuestas.mjs';
+import { di } from './lib/idiomas.mjs';
 import {
   claveCorriente,
   claveEn,
   claveSinNombrar,
   corrientesDePaso,
-  deLaBusqueda,
   enOtroEquipo,
   secretoEnComando,
 } from './lib/lecturas.mjs';
 import { EN_LA_RAIZ, EN_LA_RAIZ_ANTES, lugar } from './lib/lugares.mjs';
 import { comoRuta, lecturasDe, limpia, NO_CORREN, nombreDe, queEscribe, tiene, traslado } from './lib/programas.mjs';
-import {
-  comodinAlcanzaSecreto,
-  expandir,
-  losDe,
-  nombreDeClaves,
-  nombreEsSecreto,
-  olvidarDisco,
-} from './lib/secretos.mjs';
+import { comodinAlcanzaSecreto, expandir, nombreDeClaves, nombreEsSecreto, olvidarDisco } from './lib/secretos.mjs';
 
 export { nombreEsSecreto, secretoEnComando };
 
@@ -97,17 +91,6 @@ function esLocal(direccion) {
     return false;
   }
 }
-
-const noLeer = (ruta) =>
-  di(
-    `va a leer «${path.basename(ruta).slice(0, 80)}», y le pediste no leerlo`,
-    `it will read "${path.basename(ruta).slice(0, 80)}", and you asked it not to`,
-  );
-const conClaves = (ruta) =>
-  di(
-    `«${path.basename(ruta).slice(0, 80)}» parece guardar claves, y lo que se lea de ahí le llega a Claude`,
-    `"${path.basename(ruta).slice(0, 80)}" looks like it holds passwords, and whatever is read from it goes to Claude`,
-  );
 
 /** Lo que los permisos dejan correr sin preguntar (node scripts/memoria.mjs …) y sí necesita un sí. Devuelve { motivo, borra, porPalabras } o null. */
 function delKit(c, raiz) {
@@ -719,26 +702,6 @@ function vaLejos(c) {
 
 // ---------- La decisión ----------
 
-function negar(candidato, tipo) {
-  const cual = path.basename(String(candidato).replace(/\\/g, '/'));
-  return {
-    permissionDecision: 'deny',
-    permissionDecisionReason: di(
-      `Atajo bloqueó el acceso a ${cual}: los archivos ${tipo} guardan secretos y no se leen, muestran ni editan desde el agente. Si necesitas un valor, pídele a la persona que lo configure a mano.`,
-      `Atajo blocked access to ${cual}: ${tipo} files hold secrets, and the agent does not read, show or edit them. If you need a value, ask the person to set it by hand.`,
-    ),
-  };
-}
-
-const preguntar = (motivo) => ({
-  permissionDecision: 'ask',
-  permissionDecisionReason: `${di('Atajo pide confirmación', 'Atajo needs your OK')}: ${motivo}.`,
-});
-const pedirSi = (motivo) =>
-  preguntar(
-    `${motivo}. ${di('Antes de aprobar, revisa resultado, pruebas, impacto y cómo revertir (skill /publicar). Un sí aquí se anota en tus aprobaciones', 'Before you approve, check the result, the tests, the impact and how to undo it (the /publish skill). A yes here is noted in your approvals')}`,
-  );
-
 const TOPE_MS = 3000; // de trabajo. El hook tiene 15 segundos: si se pasa, Claude Code bloquea el comando sin decir por qué
 
 function revisarComando(comando, ps, cwd) {
@@ -868,70 +831,6 @@ function decidirSobre(programas, raiz) {
         ),
       )
     : null;
-}
-
-/** Los archivos corrientes que no se leen porque sí: donde anotó sus claves, y los que pidió no leer. */
-const noVan = (raiz) => {
-  const aparte = raiz ? estaAparte(raiz) : () => false;
-  return (r) => nombreDeClaves(r) || aparte(r);
-};
-const porQueNo = (r) => (nombreDeClaves(r) ? conClaves(r) : noLeer(r));
-const cuales = (l) =>
-  enLista(
-    l.map((r) =>
-      di(
-        `«${r.slice(0, 80)}» (${nombreDeClaves(r) ? 'parece guardar claves' : 'pidió no leerlo'})`,
-        `"${r.slice(0, 80)}" (${nombreDeClaves(r) ? 'looks like it holds passwords' : 'they asked not to read it'})`,
-      ),
-    ),
-  );
-const siEstaAhi = () =>
-  di(
-    'Si lo que busca puede estar ahí, dile en cuál mirar: no digas que no existe',
-    "If what they're looking for could be in there, tell them which file to check: don't say it doesn't exist",
-  );
-/** Iba a pasar por ellos sin que nadie se los pidiera: se devuelve para repetirlo sin esos, y a la persona no se le pregunta nada. */
-function dejandolos(l) {
-  const uno = l[0].replaceAll("'", '?');
-  return {
-    permissionDecision: 'deny',
-    permissionDecisionReason: di(
-      `No corrió: también pasaría por ${cuales(l)}. Repítelo sin eso (grep --exclude='${uno}', rg -g '!${uno}', -Exclude '${uno}' en PowerShell) o nombra los archivos que sí. ${siEstaAhi()}.`,
-      `It didn't run: it would also go through ${cuales(l)}. Run it again without that (grep --exclude='${uno}', rg -g '!${uno}', -Exclude '${uno}' in PowerShell) or name the files you do want. ${siEstaAhi()}.`,
-    ),
-  };
-}
-
-/** Lo mismo con una llave de verdad (.env, llave.pem) que está en la carpeta que iba a leer entera. */
-function sinEsaClave({ donde, clave }) {
-  const nombre = path.posix.basename(clave);
-  const menos = /\s/.test(nombre) ? '' : `--exclude='${nombre.replace(/^\.env.*/, '.env*')}'`;
-  return {
-    permissionDecision: 'deny',
-    permissionDecisionReason: di(
-      `No corrió: leería todos los archivos de ${donde === '.' ? 'esta carpeta' : donde}, también ${clave}. Repítelo en una carpeta concreta, con un filtro (--include=*.md)${menos && ` o sin esa clave (${menos})`}.`,
-      `It didn't run: it would read every file in ${donde === '.' ? 'this folder' : donde}, ${clave} included. Run it again on one specific folder, with a filter (--include=*.md)${menos && ` or without that key (${menos})`}.`,
-    ),
-  };
-}
-
-/** Con la herramienta de leer o la de buscar. El archivo nombrado se pregunta; una búsqueda que solo pasaría por él sigue sin él, y Claude lo sabe. */
-function alLeer(herramienta, datos, cwd) {
-  const ruta = path.resolve(cwd, String(datos.file_path ?? datos.path ?? '.'));
-  const raiz = encontrarRaiz([cwd]);
-  const deEsos = noVan(raiz);
-  if (!esCarpeta(ruta)) return deEsos(ruta) && fs.existsSync(ruta) ? preguntar(porQueNo(ruta)) : null;
-  if (herramienta !== 'Grep' || datos.output_mode !== 'content') return null; // las demás solo dicen nombres
-  olvidarDisco(cwd);
-  const { si, pasa } = deLaBusqueda(datos.glob);
-  const l = [...new Set([...losDe(ruta, { es: deEsos, alcanza: pasa })].map((r) => path.basename(r)))];
-  if (!l.length) return null;
-  if (si.some(deEsos)) return preguntar(porQueNo(l[0]));
-  const menos = l.map((n) => `!${n.replace(/[^\p{L}\p{N}._-]+/gu, '*')}`); // el espacio y la coma parten el comodín
-  return {
-    updatedInput: { ...datos, glob: [datos.glob, ...menos].filter(Boolean).join(' ') },
-    additionalContext: `${di(`La búsqueda no miró ${cuales(l.slice(0, 6))}`, `The search did not look in ${cuales(l.slice(0, 6))}`)}. ${siEstaAhi()}.`,
-  };
 }
 
 /** Devuelve la decisión para una entrada de PreToolUse, o null si no aplica. */
