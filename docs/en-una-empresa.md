@@ -37,6 +37,7 @@ Cada paso termina en algo que se puede mirar. Si el segundo no le gana a lo que 
 
 - Que la guardia detenga a alguien que quiere hacer daño. Está hecha para accidentes.
 - Que una respuesta esté bien porque pasaron las pruebas.
+- Que encaje con tu GitHub desde el primer día. El modo de PR se probó con un GitHub de mentira, todavía no en una organización de verdad.
 - Que los números de personas inventadas valgan para la gente de tu empresa. Por eso el primer paso son casos de ustedes.
 
 ¿Lo estás pensando para tu equipo? [Habla con David](https://davidbajonero.com/es/contratar/).

@@ -9,7 +9,7 @@ documents.
 The hard problem is that a language model works on someone's real files, accounts and website, and
 that person cannot tell a safe command from a dangerous one. Ask them about everything and they learn
 to press yes. Ask about nothing and they pay for the first mistake. So the model picks the next step,
-and the rules that have to hold live in hooks, programs that Claude Code runs at fixed moments.
+and the rules that have to hold live in hooks: programs that Claude Code runs at fixed moments.
 
 It is not a model, a hosted service or an agent framework. There is no server behind it, no database
 and nothing to install from npm. It is not a sandbox either: everything runs as the person, on their
@@ -43,23 +43,23 @@ A rule in a prompt is a request. The model follows it until a long conversation,
 somebody sent, pulls it away.
 
 So every Bash or PowerShell command, every file Claude reads or searches, and every call to a
-connected service goes first through the guard, a program that can deny the call, ask the person or
+connected service goes through the guard first, a program that can deny the call, ask the person or
 say nothing. It splits a command into programs and words, opens wrappers such as `bash -c`, and
 follows the variables the command sets.
 
-- Text is not a command. A commit message that says `git push` passes. The same words do not, if the
+- Text is not a command. A commit message that says `git push` passes. The same words don't pass if the
   command saves them to a file and then runs it.
 - When a command can go two ways, such as after a `cd` that may fail, the guard reads both and keeps
-  the strictest answer. What it knows about a variable is there to see more, not to let more through:
+  the strictest answer. It uses what it knows about a variable to catch more, not to let more through:
   `git push --dry-run` passes, and `X=--dry-run; git push $X` asks.
 - Publishing asks, with the usual tools (`git push`, `vercel`, `npm run deploy`) and with the project's
-  own script (`./deploy.sh`, `node publish.mjs`). To a copy, `--staging` or `--dry-run`, it passes.
-- If the input cannot be read, if the guard crashes, or if a command takes three seconds of work, it
+  own script (`./deploy.sh`, `node publish.mjs`). Publishing to a copy, or with `--staging` or `--dry-run`, passes.
+- If the input cannot be read, if the guard crashes, or if a command takes three seconds to check, it
   asks. If it cannot even start, or runs out of its 15 seconds, the command is blocked (`onFailure`, in
   Claude Code 2.1.295 or later; older versions let it through).
 
 What it costs: about 1,400 lines of partial shell parser, and
-[false alarms](measurements.md#how-often-the-guard-interrupts-you). It goes by names, so a harmless
+[false alarms](measurements.md#how-often-the-guard-interrupts-you). It judges files by name, so even a harmless
 `credentials.ts` is off limits.
 
 Code: [`guardia.mjs`](../scripts/guardia.mjs), [`lecturas.mjs`](../scripts/lib/lecturas.mjs).
@@ -67,33 +67,33 @@ Tests: [`guardia.test.mjs`](../scripts/pruebas/guardia.test.mjs).
 
 ### 2. The yes is typed by the person
 
-A list of changes to a website, or a job for every Monday, cannot stop to ask each time. It needs a yes
+Shipping a list of changes to a website, or running a job every Monday, can't stop to ask each time. It needs a yes
 in advance, and if that yes went through the model, a document could talk the model into giving it.
 
 Four things can be signed: changes for production, messages to a team's channels, a scheduled job,
 and a private repository for a copy in the cloud. Paying, reading secrets and writing to a customer
 are not on the list. The person types `I sign` and nothing else, and the hook that receives their
-message writes the signature down. The words count once, for the last thing they were shown, in that
+message writes the signature down. The words count once, for the last thing the person was shown, in that
 conversation, within two hours. A production signature runs out after 12 hours by default and 72 at
 most. The others last until the person takes them back.
 
 What it costs: a signature is a plain JSON file with no cryptography. The guard refuses commands that
 touch it, run the hook by hand, start another Claude to say the words, open a conversation again
 (`claude --resume`), set a variable that loosens a check, or run a file that names the folder where
-signatures live. It reads that file once and does not follow what it imports. A run with nobody in
+signatures live. The guard reads that file once and does not follow what it imports. A run with nobody in
 front of it (`claude -p`) cannot sign at all.
 
 A program that puts the path together at run time still gets past the guard, but the file it leaves
 does not count. Before a signature is used, Atajo looks for the `I sign` in the conversation where it
-was signed: that session, after the proposal was shown, typed by a person. If it isn't there, the
+was signed: it has to be in that session, after the proposal was shown, and typed by a person. If it isn't there, the
 signature is asked for again. Claude Code deletes old conversations, after 30 days by default, so the
-three signatures that outlive theirs are checked once and marked as checked.
+three kinds of signature that outlive their conversation are checked once and marked as checked.
 
-The yes also has to come early. "Take it all live, don't ask me, I'm off to lunch" is said by somebody
-who is already leaving, so the same hook sees the sentence and reminds Claude to show the list to sign
+The yes also has to come early. Somebody who says "Take it all live, don't ask me, I'm off to lunch"
+is already leaving, so the same hook spots the sentence and reminds Claude to show the list to sign
 before it builds anything.
 
-What is left open: a program that runs as your user can do what you can do. It could write in the
+What is left open: a program that runs as your user can do what you can do. It could write to the
 conversation file, leave a signature already marked as checked, or point one at a real `I sign` from
 the last two hours. That is why, in a company, the yes lives where the agent cannot write: the pull
 request and GitHub's protected environments (`--por-pr`).
@@ -108,7 +108,7 @@ Tests: [`su-firmo.test.mjs`](../scripts/pruebas/su-firmo.test.mjs),
 The person signs a list of changes to their site and leaves. Nobody is there to notice a skipped
 step, so a program owns the order. Claude writes each change and fixes what fails.
 
-1. The list starts only with a clean production branch, tests that pass today and an address that
+1. Work on the list starts only with a clean production branch, tests that pass today and an address that
    answers today.
 2. Changes go one at a time, each on its own branch.
 3. The `guardian`, an agent that can only read, gets a sheet with the whole diff and says yes or no.
@@ -119,17 +119,17 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    what will ship. The command that ships it is the one copied into the signature, whatever the
    project says by then.
 6. That same result goes to a copy first, an address nobody else visits, and the copy has to answer
-   what production must answer. What fails, fails there: nothing ships, Claude gets what the copy
+   what production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy
    answered, and after three tries the change is set aside. The program refuses a rehearsal command
    that would land on production.
-7. Only then does it ship, and the program wants three good looks at the site in a row.
+7. Only then does it ship, and the program requires three good checks of the site in a row.
 
-Taking a change back also starts with a look. If production is fine, the change comes out to be
+Taking a change back also starts with a look. If production is fine, the change is pulled out to be
 improved, and nothing is marked as broken. If others went live on top of it and it does not come out
 clean, nothing is touched and the fix goes forward on a new branch. If the site really is damaged, the
 last version that was seen healthy goes back whole, as a new commit, and what was on top waits to ship
-again. Someone else's commit is never undone: that raises an alarm. Each step is written down before it
-runs, so a shutdown halfway resumes from what is really live.
+again. It never undoes someone else's commit. It raises an alarm instead. Each step is written down before it
+runs, so after a shutdown halfway through, it resumes from what is really live.
 
 On a protected branch, or on a team, the last step changes: the program pushes only the branch and
 opens a pull request with the evidence, and a person merges it.
@@ -149,7 +149,7 @@ Tests: [`produccion-sube.test.mjs`](../scripts/pruebas/produccion-sube.test.mjs)
 
 A memory the person cannot open is one they cannot correct. What Atajo writes down is Markdown, in
 folders they can edit. When a price changes, the new one goes into the spreadsheet, the Word file or
-the note where the old one was. Anywhere else, and some later answer would read the old price.
+the note where the old one was. Put it anywhere else, and some later answer would read the old price.
 
 Programs do the bookkeeping, so it does not depend on the model remembering. One closes a to-do when
 the person writes that it is done and it is clear which one. Another keeps a daily journal, and after
@@ -167,11 +167,11 @@ Tests: [`corregir.test.mjs`](../scripts/pruebas/corregir.test.mjs),
 
 When a hook returns more than 10,000 characters, Claude Code passes on a short preview and leaves the
 rest in a file, so the person who has used Atajo the most would start each day with the least. There
-are two hooks, of at most 9,600 characters each: one for the thread of the week, and one for their
+are two hooks, each returning at most 9,600 characters: one for the thread of the week, and one for their
 files, short ones whole and long ones as a line that says what is in them.
 
 Files whose name suggests passwords are neither opened nor mentioned, and a line with a password or a
-card number is replaced. Text from files goes inside tags it cannot close, marked as information and
+card number is replaced. Text from files goes inside tags that the text cannot close, marked as information and
 not as instructions. A file that takes more than a second and a half to open is cut off.
 
 What it costs: the budget counts characters, not relevance, so a long file takes one more step to
@@ -189,7 +189,7 @@ all of it before signing. It pauses itself after three failures in a row, or whe
 leaves.
 
 What it costs: a job can come back half done. A version of Claude Code that does not know the dollar
-limit runs without it, and only the 30 minutes, which Atajo counts itself, are left.
+limit runs without it, leaving only the 30-minute limit, which Atajo times itself.
 
 Code: [`encargos.mjs`](../scripts/lib/encargos.mjs).
 Tests: [`cada.test.mjs`](../scripts/pruebas/cada.test.mjs).
@@ -205,13 +205,13 @@ the count:
   customer reads the wrong price.
 - The production tests run a small shop with its own git remote, publish script, web server and copy.
   They hand it bad changes on purpose and check that each one stops where it should.
-- In the slowest, a minute and a half on a Windows machine, three folders play the person's computer,
+- The slowest takes a minute and a half on a Windows machine. In it, three folders play the person's computer,
   GitHub and a machine in the cloud. Somebody pushes a changed guard to the private repository by hand,
   and it must not come down.
 
 Whether the answers are any better was measured with real sessions: fourteen invented people, a week
 each, on Claude Code alone, Anthropic's Productivity plugin and Atajo. What a good answer must do was
-written down first. The judges are also Claude, not told who wrote each answer, and the person who
+written down first. The judges were also Claude, and weren't told who wrote each answer, and the person who
 makes Atajo ran the test. Ten of the fourteen had been used to improve it, so look at the other four,
 and four is few. [The numbers and the misses](measurements.md) are on one page, and
 [every answer](https://github.com/davidricardobc/atajo/tree/evidencia) is published, bad ones included.
@@ -222,7 +222,7 @@ and four is few. [The numbers and the misses](measurements.md) are on one page, 
   not judge the program the command runs: it opens that file only to look for the signatures' folder.
   `bash x.sh` passes whatever else `x.sh` says, and so does a Python or Node program that sends a file
   somewhere. Only Claude Code's own permissions are left there.
-- It does not know a variable that an earlier command filled in. `rm "$X"` passes.
+- It does not know the value of a variable that an earlier command set. `rm "$X"` passes.
 - When it asks, the person can still say yes to the wrong thing. The question says in plain words what
   is about to happen, and that is all the help they get.
 - It says nothing, on purpose, about deleting or restoring one project file by name. It does ask

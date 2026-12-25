@@ -24,12 +24,12 @@ Yes. Your goals can be about school, work or home. The part about clients doesn'
 
 ### Why not just Claude, or Cowork?
 
-Both are very good, and you can use them along with Atajo. Cowork comes with your plan, connects to your email and keeps working with the computer off.
+Both are very good, and you can use them along with Atajo. Cowork comes with your plan, connects to your email and keeps working with your computer off.
 
 Choose Atajo if you want to:
 
 - **Start without setting anything up.** Four questions and your week is ready.
-- **Keep what's yours.** What it knows about you are files on your computer: you open them, fix them and take them with you.
+- **Keep what's yours.** What it knows about you lives in files on your computer: you open them, fix them and take them with you.
 - **Make the last click.** It leaves everything written and you decide what goes out.
 - **Be understood the first time.** With four made-up people nobody had seen and the same questions, Claude Code on its own did 83 of every 100 things they expected; with Atajo, 89. [This is how it was measured](measurements.md). It hasn't been compared with Cowork.
 
@@ -65,7 +65,7 @@ On Windows, press the Windows key, type `powershell` and press Enter. Paste this
 $env:ATAJO_IDIOMA='en'; irm https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.ps1 | iex
 ```
 
-No commands on Mac or Linux? Open the folder with the [Claude desktop app](https://code.claude.com/docs/en/desktop-quickstart) or VS Code and type "let's start".
+Rather not type commands on Mac or Linux? Open the folder with the [Claude desktop app](https://code.claude.com/docs/en/desktop-quickstart) or VS Code and type "let's start".
 
 ### A window comes up the first time. What do I do?
 
@@ -74,9 +74,9 @@ It's Claude Code, the program Atajo runs on. It happens only once, and Atajo's p
 1. **"Choose the text style"**: the colors. Enter.
 2. **"Select login method"**: your Claude account. Press Enter and your browser opens: sign in and authorize. Back in that window, press Enter again.
 3. **"Security notes"**: Enter.
-4. **"Trust this folder?"**: whether you trust Atajo's programs. It comes up marked "No": press the down arrow ↓ until "Yes" is marked, then Enter. That yes turns on the kit's permissions.
+4. **"Trust this folder?"**: whether you trust Atajo's programs. It comes up with "No" selected: press the down arrow ↓ until "Yes" is selected, then Enter. That yes turns on the kit's permissions.
 
-If you signed in while installing, the second one doesn't show. If you already used Claude Code, you only see the last one. And if the window closes, it was on "No": open it again from the page.
+If you signed in while installing, the second one doesn't show. If you already used Claude Code, you only see the last one. If the window closes, "No" was selected: open it again from the page.
 
 ### Does it speak Spanish too?
 
@@ -88,7 +88,7 @@ Yes, all of it. Atajo was born in Spanish. On the first day there's a button at 
 
 What Claude reads to answer you, the same as in any conversation with Claude. Atajo has no server and no accounts, and the person who made it receives nothing.
 
-To answer you right away, at the start of each conversation Claude reads the short files in your three folders, and only what's in the long ones. It never opens files named like passwords. If there's one you don't want it to read, tell it "don't read expenses.csv", or click it on the "what do you know about me?" page, which lists them all with what it reads from each. And if you'd rather it read none of them until you ask, tell it "don't read my files when you start".
+To answer you right away, at the start of each conversation Claude reads the short files in your three folders, and only a line about what's in each long one. It never opens files named like passwords. If there's one you don't want it to read, tell it "don't read expenses.csv", or click it on the "what do you know about me?" page, which lists them all with what it reads from each. And if you'd rather it read none of them until you ask, tell it "don't read my files when you start".
 
 ### Does Anthropic train on my data?
 
@@ -100,7 +100,7 @@ Ask it "what do you know about me?" and a page opens with everything: your profi
 
 ### Does it remember what we talked about last week?
 
-Yes. What you tell it and what it answers stays in `my-stuff/journal/chats`, one file a month. Ask "what did I quote the lady with the dog?" and it looks there, even if nobody wrote it down. You can find it yourself in "Your files" too. If something shouldn't stay, say "don't save this" in that same message, or delete the line later. And if you'd rather it kept none of it, tell it "don't keep what we talk about".
+Yes. What you tell it and what it answers stay in `my-stuff/journal/chats`, one file a month. Ask "what did I quote the lady with the dog?" and it looks there, even if nobody wrote it down. You can find it yourself in "Your files" too. If something shouldn't stay, say "don't save this" in that same message, or delete the line later. And if you'd rather it kept none of it, tell it "don't keep what we talk about".
 
 ### Can it send or publish something on its own?
 
@@ -112,9 +112,9 @@ If you write code and want it to go live on its own, that's yours to choose: it'
 
 Yes, if you sign for it. Say "take it all the way to production" and it shows you a closed list: which changes, in which project, how they're tested, how it knows the site is healthy and until when it holds. You type "I sign" and it starts.
 
-They go one at a time. It tests the change, another agent who didn't see how it was made reviews it, and it's rehearsed on a copy of your site that nobody else sees. If something goes wrong, it goes wrong there: it fixes it and rehearses again, and after the third time it sets it aside and goes on with the next. Only what passed goes up, and then it checks that your site is still healthy. If you work with other people, each change arrives as a PR and a person merges it. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
+They go one at a time. It tests the change, another agent that didn't see how the change was made reviews it, and it's rehearsed on a copy of your site that nobody else sees. If something goes wrong, it goes wrong there: Atajo fixes the change and rehearses again, and after the third time it sets that change aside and goes on to the next. Only what passed goes up, and then it checks that your site is still healthy. If you work with other people, each change arrives as a PR and a person merges it. Type "stop" and it stops; "go on" and it continues. If Claude Code asks for a permission and you're not there, it waits three minutes, writes it down and goes on with the rest.
 
-It doesn't pay, read keys or write to your clients, not even signed. Deleting data waits for a separate yes. It needs a project in git, with tests, an address that answers and somewhere to rehearse: if something's missing, it helps you put it in. And it's at your own risk: a copy and a site that answer aren't proof that everything on them is right.
+It doesn't pay, read keys or write to your clients, not even with your signature. Deleting data waits for a separate yes. It needs a project in git, with tests, an address that answers and somewhere to rehearse: if something's missing, it helps you put it in. And it's at your own risk: a copy and a site that answer aren't proof that everything on them is right.
 
 ### What about my clients' data?
 
@@ -134,11 +134,11 @@ Yes, and each one gets their own, with their name. Open a ready message and pres
 
 Yes. Tell it "every Monday at 8, tell me who owes me". It does it once so you can see how it looks, you correct it and type "I sign". From then on it runs at that time, even if Atajo isn't open, and the first thing you see when you open is what it found.
 
-It prepares and leaves it written. Sending, paying, publishing and deleting still wait for your yes; and if something asks for a permission, it skips it and tells you. It doesn't run while the computer is off: it does it when you turn it on.
+It prepares and leaves it written. Sending, paying, publishing and deleting still wait for your yes; and if something asks for a permission, it skips it and tells you. It doesn't run while the computer is off: the job runs when you turn the computer on.
 
-Each time uses your plan, just as if you asked for it: in our tests, between 8 and 33 cents if it were paid by use. It stops if it's about to use too much, and pauses if it fails three times in a row or if you go almost a week without opening it. Further down the page is everything that's scheduled, with a button to pause it or take it out.
+Each time uses your plan, just as if you asked for it: in our tests, between 8 and 33 cents at pay-per-use prices. It stops if it's about to use too much, and pauses if it fails three times in a row or if you go almost a week without opening it. Further down Atajo's page is everything that's scheduled, with a button to pause it or take it out.
 
-And if you don't know what to ask for, say "every Monday, surprise me": it looks for something bigger for one of your goals and leaves the first piece done. In one test, it showed a man who chairs his building's owners, using his own accounts, that the payment schedule for the elevator would leave them overdrawn in January, and left him the email to change it.
+And if you don't know what to ask for, say "every Monday, surprise me": it looks for something bigger for one of your goals and leaves the first piece done. In one test, it showed a man who chairs his building's owners' association, from the building's own books, that the payment schedule for the elevator would leave them overdrawn in January, and left him the email to change it.
 
 ### Can I use it from my phone?
 
@@ -199,7 +199,7 @@ Yes. Leave the logo in `inbox` and tell it "put my logo and my brand's blue on m
 
 About the same as Claude Code on its own: 9% more in a week of testing. It reads more, because it looks at what's yours before answering, and it writes less than half as much. Checking something off, sending a ready message or opening the page uses nothing. [The numbers and their limits](measurements.md).
 
-Is the $20 plan enough? Anthropic doesn't say how many messages fit. This helps you estimate: each person's week in that test, about 18 messages, would cost close to $1 if it were paid by use.
+Is the $20 plan enough? Anthropic doesn't say how many messages fit. This helps you estimate: each person's week in that test, about 18 messages, would cost close to $1 at pay-per-use prices.
 
 ### What if I want it to think harder?
 
@@ -225,7 +225,7 @@ Yes. Close Atajo, move it and open it once from there: the desktop icon fixes it
 
 ### How do I move to another computer?
 
-Ask it "make me a backup of everything": you get a single file in your Documents. On the other computer, install Atajo and tell it "bring my backup". You can also let it make one every week. If you had something scheduled, it offers it there and you sign it again.
+Ask it "make me a backup of everything": you get a single file in your Documents. On the other computer, install Atajo and tell it "bring my backup". You can also let it make one every week. If you had something scheduled, it offers to set it up there and you sign it again.
 
 ### How do I bring over what ChatGPT or Gemini know about me?
 
