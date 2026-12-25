@@ -1,3 +1,4 @@
+// @ts-check
 // La lista firmada: quién la puede tocar y en qué va cada cambio. En ella escriben dos: el programa que sube (la
 // lista) y los ganchos (la persona pidió parar, o nadie contestó un permiso). Cada uno guarda lo suyo sobre lo último
 // que haya, así ninguno pisa al otro.
@@ -5,6 +6,8 @@
 // EN: The signed list: who may touch it and where each change stands. Two sides write to it: the program that ships
 // (the list) and the hooks (the person asked to stop, or nobody answered a permission). Each saves its own part over
 // the latest copy, so neither overwrites the other.
+
+/** @import { Cambio, Firma } from './tipos.mjs' */
 
 import { deAUno, enUnaLinea } from '../comun.mjs';
 import { guardarFirma, leerFirma } from '../firmas.mjs';
@@ -31,12 +34,14 @@ function vivo(pid) {
 /**
  * El que otro programa está subiendo ahora, o null. Mientras tanto el proyecto está en uso: ahí mismo cambia de rama y
  * corre las pruebas.
+ * @param {Firma} f
  */
 export function ocupado(f) {
-  const deOtro = f.sube && f.pid !== process.pid && Date.now() - f.desde < 90 * MINUTO && vivo(f.pid);
+  const deOtro = f.sube && f.pid !== process.pid && Date.now() - (f.desde ?? 0) < 90 * MINUTO && vivo(f.pid);
   return deOtro ? f.sube : null;
 }
 
+/** @param {Firma} f */
 export function libre(f) {
   const n = ocupado(f);
   if (n) {
@@ -49,7 +54,11 @@ export function libre(f) {
   }
 }
 
-/** Mientras hace algo largo con el proyecto, nadie más lo toca. */
+/**
+ * Mientras hace algo largo con el proyecto, nadie más lo toca.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 export async function ocupando(raiz, f, c, hacer) {
   Object.assign(f, { sube: c.n, pid: process.pid, desde: Date.now() });
   guardar(raiz, f, c);
@@ -71,7 +80,11 @@ export function firmada(raiz, ahora = Date.now()) {
 }
 
 const DE_LOS_GANCHOS = ['cerrada', 'pausa', 'pidio'];
-/** Guarda ese cambio de la lista. Lo de los demás, y lo que apuntaron los ganchos mientras tanto, queda como esté. */
+/**
+ * Guarda ese cambio de la lista. Lo de los demás, y lo que apuntaron los ganchos mientras tanto, queda como esté.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 export function guardar(raiz, f, c) {
   deAUno(raiz, () => {
     const hoy = leerFirma(raiz, 'produccion');
@@ -90,7 +103,11 @@ export function guardar(raiz, f, c) {
   });
 }
 
-/** Lo que escribe un gancho: sobre lo último que haya. */
+/**
+ * Lo que escribe un gancho: sobre lo último que haya.
+ * @param {string} raiz
+ * @param {(f: Firma) => void} cambio
+ */
 export function cambiar(raiz, cambio) {
   return deAUno(raiz, () => {
     const f = leerFirma(raiz, 'produccion');
@@ -102,6 +119,7 @@ export function cambiar(raiz, cambio) {
   });
 }
 
+/** @param {Firma} f */
 export function laQue(f, n) {
   const c = f.lista.find((x) => x.n === Number(n));
   if (!c) {
@@ -115,7 +133,10 @@ export function laQue(f, n) {
   return c;
 }
 
-/** La que sigue: primero las que no se han tocado; lo que quedó esperando, de último. */
+/**
+ * La que sigue: primero las que no se han tocado; lo que quedó esperando, de último.
+ * @param {Firma} f
+ */
 export const siguiente = (f) =>
   f.lista.find((c) => c.estado === 'subiendo') ?? f.lista.find((c) => c.estado === 'falta') ?? null;
 
@@ -166,7 +187,11 @@ export function andando(raiz) {
 
 // ---------- Si el programa se cortó ----------
 
-/** ¿Lo que hay abierto es el cambio que juntó este programa, o lo que había justo antes? */
+/**
+ * ¿Lo que hay abierto es el cambio que juntó este programa, o lo que había justo antes?
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function esLoJunto(f, c) {
   const que = (...pide) => git(f.carpeta, ...pide).sale;
   if (que('rev-parse', 'HEAD') === c.antes) return true;
@@ -178,9 +203,10 @@ function esLoJunto(f, c) {
 /**
  * El programa se cortó antes de subir nada, con el cambio ya junto aquí: se quita y se vuelve a su rama. Devuelve lo
  * que haya que contar, o ''.
+ * @param {Firma} f
  */
 export function repararCorte(f) {
-  const c = f.sube && f.lista.find((x) => x.n === f.sube);
+  const c = f.lista.find((x) => x.n === f.sube);
   if (!c?.antes || c.estado !== 'falta') return '';
   const abierta = ramaDeAhora(f.carpeta);
   const suelto = !abierta && c.rama; // se cortó probando o ensayando: la rama de producción no se ha movido
@@ -193,12 +219,17 @@ export function repararCorte(f) {
 
 // ---------- Lo que no va a salir solo ----------
 
-/** La firma todavía sirve: no se ha vencido, y si la lista se cerró fue porque ya no quedaba nada. */
+/**
+ * La firma todavía sirve: no se ha vencido, y si la lista se cerró fue porque ya no quedaba nada.
+ * @param {Firma} f
+ */
 export const sigueVigente = (f) => Date.now() < f.hasta && (!f.cerrada || Boolean(f.cerrada.sola));
 
 /**
  * ¿Se puede retomar con la misma firma? Lo que se apartó por un dato que faltaba, o un PR al que le pidieron cambios,
  * sí.
+ * @param {Firma} f
+ * @param {Cambio} c
  */
 export function seRetoma(f, c) {
   if (!['apartada', 'revision'].includes(c.estado)) return false;
@@ -206,7 +237,11 @@ export function seRetoma(f, c) {
   return sigueVigente(f);
 }
 
-/** Queda esperando el sí de la persona. `salida` es por dónde se sigue, si ya se sabe. */
+/**
+ * Queda esperando el sí de la persona. `salida` es por dónde se sigue, si ya se sabe.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 export function esperar(raiz, f, c, porque, salida = '') {
   Object.assign(c, { estado: 'espera', porque });
   f.empujones = 0;

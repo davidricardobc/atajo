@@ -1,8 +1,11 @@
+// @ts-check
 // ¿Este proyecto se puede llevar hasta producción sin nadie mirando? Se revisa antes de pedir la firma, y devuelve
 // todo lo que falta junto: git, la rama, cómo sale, las pruebas, la página y la copia para ensayar.
 //
 // EN: Can this project go to production with nobody watching? Checked before asking for the signature, and everything
 // missing comes back together: git, the branch, how it ships, the tests, the page and the copy to rehearse on.
+
+/** @import { Como } from './tipos.mjs' */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -85,7 +88,11 @@ function faltaEnGit(carpeta, { rama }) {
   return falta;
 }
 
-/** Por dónde sale: por PR, por la rama o con un comando. `github` es lo que GitHub dice de esa rama. */
+/**
+ * Por dónde sale: por PR, por la rama o con un comando. `github` es lo que GitHub dice de esa rama.
+ * @param {Como} como
+ * @param {{ protegida?: boolean, porque?: string }} github
+ */
 function faltaParaSalir({ rama, remoto, desplegar, porPr }, github) {
   if (porPr) {
     return [
@@ -114,7 +121,10 @@ function faltaParaSalir({ rama, remoto, desplegar, porPr }, github) {
   ];
 }
 
-/** Con un push, el servicio despliega por su cuenta: sin esto se miraría la versión de antes. */
+/**
+ * Con un push, el servicio despliega por su cuenta: sin esto se miraría la versión de antes.
+ * @param {Como} como
+ */
 function faltaSaberCuandoSale({ remoto, desplegar, tarda, sale, porPr }) {
   if (porPr || !remoto || desplegar || tarda || sale) return '';
   return di(
@@ -125,6 +135,7 @@ function faltaSaberCuandoSale({ remoto, desplegar, tarda, sale, porPr }) {
   );
 }
 
+/** @param {Como} como */
 async function faltaEnLaPagina({ sana, ensayar, porPr }) {
   if (!sana.length) {
     if (porPr && !ensayar) return ''; // nada llega a producción ni a una copia: no hay página que mirar
@@ -137,7 +148,10 @@ async function faltaEnLaPagina({ sana, ensayar, porPr }) {
   return mal && di(`hoy no está sana: ${mal}`, `it's not healthy today: ${mal}`);
 }
 
-/** Lo que no deja firmar ese ensayo: que la copia no sea una copia, o que no haya cómo reconocerla. */
+/**
+ * Lo que no deja firmar ese ensayo: que la copia no sea una copia, o que no haya cómo reconocerla.
+ * @param {Como & { carpeta: string }} f
+ */
 function faltaEnElEnsayo(f) {
   if (!f.ensayar) {
     return [
@@ -178,7 +192,13 @@ async function fallanDesdeAntes(carpeta, pruebas) {
   );
 }
 
-/** Lo que se va a firmar: lo que dijeron, y lo que falte se busca en el proyecto. */
+/**
+ * Lo que se va a firmar: lo que dijeron, y lo que falte se busca en el proyecto.
+ * @param {string} carpeta
+ * @param {string} remoto
+ * @param {Partial<Como>} pide
+ * @returns {Como}
+ */
 function loQueSeFirma(carpeta, remoto, pide) {
   const {
     rama = '',

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "allowJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noImplicitAny": false,
+    "useUnknownInCatchVariables": false
+  },
+  "files": ["scripts/produccion.mjs"],
+  "include": ["scripts/lib/produccion.mjs", "scripts/lib/produccion/*", "scripts/lib/firmas.mjs"]
+}

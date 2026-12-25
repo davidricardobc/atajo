@@ -1,3 +1,4 @@
+// @ts-check
 // El ensayo: pone en una copia exactamente lo que va a salir y lo mira con las mismas reglas de producción. Lo que
 // falla aquí no lo ve ningún cliente. Mientras tanto la rama de producción de aquí no se mueve: si esto se corta, el
 // cambio no queda junto en ella.
@@ -5,6 +6,8 @@
 // EN: The rehearsal: it puts exactly what will ship on a copy and checks it with production's own rules. No customer
 // sees what fails here. The local production branch does not move meanwhile: if this gets cut off, the change is not
 // left sitting on it.
+
+/** @import { Cambio, Firma, Junto, Resultado } from './tipos.mjs' */
 
 import { enUnaLinea } from '../comun.mjs';
 import { enLaCopia, esProduccion, tocaProduccion, ultimaDireccion } from '../ensayo.mjs';
@@ -18,7 +21,11 @@ import { enElEnsayo, loQueQuedo, porqueNoSalio } from './textos.mjs';
 
 // ---------- Cómo puede terminar ----------
 
-/** No pasó: no sale, cuenta como un intento y queda por corregir. Producción no se ha tocado. */
+/**
+ * No pasó: no sale, cuenta como un intento y queda por corregir. Producción no se ha tocado.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function noPaso(raiz, f, c, detalle, suPagina) {
   const desdeAntes =
     f.emergencia &&
@@ -45,7 +52,11 @@ function noPaso(raiz, f, c, detalle, suPagina) {
   return { ensayo: true, mal: detalle, van, ensayos: enElEnsayo(c), apartada, suPagina: desdeAntes || suPagina };
 }
 
-/** Lo que se firmó no sirve para ensayar, porque llega a producción. No se corre otra vez: hace falta otra firma. */
+/**
+ * Lo que se firmó no sirve para ensayar, porque llega a producción. No se corre otra vez: hace falta otra firma.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function noEsUnaCopia(raiz, f, c, porque) {
   f.ensayoNo = di(
     `${porque}. Hay que firmar otra vez, con una copia que sea otra página`,
@@ -66,6 +77,7 @@ function noEsUnaCopia(raiz, f, c, porque) {
 /**
  * Lo que pudo cambiar mientras se probaba: la persona pidió parar o la firma se acabó. Devuelve por qué ya no sale, o
  * ''.
+ * @param {Firma} f
  */
 export function yaNoSale(raiz, f) {
   const hoy = firmada(raiz);
@@ -86,7 +98,10 @@ export function yaNoSale(raiz, f) {
 
 // ---------- Lo que se comprueba ----------
 
-/** Qué le pasa a la página de verdad. Un ensayo no debería moverla: si comparte algo con la copia, se sabe aquí. */
+/**
+ * Qué le pasa a la página de verdad. Un ensayo no debería moverla: si comparte algo con la copia, se sabe aquí.
+ * @param {Firma} f
+ */
 async function comoSigueLaSuya(f) {
   const mal = f.emergencia ? '' : await queLePasa(f.sana, { segura: true });
   return mal && di(`OJO: tu página no está sana: ${mal}`, `CAREFUL: your page is not healthy: ${mal}`);
@@ -110,7 +125,10 @@ function loQueDijoElComando(r) {
   return dijo && `\n${di('Lo que dijo el comando', 'What the command said')}:\n${dijo}`;
 }
 
-/** { llego } si una de esas direcciones es la de producción, o null. */
+/**
+ * { llego } si una de esas direcciones es la de producción, o null.
+ * @param {Firma} f
+ */
 function esLaDeProduccion(f, direcciones) {
   const cual = direcciones.find((x) => x && esProduccion(x, f));
   if (!cual) return null;
@@ -125,6 +143,8 @@ function esLaDeProduccion(f, direcciones) {
 /**
  * ¿Subió algo a la rama de producción mientras se ensayaba? { llego } si fue este cambio, { no } si fue otra persona, o
  * null.
+ * @param {Firma} f
+ * @param {Junto} sube
  */
 function seMovioLaRama(f, { commit, antes, nuevo }) {
   const { carpeta, remoto } = f;
@@ -154,7 +174,10 @@ function mismosArchivos(carpeta, uno, otro) {
   return arbol(uno) === arbol(otro);
 }
 
-/** Mira la copia con las direcciones y las palabras de producción. '' si está sana, o qué le pasa. */
+/**
+ * Mira la copia con las direcciones y las palabras de producción. '' si está sana, o qué le pasa.
+ * @param {Firma} f
+ */
 async function mirarLaCopia(f, r, copia, commit) {
   if (!r.ok) return di('el comando de ensayar falló', 'the rehearsal command failed');
   if (!copia) {
@@ -168,7 +191,12 @@ async function mirarLaCopia(f, r, copia, commit) {
   return quedoSana({ ...f, enCopia: copia, sana, sale: f.sale && enLaCopia(f.sale, copia) }, commit);
 }
 
-/** La copia está sana, pero lo que se vio ya no es lo que saldría. Devuelve por qué, o ''. */
+/**
+ * La copia está sana, pero lo que se vio ya no es lo que saldría. Devuelve por qué, o ''.
+ * @param {Firma} f
+ * @param {string} estaba
+ * @param {Junto} sube
+ */
 function cambioAlgo(f, estaba, { rama, commit, antes }) {
   const { carpeta } = f;
   const ahora = sinGuardar(carpeta);
@@ -192,7 +220,13 @@ function cambioAlgo(f, estaba, { rama, commit, antes }) {
 
 // ---------- El ensayo ----------
 
-/** Pone el cambio en la copia y lo mira. Devuelve null si pasó, o lo que contesta `subir`. */
+/**
+ * Pone el cambio en la copia y lo mira. Devuelve null si pasó, o lo que contesta `subir`.
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {Junto} sube
+ * @returns {Promise<Resultado | null>}
+ */
 export async function ensayar(raiz, f, c, sube) {
   const { rama, commit, nuevo } = sube;
   delete c.ensayado;
@@ -206,6 +240,12 @@ export async function ensayar(raiz, f, c, sube) {
   return r?.no ? { no: r.no + loQueQuedo(copia) } : r;
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {Junto & { enVivo: string }} sube
+ * @returns {Promise<Resultado | null>}
+ */
 async function enLaDeEnsayo(raiz, f, c, sube) {
   const enUso = () => {
     f.desde = Date.now();
@@ -231,7 +271,7 @@ async function enLaDeEnsayo(raiz, f, c, sube) {
 
   // 2. ¿Llegó a producción? Por la dirección que dijo, o por la rama
   const movida = esLaDeProduccion(f, [impresa, copia]) ?? seMovioLaRama(f, sube);
-  if (movida?.no) return movida;
+  if (movida && 'no' in movida) return movida;
   if (movida) {
     const danada = await comoSigueLaSuya(f);
     return noEsUnaCopia(raiz, f, c, danada ? `${danada}. ${movida.llego}` : movida.llego);

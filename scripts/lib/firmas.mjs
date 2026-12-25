@@ -1,3 +1,4 @@
+// @ts-check
 // La firma: un sí que la persona da antes, para algo que dura más que una acción. Hay cuatro:
 //
 // - «produccion»: una lista cerrada de cambios que Atajo lleva hasta producción (lib/produccion.mjs).
@@ -18,6 +19,8 @@
 // hook that receives their message records it, not Claude: it counts for what they were shown, in that conversation,
 // for two hours. Whoever uses a signature first looks for the "I sign" in that conversation.
 
+/** @import { Firma } from './produccion/tipos.mjs' */
+
 import fs from 'node:fs';
 import path from 'node:path';
 import { escribirEncima, leerTexto } from './comun.mjs';
@@ -33,6 +36,18 @@ const LO_DICE = String.raw`(?:(?:lo|la)\s+)?(?:firmo|firmado|i\s+sign(?:\s+(?:it
 /** «Firmo», «sí, firmo», «lo firmo.», "I sign it". Con algo más al lado no es una firma: es una conversación. */
 export const DICE_FIRMO = new RegExp(String.raw`^\s*[«“"']?${CONFIRMA}${LO_DICE}[»”"']?\s*[.!]*\s*$`, 'iu');
 
+/**
+ * La firma con ese nombre, o null. La de producción está descrita en produccion/tipos.d.mts.
+ * @overload
+ * @param {string} raiz
+ * @param {'produccion'} nombre
+ * @returns {Firma | null}
+ *
+ * @overload
+ * @param {string} raiz
+ * @param {string} nombre
+ * @returns {any}
+ */
 export function leerFirma(raiz, nombre) {
   try {
     return JSON.parse(leerTexto(ruta(raiz, nombre)));
@@ -94,6 +109,9 @@ function porQueNoVale(p, { sesion, ahora, entrada }) {
 /**
  * Lo que queda guardado. Lo de cada tanto y los canales se van juntando con lo que ya había firmado; lo demás reemplaza
  * lo anterior.
+ * @param {string} raiz
+ * @param {{ clase: string, datos: any }} propuesta
+ * @param {Pick<Firma, 'sesion' | 'conversacion' | 'creada' | 'firmada' | 'palabras'>} firma
  */
 function loQueQueda(raiz, { clase, datos }, firma) {
   const antes = leerFirma(raiz, clase);
@@ -111,10 +129,12 @@ function loQueQueda(raiz, { clase, datos }, firma) {
 /**
  * La persona escribió «firmo». Devuelve { clase, datos }, o { no: 'por qué' }. Solo la llama al-escribir.mjs.
  * Una corrida sin nadie adelante (claude -p) no firma: ahí lo que llega como mensaje lo escribió un programa.
+ * @param {string} raiz
+ * @param {{ sesion?: string, palabras?: string, conversacion?: string }} dicho
  */
 export function firmar(
   raiz,
-  { sesion, palabras = '', conversacion = '' } = {},
+  { sesion = '', palabras = '', conversacion = '' } = {},
   { ahora = new Date(), entrada = process.env.CLAUDE_CODE_ENTRYPOINT ?? '' } = {},
 ) {
   const propuesta = leerFirma(raiz, 'pendiente');
@@ -138,6 +158,7 @@ export function firmar(
 /**
  * '' si el «firmo» está en la conversación donde se firmó, escrito después de mostrarle la propuesta; si no, qué decir.
  * Si lo escribió mientras Claude trabajaba, la firma queda cuando él lo recibe, a veces varios minutos después.
+ * @param {Pick<Firma, 'sesion' | 'conversacion' | 'creada' | 'firmada'>} firma
  */
 export function sinSuFirmo(firma) {
   const { conversacion, sesion, creada, firmada } = firma ?? {};
@@ -230,7 +251,7 @@ export function canalesDelEquipo(raiz, ahora = Date.now(), { comprobados = false
   if (!comprobados) return [...delEquipo, ...deLaLista];
   return [
     ...(delEquipo.length && !sinSuFirmoLaPrimera(raiz, 'equipo', equipo) ? delEquipo : []),
-    ...(deLaLista.length && !sinSuFirmo(lista) ? deLaLista : []),
+    ...(deLaLista.length && !sinSuFirmo(/** @type {Firma} */ (lista)) ? deLaLista : []),
   ];
 }
 

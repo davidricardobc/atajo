@@ -1,3 +1,4 @@
+// @ts-check
 // Que Claude siga hasta terminar. Cada vez que se detiene, un gancho pregunta aquí si todavía queda algo de la lista
 // firmada. Si lleva varias vueltas sin mover nada, ese cambio se aparta: así una lista no se queda pegada en uno
 // solo.
@@ -5,6 +6,8 @@
 // EN: Keeps Claude going until the list is done. Each time it stops, a hook asks here whether anything signed is
 // left. If several rounds go by with nothing moving, that change is set aside, so a whole list never gets stuck on
 // one item.
+
+/** @import { Cambio, Firma } from './tipos.mjs' */
 
 import crypto from 'node:crypto';
 import { di } from '../idiomas.mjs';
@@ -14,7 +17,10 @@ import { loQueFallo } from './textos.mjs';
 
 const ATASCADO = 3; // tantas veces seguidas empujado sin que nada cambie en el proyecto, ese se aparta
 
-/** Cómo está el proyecto en este momento. Si es otra que en el empujón anterior, Claude va avanzando. */
+/**
+ * Cómo está el proyecto en este momento. Si es otra que en el empujón anterior, Claude va avanzando.
+ * @param {Firma} f
+ */
 function huella({ carpeta }) {
   const estado = [
     ['rev-parse', 'HEAD'],
@@ -40,7 +46,10 @@ function esperando(tareas) {
   return (tareas ?? []).some((t) => t.status === 'running' && !esServidor(t));
 }
 
-/** Apunta el empujón y devuelve el que sigue. Si ya no queda nada por hacer, cierra la lista. */
+/**
+ * Apunta el empujón y devuelve el que sigue. Si ya no queda nada por hacer, cierra la lista.
+ * @param {Firma} f
+ */
 function empujar(f, va) {
   if (f.huella !== va) Object.assign(f, { huella: va, empujones: 0 });
   let c = siguiente(f);
@@ -77,6 +86,10 @@ function recupera(n) {
   );
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function sigueCon(f, c) {
   const n = f.lista.filter((x) => x.estado === 'falta' || x.estado === 'subiendo').length;
   const fallo = c.intentos.length ? loQueFallo(c.intentos.at(-1)).slice(0, 200) : '';

@@ -1,3 +1,4 @@
+// @ts-check
 // ¿Este cambio borra datos al salir? Una migración corre sola sobre los datos de verdad apenas se despliega, así que ahí
 // cualquier DELETE espera el sí de la persona, también con su WHERE. En el código de la aplicación es otra cosa: un
 // «quitar del carrito» borra cuando alguien lo pide, no al salir. De ese código solo frena lo que se lleva una tabla

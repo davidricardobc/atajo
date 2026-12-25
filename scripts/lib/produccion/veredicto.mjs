@@ -1,8 +1,11 @@
+// @ts-check
 // El veredicto del guardián. Lo apunta el gancho que corre cuando ese agente termina, no quien hizo el cambio, y vale
 // para un commit exacto: si después cambia una letra, hay que revisarlo otra vez.
 //
 // EN: The guardian's verdict. It is written down by the hook that runs when that agent finishes, not by whoever made
 // the change, and it counts for one exact commit: if a single letter changes afterwards, it has to be reviewed again.
+
+/** @import { Cambio } from './tipos.mjs' */
 
 import path from 'node:path';
 import { leerTexto } from '../comun.mjs';
@@ -23,7 +26,10 @@ const losAvisos = (dijo) =>
     .filter(Boolean)
     .slice(0, 3);
 
-/** ¿Leyó la hoja con la herramienta, o contestó de memoria? */
+/**
+ * ¿Leyó la hoja con la herramienta, o contestó de memoria?
+ * @param {Cambio} c
+ */
 function abrioLaHoja(conversacion, c) {
   try {
     const hoja = path.basename(c.hoja ?? ' ');
@@ -83,7 +89,8 @@ export function apuntarVeredicto(
     avisos: losAvisos(dijo),
   };
   cambiar(raiz, (hoy) => {
-    hoy.lista.find((x) => x.n === c.n).revisado = revisado;
+    const suyo = hoy.lista.find((x) => x.n === c.n);
+    if (suyo) suyo.revisado = revisado; // si mientras tanto firmó otra lista más corta, ya no está
     hoy.empujones = 0;
   });
   return revisado;

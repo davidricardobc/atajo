@@ -486,6 +486,9 @@ export function opcionDesconocida(nombre, hay) {
 /**
  * Argumentos simples: --clave valor, --bandera, y posicionales. Cada programa dice qué opciones tiene: las de `sinValor`
  * nunca toman el texto que sigue y las de `conValor` siempre. Una que no está en ninguna lista es un error.
+ * @param {string[]} [escrito]
+ * @param {{ sinValor?: string[], conValor?: string[] }} [opciones]
+ * @returns {{ banderas: Record<string, any>, posicionales: string[] }}
  */
 export function leerArgumentos(escrito = process.argv.slice(2), { sinValor = [], conValor = [] } = {}) {
   const argv = argumentos(escrito);

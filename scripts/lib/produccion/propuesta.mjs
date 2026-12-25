@@ -1,3 +1,4 @@
+// @ts-check
 // La propuesta: lo que la persona lee antes de escribir «firmo». Dice todo lo que se va a poder hacer sin
 // preguntarle, con los comandos letra por letra, y qué queda por fuera. Es lo mismo que después se cumple: no hay
 // otra lista.
@@ -5,6 +6,8 @@
 // EN: The proposal: what the person reads before typing "I sign". It says everything that can be done without asking,
 // with the commands letter by letter, and what is left out. It is also exactly what gets enforced later: there is no
 // other list.
+
+/** @import { Cambio, Canal, Como, Propuesta, Tambien } from './tipos.mjs' */
 
 import path from 'node:path';
 import { enUnaLinea } from '../comun.mjs';
@@ -49,15 +52,20 @@ const TAMBIEN = {
     datos: ['proponer un cambio que BORRA DATOS', 'propose a change that DELETES DATA'],
   },
 };
+/** @param {Propuesta} f */
 const loQueTambien = (f, donde) =>
   conNombre(
     'También puede',
     'It can also',
     f.tambien?.length && enLista(f.tambien.map((x) => di(...TAMBIEN[donde][x]))),
   );
+/** @param {Propuesta} f */
 const lasDudas = (f) => conNombre('Dudas', 'Questions', f.equipo?.length && enLista(f.equipo.map(nombreDelCanal)));
 
-/** Lo que no firmó y espera su sí, si aparece. */
+/**
+ * Lo que no firmó y espera su sí, si aparece.
+ * @param {Propuesta} f
+ */
 function loQueEspera(f) {
   const esperan = [
     !f.tambien?.includes('datos') && di('borrar datos', 'deleting data'),
@@ -68,6 +76,7 @@ function loQueEspera(f) {
     : '';
 }
 
+/** @param {Propuesta} f */
 function loQueReemplaza(f) {
   if (!f.reemplaza) return '';
   const faltaba = enLista(f.reemplaza);
@@ -77,6 +86,7 @@ function loQueReemplaza(f) {
   );
 }
 
+/** @param {Propuesta} f */
 function comoSeVeSana(f) {
   return enLista(
     f.sana.map(({ url, dice }) => {
@@ -86,6 +96,7 @@ function comoSeVeSana(f) {
   );
 }
 
+/** @param {Propuesta} f */
 const dondeSeEnsaya = (f) => [
   conNombre('Se ensaya con', 'Rehearsed with', f.ensayar),
   conNombre(
@@ -95,7 +106,10 @@ const dondeSeEnsaya = (f) => [
   ),
 ];
 
-/** Con --por-pr, lo primero que se lee es que nada llega a producción. */
+/**
+ * Con --por-pr, lo primero que se lee es que nada llega a producción.
+ * @param {Propuesta} f
+ */
 function bloquePorPr(f) {
   return [
     conNombre('CADA CAMBIO COMO UN PR', 'EACH CHANGE AS A PR', f.proyecto),
@@ -131,6 +145,7 @@ function bloquePorPr(f) {
   ];
 }
 
+/** @param {Propuesta} f */
 function bloqueHastaProduccion(f) {
   const comoSube = enLista([f.remoto && `git push ${f.remoto} ${f.rama}`, f.desplegar].filter(Boolean));
   const conVolver = f.volver ? ` (${f.volver})` : '';
@@ -177,12 +192,24 @@ function bloqueHastaProduccion(f) {
   ];
 }
 
-/** Lo que Claude le muestra a la persona, tal cual, antes de que firme. */
+/**
+ * Lo que Claude le muestra a la persona, tal cual, antes de que firme.
+ * @param {Propuesta} f
+ */
 export const bloqueParaFirmar = (f) => (f.porPr ? bloquePorPr(f) : bloqueHastaProduccion(f)).filter(Boolean).join('\n');
 
 // ---------- Proponerla ----------
 
-/** Revisa que se pueda y deja la propuesta lista para firmar. */
+/**
+ * Revisa que se pueda y deja la propuesta lista para firmar.
+ * @param {string} raiz
+ * @param {string} carpeta
+ * @param {string[]} cosas
+ * @param {Partial<Como> & {
+ *   hasta?: string, equipo?: Canal[], tambien?: Tambien[], sesion?: string, ahora?: Date,
+ * }} [pide]
+ * @returns {Promise<{ falta?: string[], bloque?: string, nota?: string }>}
+ */
 export async function proponer(
   raiz,
   carpeta,
@@ -190,6 +217,7 @@ export async function proponer(
   { hasta, equipo = [], tambien = [], sesion, ahora = new Date(), ...pide } = {},
 ) {
   const donde = path.resolve(carpeta || '.');
+  /** @type {Cambio[]} */
   const lista = cosas
     .map(enUnaLinea)
     .filter(Boolean)
@@ -215,7 +243,7 @@ export async function proponer(
   const f = {
     proyecto: path.basename(donde),
     carpeta: donde,
-    ...como,
+    .../** @type {Como} */ (como), // si no falta nada, está completo
     hasta: leerHasta(hasta, ahora),
     equipo,
     tambien,

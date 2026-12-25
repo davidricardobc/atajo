@@ -1,3 +1,4 @@
+// @ts-check
 // Un permiso o una pregunta que nadie contesta. La persona firmó y se fue: la pregunta queda en su pantalla tres
 // minutos, y si no la contesta, Claude sigue con lo demás y queda apuntado qué se quedó sin respuesta. Nunca se da un
 // permiso por ella.
@@ -5,6 +6,8 @@
 // EN: A permission or a question nobody answers. The person signed and left: the question stays on their screen for
 // three minutes, and if they don't answer, Claude goes on with the rest and what went unanswered is written down. A
 // permission is never granted for them.
+
+/** @import { Firma } from './tipos.mjs' */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,10 +17,23 @@ import { di } from '../idiomas.mjs';
 import { segundos } from './comandos.mjs';
 import { cambiar, firmada } from './lista.mjs';
 
+/**
+ * Lo que recibe el gancho.
+ * @typedef {object} Permiso
+ * @property {string} [session_id]
+ * @property {string} [transcript_path]
+ * @property {string} [agent_id]
+ * @property {string} [tool_name]
+ * @property {Record<string, any>} [tool_input]
+ */
+
 const NADIE_S = 180; // lo que espera un permiso en la pantalla antes de seguir sin él
 const NADIE = () => di('Nadie contestó', 'Nobody answered');
 
-/** Esa acción en la conversación: en qué archivo está y con qué número. La de un agente queda en un archivo suyo. */
+/**
+ * Esa acción en la conversación: en qué archivo está y con qué número. La de un agente queda en un archivo suyo.
+ * @param {Permiso} permiso
+ */
 function laAccion({ transcript_path: ruta = '', agent_id: agente, tool_name: con, tool_input: datos }) {
   const donde = agente ? path.join(ruta.replace(/\.jsonl$/, ''), 'subagents', `agent-${agente}.jsonl`) : ruta;
   const todo = finalDe(donde).flatMap(partes);
@@ -28,7 +44,11 @@ function laAccion({ transcript_path: ruta = '', agent_id: agente, tool_name: con
   return id && { donde, id };
 }
 
-/** Lo que se le contestó a esa acción, o undefined si todavía nada. */
+/**
+ * Lo que se le contestó a esa acción, o undefined si todavía nada.
+ * @param {{ donde?: string, id?: string }} accion
+ * @param {number} [tope]
+ */
 function loContestado({ donde, id }, tope) {
   return finalDe(donde, tope)
     .flatMap(partes)
@@ -38,10 +58,11 @@ function loContestado({ donde, id }, tope) {
 /**
  * Lo que de verdad se quedó sin respuesta: si ella alcanzó a contestar mientras se esperaba, en la conversación quedó
  * otra cosa.
+ * @param {Firma} f
  */
 export function sinRespuesta(f) {
   return (f.pidio ?? []).filter((x) => {
-    if (!x.id || !fs.existsSync(x.donde)) return true;
+    if (!x.id || !x.donde || !fs.existsSync(x.donde)) return true;
     return JSON.stringify(loContestado(x, Infinity) ?? '').includes(NADIE());
   });
 }
@@ -87,6 +108,8 @@ const sinEsePermiso = () =>
  * Salió un permiso (o una pregunta) mientras se lleva una lista firmada. Queda en la pantalla y ella puede
  * contestarlo; esto espera a su lado. Devuelve lo que se le dice a Claude para que siga sin eso, o '' si ella
  * contestó o si esta conversación no lleva ninguna lista: ahí se pregunta como siempre.
+ * @param {string} raiz
+ * @param {Permiso} [entrada]
  */
 export async function siNadieContesta(raiz, entrada = {}) {
   const { session_id: sesion, tool_name: con = '', tool_input: datos = {} } = entrada;

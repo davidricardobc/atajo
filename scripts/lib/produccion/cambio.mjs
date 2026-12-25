@@ -1,3 +1,4 @@
+// @ts-check
 // Un cambio, antes de subir: su rama, lo que trae frente a producción y la hoja que lee el guardián. Aquí un programa
 // mira lo que se puede ver sin entender el cambio: una clave, un borrado de datos, un archivo que cambia cómo se
 // despliega.
@@ -5,6 +6,8 @@
 // EN: A change before it ships: its branch, what it brings compared to production, and the sheet the guardian reads.
 // A program checks here what can be seen without understanding the change: a key, deleted data, a file that alters
 // how the project is deployed.
+
+/** @import { Cambio, Firma } from './tipos.mjs' */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,11 +33,14 @@ function enNombre(texto) {
   return palabras.slice(0, 5).join('-') || 'cambio';
 }
 
+/** @param {Cambio} c */
 const nombreDeRama = (c) => `atajo/${c.n}-${enNombre(c.que)}`;
 
 /**
  * Está en vivo y otros van encima: se arregla hacia adelante. Lo suyo sigue arriba mientras tanto, y la rama es otra,
  * porque la de antes no tiene lo que vino después.
+ * @param {Firma} f
+ * @param {Cambio} c
  */
 function haciaAdelante(f, c) {
   let i = 2;
@@ -78,7 +84,10 @@ export function empezar(raiz, n) {
   return c;
 }
 
-/** Deja la rama de producción de aquí igual a la de verdad. */
+/**
+ * Deja la rama de producción de aquí igual a la de verdad.
+ * @param {Firma} f
+ */
 export function alDia(f) {
   if (!f.remoto) return;
   deGit(f.carpeta, 'fetch', '--quiet', f.remoto, f.rama);
@@ -100,7 +109,11 @@ export function alDia(f) {
   }
 }
 
-/** La rama de donde sale ese cambio. Nunca la de producción. */
+/**
+ * La rama de donde sale ese cambio. Nunca la de producción.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 export function laRama(f, c, pedida) {
   const rama = pedida || c.rama || ramaDeAhora(f.carpeta);
   if (f.porPr && !/^atajo\/./.test(rama)) {
@@ -130,22 +143,32 @@ const DESPLIEGA = new RegExp(
     String.raw`|wrangler\.(?:toml|jsonc?)|fly\.toml|render\.ya?ml|railway\.(?:toml|json)` +
     String.raw`|Procfile|Dockerfile[^/]*|docker-compose[^/]*\.ya?ml|[^/]+\.tf)$`,
 );
+/** @param {Firma} f */
 const diferencias = (f, ...pide) => deGit(f.carpeta, '-c', 'core.quotepath=off', 'diff', ...pide);
 
-/** Los renglones que agrega ese cambio, en todo el proyecto o solo en esos archivos. */
+/**
+ * Los renglones que agrega ese cambio, en todo el proyecto o solo en esos archivos.
+ * @param {Firma} f
+ */
 const renglonesNuevos = (f, ...pide) =>
   diferencias(f, '--no-ext-diff', '--no-color', ...pide)
     .split('\n')
     .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
     .map((l) => l.slice(1));
 
-/** Las migraciones completas, también las que solo cambiaron de nombre: con otro nombre corren otra vez. */
+/**
+ * Las migraciones completas, también las que solo cambiaron de nombre: con otro nombre corren otra vez.
+ * @param {Firma} f
+ */
 function renglonesDeMigraciones(f, archivos, ...entre) {
   const suyas = archivos.filter(esMigracion).map((a) => `:(top,literal)${a}`);
   return suyas.length ? renglonesNuevos(f, '--no-renames', ...entre, '--', ...suyas) : [];
 }
 
-/** Por qué ese cambio espera un sí aparte (`espera`) y por dónde se sigue (`salida`). Vacío si no espera nada. */
+/**
+ * Por qué ese cambio espera un sí aparte (`espera`) y por dónde se sigue (`salida`). Vacío si no espera nada.
+ * @param {Firma} f
+ */
 function pideOtroSi(f, archivos, renglones) {
   const datos = !f.tambien?.includes('datos') && elQueBorra(renglones);
   if (datos) {
@@ -173,7 +196,10 @@ function pideOtroSi(f, archivos, renglones) {
   };
 }
 
-/** Lo que trae una rama frente a producción, y lo que un programa puede ver sin entenderlo. */
+/**
+ * Lo que trae una rama frente a producción, y lo que un programa puede ver sin entenderlo.
+ * @param {Firma} f
+ */
 export function elCambio(f, rama) {
   const base = deGit(f.carpeta, 'merge-base', f.rama, rama);
   const archivos = diferencias(f, '--name-only', base, rama).split('\n').filter(Boolean);
@@ -205,6 +231,10 @@ const SIN_LEER = [
   '*.map',
 ]; // los escribe un programa: se nombran y ya
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
   const hoja = path.join(raiz, '.atajo', 'produccion', `cambio-${c.n}-${corta(c.commit)}.md`);
   const borrar = f.tambien?.includes('datos')
@@ -238,7 +268,12 @@ function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
   return hoja;
 }
 
-/** Deja el cambio en un archivo para que lo lea el revisor, y dice con qué encargo mandarlo. */
+/**
+ * Deja el cambio en un archivo para que lo lea el revisor, y dice con qué encargo mandarlo.
+ * @param {string} raiz
+ * @param {number | string} n
+ * @param {{ rama?: string, guardar?: string }} [pide]
+ */
 export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   const f = andando(raiz);
   const c = laQue(f, n);

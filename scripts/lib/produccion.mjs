@@ -1,3 +1,4 @@
+// @ts-check
 // Hasta producción: la persona firma una lista cerrada de cambios (lib/firmas.mjs) y Atajo los sube de a uno, sin
 // preguntarle en cada uno. Lo que cuida producción está aquí, en un programa, y no en lo que Claude recuerde.
 // `subirlo`, abajo, es la receta completa. Se usa lo que se firmó: los comandos quedan copiados en la firma, y
@@ -18,6 +19,8 @@
 //                           (keep going; "I sign", "stop" and "go on"; a permission nobody answers)
 //   como-va, textos         cómo se cuenta (how it is told)
 //   apuntes, comandos       lo que queda escrito, y cómo se corre un comando (the log, running commands)
+
+/** @import { Cambio, Firma, Junto, Resultado } from './produccion/tipos.mjs' */
 
 import { leerFirma, sinSuFirmo } from './firmas.mjs';
 import { di } from './idiomas.mjs';
@@ -70,6 +73,10 @@ export { apuntarVeredicto } from './produccion/veredicto.mjs';
 /**
  * Sube un cambio ya revisado. `mensaje` es el del commit, cuando el repo no acepta como título lo que se firmó.
  * Devuelve { arriba }, { pr }, { no }, { espera }, { mal, van } o { mal, sigueMal }.
+ * @param {string} raiz
+ * @param {number | string} n
+ * @param {{ rama?: string, mensaje?: string }} [pide]
+ * @returns {Promise<Resultado>}
  */
 export async function subir(raiz, n, { rama, mensaje } = {}) {
   let f;
@@ -102,6 +109,8 @@ export async function subir(raiz, n, { rama, mensaje } = {}) {
  * toca antes del 6, salvo para terminar lo que quedó a medias.
  * EN: The recipe. Each step returns null to go on, or what to say if this is as far as it gets. Production isn't
  * touched before step 6, except to finish something left halfway.
+ * @param {Firma} f
+ * @param {Cambio} c
  */
 async function subirlo(raiz, f, c, pedida) {
   // 1. ¿Le toca? Si la vez pasada se cortó a la mitad, primero se termina eso
@@ -109,8 +118,8 @@ async function subirlo(raiz, f, c, pedida) {
   if (pendiente) return pendiente;
 
   // 2. El cambio es el mismo que aprobó el guardián, y no trae una clave ni algo que espere otro sí
-  const { no: falta, ...revisado } = loRevisado(f, c, pedida);
-  if (falta) return { no: falta };
+  const revisado = loRevisado(f, c, pedida);
+  if ('no' in revisado) return revisado;
   if (revisado.espera) return esperar(raiz, f, c, revisado.espera, revisado.salida);
   if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
 
@@ -121,7 +130,7 @@ async function subirlo(raiz, f, c, pedida) {
   // 4. Las pruebas corren sobre el cambio junto a lo último de producción, que es lo que de verdad va a salir
   alDia(f);
   const junto = juntar(raiz, f, c, revisado);
-  if (junto.no) return junto;
+  if ('no' in junto) return junto;
   const sube = { ...revisado, ...junto };
   const prueba = await correr(f.pruebas, f.carpeta, { mas: { CI: '1' } });
   if (!prueba.ok) return noPasoLasPruebas(f, sube, prueba);
@@ -139,6 +148,10 @@ async function subirlo(raiz, f, c, pedida) {
   return desplegarYMirar(raiz, f, c);
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function noLeToca(f, c) {
   if (FINAL.has(c.estado)) return { no: yaEsta(c) };
   const mala = f.emergencia;
@@ -162,7 +175,11 @@ function noLeToca(f, c) {
   return null;
 }
 
-/** El commit que aprobó el guardián, con lo que trae. { no } si falta algo. */
+/**
+ * El commit que aprobó el guardián, con lo que trae. { no } si falta algo.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function loRevisado(f, c, pedida) {
   const falta = porGuardar(f);
   if (falta) return { no: falta };
@@ -191,6 +208,7 @@ function loRevisado(f, c, pedida) {
   return { rama, commit, archivos, espera, salida };
 }
 
+/** @param {Firma} f */
 async function yaEstabaMala(f) {
   if (f.emergencia || (f.porPr && !f.ensayar)) return null; // este viene a recuperarla, o nada llega a producción
   const mal = await queLePasa(f.sana, { segura: true });
@@ -206,7 +224,11 @@ async function yaEstabaMala(f) {
     : null;
 }
 
-/** El cambio en un solo commit sobre lo último de producción, suelto: es lo que se prueba y lo que va a salir. */
+/**
+ * El cambio en un solo commit sobre lo último de producción, suelto: es lo que se prueba y lo que va a salir.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function juntar(raiz, f, c, { rama, commit }) {
   const { carpeta } = f;
   const antes = deGit(carpeta, 'rev-parse', f.rama);
@@ -257,9 +279,17 @@ const loCambioUnGancho = (rama, nuevo, archivos) =>
       `what changed (git diff ${rama} ${corta(nuevo)}), leave it like that on its branch and get it reviewed again`,
   );
 
-/** No salió, y HEAD está suelto con el cambio junto: el proyecto vuelve a la rama del cambio. */
+/**
+ * No salió, y HEAD está suelto con el cambio junto: el proyecto vuelve a la rama del cambio.
+ * @param {Firma} f
+ */
 const noSale = (f, rama, no) => ({ no: no + loQueQuedo(volverALaRama(f.carpeta, rama)) });
 
+/**
+ * @param {Firma} f
+ * @param {Junto} sube
+ * @param {{ sale: string }} prueba
+ */
 function noPasoLasPruebas(f, { rama }, prueba) {
   const fallan = di(
     'las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada',
@@ -268,7 +298,13 @@ function noPasoLasPruebas(f, { rama }, prueba) {
   return noSale(f, rama, `${fallan}:\n${prueba.sale}`);
 }
 
-/** Mueve la rama de producción a lo que se probó y lo sube. Devuelve null, o { no } y todo queda como estaba. */
+/**
+ * Mueve la rama de producción a lo que se probó y lo sube. Devuelve null, o { no } y todo queda como estaba.
+ * @param {string} raiz
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {Junto} sube
+ */
 function alRemoto(raiz, f, c, { rama, antes, nuevo }) {
   const { carpeta, remoto } = f;
   if (deGit(carpeta, 'rev-parse', f.rama) !== antes) {
@@ -295,6 +331,10 @@ function alRemoto(raiz, f, c, { rama, antes, nuevo }) {
   };
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 async function desplegarYMirar(raiz, f, c) {
   if (f.desplegar) {
     c.paso = 'desplegar'; // está en la rama, pero todavía no en producción
@@ -307,6 +347,10 @@ async function desplegarYMirar(raiz, f, c) {
   return mirarComoQuedo(raiz, f, c);
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 async function mirarComoQuedo(raiz, f, c) {
   const mal = await quedoSana(f, c.subio);
   if (mal) return volverALaSana(raiz, f, c, mal);
@@ -330,6 +374,8 @@ async function mirarComoQuedo(raiz, f, c) {
 /**
  * Mira qué alcanzó a pasar y lo termina. null si no había nada a medias, o si no alcanzó a subir: ahí se empieza de
  * nuevo.
+ * @param {Firma} f
+ * @param {Cambio} c
  */
 async function terminarLoCortado(raiz, f, c) {
   if (c.estado !== 'subiendo') return null;
@@ -342,9 +388,17 @@ async function terminarLoCortado(raiz, f, c) {
   return terminarSubida(raiz, f, c);
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 const terminarDeVolver = (raiz, f, c) =>
-  volverALaSana(raiz, f, c, c.volviendo.detalle, { ...c.volviendo, retoma: true });
+  volverALaSana(raiz, f, c, c.volviendo?.detalle ?? '', { ...c.volviendo, retoma: true });
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function noAlcanzoASubir(f, c) {
   const { carpeta } = f;
   const sigueAhi = ramaDeAhora(carpeta) === f.rama && git(carpeta, 'rev-parse', 'HEAD').sale === c.subio;
@@ -357,6 +411,8 @@ function noAlcanzoASubir(f, c) {
 /**
  * El cambio ya está en la rama de producción. Si no consta que se desplegó, se despliega: hacerlo dos veces no daña
  * nada, y darlo por arriba sin que saliera, sí.
+ * @param {Firma} f
+ * @param {Cambio} c
  */
 async function terminarSubida(raiz, f, c) {
   if (!f.desplegar || c.paso === 'mirar') return mirarComoQuedo(raiz, f, c);
@@ -423,7 +479,11 @@ export async function volver(raiz, n, { corregir = false } = {}) {
   });
 }
 
-/** Producción está sana y otros van encima del que se quiere sacar: no se toca nada, y se dice por dónde sí. */
+/**
+ * Producción está sana y otros van encima del que se quiere sacar: no se toca nada, y se dice por dónde sí.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function vaHaciaAdelante(raiz, f, c, encima) {
   const quien = encima.length
     ? di(

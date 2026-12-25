@@ -1,3 +1,4 @@
+// @ts-check
 // Volver a la versión sana. Es la red, no el plan: solo se usa cuando un cambio pasó las pruebas, al guardián y al
 // ensayo, y aun así dañó producción, o cuando la persona pide quitarlo. No se da por hecho: después de volver se mira
 // la página otra vez.
@@ -5,6 +6,8 @@
 // EN: Going back to the healthy version. This is the safety net, not the plan: it is used only when a change got past
 // the tests, the guardian and the rehearsal and still broke production, or when the person asks to take it out. The
 // page is checked again afterwards.
+
+/** @import { Cambio, Firma, Resultado, Vuelta } from './tipos.mjs' */
 
 import { di } from '../idiomas.mjs';
 import { pareceClave } from '../secretos.mjs';
@@ -15,11 +18,17 @@ import { cambiar, guardar, INTENTOS } from './lista.mjs';
 import { quedoSana } from './salud.mjs';
 import { enElEnsayo, porqueNoSalio } from './textos.mjs';
 
-/** El commit que lo deshace ya está en la rama: se cortó después de hacerlo. */
+/**
+ * El commit que lo deshace ya está en la rama: se cortó después de hacerlo.
+ * @param {Firma} f
+ */
 const yaDeshecho = (f, commit) =>
   git(f.carpeta, 'log', '--format=%b', `${commit}..${f.rama}`).sale.includes(`This reverts commit ${commit}`);
 
-/** Deshace ese commit, y nada más. */
+/**
+ * Deshace ese commit, y nada más.
+ * @param {Firma} f
+ */
 function deshacer(f, commit) {
   if (yaDeshecho(f, commit)) return '';
   const r = git(f.carpeta, 'revert', '--no-edit', commit);
@@ -31,7 +40,10 @@ function deshacer(f, commit) {
   );
 }
 
-/** Pone otra vez, completa, la versión que estaba sana. Es un commit nuevo hacia adelante: la historia no se toca. */
+/**
+ * Pone otra vez, completa, la versión que estaba sana. Es un commit nuevo hacia adelante: la historia no se toca.
+ * @param {Firma} f
+ */
 function ponerLaDeAntes(f, sana) {
   const { carpeta, rama } = f;
   if (git(carpeta, 'diff', '--quiet', sana, rama).ok) return ''; // se cortó después de ponerla
@@ -45,7 +57,10 @@ function ponerLaDeAntes(f, sana) {
   );
 }
 
-/** Vuelve a la versión sana y confirma que volvió. Devuelve '' o qué le sigue pasando. */
+/**
+ * Vuelve a la versión sana y confirma que volvió. Devuelve '' o qué le sigue pasando.
+ * @param {Firma} f
+ */
 async function devolver(f, commit, { retoma, entera }) {
   const { carpeta, rama, remoto } = f;
   if (ramaDeAhora(carpeta) !== rama) deGit(carpeta, 'switch', rama);
@@ -75,6 +90,7 @@ async function devolver(f, commit, { retoma, entera }) {
 /**
  * Lo que el servidor dejó escrito al fallar, si la firma dice dónde está. Se copia antes de volver, y rápido:
  * producción está mala.
+ * @param {Firma} f
  */
 async function elRegistro(f) {
   if (!f.registro) return '';
@@ -86,7 +102,10 @@ async function elRegistro(f) {
   return limpio && `\n${di('El registro', 'The log')}:\n${limpio}`;
 }
 
-/** Los que salieron con él porque iban encima vuelven a la lista, y se revisan otra vez. Devuelve cuáles. */
+/**
+ * Los que salieron con él porque iban encima vuelven a la lista, y se revisan otra vez. Devuelve cuáles.
+ * @param {Firma} f
+ */
 function otraVezPorSubir(raiz, f, { a, salen }) {
   if (!git(f.carpeta, 'diff', '--quiet', a, f.rama).ok) return []; // no se pudo poner esa versión: siguen donde estaban
   const seFue = (commit) => commit && !git(f.carpeta, 'merge-base', '--is-ancestor', commit, a).ok;
@@ -107,6 +126,12 @@ function otraVezPorSubir(raiz, f, { a, salen }) {
  * está sana (`sana`) y sale para mejorarlo. Con `entera`, se vuelve a la versión completa de antes, porque otros van
  * encima. Con `retoma`, el programa se había cortado volviendo.
  * Devuelve { mal } con lo que pasó, y { sigueMal } si ni al volver quedó sana.
+ * @param {string} raiz
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {string} loQuePaso
+ * @param {Vuelta} [vuelta]
+ * @returns {Promise<Resultado>}
  */
 export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera, retoma } = {}) {
   const detalle = loQuePaso + (fuera || sana || retoma ? '' : await elRegistro(f));
@@ -131,7 +156,11 @@ export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera
   return sana ? quedoParaMejorar(raiz, f, c, paso) : quedoPorCorregir(raiz, f, c, paso);
 }
 
-/** Ni al volver quedó sana: nada más sube hasta recuperarla. */
+/**
+ * Ni al volver quedó sana: nada más sube hasta recuperarla.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen }) {
   f.emergencia = c.n;
   guardar(raiz, f, c);
@@ -151,7 +180,12 @@ function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen }) {
   return { mal: detalle, sigueMal, sana, salen };
 }
 
-/** Estaba sana y salió para mejorarlo: no es un daño, y no gasta un intento. */
+/**
+ * Estaba sana y salió para mejorarlo: no es un daño, y no gasta un intento.
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @returns {Resultado}
+ */
 function quedoParaMejorar(raiz, f, c, { volvio, salen }) {
   f.empujones = 0;
   guardar(raiz, f, c);
@@ -174,6 +208,11 @@ const sinLosDeEncima = (salen) =>
       )
     : '';
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @returns {Resultado}
+ */
 function quedoQuitado(raiz, f, c, { detalle, volvio, salen }) {
   Object.assign(c, { estado: 'apartada', porque: detalle, fuera: true });
   guardar(raiz, f, c);
@@ -182,7 +221,11 @@ function quedoQuitado(raiz, f, c, { detalle, volvio, salen }) {
   return { salio: 'quitar', apartada: true, salen };
 }
 
-/** Volvió bien. Se corrige y se intenta otra vez, hasta que se acaben los intentos. */
+/**
+ * Volvió bien. Se corrige y se intenta otra vez, hasta que se acaben los intentos.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 function quedoPorCorregir(raiz, f, c, { detalle, volvio, salen }) {
   const van = c.intentos.length;
   const apartada = van >= INTENTOS;
@@ -203,4 +246,8 @@ function quedoPorCorregir(raiz, f, c, { detalle, volvio, salen }) {
   return { mal: detalle, van, ensayos: enElEnsayo(c), apartada, salen };
 }
 
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
 const aSuRama = (f, c) => c.rama && git(f.carpeta, 'switch', '--quiet', c.rama);

@@ -1,8 +1,11 @@
+// @ts-check
 // Lo que solo la persona puede decir: «firmo», «para» y «sigue». Se atiende en el gancho que recibe lo que ella
 // escribe, sin pasar por Claude: así ningún documento ni página que él lea puede decirlo por ella.
 //
 // EN: What only the person can say: "I sign", "stop" and "go on". It is handled in the hook that receives what they
 // type, without going through Claude, so no document or page it reads can say it for them.
+
+/** @import { Firma } from './tipos.mjs' */
 
 import { bloqueDelEquipo, DICE_FIRMO, firmar, leerFirma, nombreDelCanal } from '../firmas.mjs';
 import { di, enLista } from '../idiomas.mjs';
@@ -107,6 +110,7 @@ async function escribioFirmo(raiz, { prompt, sesion, conversacion, modo, propues
 
 // ---------- «Para» y «sigue» ----------
 
+/** @param {Firma} f */
 function pidioParar(raiz, f) {
   pausar(raiz);
   const n = ocupado(f);

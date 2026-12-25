@@ -1,8 +1,11 @@
+// @ts-check
 // git y los comandos que la persona firmó, corridos sin ventanas y con un tope de tiempo. Aquí no se decide nada de
 // producción: esto solo corre, espera y devuelve lo que pasó.
 //
 // EN: Runs git and the commands the person signed, with no prompts and a time limit. It makes no decisions about
 // production: it only runs things, waits and reports what happened.
+
+/** @import { Firma } from './tipos.mjs' */
 
 import { spawn, spawnSync } from 'node:child_process';
 import { di } from '../idiomas.mjs';
@@ -91,7 +94,10 @@ export const sueltos = (carpeta) =>
     .sale.split('\n')
     .filter(Boolean);
 
-/** Lo que falta por guardar en el proyecto, o ''. Los sueltos que ya estaban cuando firmó no cuentan. */
+/**
+ * Lo que falta por guardar en el proyecto, o ''. Los sueltos que ya estaban cuando firmó no cuentan.
+ * @param {Firma} f
+ */
 export function porGuardar(f) {
   if (sinGuardar(f.carpeta)) {
     return di(

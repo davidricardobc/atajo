@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// @ts-check
 // Lleva hasta producción una lista de cambios que la persona firmó, de a uno y con producción siempre sana. Aquí solo
 // están las órdenes y lo que se le cuenta a Claude después de cada una: las reglas están en lib/produccion.mjs, la
 // firma se pide con scripts/firma.mjs y la skill /produccion dice cómo se trabaja.
@@ -19,6 +20,8 @@
 //   mirar [--minutos 15]               si producción está sana, ahora o cada minuto por un rato
 //   como-va | pausar | cerrar
 //   Opción en todas: --raiz <carpeta>
+
+/** @import { Cambio, Resultado } from './lib/produccion/tipos.mjs' */
 
 import { encontrarRaiz, esEjecucionDirecta, leerArgumentos } from './lib/comun.mjs';
 import { di } from './lib/idiomas.mjs';
@@ -44,6 +47,7 @@ const orden = (es, en, n) => `node scripts/produccion.mjs ${di(es, en)}${n ? ` $
 
 // ---------- Lo que se le cuenta a Claude ----------
 
+/** @param {Cambio | null} [c] */
 function loQueSigue(c) {
   if (!c) {
     return di(
@@ -55,8 +59,11 @@ function loQueSigue(c) {
   return di(`Sigue el ${c.n}: «${c.que}». ${como}`, `Next is ${c.n}: "${c.que}". ${como}`);
 }
 
-/** Cómo se corrige uno que no salió bien: lo mismo si falló en la copia o en producción. */
-function corrigelo({ van }) {
+/**
+ * Cómo se corrige uno que no salió bien: lo mismo si falló en la copia o en producción.
+ * @param {Resultado} r
+ */
+function corrigelo({ van = 0 }) {
   const [de, of] = van < 3 ? [' de 3', ' of 3'] : ['', ''];
   return di(
     'Corrígelo en su rama, agrégale una prueba que lo habría visto, pásalo otra vez por el guardián y súbelo ' +
@@ -66,6 +73,10 @@ function corrigelo({ van }) {
   );
 }
 
+/**
+ * @param {string} n
+ * @param {Resultado} r
+ */
 function noPasoElEnsayo(n, r) {
   const suPagina = r.suPagina ? `${r.suPagina}.` : di('Tu página sigue igual.', 'Your page is the same as before.');
   if (r.apartada) {
@@ -81,7 +92,10 @@ function noPasoElEnsayo(n, r) {
   );
 }
 
-/** Los que iban encima y salieron con él, o ''. */
+/**
+ * Los que iban encima y salieron con él, o ''.
+ * @param {Resultado} r
+ */
 const conEl = ({ salen }) =>
   salen?.length
     ? di(
@@ -92,7 +106,11 @@ const conEl = ({ salen }) =>
       )
     : '';
 
-/** Salió de producción sin que fuera un daño: la persona lo pidió, o es para mejorarlo. */
+/**
+ * Salió de producción sin que fuera un daño: la persona lo pidió, o es para mejorarlo.
+ * @param {string} n
+ * @param {Resultado} r
+ */
 function salioDeProduccion(n, r) {
   if (r.salio === 'quitar') {
     return (
@@ -108,6 +126,10 @@ function salioDeProduccion(n, r) {
   );
 }
 
+/**
+ * @param {string} n
+ * @param {Resultado} r
+ */
 function danoProduccion(n, r) {
   if (r.sigueMal && r.sana) {
     return di(
@@ -151,6 +173,10 @@ function danoProduccion(n, r) {
   );
 }
 
+/**
+ * @param {string} n
+ * @param {Resultado} r
+ */
 function contar(n, r) {
   if (r.arriba) {
     return (
@@ -207,7 +233,7 @@ const HACE = {
 
   revisar(raiz, n, b) {
     const r = revisar(raiz, n, { rama: b.rama, guardar: b.guardar });
-    if (r.espera) return contar(n, r);
+    if ('espera' in r) return contar(n, r);
     const corto = r.commit.slice(0, 7);
     return [
       di(

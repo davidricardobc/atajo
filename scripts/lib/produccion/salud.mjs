@@ -1,3 +1,4 @@
+// @ts-check
 // ¿La página está sana? Se le pregunta a la página misma, no al comando que la subió: un despliegue puede terminar
 // bien y dejarla caída. Sana es que cada dirección que firmó conteste bien y diga la palabra que firmó, tres veces
 // seguidas.
@@ -5,6 +6,8 @@
 // EN: Is the page healthy? The page itself gets asked, not the command that shipped it: a deploy can finish fine and
 // leave the site down. Healthy means every signed address answers well and shows the signed word, three times in a
 // row.
+
+/** @import { Direccion, Mirada } from './tipos.mjs' */
 
 import { di } from '../idiomas.mjs';
 import { mismoSitio } from '../ensayo.mjs';
@@ -67,6 +70,7 @@ async function mirar(direccion, otraVez = true) {
 /**
  * '' si todas contestan bien, o qué pasa con la primera que no. Con `segura`, un tropiezo se mira otra vez antes de
  * creerlo.
+ * @param {Direccion[]} sana
  */
 export async function queLePasa(sana, { segura = false } = {}) {
   for (const direccion of sana) {
@@ -80,7 +84,10 @@ export async function queLePasa(sana, { segura = false } = {}) {
   return '';
 }
 
-/** Espera hasta 15 minutos a que la página diga el commit nuevo. '' si ya salió. */
+/**
+ * Espera hasta 15 minutos a que la página diga el commit nuevo. '' si ya salió.
+ * @param {Mirada} f
+ */
 async function esperarQueSalga(f, commit) {
   for (let i = 0; i < 15 * 6; i++) {
     if (!(await mirar({ url: f.sale, dice: corta(commit), copia: f.enCopia }))) return '';
@@ -92,7 +99,10 @@ async function esperarQueSalga(f, commit) {
   );
 }
 
-/** Pide tres miradas buenas seguidas en un minuto: mientras se cambia de versión, un tropiezo suelto es normal. */
+/**
+ * Pide tres miradas buenas seguidas en un minuto: mientras se cambia de versión, un tropiezo suelto es normal.
+ * @param {Mirada} f
+ */
 export async function quedoSana(f, commit) {
   if (f.sale) {
     const tarde = await esperarQueSalga(f, commit);

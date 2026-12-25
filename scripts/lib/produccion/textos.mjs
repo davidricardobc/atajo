@@ -1,9 +1,12 @@
+// @ts-check
 // Cómo se dice en qué va un cambio. Está aparte para que la receta de subir (lib/produccion.mjs) se lea sin frases en
 // la mitad, y para que una misma cosa se diga igual en la lista, en el error y en las aprobaciones.
 //
 // EN: How the state of a change is put into words. Kept apart so the shipping recipe (lib/produccion.mjs) reads
 // without sentences in the middle, and so the same thing is said the same way in the list, in errors and in the
 // approvals log.
+
+/** @import { Cambio } from './tipos.mjs' */
 
 import { enUnaLinea } from '../comun.mjs';
 import { di } from '../idiomas.mjs';
@@ -40,15 +43,19 @@ export const loQueQuedo = (copia) =>
 
 const veces = (n) => di(n === 1 ? 'una vez' : `${n} veces`, n === 1 ? 'once' : `${n} times`);
 
+/** @param {Cambio} c */
 export const enElEnsayo = (c) => c.intentos.filter((i) => i.ensayo).length;
 
 export const loQueFallo = (i) => (i.ensayo ? di('en el ensayo, ', 'in the rehearsal, ') : '') + enUnaLinea(i.detalle);
 
-/** Por qué queda apartado uno que no salió bien: dañar producción y no pasar el ensayo no son lo mismo. */
+/**
+ * Por qué queda apartado uno que no salió bien: dañar producción y no pasar el ensayo no son lo mismo.
+ * @param {Cambio} c
+ */
 export function porqueNoSalio(c) {
   const van = c.intentos.length;
   const ensayos = enElEnsayo(c);
-  const ultima = enUnaLinea(c.intentos.at(-1).detalle).slice(0, 200);
+  const ultima = enUnaLinea(c.intentos[van - 1].detalle).slice(0, 200);
   if (!ensayos) {
     return di(
       `dañó producción ${van} veces; la última: ${ultima}`,
@@ -68,7 +75,10 @@ export function porqueNoSalio(c) {
   );
 }
 
-/** « · no pasó el ensayo una vez · la dañó una vez y volvió», o ''. */
+/**
+ * « · no pasó el ensayo una vez · la dañó una vez y volvió», o ''.
+ * @param {Cambio} c
+ */
 export function antesFallo(c) {
   const ensayos = enElEnsayo(c);
   const danos = c.intentos.length - ensayos;
@@ -78,6 +88,7 @@ export function antesFallo(c) {
   ].join('');
 }
 
+/** @param {Cambio} c */
 function subiendo(c) {
   if (c.volviendo) return di('volviendo a la versión de antes', 'going back to the version from before');
   if (c.paso === 'desplegar') {
@@ -91,6 +102,7 @@ function subiendo(c) {
 
 /**
  * En qué va un cambio, en palabras. Si se está mejorando uno que ya había salido, su versión de antes sigue en vivo.
+ * @param {Cambio} c
  */
 export function enPalabras(c) {
   const sigueArriba = c.enVivo && c.estado !== 'arriba';
@@ -105,6 +117,7 @@ export function enPalabras(c) {
   );
 }
 
+/** @param {Cambio} c */
 function enQueVa(c) {
   switch (c.estado) {
     case 'falta':
@@ -124,4 +137,5 @@ function enQueVa(c) {
   }
 }
 
+/** @param {Cambio} c */
 export const yaEsta = (c) => di(`el ${c.n} ya está: ${enPalabras(c)}`, `${c.n} is already done: ${enPalabras(c)}`);

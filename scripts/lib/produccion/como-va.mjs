@@ -1,8 +1,11 @@
+// @ts-check
 // Cómo va la lista, en palabras de la persona: lo que ve si pregunta, lo que lee Claude al abrir una conversación y
 // los PR que siguen esperando a alguien del equipo después de terminar.
 //
 // EN: How the list is going, in the person's words: what they see when they ask, what Claude reads when a
 // conversation opens, and the PRs still waiting for someone on the team after the list is done.
+
+/** @import { Cambio, Firma } from './tipos.mjs' */
 
 import { leerFirma } from '../firmas.mjs';
 import { comoVanLosPr } from '../github.mjs';
@@ -20,10 +23,14 @@ const EN_QUE_VA_EL_PR = {
   cerrado: ['lo cerraron sin unirlo', 'closed without merging'],
 };
 
-/** El que está en camino todavía no llega a producción: se está probando o ensayando. */
+/**
+ * El que está en camino todavía no llega a producción: se está probando o ensayando.
+ * @param {Firma} f
+ */
 export const enEnsayo = (f, n) =>
   Boolean(n && (f.ensayar || f.porPr) && f.lista.find((x) => x.n === n)?.estado === 'falta');
 
+/** @param {Firma} f */
 function hastaCuando(f) {
   if (f.cerrada) return di('Lista cerrada', 'List closed');
   if (Date.now() >= f.hasta) return di('La firma se venció', 'The signature ran out');
@@ -31,17 +38,22 @@ function hastaCuando(f) {
   return di(`Firmada hasta ${cuando(f.hasta)}`, `Signed until ${cuando(f.hasta)}`);
 }
 
-/** Lo que avisó quien revisó, sin frenar el cambio. Se cuenta cuando ya salió: antes todavía puede cambiar. */
+/**
+ * Lo que avisó quien revisó, sin frenar el cambio. Se cuenta cuando ya salió: antes todavía puede cambiar.
+ * @param {Cambio} c
+ */
 const susAvisos = (c) =>
   ['arriba', 'revision'].includes(c.estado)
     ? (c.revisado?.avisos ?? []).map((a) => `\n   ${di('Aviso del revisor', 'The reviewer says')}: ${a}`).join('')
     : '';
 
+/** @param {Cambio} c */
 function renglon(c, van) {
   const pr = c.estado === 'revision' && van?.has(c.pr) ? ` (${di(...EN_QUE_VA_EL_PR[van.get(c.pr)])})` : '';
   return `${c.n}. ${c.que} · ${enPalabras(c)}${pr}${c.estado === 'apartada' ? '' : antesFallo(c)}${susAvisos(c)}`;
 }
 
+/** @param {Firma} f */
 function loQueNadieContesto(f) {
   const pidio = sinRespuesta(f).map((x) => x.que);
   if (!pidio.length) return '';
@@ -100,6 +112,7 @@ function losPrQueEsperan(raiz) {
   return `${di('## Los PR que quedaron en revisión', '## The PRs left in review')}\n${comoVa(raiz)}`;
 }
 
+/** @param {Firma} f */
 function enCamino(f) {
   const n = ocupado(f);
   if (!n) return '';
@@ -112,6 +125,7 @@ function enCamino(f) {
   return di(`El ${n} está subiendo en este momento.`, `${n} is going up right now.`);
 }
 
+/** @param {Firma} f */
 function quienSigue(f, sesion) {
   const c = siguiente(f);
   if (!c || f.pausa) return '';
