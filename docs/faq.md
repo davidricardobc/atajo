@@ -31,7 +31,7 @@ Choose Atajo if you want to:
 - **Start without setting anything up.** Four questions and your week is ready.
 - **Keep what's yours.** What it knows about you lives in files on your computer: you open them, fix them and take them with you.
 - **Make the last click.** It leaves everything written and you decide what goes out.
-- **Be understood the first time.** With four made-up people nobody had seen and the same questions, Claude Code on its own did 83 of every 100 things they expected; with Atajo, 89. [This is how it was measured](measurements.md). It hasn't been compared with Cowork.
+- **Be understood the first time.** With eight made-up people nobody had seen and the same questions, Atajo had fewer than half the misses of Claude Code on its own: 32 against 69, out of 495 things they expected. And it took a third of the words. [This is how it was measured](measurements.md). It hasn't been compared with Cowork.
 
 ### Which computers does it run on?
 
@@ -197,9 +197,9 @@ Yes. Leave the logo in `inbox` and tell it "put my logo and my brand's blue on m
 
 ### Does it use a lot of my plan?
 
-About the same as Claude Code on its own: 9% more in a week of testing. It reads more, because it looks at what's yours before answering, and it writes less than half as much. Checking something off, sending a ready message or opening the page uses nothing. [The numbers and their limits](measurements.md).
+About the same as Claude Code on its own: 8% more in a week of testing. It reads more, because it looks at what's yours before answering, and it writes a third less. Checking something off, sending a ready message or opening the page uses nothing. [The numbers and their limits](measurements.md).
 
-Is the $20 plan enough? Anthropic doesn't say how many messages fit. This helps you estimate: each person's week in that test, about 18 messages, would cost close to $1 at pay-per-use prices.
+Is the $20 plan enough? Anthropic doesn't say how many messages fit. This helps you estimate: each person's week in that test, about 17 messages, would cost close to $1 at pay-per-use prices.
 
 ### What if I want it to think harder?
 

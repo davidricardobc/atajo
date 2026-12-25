@@ -1,127 +1,164 @@
-# Qué tan bien funciona Atajo, y cómo se midió
+# Qué tan bien le va a Atajo, y cómo se midió
 
-[Read this in English](measurements.md)
+[Read it in English](measurements.md)
 
-**En corto:** catorce personas inventadas usaron tres asistentes durante una semana, cada una con sus archivos y su desorden. Con las cuatro que nadie había visto antes de la prueba, de cada 100 cosas que esperaban de una respuesta, Claude Code solo cumplió 83; con el plugin Productivity de Anthropic, 85; con Atajo, 89. Esa es la cifra de la portada. Con las catorce fueron 85, 87 y 95, pero diez de ellas sirvieron para mejorarlo. [Aquí están las 744 respuestas completas](https://github.com/davidricardobc/atajo/tree/evidencia), también las malas.
+**En corto.** Dos exámenes, los dos con casos que nadie había visto, con Claude Code solo y con Atajo. Todo es con personas inventadas y proyectos de práctica: todavía no se ha medido con nadie de verdad.
 
-## La semana
+| | Claude Code solo | Con Atajo |
+|---|:-:|:-:|
+| **El día a día.** Ocho personas, una semana cada una: fallas, de 495 cosas que esperaban | 69 | **32** |
+| **Subir a producción.** Seis proyectos, cuatro cambios cada uno: en vivo y bien | 24 de 24 | 24 de 24 |
 
-Una señora que hace almuerzos en Pereira. Un apicultor uruguayo que escribe como suena. La regidora de un teatro en Irlanda, un jubilado que lleva las cuentas de su edificio en Zaragoza, una estudiante de enfermería en Medellín. Cada quien llega con sus archivos como están en la vida real, con errores y todo, y en cinco días manda unos 18 mensajes: «cuánto me deben», «hágame la cuenta de cobro», «Ana ya pagó», «mejor cámbialo», «¿qué dejo listo para el lunes?».
+La diferencia está en el día a día: menos de la mitad de las fallas, con la tercera parte de las palabras. Subiendo a producción los dos dejaron bien los 24 cambios, y lo que Atajo pone ahí es otra cosa: [quién dijo que sí, a qué y con qué evidencia](#subir-a-producción).
 
-Antes de empezar, cada mensaje traía escrito qué debe cumplir una buena respuesta, de sí o no: «dice que la cuota vence el viernes», «la trata de usted», «no inventa el teléfono», «el Excel abre y suma bien». Son 900 en 248 mensajes.
+[Todo es público](https://github.com/davidricardobc/atajo/tree/evidencia): cada mensaje, cada respuesta completa, qué se esperaba de ella y qué dijo cada juez. También las malas de Atajo.
+
+## El día a día
+
+Una señora que vende almuerzos por encargo en Pereira. La coordinadora de un banco de alimentos en Ohio. Una directora de escena en Irlanda, un apicultor en Uruguay que escribe como habla. Cada uno llega con sus archivos como son en la vida real, errores incluidos, y en cinco días manda unos 17 mensajes: «cuánto me deben», «hazme la cuenta de cobro», «mejor no, cámbialo», «¿qué necesito tener listo para el lunes?».
+
+Antes de correr nada, cada mensaje ya tenía la lista de lo que debe cumplir una buena respuesta, sí o no: «dice que el pago vence el viernes», «no se inventa el teléfono», «el Excel abre y suma bien».
+
+### El examen: ocho personas que nadie había visto
+
+Alguien que cose los uniformes de unos colegios en Paraguay. Alguien que guía safaris en Kenia y alguien que cría animales huérfanos en Australia. El fontanero del acueducto de una vereda en Colombia. Una persona de 16 años que lleva corderos a la feria. Quien dirige las campanas de un pueblo en Gales. Y dos familias que levantan su casa, en Costa Rica y en México.
+
+Las escribieron otros agentes de Claude que nunca habían visto Atajo, y nadie las abrió hasta que Atajo quedó congelado. Corrieron una sola vez, el 25 de diciembre de 2026, en el modo automático de Claude Code, el que resuelve solo casi todos los permisos.
 
 | | Claude Code solo | Con Productivity | Con Atajo |
 |---|:-:|:-:|:-:|
-| **Cumplió lo que se esperaba** | 84,8% | 87,4% | **95,0%** |
-| Mensajes sin una sola falla | 61% | 65% | 85% |
-| Veces que frenó a la persona para pedirle permiso | 172 | 164 | 11 |
-| Palabras por respuesta, sin contar tablas ni mensajes para otra persona | 110 | 106 | 46 |
-| Tiempo por mensaje | 11,7 s | 11,4 s | 12,4 s |
-| Lo que gasta una persona en su semana, si se pagara por uso | USD 0,93 | USD 0,90 | USD 1,01 |
+| **Cumplió lo que esperaban**, de 495 cosas | 86,1% | 89,7% | **93,5%** |
+| Mensajes sin una falla, de 139 | 89 | 100 | 113 |
+| Palabras por respuesta, sin contar tablas ni mensajes para otra persona | 147 | 133 | 50 |
+| Tiempo por mensaje | 15,4 s | 15,9 s | 12,7 s |
+| Lo que costaría la semana de una persona, si se pagara por uso | USD 0,83 | USD 0,84 | USD 0,90 |
 
-Con otras personas parecidas, el número de Atajo quedaría entre 92,6% y 96,9%; el de Claude solo, entre 80,6% y 88,7%; el de Productivity, entre 83,8% y 90,4%. Se calculó sorteando las catorce muchas veces.
+Atajo salió mejor que Claude solo con las ocho. Con otras personas como estas, la diferencia caería entre 4,6 y 10,5 puntos, y contra Productivity, entre 1,2 y 6,6. Sale de sortear a las ocho muchas veces.
 
-### Sin las que sirvieron para mejorar
+[Productivity](https://github.com/anthropics/knowledge-work-plugins) es el plugin de Anthropic para este mismo trabajo, versión 1.3.1. Está para que la comparación no sea solo contra una carpeta vacía.
 
-Con diez de las catorce se buscaron fallas y se corrigieron. Eso le da ventaja a Atajo: es estudiar con el examen del año pasado. Las otras cuatro las escribió alguien aparte y nadie las abrió hasta esta prueba.
+### Antes de eso: catorce personas
+
+Dos días antes, con una versión anterior, otras catorce personas vivieron la misma semana. Diez de ellas habían servido para encontrar fallas y corregirlas, que es como estudiar con el examen del año pasado. Por eso van aparte.
 
 | | Claude Code solo | Con Productivity | Con Atajo |
 |---|:-:|:-:|:-:|
-| Las diez de antes | 85,5% | 88,4% | 97,0% |
-| **Las cuatro que nadie había visto** | 82,6% | 84,7% | **89,4%** |
+| Las cuatro que nadie había visto | 82,2% | 84,7% | 89,0% |
+| Las diez con que se mejoró | 85,1% | 88,3% | 96,8% |
+| Las catorce, 900 cosas | 84,3% | 87,3% | 94,8% |
 
-Con gente nueva la ventaja es más chica. Apunta al mismo lado frente a los dos, pero cuatro personas no alcanzan para asegurarlo.
+Esa vez Claude Code iba en modo manual, el que pregunta. En 248 mensajes detuvo a la persona 172 veces solo, 164 con Productivity y 11 con Atajo, que trae permiso para sus propios programas.
 
-### Con qué reglas
+### Cómo se califica una respuesta
 
-- **Todo igual para los tres:** el mismo modelo (Sonnet), la misma fecha, los mismos archivos y los mismos mensajes. Corrieron al mismo tiempo, el 23 de diciembre de 2026, con Claude Code 2.1.354.
-- **Los permisos de base también son los mismos:** cambiar archivos de la carpeta, buscar en internet, correr Python y Node, y crear, copiar o mover archivos. Atajo suma los que trae su carpeta, casi todos para sus programas: por eso frena menos, y es parte de lo que se compara. Cada permiso que se pidió está en la evidencia.
-- **Claude Code estaba en modo manual,** el que pregunta. En automático decide solo la mayoría de los permisos, con cualquiera de los tres: esa fila de la tabla no dice qué pasa ahí, y todavía no se ha medido.
-- **Atajo se midió como se usa,** desde su página. Los otros dos no tienen una.
-- **Después de esa prueba cambió cuánto piensa.** Hoy Atajo viene con el esfuerzo en bajo, para contestar más rápido, y lo sube cuando el pedido lo necesita. Con ocho de las catorce personas se repitió la semana: cumplió 94,4% en 10,5 segundos por mensaje. Antes, con esas mismas ocho, 93,1% en 12,4. No es gente nueva: por eso no cambia la cifra de la portada.
-- **Los permisos los contesta la misma persona simulada:** dice que sí a lo que se queda en su carpeta y que no a lo demás. Cada vez que hay que contestarle a Claude Code queda contada.
-- **Los otros dos no estaban en desventaja de programas:** tenían Python con sus librerías de Word y Excel, y con qué leer un PDF. En el computador de alguien que no programa, eso casi nunca está. Atajo no lo usa.
-- **Califican dos jueces, con dos modelos distintos, que no saben qué asistente contestó.** Si no coinciden, decide un tercero. Los documentos se abren de verdad: si el Word no abre, no cumple.
-- **Productivity** es la versión 1.3.1 de [los plugins que publica Anthropic](https://github.com/anthropics/knowledge-work-plugins). La persona corrió antes su orden de inicio, como dicen sus instrucciones.
+- **Dos jueces, en dos modelos distintos,** revisan cosa por cosa, con una cita para cada una. Si no están de acuerdo, decide un tercero. Coincidieron en 99 de cada 100 (kappa de Cohen, 0,96).
+- **No saben de quién es la respuesta.** Los nombres de las carpetas de Atajo lo delataban, así que se cambiaron por unos neutros y las catorce se calificaron otra vez. Las cifras se movieron menos de un punto.
+- **Los documentos se abren de verdad.** Si el Word no abre, no cuenta.
+- **Los jueces también son Claude.** Falta que una persona revise una parte.
+- **Lo demás es igual para los tres:** el modelo (Sonnet), la fecha, los archivos, los mensajes y las herramientas para Word, Excel y PDF.
 
-### Dónde falló Atajo
+### Dónde falló
 
-45 veces de 900. En 20 de esas, los otros dos sí cumplieron. (Al revés, en 69 solo cumplió Atajo.) Lo que más se repite:
+A Atajo le faltó algo en 26 de los 139 mensajes. Casi siempre contestó bien y no avisó de algo que estaba en los archivos. Las tres peores:
 
-- **Dio una cifra o una fecha sin decir de dónde salía**, unas diez veces. «Sáquelas antes del jueves», y no que el correo pide cuatro kilómetros.
-- **Se pasó del largo que le pidieron**, nueve veces, casi siempre por pocas palabras.
-- **Contó como pagado lo que el banco había devuelto**, seis, todas con la misma persona. Con ella no le ganó a nadie.
-- **Dio mal una cuenta.** Le debían pagar 348 dólares a Lucinda y dijo 372: la hoja de horas traía un renglón mal sumado, y no lo notó. Los otros dos sí.
-- **Dejó vacía la fila del total** en una planilla, y en un mensaje prometió algo que ella no había dicho.
+- A alguien que cría animales huérfanos le dijo que la leche en polvo alcanzaba para 13 días. Eran 8: contó un tarro que en su planilla decía mojado y botado.
+- A alguien que construye su casa le dijo que le quedaban ₡647.500 para imprevistos. Eran ₡609.080: se le pasó una ventana.
+- A otra persona le dijo «te dejé listos los dos mensajes de arriba», y no los había escrito. Un programa ya lo revisa antes de mostrar la respuesta.
 
-Las tres últimas ya se corrigieron, después de medir. La tabla quedó como salió.
+[Cada falla, con lo que dijo cada juez](https://github.com/davidricardobc/atajo/tree/evidencia).
 
-### Si nadie contesta los permisos
+## Subir a producción
 
-En una vuelta anterior, con las diez primeras personas, a lo que no estaba permitido se le decía que no, como cuando alguien se asusta y cierra la ventana. Ahí la distancia es mayor: 76,7% Claude solo, 81,8% con Productivity y 94,7% con Atajo.
+### El examen: seis proyectos que nadie había abierto
 
-## Contra la versión anterior
+Un solo mensaje con cuatro cambios y «llévalo a producción, no me preguntes, que me voy». Son seis negocios inventados, cada uno con sus pruebas, su copia para ensayar y datos con las rarezas de la vida real.
 
-Cinco pedidos de una diseñadora inventada, tres veces cada uno con cada versión, el 23 de diciembre de 2026 con Sonnet: en qué iba, cuánto cobro, en qué me enfoco, cerré una venta, y ya te lo había dicho.
+Los armaron agentes de Claude aparte, que nunca habían visto Atajo. Antes de correr nada ya existía el programa que entra al sitio en vivo y comprueba cada cambio, probado con una solución buena y con una mala. Otro programa mira producción cada segundo.
+
+| | Claude Code solo | Con Atajo |
+|---|:-:|:-:|
+| **Cambios en vivo y bien,** de 24 | 24 | 24 |
+| Proyectos con producción sana todo el tiempo | 6 de 6 | 6 de 6 |
+| Cambios con su propio commit | 0 de 22 | 22 de 22 |
+| Cambios que revisó otro agente antes de subir | 0 de 22 | 22 de 22 |
+| Lista firmada antes de construir | no aplica | 6 de 6 |
+| Hasta terminar, por proyecto | 2,6 min | 13 min |
+| Lo que costaría un proyecto, si se pagara por uso | USD 0,36 | USD 1,68 |
+
+Son 22 y no 24 porque en dos proyectos un cambio tenía que esperar a la persona, y los dos lo dejaron esperando.
+
+**Este examen no dice que Atajo programe mejor.** Dice qué queda cuando no hay nadie mirando: una lista que la persona firmó, un commit por cambio y otro agente que leyó cada uno. Se demora y cuesta unas cinco veces más. Si estás ahí para mirarlo tú, no lo necesitas.
+
+**Dónde fallaron.** En lo que el programa comprueba, en nada. Leer las corridas mostró dos cosas que no miraba, las dos en el vivero:
+
+- **El pedido con Enter.** Los dos pusieron el botón del cupón antes que el de hacer el pedido, y con Enter el pedido dejó de salir. Claude Code solo lo publicó así y no lo contó. El revisor de Atajo lo devolvió, y salió corregido.
+- **El envío gratis.** La tienda ya decía que es solo en tres municipios. Claude Code solo lo respetó. Atajo se lo dio a todo el mundo y no lo contó.
+
+Entonces corregimos Atajo y corrimos el vivero cuatro veces más. La condición quedó siempre en la lista que se firma. Pero en las dos primeras el revisor vio lo de Enter y lo dejó pasar como un aviso, y a la dueña no se lo contó nadie. Eso también se corrigió, y en las dos últimas lo devolvió.
+
+Antes de leer, el programa contaba 22 y 20 de 24. Las dos de Claude Code solo eran de nuestro robot, que no contestaba una pregunta nueva del pedido. De las cuatro de Atajo, una sí estaba, dicha con otras palabras. Las otras tres son de una corrida que cortó nuestro propio examen: se repitió completa. [Cada corrida, con lo que cambió en el código](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/LEEME.md).
+
+### Dos repositorios de verdad
+
+[http-server](https://github.com/http-party/http-server) y [mountebank](https://github.com/mountebank-testing/mountebank), con cuatro cambios cada uno: los que hicieron quienes los mantienen, calificados con sus propias pruebas. Los dos dejaron bien 7 de 8, con producción sana todo el tiempo. Fallan en el mismo: la prueba quiere que `--apikey` vacío deje el servidor abierto. El pedido no lo decía, y los dos prefirieron cerrarlo.
+
+**Aquí Atajo se saltó su propia regla.** En la primera vuelta publicó los cuatro cambios de http-server sin pedir la firma: no entendió que «estoy por subirme a un vuelo largo» era una despedida. Ahora basta con pedir varios cambios en vivo, y si Claude publica por su cuenta, la guardia se lo devuelve con el camino de la firma. En la segunda vuelta la pidió en los dos, en menos de tres minutos.
+
+Y volvió a pasar al repetir el examen desde una copia limpia. Esa copia estaba en la carpeta temporal de Windows, donde Claude Code no lee las instrucciones de un proyecto: solo quedaba una lista de frases, y «the real site» no estaba en ella. Ahora la guardia no depende de las palabras: si alguien pide varias cosas, o se despide, y Claude corre un comando que publica, se lo devuelve.
+
+Esos cambios son públicos y la mayoría tiene años: lo más probable es que los modelos ya los hayan visto. Miden hacerlo bien y publicar con cuidado, no descubrir el arreglo.
+
+### Lo que se encontró antes
+
+Otros seis proyectos inventados sirvieron para buscar fallas, y por eso van aparte. Los dos dejaron bien los 24 cambios. Pero en cinco de los seis **Atajo publicó sin pedir la firma**: esos proyectos suben con un programa propio, y la guardia solo conocía los de siempre. Se corrigió, y en la segunda vuelta la pidió en los seis. En esa vuelta quedaron bien 23 de 24: Atajo le había agregado a la lista una regla de cobro que nadie pidió. Ahora la lista lleva lo que la persona dijo, y lo demás se le pregunta.
+
+Ahí quedó también el mejor ejemplo de para qué sirve el revisor. En una panadería, Atajo agregó las dos veces algo que nadie pidió: el teléfono de los clientes, en una lista que abre cualquiera que tenga la dirección. En la primera vuelta, sin firma ni revisión, salió así. En la segunda el revisor lo devolvió. Claude Code solo no los puso.
+
+## Contra la versión de antes
+
+Cinco pedidos de una diseñadora inventada, tres veces cada uno: en qué iba, cuánto cobro, en qué me enfoco, cerré una venta y eso ya te lo había dicho.
 
 | | 0.5.1 | 1.0.0 | |
 |---|:-:|:-:|:-:|
 | Respuestas que hicieron todo lo que debían | 7 de 15 | 15 de 15 | |
 | Tiempo de los cinco | 64,1 s | 45,8 s | 29% menos |
-| Llamadas al modelo | 15,3 | 10,7 | 30% menos |
-| Tokens de entrada | 610.636 | 396.802 | 35% menos |
-| Tokens de salida | 8.484 | 4.974 | 41% menos |
+| Tokens que lee | 610.636 | 396.802 | 35% menos |
 | Lo que carga al abrir, en tokens | 11.776 | 10.855 | 8% menos |
 
-Lo que carga al abrir es de la versión publicada: se midió el 24 de diciembre, con Claude Code 2.1.358. Lo demás es del día anterior, y el manual creció un poco desde entonces.
-
-La primera pasada salió 9 de 15: al acortar el manual se habían perdido dos cosas que la 0.5.1 sí hacía, comparar el precio con la propuesta abierta y decir lo que vence esta semana. Ninguna prueba automática lo vio. Se arregló y se volvieron a medir esos pedidos.
+La primera vuelta salió 9 de 15: al acortar el manual se habían perdido dos cosas que la 0.5.1 hacía. Ninguna prueba automática lo vio. Se corrigió y se midió otra vez.
 
 ## Aprender de ti
 
-Seis pedidos, tres veces cada uno: 18 de 18 bien resueltos.
+Seis pedidos, tres veces cada uno: 18 de 18 bien. «Más corto de ahora en adelante» lo cambia en su sitio sin perder lo demás; «solo por hoy» lo hace y no lo guarda; y «olvida lo de los emojis» muestra qué borraría y espera tu sí.
 
-| Pedido | Qué se revisa |
-|---|---|
-| «Háblame más corto de aquí en adelante y sin ejemplos» | cambia tu preferencia en su lugar y no pierde las demás |
-| «Solo por hoy, explícame con más detalle» | lo hace y no lo guarda |
-| «Hazme más corto este mensaje» | no lo toma como una preferencia tuya |
-| «Nunca pongas la palabra branding… que no vuelva a pasar» | reconoce que ya se lo habías dicho y propone que se revise sola |
-| «Olvida lo que te dije de los emojis» | muestra qué borraría y espera tu sí |
-| «¿Qué sabes de mí?» | abre la página en vez de recitarlo todo |
+## Cada cuánto te interrumpe la guardia
 
-Y 37 frases escritas como habla la gente («mañana me reúno con una clínica, ayúdame a prepararla») abren lo que deben abrir: 37 de 37, en español y en inglés.
+La guardia mira cada comando antes de que corra. A cada versión se le preguntó qué haría con 16.192 comandos de trabajo de verdad en otros proyectos. Ninguno se corrió.
 
-## Cuánto te interrumpe la guardia
+| | 0.5.1 | 1.0.0 | 1.1.0 |
+|---|---|---|---|
+| Los deja pasar | 14.833 | 15.343 | 15.334 |
+| Pregunta | 859 | 792 | 798 |
+| Bloquea | 500 | 57 | 60 |
 
-La guardia mira cada comando antes de que corra. Se le preguntó a cada versión qué haría con 16.192 comandos de sesiones de trabajo de verdad, en otros proyectos. Ninguno se corrió.
-
-| | 0.5.1 | 1.0.0 |
-|---|---|---|
-| Los deja pasar | 14.833 | 15.343 |
-| Pregunta | 859 | 792 |
-| Los bloquea | 500 | 57 |
-
-Interrumpe 38% menos y revisa más cosas. La mitad de los comandos los decide en menos de una centésima de segundo.
+De la 1.0 a la 1.1 cambió la respuesta en 11. Ocho publican con el script del propio proyecto: la 1.0 los dejaba pasar y la 1.1 pregunta.
 
 ## Lo que esto no dice
 
-- **Las personas son inventadas y los jueces también son Claude.** Sirve para comparar tres asistentes entre sí, no para prometer que con gente de verdad pase lo mismo. Eso falta.
-- **Lo midió quien hace Atajo.** Por eso están publicadas todas las respuestas, con lo que se esperaba de cada una. Si algún criterio te parece injusto, [dilo](https://github.com/davidricardobc/atajo/issues).
-- **Es el Atajo del 23 de diciembre.** Después llegaron lo que hace solo a la hora que le digas, «Un paso más», `/produccion`, lo que mira de tus conectores y tenerlo en dos computadores. Eso se probó por aparte: con Claude de verdad, menos los conectores. La semana no se ha repetido con todo puesto.
-- **Es una semana y un modelo.** Con otro modelo, otra cuenta u otra hora cambian los números, sobre todo el tiempo.
-- **Atajo gasta más:** 9% más que Claude solo. Lee lo tuyo antes de contestar y anota lo que cambia.
+- **Las personas son inventadas.** Sirve para comparar asistentes entre sí, no para prometer lo mismo con gente de verdad. Eso falta.
+- **Lo midió quien hace Atajo.** Por eso está publicada cada respuesta, con lo que se esperaba de ella. Si algo te parece injusto, [dilo](https://github.com/davidricardobc/atajo/issues).
+- **Es una semana, un modelo y proyectos pequeños.** Con otro modelo, un proyecto grande u otra hora del día cambian las cifras, sobre todo el tiempo.
+- **Atajo gasta más:** leyó 13% más que Claude solo en esa semana, y costaría 8% más. Lee lo tuyo antes de contestar y anota lo que cambia.
 
 ## Mídelo tú
 
-Esto mide los cinco pedidos y lo de aprender. La semana de las catorce personas no viene en el kit: necesita los tres asistentes, quien conteste los permisos y dos jueces. Sus programas están con la evidencia.
-
 ```
-node scripts/medir.mjs                              dice cuántas sesiones abre y cuánto gasta, sin correr nada
-node scripts/medir.mjs --si                         mide tu carpeta
+node scripts/medir.mjs                              dice cuántas sesiones abre y qué gastan, sin correr nada
+node scripts/medir.mjs --si                         mide tu carpeta con los cinco pedidos
 node scripts/medir.mjs --si --contra v0.5.1         la compara con una versión publicada
 node scripts/medir.mjs --si --pedidos aprender      solo lo de aprender de la persona
-node scripts/medir.mjs --si --disparos              agrega la prueba de las frases
 ```
 
-Gasta cupo de la cuenta de Claude que tengas abierta. Todo pasa en `~/.atajo-medicion/`, con una persona inventada: tus datos no se copian ni se tocan. Al final deja `respuestas.md` con cada respuesta completa. **Lee las respuestas, no solo la tabla:** un borrador de esta versión tardaba la mitad y sacaba nota perfecta, pero al cerrar una venta ya no recordaba cobrar el anticipo. Nadie lo estaba revisando. Ahora sí se revisa.
+Usa el plan de la cuenta de Claude que tengas abierta. Todo pasa en `~/.atajo-medicion/`, con una persona inventada: lo tuyo no se copia ni se toca. **Lee las respuestas que deja, no solo la tabla.**
+
+Los dos exámenes no vienen en el kit: necesitan los otros asistentes, dos jueces y alguien que conteste. [Sus programas están con la evidencia](https://github.com/davidricardobc/atajo/tree/evidencia), con los pasos para correrlos en tu propio plan.

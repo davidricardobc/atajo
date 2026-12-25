@@ -93,7 +93,8 @@ three kinds of signature that outlive their conversation are checked once and ma
 The yes also has to come early. Somebody who says "Take it all live, don't ask me, I'm off to lunch"
 is already leaving. The same hook spots the goodbye, or a request for several changes live, and tells
 Claude to say "don't go just yet" and show the list to sign before it builds anything. If Claude
-publishes by hand in that conversation anyway, the guard sends it back once, with the way to sign.
+publishes by hand anyway, the guard sends it back once, with the way to sign. That second net doesn't
+hang on the wording: several changes, or a goodbye, plus a command that publishes is enough.
 
 What is left open: a program that runs as your user can do what you can do. It could write to the
 conversation file, leave a signature already marked as checked, or point one at a real `I sign` from
@@ -212,11 +213,11 @@ the count:
   GitHub and a machine in the cloud. Somebody pushes a changed guard to the private repository by hand,
   and it must not come down.
 
-Whether the answers are any better was measured with real sessions: fourteen invented people, a week
-each, on Claude Code alone, Anthropic's Productivity plugin and Atajo. What a good answer must do was
-written down first. The judges were also Claude, and weren't told who wrote each answer, and the person who
-makes Atajo ran the test. Ten of the fourteen had been used to improve it, so look at the other four,
-and four is few. [The numbers and the misses](measurements.md) are on one page, and
+Whether the answers are any better was measured with real sessions: eight invented people nobody had
+seen, a week each, on Claude Code alone, Anthropic's Productivity plugin and Atajo. What a good answer
+must do was written down first: 495 things. Claude Code alone missed 69 of them, the plugin 51 and Atajo
+32. The judges were also Claude, and weren't told who wrote each answer; the person who makes Atajo ran
+the test; and eight is still few. [The numbers and the misses](measurements.md) are on one page, and
 [every answer](https://github.com/davidricardobc/atajo/tree/evidencia) is published, bad ones included.
 
 ## What it does not do, and what gets past it

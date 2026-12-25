@@ -31,7 +31,7 @@ Escoge Atajo si quieres:
 - **Arrancar sin armar nada.** Cuatro preguntas y la semana queda lista, en español.
 - **Que lo tuyo sea tuyo.** Lo que sabe de ti son archivos en tu computador: los abres, los corriges y te los llevas.
 - **Dar tú el último clic.** Él deja todo escrito y tú decides qué sale.
-- **Que te entienda a la primera.** Con cuatro personas inventadas que nadie había visto y las mismas preguntas, Claude Code solo cumplió 83 de cada 100 cosas que esperaban; con Atajo, 89. [Así se midió](medicion.md). Con Cowork no se ha comparado.
+- **Que te entienda a la primera.** Con ocho personas inventadas que nadie había visto y las mismas preguntas, Atajo tuvo menos de la mitad de las fallas de Claude Code solo: 32 contra 69, de 495 cosas que esperaban. Y con la tercera parte de las palabras. [Así se midió](medicion.md). Con Cowork no se ha comparado.
 
 ### ¿En qué computador corre?
 
@@ -197,9 +197,9 @@ Sí. Deja el logo en `bandeja` y dile "ponle mi logo y el azul de mi marca a mis
 
 ### ¿Gasta mucho de mi plan?
 
-Casi lo mismo que Claude Code solo: en una semana de prueba, 9% más. Lee más, porque mira lo tuyo antes de contestar, y escribe menos de la mitad. Marcar algo hecho, mandar un mensaje listo o abrir la página no gasta nada. [Los números y sus límites](medicion.md).
+Casi lo mismo que Claude Code solo: en una semana de prueba, 8% más. Lee más, porque mira lo tuyo antes de contestar, y escribe una tercera parte menos. Marcar algo hecho, mandar un mensaje listo o abrir la página no gasta nada. [Los números y sus límites](medicion.md).
 
-¿Te alcanza el plan de USD 20? Anthropic no dice cuántos mensajes caben. Sirve esto para calcular: la semana de cada persona de esa prueba, unos 18 mensajes, costaría cerca de USD 1 si se pagara por uso.
+¿Te alcanza el plan de USD 20? Anthropic no dice cuántos mensajes caben. Sirve esto para calcular: la semana de cada persona de esa prueba, unos 17 mensajes, costaría cerca de USD 1 si se pagara por uso.
 
 ### ¿Y si quiero que piense más?
 
