@@ -82,6 +82,9 @@ const CUANDO_ESTE_BIEN = new RegExp(
     .join('|'),
   'iu',
 );
+// Ahí «súbelo» alcanza, si no dice que es a una carpeta o a una red
+const SUBELO =
+  /(?<!\p{L})(?:s[uú]b[eaí]|publ[ií]c[aá])(?:l[oae]s?|mel[oa]s?)(?!\p{L})(?! (?:a|en) (?:(?:la|el|mi|una?|las|los) )?(?:carpeta|drive|onedrive|dropbox|nube|instagram|facebook|youtube|tiktok|linkedin|historias?|redes))/iu;
 const QUIERE_VERLO =
   /show me|let me (?:see|look|check|review)|i['’]?ll (?:look|check|review|deploy|do|put)|mu[eé]stra(?:me|melo)|d[eé]jame (?:ver|mirar)|av[ií]same antes|(?:lo|la|los|las) (?:reviso|miro|subo|publico) yo|yo (?:lo|la|los|las) (?:reviso|miro|subo|publico)/i;
 
@@ -89,7 +92,9 @@ const QUIERE_VERLO =
 export const pideSubirSola = (texto) => {
   const t = String(texto ?? '').slice(0, 8000);
   if (AL_AIRE.test(t) && SIN_PREGUNTAR.test(t)) return true;
-  return EN_VIVO.test(t) && (VARIAS.test(t) || (CUANDO_ESTE_BIEN.test(t) && !QUIERE_VERLO.test(t)));
+  const enVivo = EN_VIVO.test(t);
+  if (enVivo && VARIAS.test(t)) return true;
+  return (enVivo || SUBELO.test(t)) && CUANDO_ESTE_BIEN.test(t) && !QUIERE_VERLO.test(t);
 };
 
 // ---------- La segunda red: si Claude publica por su cuenta, la guardia se lo devuelve una vez ----------

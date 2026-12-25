@@ -417,6 +417,8 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'cuando esté bien, súbelo a producción',
     'arregla el menú y apenas funcione lo dejas en la página de verdad',
     'si pasan las pruebas, que quede en vivo',
+    'cambia el horario de la página y súbelo cuando esté bien',
+    'publícalo apenas funcione',
   ])
     assert.equal(pideSubirSola(si), true, si);
   for (const no of [
@@ -443,6 +445,8 @@ test('«llévalo a producción, que me voy»: la firma va primero, y a Claude se
     'si queda bien, a producción lo subo yo',
     // no habla de subir nada
     'si estás listo empezamos',
+    'cuando el informe esté listo súbelo a la carpeta de Ana',
+    'cuando quede bien la foto súbela a Instagram',
     'cuando termines de leer la página dime qué dice',
     '',
     undefined,
