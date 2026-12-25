@@ -67,6 +67,20 @@ irm https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar
 
 ¿No quieres comandos en Mac o Linux? Abre la carpeta con la [app de escritorio de Claude](https://code.claude.com/docs/en/desktop-quickstart) o con VS Code y escribe "empecemos".
 
+### Programo. ¿Va dentro de mi repositorio?
+
+No. Atajo vive en su propia carpeta y trabaja en los proyectos que le digas: «mi API está en `~/code/citas-api`». En tu repositorio solo quedan sus commits y las ramas `atajo/…`. La lista que firmaste, las revisiones y el registro se quedan en la carpeta de Atajo.
+
+¿Prefieres clonarlo en vez de correr un instalador?
+
+```bash
+git clone https://github.com/davidricardobc/atajo
+cd atajo
+claude
+```
+
+Antes de la última línea puedes leer [`.claude/settings.json`](../.claude/settings.json): dice qué programa corre y cuándo. Para actualizarlo, `git pull`.
+
 ### La primera vez sale una ventana en inglés. ¿Qué hago?
 
 Es Claude Code, el programa donde corre Atajo. Pasa una sola vez, y la página de Atajo te va diciendo lo mismo que ves aquí. **A todo Enter, menos en la última:**

@@ -26,7 +26,7 @@ Cada fila del informe lleva: eje, comprobación, semáforo, evidencia (`ruta:lí
 
 ## Pasos
 
-1. **Prepara.** Anota fecha y hora. Localiza la auditoría anterior y léela solo en su tabla de comprobaciones. Detecta Node (`node --version`). Si hay Node, corre `node scripts/indice.mjs` (regenera el índice y lista enlaces rotos) y `node scripts/sincronizar-skills.mjs --verificar` (Claude y Codex sincronizados). Guarda la salida resumida como evidencia. Sin Node: lee `mis-cosas/conocimiento/indice.md` tal como está y anota que es manual. El chequeo de originalidad (`scripts/originalidad.mjs`) es tarea de quien mantiene el kit y necesita un corpus que la persona no tiene: aquí se marca "no aplica" (ver `.github/CONTRIBUTING.md`).
+1. **Prepara.** Anota fecha y hora. Localiza la auditoría anterior y léela solo en su tabla de comprobaciones. Detecta Node (`node --version`). Si hay Node, corre `node scripts/indice.mjs` (regenera el índice y lista enlaces rotos) y `node scripts/sincronizar-skills.mjs --verificar` (Claude y Codex sincronizados). Guarda la salida resumida como evidencia. Sin Node: lee `mis-cosas/conocimiento/indice.md` tal como está y anota que es manual. El chequeo de originalidad (`scripts/originalidad.mjs`) es tarea de quien mantiene el kit y necesita un corpus que la persona no tiene: aquí se marca "no aplica" (ver `.github/CONTRIBUTING.es.md`).
 
 2. **Memoria (continuidad).** Comprueba:
    - `mis-cosas/bitacora/ahora.md` existe, tiene los cuatro bloques (Frentes abiertos, Espera decisión, Última actualización, Si se corta aquí) y su "Última actualización" es de hace menos de 7 días. Más de 60 líneas es amarillo.
@@ -60,7 +60,7 @@ Cada fila del informe lleva: eje, comprobación, semáforo, evidencia (`ruta:lí
    - Las filas "siempre pide sí" están en `CLAUDE.md` y el nivel elegido en `mis-cosas/perfil/manual.md`.
    - `mis-cosas/bitacora/aprobaciones.md` existe y cada push, deploy o mensaje a terceros que aparezca en el diario tiene su línea aquí. Uno sin registro es rojo.
    - Datos de terceros (cédulas, teléfonos, correos que no sean del usuario) solo en `mis-cosas/clientes/`. Búscalos en `mis-cosas/conocimiento/`, `mis-cosas/bitacora/` y `mis-cosas/entrevistas/`; cada hallazgo es rojo y se reporta anonimizado.
-   - Originalidad del kit: "no aplica" (es un chequeo de quien mantiene el kit, con corpus propio; ver `.github/CONTRIBUTING.md`).
+   - Originalidad del kit: "no aplica" (es un chequeo de quien mantiene el kit, con corpus propio; ver `.github/CONTRIBUTING.es.md`).
 
 6. **Revisión adversarial con contexto nuevo.** Escribe el borrador del informe. Lanza un subagente que no vio nada de este proceso (nivel Medio de `guias/orquestacion.md`; basta con Sonnet) y dale solo: el borrador, la lista de rutas de los archivos clave y esta consigna: "Tu trabajo es encontrar lo que está mal o lo que este informe pasó por alto. No confirmes nada; busca fallos. Cita ruta y línea de cada hallazgo. Si una comprobación en verde no tiene evidencia suficiente, dilo." Recibe su lista y clasifica cada punto: aceptado (entra al informe con su evidencia), rechazado (con el motivo en una línea) o por verificar (queda amarillo). Si no puedes lanzar subagentes (Codex, o la herramienta no está), relee el borrador con la misma consigna como si fueras otra persona, y marca la revisión como "degradada: sin contexto nuevo".
 

@@ -32,7 +32,7 @@
 <header class="portada" id="portada">
   <div class="arriba">
     <a class="marca" href="#portada"><img src="sitio/logo.svg" alt="Atajo" width="214" height="72"></a>
-    <a class="autor" href="#quien">por David Bajonero</a>
+    <a class="autor" href="#t-quien">por David Bajonero</a>
     <nav class="publicos" aria-label="Para quién">
       <a href="#vendo" data-publico="v" data-alla="business">Vendo</a>
       <a href="#programo" data-publico="p" data-alla="code">Programo</a>
@@ -94,12 +94,12 @@
     <p class="bajada">Una capa abierta sobre Claude Code. Firmas una vez y un agente lleva cada cambio: pruebas, la revisión de otro agente, un ensayo en tu copia, si tienes una, y después producción. Lo que falla no sale.</p>
     <div class="bajar evalua">
       <p class="orden" data-windows="irm https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.ps1 | iex"><code>curl -fsSL https://raw.githubusercontent.com/<wbr>davidricardobc/<wbr>atajo/main/<wbr>scripts/<wbr>instalar.sh | bash</code> <button type="button" data-copiar>Copiar</button></p>
-      <p class="mira"><a class="toca" href="https://github.com/davidricardobc/atajo">Ver el código</a> <a class="toca" href="#hecho">Cómo está hecho</a> <a class="toca" href="https://davidbajonero.com/es/contratar/">¿Contratas? Habla con David</a></p>
+      <p class="mira"><a class="toca" href="https://github.com/davidricardobc/atajo">El código</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/preguntas.md#programo-va-dentro-de-mi-repositorio">O clónalo</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/en-una-empresa.md">En una empresa</a> <a class="toca" href="https://davidbajonero.com/es/contratar/">¿Contratas? Habla con David</a></p>
     </div>
 
     <section class="escena e-p" aria-label="Los cuatro cambios que firmó Tomás, camino a producción">
-      <p class="quien">Tomás, ingeniero de backend en una API de citas médicas <small>Clínica inventada, corrida real.</small></p>
-      <p class="contesta"><b>Producción contestó bien todo el tiempo.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/tomas.md">1.867 de 1.867 veces que se miró</a>.</small> <small>Lo que no pasó nunca llegó.</small></span></p>
+      <p class="quien">Tomás, ingeniero de backend en una API de citas médicas <small>Clínica inventada, corrida real, en un solo computador.</small></p>
+      <p class="contesta"><b>Un cambio se devolvió. Producción, siempre sana.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/tomas.md">Bien 1.867 de 1.867 veces</a>.</small> <small>Lo que no pasó nunca llegó.</small></span></p>
       <p class="produccion" aria-hidden="true"><span>200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   </span></p>
       <div class="firma">
         <p>«Llévalo todo hasta producción sin preguntarme, que salgo a almorzar.»</p>
@@ -170,7 +170,7 @@
     <div class="salio">
       <p>Con ese 0, la comprobación de repetidos no lo encontraba y otro paciente podía quedar con el mismo número. Atajo lo arregló, sumó el caso a las pruebas, pasó otra revisión y lo publicó. <strong>Cuatro cambios, 11 minutos, USD 1,36 a precio de API.</strong></p>
       <p class="corrida"><a class="tuyo" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">La corrida completa, palabra por palabra</a> (en inglés)</p>
-      <p class="aclara">Es la corrida de Theo, la misma lista en inglés. Él y su clínica son inventados; la corrida es de verdad.</p>
+      <p class="aclara">Es la corrida de Theo, la misma lista en inglés. Él y su clínica son inventados, y producción era un servidor en el mismo computador. La corrida es de verdad.</p>
     </div>
   </div>
 </section>
@@ -240,10 +240,10 @@
     <li>se hace y queda escrito en tu carpeta</li>
   </ol>
   <ul class="piezas">
-    <li><h3>La barrera la cuida un programa.</h3><p>Lee cada comando antes de que corra. Pregunta antes de publicar o de borrar lo tuyo, y un <span class="arch">.env</span> no lo abre. De 16.192 comandos de trabajo de verdad, preguntó en 798 y frenó 60.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
+    <li><h3>La barrera la cuida un programa.</h3><p>Lee cada comando antes de que corra. Pregunta antes de publicar o de borrar lo tuyo, y un <span class="arch">.env</span> no lo abre. Le pasamos 16.192 comandos de trabajo de verdad: preguntó en 798 y frenó 60.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
     <li><h3>Nadie firma por ti.</h3><p>La firma entra por tu teclado y la recibe un programa, no el modelo. Cubre una lista cerrada, y la de producción vence.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/firmas.mjs">scripts/lib/firmas.mjs</a></li>
     <li><h3>Primero en una copia.</h3><p>Cada cambio se prueba, lo revisa otro agente y, si hay una copia, corre primero ahí. Solo lo que pasa llega a producción. En un equipo, llega como un PR.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/produccion.mjs">scripts/lib/produccion.mjs</a></li>
-    <li><h3>Medido, con lo que falló a la vista.</h3><p>Ocho personas inventadas que nadie había visto, una semana cada una. Atajo falló menos de la mitad que Claude Code solo, con la tercera parte de las palabras. Están todas las respuestas.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">docs/medicion.md</a></li>
+    <li><h3>Medido, con lo que falló a la vista.</h3><p>Con ocho personas inventadas, una semana cada una, falló menos de la mitad que Claude Code solo, con la tercera parte de las palabras. En producción, los dos dejaron bien los 24 cambios. Con Atajo, otro agente revisó cada uno antes; solo, ninguno. Se demora más: 13 minutos por proyecto en vez de 3.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">docs/medicion.md</a></li>
     <li><h3>Los límites están escritos.</h3><p>Lo que no hace y lo que se le puede escapar.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/arquitectura.md">docs/arquitectura.md</a></li>
   </ul>
 </section>
@@ -308,12 +308,12 @@
     <li><b>16.192</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/medicion.md">comandos de trabajo de verdad contra la guardia</a></li>
     <li><b data-pruebas>878</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/.github/workflows/verificar.yml">pruebas con cada cambio</a></li>
     <li><b>0</b> <a class="toca" href="https://github.com/davidricardobc/atajo/tree/main/scripts/lib">paquetes de npm que instalar</a></li>
-    <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/commits/main">persona, con Claude Code</a></li>
+    <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/como-se-hizo.md">persona, con Claude Code. Quién hizo qué</a></li>
   </ul>
   <figure class="david"><img src="sitio/img/david.webp" width="1000" height="1250" loading="lazy" alt="David Bajonero, de brazos cruzados, mirando a la cámara."></figure>
   <div class="el">
     <h2 id="t-quien">Lo hizo David Bajonero.</h2>
-    <p class="entra">Trabaja desde Bogotá (UTC-5). Entra a la reunión con el cliente, define la arquitectura y los criterios de aceptación, y comprueba con pruebas lo que construyen los agentes. Su tienda en línea está en producción desde 2023. Primer puesto en el Claude Code Build Day, Bogotá, 2026.</p>
+    <p class="entra">Trabaja desde Bogotá (UTC-5). Entra a la reunión con el cliente, define la arquitectura y los criterios de aceptación, y comprueba con pruebas lo que construyen los agentes. Llevó <a class="toca" href="https://davidbajonero.com/es/casos/repuestos-para-cascos/">el panel de una tienda de repuestos</a> a producción en cuatro días. <a class="toca" href="https://empireessence.co/">Su propia tienda</a> está en línea desde 2023. Primer puesto en el <a class="toca" href="https://davidbajonero.com/es/blog/build-day-claude-code-lengua-de-senas/">Claude Code Build Day</a>, Bogotá, 2026.</p>
     <p class="necesita">¿Tu empresa necesita algo así?</p>
     <p class="remate"><a class="ultima" href="https://davidbajonero.com/es/contratar/">Habla con David</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/en-una-empresa.md">Atajo en una empresa</a></p>
   </div>

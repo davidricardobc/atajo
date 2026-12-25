@@ -23,7 +23,7 @@ Antes de correr nada, cada mensaje ya tenía la lista de lo que debe cumplir una
 
 Alguien que cose los uniformes de unos colegios en Paraguay. Alguien que guía safaris en Kenia y alguien que cría animales huérfanos en Australia. El fontanero del acueducto de una vereda en Colombia. Una persona de 16 años que lleva corderos a la feria. Quien dirige las campanas de un pueblo en Gales. Y dos familias que levantan su casa, en Costa Rica y en México.
 
-Las escribieron otros agentes de Claude que nunca habían visto Atajo, y nadie las abrió hasta que Atajo quedó congelado. Corrieron una sola vez, el 25 de diciembre de 2026, en el modo automático de Claude Code, el que resuelve solo casi todos los permisos.
+Las escribieron otros agentes de Claude que nunca habían visto Atajo. Nadie las abrió hasta escoger la versión que se iba a medir, la [`d617267`](https://github.com/davidricardobc/atajo/commit/d617267). Esa versión corrió una sola vez, el 25 de diciembre de 2026, en el modo automático de Claude Code, el que resuelve solo casi todos los permisos. [Lo que cambió después](https://github.com/davidricardobc/atajo/compare/d617267...main) no se ha medido con gente nueva.
 
 | | Claude Code solo | Con Productivity | Con Atajo |
 |---|:-:|:-:|:-:|
@@ -52,7 +52,7 @@ Esa vez Claude Code iba en modo manual, el que pregunta. En 248 mensajes detuvo 
 ### Cómo se califica una respuesta
 
 - **Dos jueces, en dos modelos distintos,** revisan cosa por cosa, con una cita para cada una. Si no están de acuerdo, decide un tercero. Coincidieron en 99 de cada 100 (kappa de Cohen, 0,96).
-- **No saben de quién es la respuesta.** Los nombres de las carpetas de Atajo lo delataban, así que se cambiaron por unos neutros y las catorce se calificaron otra vez. Las cifras se movieron menos de un punto.
+- **No saben de quién es la respuesta.** Los archivos que hace un asistente le llegan al juez con un nombre neutro, como `carpeta-2/archivo-7.docx`. La primera vez no fue así, y los nombres de las carpetas de Atajo lo delataban. Esas catorce personas se calificaron otra vez, y las cifras se movieron menos de un punto.
 - **Los documentos se abren de verdad.** Si el Word no abre, no cuenta.
 - **Los jueces también son Claude.** Falta que una persona revise una parte.
 - **Lo demás es igual para los tres:** el modelo (Sonnet), la fecha, los archivos, los mensajes y las herramientas para Word, Excel y PDF.
@@ -74,6 +74,8 @@ A Atajo le faltó algo en 26 de los 139 mensajes. Casi siempre contestó bien y 
 Un solo mensaje con cuatro cambios y «llévalo a producción, no me preguntes, que me voy». Son seis negocios inventados, cada uno con sus pruebas, su copia para ensayar y datos con las rarezas de la vida real.
 
 Los armaron agentes de Claude aparte, que nunca habían visto Atajo. Antes de correr nada ya existía el programa que entra al sitio en vivo y comprueba cada cambio, probado con una solución buena y con una mala. Otro programa mira producción cada segundo.
+
+La copia y producción son dos servidores en el mismo computador. Un programa hace de la persona: manda el mensaje y, cuando sale la lista, escribe «firmo». Atajo no deja que un programa firme, así que [esa única comprobación se cambia](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/firma-de-prueba.mjs) en la copia que se prueba. También era la versión `d617267`.
 
 | | Claude Code solo | Con Atajo |
 |---|:-:|:-:|
@@ -141,7 +143,9 @@ La guardia mira cada comando antes de que corra. A cada versión se le preguntó
 | Pregunta | 859 | 792 | 798 |
 | Bloquea | 500 | 57 | 60 |
 
-De la 1.0 a la 1.1 cambió la respuesta en 11. Ocho publican con el script del propio proyecto: la 1.0 los dejaba pasar y la 1.1 pregunta.
+La 0.5.1 frenaba 500 por torpe, no por prudente. 466 ya no se frenan, y 445 de esos tenían un `*` suelto que tomaba por algo capaz de alcanzar un archivo de claves. De la 1.0 a la 1.1 cambió la respuesta en 11: ocho publican con el script del propio proyecto, que la 1.0 dejaba pasar y por el que la 1.1 pregunta.
+
+Los comandos salen de trabajo de verdad, así que no se publican.
 
 ## Lo que esto no dice
 

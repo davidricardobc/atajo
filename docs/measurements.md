@@ -23,7 +23,7 @@ Before anything ran, each message already had a list of what a good answer must 
 
 Someone who sews the uniforms for a few schools in Paraguay. A safari guide in Kenya. Someone who raises orphaned wildlife in Australia. The plumber who runs a village's water supply in Colombia. A 16-year-old who shows lambs. The captain of a bell tower in Wales. And two families building their own homes, in Costa Rica and Mexico.
 
-Separate Claude agents that had never seen Atajo wrote them, and nobody opened them until Atajo was frozen. They ran once, on December 25, 2026, in Claude Code's automatic mode, the one that settles most permissions by itself.
+Separate Claude agents that had never seen Atajo wrote them. Nobody opened them until the version to measure was chosen, [`d617267`](https://github.com/davidricardobc/atajo/commit/d617267). That version ran once, on December 25, 2026, in Claude Code's automatic mode, the one that settles most permissions by itself. [What changed after it](https://github.com/davidricardobc/atajo/compare/d617267...main) hasn't been measured with new people.
 
 | | Claude Code on its own | With Productivity | With Atajo |
 |---|:-:|:-:|:-:|
@@ -52,7 +52,7 @@ That time Claude Code was in manual mode, the one that asks. In 248 messages it 
 ### How an answer is graded
 
 - **Two judges, on two different models,** go through the criteria one by one, with a quote for each. If they disagree, a third one decides. They agreed on 99 of every 100 (Cohen's kappa 0.96).
-- **They don't know whose answer it is.** The names of Atajo's folders gave it away, so they were replaced by neutral ones and all fourteen were graded again. The figures moved by less than a point.
+- **They don't know whose answer it is.** The files an assistant makes reach the judge with a neutral name, like `folder-2/file-7.docx`. The first time they didn't, and the names of Atajo's folders gave it away. Those fourteen people were graded again, and the figures moved by less than a point.
 - **Documents are really opened.** If the Word file doesn't open, it doesn't count.
 - **The judges are Claude too.** A person still has to check a sample of them.
 - **Everything else is the same for all three:** the model (Sonnet), the date, the files, the messages and the tools for Word, Excel and PDF.
@@ -74,6 +74,8 @@ Atajo missed something in 26 of the 139 messages. Most of the time the answer wa
 One message with four changes and "take it all the way to production, don't ask me, I'm off". They are six made-up businesses, each with its tests, a copy to rehearse on, and data with the oddities of real life.
 
 Separate Claude agents that had never seen Atajo put them together. Before anything ran, there was already a program that goes to the live site and checks each change, tried on a right solution and on a wrong one. Another program looks at production every second.
+
+The copy and production are two servers on the same computer. A program plays the person: it sends the message and, when the list comes up, types "I sign". Atajo doesn't let a program sign, so [that one check is changed](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/firma-de-prueba.mjs) in the copy being tested. It was also version `d617267`.
 
 | | Claude Code on its own | With Atajo |
 |---|:-:|:-:|
@@ -141,7 +143,9 @@ The guard looks at every command before it runs. Each version was asked what it 
 | Asks | 859 | 792 | 798 |
 | Blocks | 500 | 57 | 60 |
 
-From 1.0 to 1.1 the answer changed for 11. Eight of them publish through the project's own script: 1.0 let them through, and 1.1 asks.
+0.5.1 blocked 500 out of clumsiness, not caution. 466 of them are no longer blocked, and 445 of those had a loose `*` that it took for something that could reach a key file. From 1.0 to 1.1 the answer changed for 11: eight publish through the project's own script, which 1.0 let through and 1.1 asks about.
+
+The commands come from real work, so they aren't published.
 
 ## What this doesn't tell you
 

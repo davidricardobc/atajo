@@ -142,7 +142,8 @@ runs, so after a shutdown halfway through, it resumes from what is really live.
 On a protected branch, or on a team, the last step changes: the program pushes only the branch and
 opens a pull request with the evidence, and a person merges it.
 
-What it costs: it is slow, and a project without tests or a page to check cannot use it. A copy is only
+What it costs: it is slow, and a project without tests or a page to check cannot use it. The pull
+request path was tested against a stand-in for GitHub, not yet in a real organization. A copy is only
 as good as what is in it, and it must not share its database with production. The guardian is also
 Claude, so author and reviewer can miss the same thing.
 
@@ -255,6 +256,8 @@ the test; and eight is still few. [The numbers and the misses](measurements.md) 
 - [`.claude/agents/guardian.md`](../.claude/agents/guardian.md): what the reviewer is told.
 - [`scripts/cierre.mjs`](../scripts/cierre.mjs): what happens each time Claude stops.
 - [`scripts/lib/inicio.mjs`](../scripts/lib/inicio.mjs): what Claude knows before the first message.
+
+Who wrote it, what a person decided and what went wrong on the way: [how this was built](how-it-was-built.md).
 
 The code and its comments are in Spanish on purpose. What a person sees is written in both languages,
 as `di('español', 'English')`. The words you need:

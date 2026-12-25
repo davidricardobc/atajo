@@ -71,7 +71,7 @@ for (const { lengua, archivo, leeme, carpeta } of PAGINAS) {
     for (const x of todos(html, /<a\b[^>]*?\shref="(https?:[^"]+)"/g))
       assert.match(
         x,
-        /^https:\/\/(?:github\.com\/davidricardobc(?:\/|$)|davidbajonero\.com\/|claude\.com\/pricing$|wa\.me\/$)/,
+        /^https:\/\/(?:github\.com\/davidricardobc(?:\/|$)|davidbajonero\.com\/|empireessence\.co\/$|claude\.com\/pricing$|wa\.me\/$)/,
       );
     for (const x of todos(html, /href="https:\/\/github\.com\/davidricardobc\/atajo\/blob\/main\/([^"]+)"/g)) {
       const [ruta, ancla] = decodeURIComponent(x).split('#');

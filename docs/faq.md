@@ -67,6 +67,21 @@ $env:ATAJO_IDIOMA='en'; irm https://raw.githubusercontent.com/davidricardobc/ata
 
 Rather not type commands on Mac or Linux? Open the folder with the [Claude desktop app](https://code.claude.com/docs/en/desktop-quickstart) or VS Code and type "let's start".
 
+### I code. Does it go inside my repository?
+
+No. Atajo lives in its own folder and works on the projects you point it to: "my API is in `~/code/appointments-api`". In your repository you'll find only its commits and the `atajo/…` branches. The list you signed, the reviews and the log stay in Atajo's folder.
+
+Would you rather clone it than run an installer?
+
+```bash
+git clone https://github.com/davidricardobc/atajo
+cd atajo
+node scripts/idioma.mjs en
+claude
+```
+
+It comes in Spanish, and the third line puts it in English. Before the last one you can read [`.claude/settings.json`](../.claude/settings.json): it says which program runs, and when. To update it, go back with `node scripts/idioma.mjs es`, run `git pull` and switch again.
+
 ### A window comes up the first time. What do I do?
 
 It's Claude Code, the program Atajo runs on. It happens only once, and Atajo's page tells you the same things you see here. **Press Enter on each screen, except the last:**

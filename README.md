@@ -8,11 +8,11 @@ An open-source layer on Claude Code. You sign a list of changes once, and an age
 
 [I code](#if-you-code) · [I run a business](#if-you-run-a-business) · [I study](#if-you-study) · [Install it](#install-it) · [How it's built](docs/architecture.md)
 
-**Looking at this for a team?** Start with [how it's built](docs/architecture.md), [what it takes in a company](docs/in-a-company.md) and [the measurements, misses included](docs/measurements.md). One person made it, with Claude Code: [talk to David](https://davidbajonero.com/hire/).
+**Looking at this for a team?** Start with [how it's built](docs/architecture.md), [what it takes in a company](docs/in-a-company.md) and [the measurements, misses included](docs/measurements.md). One person made it, with Claude Code: [who did what](docs/how-it-was-built.md). Hiring? [Talk to David](https://davidbajonero.com/hire/).
 
 <picture><source media="(prefers-reduced-motion: reduce)" srcset="docs/img/code-en.jpg"><img src="docs/img/code-en.webp" width="100%" alt="Theo signs a list of four changes and leaves for lunch. Each one goes through tests, review and a rehearsal on a copy before it goes live. The third one is sent back by the reviewer, gets fixed and goes through again. Production answers 200 from beginning to end."></picture>
 
-<sub>From a real run, with a made-up engineer and made-up clinics. The minutes and the numbers are the run's.</sub>
+<sub>From a real run, all on one computer, with a made-up engineer and made-up clinics. The minutes and the numbers are the run's.</sub>
 
 ## If you code
 
@@ -24,11 +24,12 @@ Theo asked for four changes to an appointments API that serves 14 clinics. Atajo
 
 **The tests were green. The reviewer said no.** The reviewer is another agent, and it starts with a fresh context. It found that a number stored as `+44 07700…` would let a duplicate slip in. Atajo fixed it, added the case to the tests, went through review again and shipped it. All that time another program was checking production every half second: 1,584 checks, all fine.
 
-Theo, his clinics and their 1,200 patients are made up; the run is real. [All of it, word for word](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md).
+Theo, his clinics and their 1,200 patients are made up, and production was a server on the same computer. The run is real: [all of it, word for word](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md).
 
 - **You sign a list, once.** It takes the changes to production one at a time: tests, a review by another agent, a rehearsal on a copy if you have one, and three checks of the live site. What fails on the way doesn't ship: it fixes it and tries again. [What you sign and what you can't](docs/faq.md#can-it-take-changes-all-the-way-to-production-without-asking-me-about-each-one).
-- **A program holds the line.** It reads every command before the command runs, and if it can't start, the command doesn't run (Claude Code 2.1.295 or later). On 16,192 commands from real work, it asked about 798 and stopped 60. Paying, reading keys and writing to a client can't be signed for.
-- **On a team, each change arrives as a pull request** with its evidence, and a person merges it. [What it takes in a company](docs/in-a-company.md).
+- **A program holds the line.** It reads every command before the command runs, and if it can't start, the command doesn't run (Claude Code 2.1.295 or later). We replayed 16,192 commands from real work through it: it asked about 798 and stopped 60. Paying, reading keys and writing to a client can't be signed for.
+- **On a team, each change arrives as a pull request** with its evidence, and a person merges it. It was tested against a stand-in for GitHub, not yet in a real organization. [What it takes in a company](docs/in-a-company.md).
+- **It's measured, misses included.** On six projects nobody had seen, Claude Code on its own and Atajo both got all 24 changes right. With Atajo, another agent had reviewed each one before it went live; on its own, none. It takes longer: 13 minutes a project instead of 3. While we were testing it, it shipped more than once without asking for the signature: [what happened, and what changed](docs/measurements.md#two-real-repositories).
 - **You can read all of it.** Node and text files. Nothing to install from npm, no hosted server, and [878 tests](https://github.com/davidricardobc/atajo/actions/workflows/verificar.yml) on Windows, Mac and Linux. [How it's built](docs/architecture.md), limits included.
 
 ## If you run a business
@@ -74,7 +75,7 @@ Both had the same files and the same messages. Gráinne is made up; the answers 
 
 ## Install it
 
-You need a computer and a [paid Claude plan](https://claude.com/pricing), from USD 20 a month: Claude is the AI that reads and writes. Atajo costs nothing.
+You need a computer and a [paid Claude plan](https://claude.com/pricing), from USD 20 a month: Claude is the AI that reads and writes. Atajo costs nothing. If you code, you can also [clone it](docs/faq.md#i-code-does-it-go-inside-my-repository).
 
 **On Windows:**
 
@@ -113,10 +114,10 @@ Before anything gets published, a password file gets opened or something of your
 - [Your first week with Atajo](docs/first-week.md): a short while each day.
 - [Questions and answers](docs/faq.md): how much it uses, [why not just Claude or Cowork](docs/faq.md#why-not-just-claude-or-cowork), a new computer or removing it.
 - [Everything it can do](docs/skills-en.md), with examples of what to say.
-- [How to help](.github/CONTRIBUTING.md). Issues and pull requests in English are welcome.
+- [How to help](.github/CONTRIBUTING.md), in English or Spanish.
 
 ---
 
 Made by [David Bajonero](https://davidbajonero.com), from Colombia. He came up in sales, so he listens first and builds second. If you're hiring: [what he has shipped and what he hasn't](https://davidbajonero.com/hire/).
 
-Open source under the [MIT](LICENSE) license. It isn't an Anthropic product. [Changes](CHANGELOG.md) · [Credits](docs/creditos.md) (both in Spanish)
+Open source under the [MIT](LICENSE) license. It isn't an Anthropic product. [Changes](https://github.com/davidricardobc/atajo/releases) · [Credits](docs/creditos.md) (in Spanish)

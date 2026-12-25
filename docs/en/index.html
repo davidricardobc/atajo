@@ -32,7 +32,7 @@
 <header class="portada" id="portada">
   <div class="arriba">
     <a class="marca" href="#portada"><img src="../sitio/logo.svg" alt="Atajo" width="214" height="72"></a>
-    <a class="autor" href="#who">by David Bajonero</a>
+    <a class="autor" href="#t-quien">by David Bajonero</a>
     <nav class="publicos" aria-label="Who it's for">
       <a href="#code" data-publico="p" data-alla="programo">I code</a>
       <a href="#business" data-publico="v" data-alla="vendo">I run a business</a>
@@ -94,12 +94,12 @@
     <p class="bajada">An open-source layer for Claude Code. You sign off once, and an agent ships each change: tests, a second agent's review, a rehearsal on your staging copy if you have one, then production. What fails doesn't ship.</p>
     <div class="bajar evalua">
       <p class="orden" data-windows="$env:ATAJO_IDIOMA='en'; irm https://raw.githubusercontent.com/davidricardobc/atajo/main/scripts/instalar.ps1 | iex"><code>curl -fsSL https://raw.githubusercontent.com/<wbr>davidricardobc/<wbr>atajo/main/<wbr>scripts/<wbr>instalar.sh | ATAJO_IDIOMA=en bash</code> <button type="button" data-copiar>Copy</button></p>
-      <p class="mira"><a class="toca" href="https://github.com/davidricardobc/atajo">Read the code</a> <a class="toca" href="#hecho">How it's built</a> <a class="toca" href="https://davidbajonero.com/hire/">Hiring? Talk to David</a></p>
+      <p class="mira"><a class="toca" href="https://github.com/davidricardobc/atajo">Read the code</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/faq.md#i-code-does-it-go-inside-my-repository">Or clone it</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/in-a-company.md">In a company</a> <a class="toca" href="https://davidbajonero.com/hire/">Hiring? Talk to David</a></p>
     </div>
 
     <section class="escena e-p" aria-label="The four changes Theo signed, on their way to production">
-      <p class="quien">Theo, backend engineer on a medical appointments API <small>Made-up clinic, real run.</small></p>
-      <p class="contesta"><b>Production stayed up the whole time.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">1,584 of 1,584 checks</a>.</small> <small>What didn't pass never got there.</small></span></p>
+      <p class="quien">Theo, backend engineer on a medical appointments API <small>Made-up clinic, real run, all on one computer.</small></p>
+      <p class="contesta"><b>One change went back. Production stayed up.</b> <span class="mirada"><small><a class="toca" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">1,584 of 1,584 checks</a>.</small> <small>What didn't pass never got there.</small></span></p>
       <p class="produccion" aria-hidden="true"><span>200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   200   </span></p>
       <div class="firma">
         <p>“Take it all the way to production without asking me, I'm off to lunch.”</p>
@@ -170,7 +170,7 @@
     <div class="salio">
       <p>With that 0, the duplicate check wouldn't find it, so another patient could get the same number. Atajo fixed it, added the case to the tests, passed a second review and shipped it. <strong>Four changes, 11 minutes, $1.36 at API prices.</strong></p>
       <p class="corrida"><a class="tuyo" href="https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md">The whole run, word for word</a></p>
-      <p class="aclara">Theo and his clinic are made up. The run is real.</p>
+      <p class="aclara">Theo and his clinic are made up, and production was a server on the same computer. The run is real.</p>
     </div>
   </div>
 </section>
@@ -240,10 +240,10 @@
     <li>it's done and written down in your folder</li>
   </ol>
   <ul class="piezas">
-    <li><h3>A program holds the line.</h3><p>It reads every command before it runs. It asks before publishing or deleting what's yours, and a <span class="arch">.env</span> it won't open. On 16,192 commands from real work, it asked about 798 and stopped 60.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
+    <li><h3>A program holds the line.</h3><p>It reads every command before it runs. It asks before publishing or deleting what's yours, and a <span class="arch">.env</span> it won't open. We replayed 16,192 commands from real work through it: it asked about 798 and stopped 60.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
     <li><h3>You type the yes yourself.</h3><p>A program records it, not the model. It covers a fixed list of changes, and a sign-off for production expires.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/firmas.mjs">scripts/lib/firmas.mjs</a></li>
     <li><h3>On a copy first.</h3><p>Each change is tested, reviewed by another agent and, if there's a copy, run there first. Only what passes reaches production. On a team, it arrives as a PR.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/produccion.mjs">scripts/lib/produccion.mjs</a></li>
-    <li><h3>Measured, misses included.</h3><p>Eight made-up people nobody had seen, a week each. Atajo missed less than half as much as Claude Code on its own, in a third of the words. Every answer is there.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">docs/measurements.md</a></li>
+    <li><h3>Measured, misses included.</h3><p>With eight made-up people, a week each, it missed less than half as much as Claude Code on its own, in a third of the words. In production, both got all 24 changes right. With Atajo, another agent had reviewed each one first; on its own, none. It takes longer: 13 minutes a project instead of 3.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">docs/measurements.md</a></li>
     <li><h3>The limits are written down.</h3><p>What it doesn't do, and what can get past it.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/architecture.md">docs/architecture.md</a></li>
   </ul>
 </section>
@@ -308,12 +308,12 @@
     <li><b>16,192</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">commands from real work, against the guard</a></li>
     <li><b data-pruebas>878</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/.github/workflows/verificar.yml">tests on every change</a></li>
     <li><b>0</b> <a class="toca" href="https://github.com/davidricardobc/atajo/tree/main/scripts/lib">npm packages to install</a></li>
-    <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/commits/main">person, with Claude Code</a></li>
+    <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/how-it-was-built.md">person, with Claude Code. Who did what</a></li>
   </ul>
   <figure class="david"><img src="../sitio/img/david.webp" width="1000" height="1250" loading="lazy" alt="David Bajonero, arms crossed, looking at the camera."></figure>
   <div class="el">
     <h2 id="t-quien">David Bajonero made it.</h2>
-    <p class="entra">Forward deployed AI engineer in Bogotá (UTC-5). He sits in the client meeting, sets the architecture and the acceptance criteria, and checks what coding agents build against the tests. His own online store has been in production since 2023. First place at Claude Code Build Day, Bogotá, 2026.</p>
+    <p class="entra">Forward deployed AI engineer in Bogotá (UTC-5). He sits in the client meeting, sets the architecture and the acceptance criteria, and checks what coding agents build against the tests. He took <a class="toca" href="https://davidbajonero.com/work/helmet-parts-store/">a helmet-parts shop's back office</a> to production in four days. <a class="toca" href="https://empireessence.co/">His own store</a> has been online since 2023. First place at <a class="toca" href="https://davidbajonero.com/blog/claude-code-build-day-sign-language/">Claude Code Build Day</a>, Bogotá, 2026.</p>
     <p class="necesita">Need someone to put agents near production?</p>
     <p class="remate"><a class="ultima" href="https://davidbajonero.com/hire/">Talk to David</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/in-a-company.md">Atajo in a company</a></p>
   </div>
@@ -322,7 +322,7 @@
 
 <footer>
   <p>Atajo is made by <a class="toca" href="https://github.com/davidricardobc">David Bajonero</a>. It's open source under the MIT license, and it isn't an Anthropic product. Atajo is Spanish for “shortcut”.</p>
-  <p class="enlaces"><a class="toca" href="https://github.com/davidricardobc/atajo">The code</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/architecture.md">Architecture</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">How it was measured</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/CHANGELOG.md">Changes</a> <a class="toca" data-whatsapp hidden href="https://wa.me/" data-mensaje="Hi! I saw this and thought of you. It's called Atajo: it writes your messages, organizes your week and makes your quotes. You just send them. It's free and runs on a Claude plan:">Send it to someone</a></p>
+  <p class="enlaces"><a class="toca" href="https://github.com/davidricardobc/atajo">The code</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/architecture.md">Architecture</a> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">How it was measured</a> <a class="toca" href="https://github.com/davidricardobc/atajo/releases">Changes</a> <a class="toca" data-whatsapp hidden href="https://wa.me/" data-mensaje="Hi! I saw this and thought of you. It's called Atajo: it writes your messages, organizes your week and makes your quotes. You just send them. It's free and runs on a Claude plan:">Send it to someone</a></p>
 </footer>
 </body>
 </html>

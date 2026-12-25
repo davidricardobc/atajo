@@ -384,6 +384,7 @@ details p { max-width: 36em; padding: .7em 0 1.5em; font-size: 1.25em; line-heig
 /* El cierre: a la altura de la portada, y la raya termina en hablar con David */
 .cifras b { display: block; font-size: max(min(17vw, 88px), min(8.7vw, 160px)); font-weight: 700; line-height: .92; letter-spacing: -.035em; }
 .cifras a { color: var(--suave); }
+#t-quien { scroll-margin-top: min(100vw + 2.5em, 45vh); } /* «por David Bajonero», arriba: llega a su nombre, con la foto a la vista */
 .david { overflow: hidden; }
 .david img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
 .necesita { margin-top: 2em; font-size: 1.6em; font-weight: 600; letter-spacing: -.02em; }

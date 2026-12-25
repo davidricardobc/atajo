@@ -151,4 +151,4 @@ En capas, de la más fuerte a la más blanda:
 - Un chequeo ve palabras y signos, no ideas: "nunca prometas fechas" sigue siendo una regla que Claude lee.
 - En carpetas con espacios y tildes corre bien (probado en Windows con sesiones de verdad). Mac se prueba solo en GitHub Actions, sin una persona usándolo.
 - En modo sin interfaz (`claude -p`) en una carpeta sin confianza aceptada, Claude Code ignora el `allow` del proyecto: los scripts del kit piden permiso y no corren.
-- El chequeo de originalidad necesita un corpus que no se distribuye con el kit (ver `.github/CONTRIBUTING.md`).
+- El chequeo de originalidad necesita un corpus que no se distribuye con el kit (ver `.github/CONTRIBUTING.es.md`).
