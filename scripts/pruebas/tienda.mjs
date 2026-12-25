@@ -14,6 +14,11 @@ process.env.ATAJO_PRODUCCION_RAPIDO = '1';
 process.env.CLAUDE_CODE_SESSION_ID = 's1';
 
 export const escribir = (carpeta, rel, t) => { const r = path.join(carpeta, rel); fs.mkdirSync(path.dirname(r), { recursive: true }); fs.writeFileSync(r, t); };
+export const SANA = 'Tienda de Ana\nCarrito\n';
+/** Espera a que algo pase. El tope es largo: hay computadores lentos. */
+export const hasta = async (cumple, ms = 120_000) => { for (const fin = Date.now() + ms; Date.now() < fin;) { if (cumple()) return true; await new Promise((si) => { setTimeout(si, 50); }); } return false; };
+/** Le agrega algo al comando de ensayar, después de poner la copia. */
+export const tambien = (base, codigo) => fs.appendFileSync(path.join(base, 'ensayar.mjs'), `\n${codigo}\n`);
 
 let molde; // armarla con git se demora: se arma una vez y cada prueba usa una copia
 function armarMolde() {
@@ -34,7 +39,7 @@ function armarMolde() {
 }
 
 /** Una tienda en git, con pruebas y un comando que la publica. Si la página dice ROMPE, el servidor contesta 500. */
-export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 'Cambiar el título'], firma = true, copia = false } = {}) {
+export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 'Cambiar el título'], firma = true, copia = false, antesDeFirmar } = {}) {
   const raiz = fs.realpathSync(crearKit({ conEspacio: true }));
   const base = fs.realpathSync(carpetaTemporal());
   const [carpeta, remoto, publicado] = ['tienda', 'remoto.git', 'publicado'].map((x) => path.join(base, x));
@@ -76,5 +81,5 @@ export async function conTienda(hacer, { pide = {}, cosas = ['Poner el botón', 
       return r;
     },
   };
-  try { if (firma) await t.firma(); await hacer(t); } finally { servidor.close(); otra.close(); borrarKit(raiz); }
+  try { antesDeFirmar?.(t); if (firma) await t.firma(); await hacer(t); } finally { servidor.close(); otra.close(); borrarKit(raiz); }
 }
