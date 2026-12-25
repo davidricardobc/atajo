@@ -187,6 +187,9 @@ export function repararCorte(f) {
 
 // ---------- Lo que no va a salir solo ----------
 
+/** La firma todavía sirve: no se ha vencido, y si la lista se cerró fue porque ya no quedaba nada. */
+export const sigueVigente = (f) => Date.now() < f.hasta && (!f.cerrada || Boolean(f.cerrada.sola));
+
 /**
  * ¿Se puede retomar con la misma firma? Lo que se apartó por un dato que faltaba, o un PR al que le pidieron cambios,
  * sí.
@@ -194,7 +197,7 @@ export function repararCorte(f) {
 export function seRetoma(f, c) {
   if (!['apartada', 'revision'].includes(c.estado)) return false;
   if (c.fuera || c.intentos.length >= INTENTOS) return false; // ella pidió quitarlo, o la dañó tres veces
-  return Date.now() < f.hasta && (!f.cerrada || Boolean(f.cerrada.sola));
+  return sigueVigente(f);
 }
 
 export function esperar(raiz, f, c, porque) {

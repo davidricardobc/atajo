@@ -13,13 +13,12 @@
 //   lista                   la lista firmada y quién la puede tocar (the signed list)
 //   cambio, veredicto       la rama, la hoja y lo que dijo el guardián (branch, review sheet, verdict)
 //   ensayar, por-pr         la copia, o el PR para una persona del equipo (the rehearsal, the PR)
-//   salud, devolver         si la página está sana, y volver si no (health checks, going back)
+//   salud, devolver, encima si la página está sana, volver si no, y qué va encima (health, going back, what's on top)
 //   seguir, oir, sin-nadie  que no se detenga; «firmo», «para» y «sigue»; un permiso que nadie contesta
 //                           (keep going; "I sign", "stop" and "go on"; a permission nobody answers)
 //   como-va, textos         cómo se cuenta (how it is told)
 //   apuntes, comandos       lo que queda escrito, y cómo se corre un comando (the log, running commands)
 
-import { fechaHoy } from './comun.mjs';
 import { leerFirma } from './firmas.mjs';
 import { di } from './idiomas.mjs';
 import { apuntarSi } from './produccion/apuntes.mjs';
@@ -36,8 +35,19 @@ import {
   sinGuardar,
 } from './produccion/comandos.mjs';
 import { volverALaSana } from './produccion/devolver.mjs';
+import { conFirma, losDeEncima, losNumeros, versionDeAntes } from './produccion/encima.mjs';
 import { ensayar } from './produccion/ensayar.mjs';
-import { andando, esperar, FINAL, guardar, laQue, libre, ocupando, siguiente } from './produccion/lista.mjs';
+import {
+  andando,
+  esperar,
+  FINAL,
+  guardar,
+  laQue,
+  libre,
+  ocupando,
+  sigueVigente,
+  siguiente,
+} from './produccion/lista.mjs';
 import { dejarEnUnPr } from './produccion/por-pr.mjs';
 import { quedoSana, queLePasa } from './produccion/salud.mjs';
 import { enPalabras, yaEsta } from './produccion/textos.mjs';
@@ -192,7 +202,8 @@ async function yaEstabaMala(f) {
 function juntar(raiz, f, c, { rama, commit }) {
   const { carpeta } = f;
   const antes = deGit(carpeta, 'rev-parse', f.rama);
-  c.antes = antes; // si el programa se corta de aquí en adelante, se sabe a qué volver
+  // Si el programa se corta de aquí en adelante, se sabe a qué volver; y si esa versión venía mala, a esa no se vuelve
+  Object.assign(c, { antes, veniaMala: Boolean(f.emergencia) });
   guardar(raiz, f, c);
   const noSeJunta = (no) => {
     git(carpeta, 'reset', '--merge', antes);
@@ -218,12 +229,8 @@ function juntar(raiz, f, c, { rama, commit }) {
       ),
     );
   }
-  const firmada = fechaHoy(new Date(f.firmada));
-  const conQueFirma = di(
-    `Subido por Atajo con la firma del ${firmada}. Revisado en ${corta(commit)}.`,
-    `Shipped by Atajo with the signature of ${firmada}. Reviewed at ${corta(commit)}.`,
-  );
-  deGit(carpeta, 'commit', '--quiet', '-m', c.que, '-m', conQueFirma);
+  const revisado = di(`Revisado en ${corta(commit)}.`, `Reviewed at ${corta(commit)}.`);
+  deGit(carpeta, 'commit', '--quiet', '-m', c.que, '-m', `${conFirma(f)} ${revisado}`);
   return { antes, nuevo: deGit(carpeta, 'rev-parse', 'HEAD') };
 }
 
@@ -315,7 +322,7 @@ async function terminarLoCortado(raiz, f, c) {
 }
 
 const terminarDeVolver = (raiz, f, c) =>
-  volverALaSana(raiz, f, c, c.volviendo.detalle, { fuera: c.volviendo.fuera, retoma: true });
+  volverALaSana(raiz, f, c, c.volviendo.detalle, { ...c.volviendo, retoma: true });
 
 function noAlcanzoASubir(f, c) {
   const { carpeta } = f;
@@ -355,8 +362,8 @@ async function terminarSubida(raiz, f, c) {
 // ---------- Después de subir ----------
 
 /**
- * Quita uno que ya estaba arriba: la persona lo pide o, con `corregir`, se dañó después y hay que arreglarlo y volverlo
- * a subir.
+ * Quita uno que ya estaba arriba: la persona lo pide o, con `corregir`, hay que arreglarlo y volverlo a subir. Primero
+ * mira: si producción está sana, eso no es un daño, y si otros van encima no se toca nada.
  */
 export async function volver(raiz, n, { corregir = false } = {}) {
   const f = laUltima(raiz);
@@ -381,11 +388,43 @@ export async function volver(raiz, n, { corregir = false } = {}) {
   }
   return ocupando(raiz, f, c, async () => {
     alDia(f);
+    const mal = await queLePasa(f.sana, { segura: true });
+    const encima = losDeEncima(f, c);
+    if (encima && !mal) return vaHaciaAdelante(raiz, f, c, encima);
+    // Dañada, y no se puede sacar solo: se vuelve completa a la versión de antes, si nadie más pierde nada
+    const entera = encima ? versionDeAntes(f, c) : null;
     const porque = corregir
-      ? (await queLePasa(f.sana)) || di('se dañó después de subir', 'it broke after going up')
+      ? mal || di('sale para mejorarlo', 'it comes out to be improved')
       : di('se quitó después de subir', 'it was taken out after going up');
-    return volverALaSana(raiz, f, c, porque, { fuera: !corregir });
+    return volverALaSana(raiz, f, c, porque, { fuera: !corregir, sana: !mal, entera });
   });
+}
+
+/** Producción está sana y otros van encima del que se quiere sacar: no se toca nada, y se dice por dónde sí. */
+function vaHaciaAdelante(raiz, f, c, encima) {
+  const quien = encima.length
+    ? di(
+        `${losNumeros(encima)} ${encima.length > 1 ? 'van' : 'va'} encima del ${c.n}`,
+        `${losNumeros(encima)} ${encima.length > 1 ? 'are' : 'is'} on top of ${c.n}`,
+      )
+    : di(`hay cambios encima del ${c.n}`, `there are changes on top of ${c.n}`);
+  const vigente = sigueVigente(f);
+  if (vigente) c.adelante = true; // con esto, `empezar` lo recibe aunque siga arriba
+  guardar(raiz, f, c);
+  const comoSi = vigente
+    ? di(
+        `Arréglalo hacia adelante: node scripts/produccion.mjs empezar ${c.n} abre una rama desde lo que está en ` +
+          'vivo, y se revisa y sube como los demás',
+        `Fix it going forward: node scripts/produccion.mjs start ${c.n} opens a branch from what is live, and it is ` +
+          'reviewed and shipped like the others',
+      )
+    : di('Lo que haya que cambiarle va con otra firma', 'Whatever has to change in it needs a new signature');
+  return {
+    no: di(
+      `${quien}, y sacarlo solo choca con eso. Producción está sana y no se tocó. ${comoSi}`,
+      `${quien}, and taking it out alone clashes with that. Production is healthy and wasn't touched. ${comoSi}`,
+    ),
+  };
 }
 
 /** Mira producción cada minuto, un rato. Devuelve '' o qué le pasó (dos miradas malas seguidas). */

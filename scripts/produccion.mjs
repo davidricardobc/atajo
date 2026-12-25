@@ -23,6 +23,7 @@ import { encontrarRaiz, esEjecucionDirecta, leerArgumentos } from './lib/comun.m
 import { di } from './lib/idiomas.mjs';
 import { leerFirma } from './lib/firmas.mjs';
 import { apartar, cerrar, comoVa, empezar, pausar, revisar, subir, vigilar, volver } from './lib/produccion.mjs';
+import { losNumeros } from './lib/produccion/encima.mjs';
 
 const EN_INGLES = {
   start: 'empezar',
@@ -79,7 +80,42 @@ function noPasoElEnsayo(n, r) {
   );
 }
 
+/** Los que iban encima y salieron con él, o ''. */
+const conEl = ({ salen }) =>
+  salen?.length
+    ? di(
+        ` Se volvió a la versión completa de antes: también salieron ${losNumeros(salen)}, que iban encima. Quedaron ` +
+          'por subir otra vez.',
+        ` It went back to the whole version from before: ${losNumeros(salen)} came out too, being on top. They are ` +
+          'waiting to be shipped again.',
+      )
+    : '';
+
+/** Salió de producción sin que fuera un daño: la persona lo pidió, o es para mejorarlo. */
+function salioDeProduccion(n, r) {
+  if (r.salio === 'quitar') {
+    return (
+      di(`El ${n} ya no está en producción, y quedó sana.`, `${n} is no longer in production, and it's healthy.`) +
+      conEl(r)
+    );
+  }
+  return di(
+    `El ${n} salió para mejorarlo. Producción está sana y lo demás sigue arriba. Mejóralo en su rama, pásalo por el ` +
+      'guardián y súbelo otra vez.',
+    `${n} came out to be improved. Production is healthy and the rest is still live. Improve it on its branch, get ` +
+      'it past the guardian and ship it again.',
+  );
+}
+
 function danoProduccion(n, r) {
+  if (r.sigueMal && r.sana) {
+    return di(
+      `OJO: el ${n} salió y sin él producción quedó mal: ${r.sigueMal}. Nada más sube hasta recuperarla. Mira qué ` +
+        `pasa, corrige en su rama, pásalo por el guardián y sube el ${n}.`,
+      `CAREFUL: ${n} came out and production went bad without it: ${r.sigueMal}. Nothing else goes up until it ` +
+        `recovers. Find out what's wrong, fix it on its branch, get it past the guardian and ship ${n}.`,
+    );
+  }
   if (r.sigueMal) {
     return di(
       `OJO: el ${n} dañó producción (${r.mal}) y al devolverlo sigue mal: ${r.sigueMal}. Nada más sube hasta ` +
@@ -138,7 +174,8 @@ function contar(n, r) {
     );
   }
   if (r.ensayo) return noPasoElEnsayo(n, r);
-  if (r.mal) return danoProduccion(n, r);
+  if (r.salio) return salioDeProduccion(n, r);
+  if (r.mal) return danoProduccion(n, r) + conEl(r);
   return di(`El ${n} no subió: ${r.no}`, `${n} didn't go up: ${r.no}`);
 }
 
@@ -190,19 +227,8 @@ const HACE = {
 
   async volver(raiz, n, b) {
     const r = await volver(raiz, n, { corregir: b.corregir });
-    if (r.no || r.sigueMal) {
-      salioMal();
-      return contar(n, r);
-    }
-    if (b.corregir) {
-      return di(
-        `Producción volvió a la versión de antes y quedó sana. Corrige el ${n} en su rama, pásalo por el ` +
-          'guardián y súbelo otra vez.',
-        `Production is back on the version from before, and healthy. Fix ${n} on its branch, get it past the ` +
-          'guardian and ship it again.',
-      );
-    }
-    return di(`El ${n} ya no está en producción, y quedó sana.`, `${n} is no longer in production, and it's healthy.`);
+    if (r.no || r.sigueMal) salioMal();
+    return r.no ? di(`El ${n} no se sacó: ${r.no}.`, `${n} was not taken out: ${r.no}.`) : contar(n, r);
   },
 
   async mirar(raiz, _, b) {

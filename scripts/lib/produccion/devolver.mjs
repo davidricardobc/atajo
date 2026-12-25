@@ -10,7 +10,8 @@ import { di } from '../idiomas.mjs';
 import { pareceClave } from '../secretos.mjs';
 import { apuntarSi } from './apuntes.mjs';
 import { cola, corta, correr, deGit, git, ramaDeAhora } from './comandos.mjs';
-import { guardar, INTENTOS } from './lista.mjs';
+import { conFirma, losNumeros } from './encima.mjs';
+import { cambiar, guardar, INTENTOS } from './lista.mjs';
 import { quedoSana } from './salud.mjs';
 import { enElEnsayo, porqueNoSalio } from './textos.mjs';
 
@@ -18,27 +19,48 @@ import { enElEnsayo, porqueNoSalio } from './textos.mjs';
 const yaDeshecho = (f, commit) =>
   git(f.carpeta, 'log', '--format=%b', `${commit}..${f.rama}`).sale.includes(`This reverts commit ${commit}`);
 
+/** Deshace ese commit, y nada más. */
+function deshacer(f, commit) {
+  if (yaDeshecho(f, commit)) return '';
+  const r = git(f.carpeta, 'revert', '--no-edit', commit);
+  if (r.ok) return '';
+  git(f.carpeta, 'revert', '--abort');
+  return di(
+    `no pude deshacer el commit ${corta(commit)}: ${r.error}`,
+    `I couldn't undo commit ${corta(commit)}: ${r.error}`,
+  );
+}
+
+/** Pone otra vez, completa, la versión que estaba sana. Es un commit nuevo hacia adelante: la historia no se toca. */
+function ponerLaDeAntes(f, sana) {
+  const { carpeta, rama } = f;
+  if (git(carpeta, 'diff', '--quiet', sana, rama).ok) return ''; // se cortó después de ponerla
+  const que = di(`Vuelve a la versión sana ${corta(sana)}`, `Back to the healthy version ${corta(sana)}`);
+  const nuevo = deGit(carpeta, 'commit-tree', `${sana}^{tree}`, '-p', rama, '-m', que, '-m', conFirma(f));
+  const r = git(carpeta, 'merge', '--ff-only', '--quiet', nuevo);
+  if (r.ok) return '';
+  return di(
+    `no pude poner la versión ${corta(sana)}: ${r.error}`,
+    `I couldn't put version ${corta(sana)} back: ${r.error}`,
+  );
+}
+
 /** Vuelve a la versión sana y confirma que volvió. Devuelve '' o qué le sigue pasando. */
-async function devolver(f, commit, retoma) {
+async function devolver(f, commit, { retoma, entera }) {
   const { carpeta, rama, remoto } = f;
   if (ramaDeAhora(carpeta) !== rama) deGit(carpeta, 'switch', rama);
-  // El comando rápido va primero y git queda igual enseguida. Si esto ya se había cortado no se repite: dos vueltas
-  // atrás pueden caer en la versión mala
-  if (f.volver && !retoma) await correr(f.volver, carpeta, { minutos: 15 });
+  // El comando rápido va primero y git queda igual enseguida. Devuelve una sola versión: sirve si ese fue el último
+  // en salir. Si esto ya se había cortado no se repite: dos vueltas atrás pueden caer en la versión mala
+  const rapido = f.volver && !retoma && deGit(carpeta, 'rev-parse', rama) === commit;
+  if (rapido) await correr(f.volver, carpeta, { minutos: 15 });
 
-  const r = yaDeshecho(f, commit) ? { ok: true } : git(carpeta, 'revert', '--no-edit', commit);
-  if (!r.ok) {
-    git(carpeta, 'revert', '--abort');
-    return di(
-      `no pude deshacer el commit ${corta(commit)}: ${r.error}`,
-      `I couldn't undo commit ${corta(commit)}: ${r.error}`,
-    );
-  }
+  const noPudo = entera ? ponerLaDeAntes(f, entera.a) : deshacer(f, commit);
+  if (noPudo) return noPudo;
   if (remoto) {
     const empuje = git(carpeta, 'push', remoto, rama);
     if (!empuje.ok) return di(`el arreglo no subió: ${empuje.error}`, `the fix didn't go up: ${empuje.error}`);
   }
-  if (f.desplegar && (retoma || !f.volver)) {
+  if (f.desplegar && !rapido) {
     const d = await correr(f.desplegar, carpeta, { minutos: 15 });
     if (!d.ok) {
       return di(
@@ -64,32 +86,53 @@ async function elRegistro(f) {
   return limpio && `\n${di('El registro', 'The log')}:\n${limpio}`;
 }
 
+/** Los que salieron con él porque iban encima vuelven a la lista, y se revisan otra vez. Devuelve cuáles. */
+function otraVezPorSubir(raiz, f, { a, salen }) {
+  if (!git(f.carpeta, 'diff', '--quiet', a, f.rama).ok) return []; // no se pudo poner esa versión: siguen donde estaban
+  const seFue = (commit) => commit && !git(f.carpeta, 'merge-base', '--is-ancestor', commit, a).ok;
+  cambiar(raiz, (hoy) => {
+    for (const x of hoy.lista) {
+      if (seFue(x.enVivo)) delete x.enVivo;
+      if (!salen.includes(x.n)) continue;
+      x.estado = 'falta';
+      delete x.subio;
+      delete x.revisado;
+    }
+  });
+  return salen;
+}
+
 /**
- * Un cambio llegó a producción y la dañó, o la persona pidió quitarlo (`fuera`). Con `retoma`, el programa se había
- * cortado volviendo.
+ * Un cambio llegó a producción y la dañó, o sale por otra razón: la persona pidió quitarlo (`fuera`), o producción
+ * está sana (`sana`) y sale para mejorarlo. Con `entera`, se vuelve a la versión completa de antes, porque otros van
+ * encima. Con `retoma`, el programa se había cortado volviendo.
  * Devuelve { mal } con lo que pasó, y { sigueMal } si ni al volver quedó sana.
  */
-export async function volverALaSana(raiz, f, c, loQuePaso, { fuera = false, retoma = false } = {}) {
-  const detalle = loQuePaso + (fuera || retoma ? '' : await elRegistro(f));
+export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera, retoma } = {}) {
+  const detalle = loQuePaso + (fuera || sana || retoma ? '' : await elRegistro(f));
   const volvio = c.subio;
   // si se corta volviendo, al retomar se termina de volver
-  Object.assign(c, { estado: 'subiendo', volviendo: { detalle, fuera } });
+  Object.assign(c, { estado: 'subiendo', volviendo: { detalle, fuera, sana, entera } });
   guardar(raiz, f, c);
-  const sigueMal = await devolver(f, volvio, retoma);
+  const sigueMal = await devolver(f, volvio, { retoma, entera });
+  const salen = entera ? otraVezPorSubir(raiz, f, entera) : [];
 
   delete c.volviendo;
   delete c.paso;
   delete c.subio;
+  delete c.adelante;
   delete c.revisado; // lo corregido se revisa otra vez
   c.estado = 'falta';
-  if (sigueMal || !fuera) c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
-  if (sigueMal) return quedoMala(raiz, f, c, { detalle, sigueMal, volvio });
+  if (!sana && (sigueMal || !fuera)) c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
+  const paso = { detalle, volvio, salen };
+  if (sigueMal) return quedoMala(raiz, f, c, { ...paso, sigueMal, sana });
   delete f.emergencia;
-  return fuera ? quedoQuitado(raiz, f, c, { detalle, volvio }) : quedoPorCorregir(raiz, f, c, { detalle, volvio });
+  if (fuera) return quedoQuitado(raiz, f, c, paso);
+  return sana ? quedoParaMejorar(raiz, f, c, paso) : quedoPorCorregir(raiz, f, c, paso);
 }
 
 /** Ni al volver quedó sana: nada más sube hasta recuperarla. */
-function quedoMala(raiz, f, c, { detalle, sigueMal, volvio }) {
+function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen }) {
   f.emergencia = c.n;
   guardar(raiz, f, c);
   aSuRama(f, c);
@@ -97,26 +140,50 @@ function quedoMala(raiz, f, c, { detalle, sigueMal, volvio }) {
     raiz,
     f,
     c,
-    di(
-      `dañó producción y al volver sigue mal: ${sigueMal}`,
-      `it broke production and it's still bad after going back: ${sigueMal}`,
-    ),
+    sana
+      ? di(`salió, y sin él producción quedó mal: ${sigueMal}`, `it came out, and production went bad: ${sigueMal}`)
+      : di(
+          `dañó producción y al volver sigue mal: ${sigueMal}`,
+          `it broke production and it's still bad after going back: ${sigueMal}`,
+        ),
     { volvio },
   );
-  return { mal: detalle, sigueMal };
+  return { mal: detalle, sigueMal, sana, salen };
 }
 
-function quedoQuitado(raiz, f, c, { detalle, volvio }) {
+/** Estaba sana y salió para mejorarlo: no es un daño, y no gasta un intento. */
+function quedoParaMejorar(raiz, f, c, { volvio, salen }) {
+  f.empujones = 0;
+  guardar(raiz, f, c);
+  aSuRama(f, c);
+  apuntarSi(
+    raiz,
+    f,
+    c,
+    di('salió para mejorarlo, y producción sigue sana', 'it came out to be improved, and production is healthy'),
+    { volvio },
+  );
+  return { salio: 'mejorar', salen };
+}
+
+const sinLosDeEncima = (salen) =>
+  salen.length
+    ? di(
+        `. Con él salieron ${losNumeros(salen)}, que iban encima`,
+        `. ${losNumeros(salen)} came out with it, being on top`,
+      )
+    : '';
+
+function quedoQuitado(raiz, f, c, { detalle, volvio, salen }) {
   Object.assign(c, { estado: 'apartada', porque: detalle, fuera: true });
   guardar(raiz, f, c);
-  apuntarSi(raiz, f, c, di('se quitó, y producción quedó sana', 'it was taken out, and production is healthy'), {
-    volvio,
-  });
-  return { mal: detalle, apartada: true };
+  const quedo = di('se quitó, y producción quedó sana', 'it was taken out, and production is healthy');
+  apuntarSi(raiz, f, c, quedo + sinLosDeEncima(salen), { volvio });
+  return { salio: 'quitar', apartada: true, salen };
 }
 
 /** Volvió bien. Se corrige y se intenta otra vez, hasta que se acaben los intentos. */
-function quedoPorCorregir(raiz, f, c, { detalle, volvio }) {
+function quedoPorCorregir(raiz, f, c, { detalle, volvio, salen }) {
   const van = c.intentos.length;
   const apartada = van >= INTENTOS;
   if (apartada) Object.assign(c, { estado: 'apartada', porque: porqueNoSalio(c) });
@@ -130,10 +197,10 @@ function quedoPorCorregir(raiz, f, c, { detalle, volvio }) {
     di(
       `dañó producción y volvió a la versión sana (intento ${van})`,
       `it broke production and went back to the healthy version (attempt ${van})`,
-    ),
+    ) + sinLosDeEncima(salen),
     { volvio },
   );
-  return { mal: detalle, van, ensayos: enElEnsayo(c), apartada };
+  return { mal: detalle, van, ensayos: enElEnsayo(c), apartada, salen };
 }
 
 const aSuRama = (f, c) => c.rama && git(f.carpeta, 'switch', '--quiet', c.rama);

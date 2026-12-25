@@ -13,7 +13,7 @@ import { BORRA_DATOS } from '../conectores.mjs';
 import { di } from '../idiomas.mjs';
 import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
-import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma } from './lista.mjs';
+import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
 import { loQueFallo, yaEsta } from './textos.mjs';
 
 // ---------- Su rama ----------
@@ -30,11 +30,27 @@ function enNombre(texto) {
   return palabras.slice(0, 5).join('-') || 'cambio';
 }
 
-/** Lo apartado vuelve a la lista, y si la lista se había cerrado sola, se abre. */
+const nombreDeRama = (c) => `atajo/${c.n}-${enNombre(c.que)}`;
+
+/**
+ * Está en vivo y otros van encima: se arregla hacia adelante. Lo suyo sigue arriba mientras tanto, y la rama es otra,
+ * porque la de antes no tiene lo que vino después.
+ */
+function haciaAdelante(f, c) {
+  let i = 2;
+  while (hayRama(f.carpeta, `${nombreDeRama(c)}-${i}`)) i++;
+  Object.assign(c, { rama: `${nombreDeRama(c)}-${i}`, enVivo: c.subio });
+  for (const viejo of ['adelante', 'subio', 'commit', 'revisado', 'hoja']) delete c[viejo];
+}
+
+/** Lo apartado, o lo que salió para corregirlo, vuelve a la lista; y si la lista se había cerrado sola, se abre. */
 function retomar(raiz, n) {
   cambiar(raiz, (hoy) => {
     const c = hoy.lista.find((x) => x.n === Number(n));
-    if (!c || !seRetoma(hoy, c)) return;
+    const sigueArriba = c?.estado === 'arriba' && c.adelante;
+    const salio = c?.estado === 'falta';
+    if (!c || !(seRetoma(hoy, c) || ((sigueArriba || salio) && sigueVigente(hoy)))) return;
+    if (sigueArriba) haciaAdelante(hoy, c);
     c.estado = 'falta';
     delete c.porque;
     delete hoy.cerrada;
@@ -48,7 +64,7 @@ export function empezar(raiz, n) {
   const c = laQue(f, n);
   if (FINAL.has(c.estado)) throw new Error(yaEsta(c));
   c.estado = 'falta';
-  c.rama ||= `atajo/${c.n}-${enNombre(c.que)}`;
+  c.rama ||= nombreDeRama(c);
   const falta = ramaDeAhora(f.carpeta) !== c.rama && porGuardar(f);
   if (falta) throw new Error(falta);
   if (hayRama(f.carpeta, c.rama)) {

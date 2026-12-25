@@ -67,8 +67,23 @@ function subiendo(c) {
   return di('subiendo', 'going up');
 }
 
-/** En qué va un cambio, en palabras. */
+/**
+ * En qué va un cambio, en palabras. Si se está mejorando uno que ya había salido, su versión de antes sigue en vivo.
+ */
 export function enPalabras(c) {
+  const sigueArriba = c.enVivo && c.estado !== 'arriba';
+  return (
+    enQueVa(c) +
+    (sigueArriba
+      ? di(
+          ` · su versión de antes sigue arriba (${corta(c.enVivo)})`,
+          ` · its earlier version is live (${corta(c.enVivo)})`,
+        )
+      : '')
+  );
+}
+
+function enQueVa(c) {
   switch (c.estado) {
     case 'falta':
       return di('falta', 'to do');

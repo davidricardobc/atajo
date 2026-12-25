@@ -59,6 +59,7 @@ test('producción mala desde antes: no la toca. Y uno que ya subió se puede dev
   escribir(publicado, 'pagina.txt', 'Tienda de Ana\nCarrito\n');
   assert.ok((await subir(raiz, 1)).arriba);
   // Se dañó un rato después: se devuelve, se corrige y sube otra vez
+  escribir(publicado, 'pagina.txt', 'ROMPE Carrito');
   assert.equal((await volver(raiz, 1, { corregir: true })).van, 1);
   assert.equal(enVivo(), 'Tienda de Ana\nCarrito\n');
   assert.match((await volver(raiz, 1)).no, /no está arriba/);

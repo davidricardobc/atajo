@@ -49,7 +49,8 @@ export function comoVa(raiz) {
   const f = leerFirma(raiz, 'produccion');
   if (!f) return di('No hay una lista firmada.', "There's no signed list.");
   const cuantos = (estado) => f.lista.filter((c) => c.estado === estado).length;
-  const [arriba, enPr, todos] = [cuantos('arriba'), cuantos('revision'), f.lista.length];
+  const enVivo = f.lista.filter((c) => c.estado === 'arriba' || c.enVivo).length;
+  const [arriba, enPr, todos] = [enVivo, cuantos('revision'), f.lista.length];
   const van = enPr ? comoVanLosPr(f.carpeta, f.repo) : null;
   const total = f.porPr
     ? di(`${enPr} de ${todos} en revisión, como PR`, `${enPr} of ${todos} in review, as PRs`)
