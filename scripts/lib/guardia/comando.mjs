@@ -14,16 +14,16 @@ import { encontrarRaiz } from '../comun.mjs';
 import { ponerTope } from '../consola.mjs';
 import { di } from '../idiomas.mjs';
 import { claveCorriente, claveEn, claveSinNombrar, corrientesDePaso } from '../lecturas.mjs';
-import { comoRuta, lecturasDe, NO_CORREN, nombreDe, queEscribe } from '../programas.mjs';
+import { comoRuta, lecturasDe } from '../programas.mjs';
 import { olvidarDisco } from '../secretos.mjs';
-import { BORRAN, dentroDe, olvidarRutas } from './archivos.mjs';
+import { dentroDe, olvidarRutas } from './archivos.mjs';
 import { borraDatos, borraDeLaBase } from './borrar.mjs';
 import { cambiaElKit } from './cambiar.mjs';
-import { correLoQueBaja, quedaCorriendo, vaLejos } from './computador.mjs';
+import { correLoQueBaja, quedaCorriendo, vaEscondido, vaLejos } from './computador.mjs';
 import { aflojaUnCandado, firmaPorElla, hablaPorElla } from './firmar.mjs';
 import { delKit, quitaMateria, soloEstaEscrito } from './kit.mjs';
-import { dejandolos, noVan, porQueNo, sinEsaClave } from './leer.mjs';
-import { PIDE_AYUDA, reglaDe, SOLO_PAQUETES } from './reglas.mjs';
+import { conEsaClave, dejandolos, noVan, porQueNo, sinEsaClave } from './leer.mjs';
+import { enBloque, reglaPara } from './reglas.mjs';
 import { negar, pedirSi, preguntar } from './respuestas.mjs';
 
 // Guardar un texto con el kit no publica ni lee nada, aunque el texto diga "git push" o ".env".
@@ -55,7 +55,9 @@ export function revisarComando(comando, ps, cwd) {
   return decision;
 }
 
+/** Lo que se contesta sobre los programas de un comando, o null si no hay nada que decir. */
 function decidirSobre(programas, raiz) {
+  // Una llave no se lee, ni con un sí
   for (const c of programas) {
     const h = claveEn(c);
     if (h) return negar(h.nombre, h.tipo);
@@ -64,11 +66,13 @@ function decidirSobre(programas, raiz) {
     k.repite
       ? { permissionDecision: 'deny', permissionDecisionReason: k.repite }
       : { ...preguntar(k.motivo), ...(k.borra ? { borra: k.borra, porPalabras: k.porPalabras } : {}) };
+  // Su firma la pone solo la persona
   for (const c of programas) {
     const k = firmaPorElla(c, raiz);
     if (k) return pide(k);
   }
   programas = programas.filter((c) => !soloEstaEscrito(c, raiz));
+  // Lo de Atajo, lo de la persona y su computador
   for (const c of programas) {
     const k = delKit(c, raiz) ?? hablaPorElla(c, raiz) ?? vaLejos(c) ?? borraDeLaBase(c);
     if (k) return pide(k);
@@ -78,6 +82,7 @@ function decidirSobre(programas, raiz) {
     const k = cambiaElKit(c, raiz) ?? borraDatos(c, raiz) ?? correLoQueBaja(c) ?? quedaCorriendo(c) ?? quitaMateria(c);
     if (k) return pide(k);
   }
+  // Lo que no se lee porque sí: si lo nombra, si está en la carpeta que lee entera o si solo iba a pasar por ahí
   const deEsos = noVan(raiz);
   for (const c of programas) {
     const r = claveCorriente(c, deEsos);
@@ -89,52 +94,18 @@ function decidirSobre(programas, raiz) {
     const l = corrientesDePaso(c, programas, deEsos);
     if (l.length) return dejandolos(l);
   }
+  // Lo que publica, borra en bloque, descarta o sale de este computador
   for (const c of programas) {
-    if (
-      c.palabras.some((x) => /^(?:powershell|pwsh)$/.test(nombreDe(x))) &&
-      c.palabras.some((x) => /^-e(?:c|n(?:c\w*)?)?$/i.test(x))
-    ) {
-      return pedirSi(
-        di(
-          'powershell con -EncodedCommand oculta el comando real y la guardia no puede revisarlo',
-          'powershell with -EncodedCommand hides the real command, and the guard cannot check it',
-        ),
-      );
-    }
-    const apodo = /^\$\{?(\w+)\}?$/.exec(c.programa)?.[1]; // & $git push: una variable que se llama como el programa casi siempre lo es
-    const x = apodo ? { programa: apodo, linea: apodo + c.linea.slice(c.programa.length) } : c;
-    const regla =
-      NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
-    if (regla && (!apodo || regla.patron.exec(x.linea).index === 0))
+    const escondido = vaEscondido(c);
+    if (escondido) return pedirSi(escondido);
+    const regla = reglaPara(c);
+    if (regla)
       return {
         ...pedirSi(di(...regla.motivo)),
         publica: { enVivo: regla.enVivo, palabras: c.palabras.map(comoRuta), carpeta: c.carpeta },
       };
-    const afuera = mandaAfuera(c, programas);
-    if (afuera) return pedirSi(afuera);
-    const enBloque =
-      c.recibe ||
-      c.palabras.some((w) => /^\$_(?:\.\w+)?$/.test(w)) ||
-      c.hijos?.some((y) => y.enGrupo && /^(?:get-childitem|gci|dir|ls)$/.test(y.programa));
-    if (c.ps && enBloque && BORRAN.test(c.programa))
-      return pedirSi(
-        di(
-          'borra en bloque todo lo que le llega, sin pasar por el archivo',
-          'it deletes in bulk everything it is given, for good',
-        ),
-      ); // gci x | Remove-Item, gci x | % { Remove-Item $_ }
-    if (c.ps && c.recibe && /^(?:set-content|sc)$/.test(c.programa) && !queEscribe(c).conRuta)
-      return pedirSi(
-        di('cambia en bloque todos los archivos que le llegan', 'it changes in bulk every file it is given'),
-      ); // gci x | Set-Content -Value ''
+    const motivo = mandaAfuera(c, programas) || enBloque(c);
+    if (motivo) return pedirSi(motivo);
   }
-  const [h] = enteras;
-  return h
-    ? preguntar(
-        di(
-          `va a copiar todos los archivos de ${h.donde === '.' ? 'esta carpeta' : h.donde}, también ${h.clave}. Dale una carpeta concreta o deja la clave por fuera`,
-          `it will copy every file in ${h.donde === '.' ? 'this folder' : h.donde}, ${h.clave} included. Give it one specific folder or leave the key out`,
-        ),
-      )
-    : null;
+  return enteras.length ? conEsaClave(enteras[0]) : null;
 }

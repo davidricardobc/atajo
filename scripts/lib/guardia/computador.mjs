@@ -1,8 +1,10 @@
-// Lo que le puede pasar al computador de la persona: que corra un programa que nadie ha leído, que algo siga andando con
-// Atajo cerrado, o que Windows le mande su usuario y una huella de su clave a otro equipo de la red.
+// Lo que le puede pasar al computador de la persona: que corra un programa que nadie ha leído (bajado de internet o
+// escondido), que algo siga andando con Atajo cerrado, o que Windows le mande su usuario y una huella de su clave a otro
+// equipo de la red.
 //
-// EN: What can happen to the person's computer: it runs a program nobody has read, something keeps going once Atajo is
-// closed, or Windows sends their user name and a fingerprint of their password to another machine on the network.
+// EN: What can happen to the person's computer: it runs a program nobody has read (downloaded or hidden), something keeps
+// going once Atajo is closed, or Windows sends their user name and a fingerprint of their password to another machine on
+// the network.
 
 import { di } from '../idiomas.mjs';
 import { enOtroEquipo } from '../lecturas.mjs';
@@ -31,6 +33,16 @@ export function correLoQueBaja(c) {
       }
     : null;
 }
+
+/** powershell -EncodedCommand …: lo que correría va escondido. */
+export const vaEscondido = (c) =>
+  c.palabras.some((x) => /^(?:powershell|pwsh)$/.test(nombreDe(x))) &&
+  c.palabras.some((x) => /^-e(?:c|n(?:c\w*)?)?$/i.test(x))
+    ? di(
+        'powershell con -EncodedCommand oculta el comando real y la guardia no puede revisarlo',
+        'powershell with -EncodedCommand hides the real command, and the guard cannot check it',
+      )
+    : null;
 
 // El programador de tareas, cron, un servicio o lo que arranca con el computador: sigue ahí cuando Atajo se cierra. Lo que ella firma va por cada.mjs
 const DE_FONDO =

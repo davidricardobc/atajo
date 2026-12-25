@@ -108,6 +108,8 @@ export function decidir(entrada) {
   return /^(?:Read|Grep)$/.test(herramienta) ? alLeer(herramienta, datos, entrada.cwd || process.cwd()) : null;
 }
 
+// ---------- Como gancho ----------
+
 /** Antes de borrar algo de la memoria, la pregunta muestra qué es. Pregunta siempre: detrás de este comando puede venir otro. */
 async function conLoQueBorra({ borra, porPalabras, publica: _, ...decision }, cwd) {
   if (!borra) return decision;

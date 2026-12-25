@@ -10,7 +10,9 @@
 // one more command, add it here. `enVivo` marks what changes the published site: with nothing signed, it goes back once
 // with the way to sign.
 
-import { GIT } from '../programas.mjs';
+import { di } from '../idiomas.mjs';
+import { GIT, NO_CORREN, queEscribe } from '../programas.mjs';
+import { BORRAN } from './archivos.mjs';
 
 const con = (resto, banderas = 'i') => new RegExp(String.raw`(?:^|[\s/\\])${resto}`, banderas);
 const git = (resto, banderas) => con(GIT + resto, banderas);
@@ -20,7 +22,7 @@ const ARCHIVO_QUE_PUBLICA = String.raw`${PUBLICA}(?:[-_.](?:prod\w*|live|site|we
 const CORRE_ARCHIVOS = String.raw`(?:node|deno|bun|tsx|ts-node|python[\d.]*|py|bash|sh|zsh|pwsh|powershell|ruby|php|perl)(?:\.exe)?`;
 const NO_ES_DE_VERDAD = String.raw`--?(?:dry-?run|help|staging|stage|preview|copy|copia|local|test|check|plan|status)|-h|-n`;
 
-const PUBLICACION = [
+const REGLAS = [
   // git: publicar, y lo que descarta trabajo o la forma de recuperarlo
   {
     patron: git(String.raw`push\b(?=.*\s--(?:force|delete)\b)`),
@@ -247,13 +249,39 @@ const PUBLICACION = [
 
 const SOLO_GIT = con(GIT).source;
 /** La regla que aplica a un programa, o undefined. Una rama que se llama vercel no es vercel: a git solo le tocan las suyas. */
-export const reglaDe = (c) =>
-  PUBLICACION.find((r) => (c.programa !== 'git' || r.patron.source.startsWith(SOLO_GIT)) && r.patron.test(c.linea));
+const reglaDe = (c) =>
+  REGLAS.find((r) => (c.programa !== 'git' || r.patron.source.startsWith(SOLO_GIT)) && r.patron.test(c.linea));
 
 // Instalar o consultar un paquete no lo corre: npm install vercel. Y pedir ayuda tampoco: gh pr create --help.
 const CON_NOMBRE = 'prefix|cwd|dir|filter|workspace';
-export const SOLO_PAQUETES = new RegExp(
+const SOLO_PAQUETES = new RegExp(
   String.raw`^(?:npm|pnpm|yarn|bun)(?:\s+(?:(?:--(?:${CON_NOMBRE})|-[CFw])\s+\S+|--(?!(?:${CON_NOMBRE})\s)\S+|-(?![CFw]\s|-)\S+))*\s+(?:i|install|add|ci|view|info|show|ls|list|outdated|why|explain|un|uninstall|remove|up|update|upgrade|audit|search|docs|repo|help)(?=\s|$)`,
 );
 export const PIDE_AYUDA =
   /^(?:git|gh|glab|vercel|netlify|wrangler|firebase|az|docker|podman|kubectl|terraform|supabase|fly|flyctl|railway|gcloud)(?:\s+[a-z][\w-]*)*\s+--help$/;
+
+/** La regla que le toca a un programa que de verdad va a correr, o null. */
+export function reglaPara(c) {
+  const apodo = /^\$\{?(\w+)\}?$/.exec(c.programa)?.[1]; // & $git push: una variable que se llama como el programa casi siempre lo es
+  const x = apodo ? { programa: apodo, linea: apodo + c.linea.slice(c.programa.length) } : c;
+  const regla =
+    NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
+  return regla && (!apodo || regla.patron.exec(x.linea).index === 0) ? regla : null;
+}
+
+/** En PowerShell, lo que borra o cambia todo lo que le llega. No cabe en la tabla: depende de quién se lo pasa. */
+export function enBloque(c) {
+  if (!c.ps) return null;
+  const leLlega =
+    c.recibe ||
+    c.palabras.some((w) => /^\$_(?:\.\w+)?$/.test(w)) ||
+    c.hijos?.some((y) => y.enGrupo && /^(?:get-childitem|gci|dir|ls)$/.test(y.programa));
+  if (leLlega && BORRAN.test(c.programa))
+    return di(
+      'borra en bloque todo lo que le llega, sin pasar por el archivo',
+      'it deletes in bulk everything it is given, for good',
+    ); // gci x | Remove-Item, gci x | % { Remove-Item $_ }
+  if (c.recibe && /^(?:set-content|sc)$/.test(c.programa) && !queEscribe(c).conRuta)
+    return di('cambia en bloque todos los archivos que le llegan', 'it changes in bulk every file it is given'); // gci x | Set-Content -Value ''
+  return null;
+}

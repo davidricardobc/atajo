@@ -76,6 +76,15 @@ export function sinEsaClave({ donde, clave }) {
   };
 }
 
+/** Si en vez de leer esa carpeta la va a copiar (cp -r), se pregunta. */
+export const conEsaClave = ({ donde, clave }) =>
+  preguntar(
+    di(
+      `va a copiar todos los archivos de ${donde === '.' ? 'esta carpeta' : donde}, también ${clave}. Dale una carpeta concreta o deja la clave por fuera`,
+      `it will copy every file in ${donde === '.' ? 'this folder' : donde}, ${clave} included. Give it one specific folder or leave the key out`,
+    ),
+  );
+
 /** Con la herramienta de leer o la de buscar. El archivo nombrado se pregunta; una búsqueda que solo pasaría por él sigue sin él, y Claude lo sabe. */
 export function alLeer(herramienta, datos, cwd) {
   const ruta = path.resolve(cwd, String(datos.file_path ?? datos.path ?? '.'));
