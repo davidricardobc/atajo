@@ -20,7 +20,7 @@ Kit root: the folder with `kit.json`, going up. Without the kit installed (as a 
 
 From what they asked for, build the changes: one per thing that can go up and come out on its own, in the order they're useful, each written the way it would be seen ("The cart shows the shipping cost"). Up to about ten. Read the project first (its `CLAUDE.md` or README, how it's tested, how it goes out) and find now the questions only they can answer, in the copy's data too: later they won't be around.
 
-The first time, tell them in one line what they're agreeing to: "I'll change your live site without asking each time. I rehearse each change on a copy and, if I miss something, I put the site back; the risk is yours". Without a copy, tell them the changes go straight out.
+The first time, tell them in one line what they're agreeing to: "With your signature I change your live site without asking each time. Every change goes through a copy first and, if something gets past me, the site goes back to how it was. To stop me, type 'stop'". Without a copy, tell them the changes go straight out.
 
 ## 2. Can the project take it?
 

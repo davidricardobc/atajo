@@ -18,7 +18,7 @@ Raíz del kit: la carpeta con `kit.json` hacia arriba. Sin el kit instalado (com
 
 Con lo que ella pidió, arma los cambios: uno por cosa que se pueda subir y quitar sola, en el orden en que sirven, y cada uno escrito como se vería («El carrito muestra el costo del envío»). Hasta unos diez. Lee antes el proyecto (su `CLAUDE.md` o README, cómo se prueba, cómo sale) y encuentra ya las dudas que solo ella puede contestar, también en los datos de la copia: después no va a estar.
 
-La primera vez, dile en una línea a qué se compromete: «Voy a cambiar tu página en vivo sin preguntarte cada vez. Ensayo cada cambio en una copia y, si algo se me pasa, devuelvo la página; el riesgo es tuyo». Sin copia, dile que salen directo.
+La primera vez, dile en una línea a qué se compromete: «Con tu firma cambio tu página en vivo sin preguntarte cada vez. Cada cambio pasa primero por una copia y, si algo se me escapa, la página vuelve a como estaba. Para detenerme, escribe “para”». Sin copia, dile que salen directo.
 
 ## 2. ¿El proyecto aguanta?
 
