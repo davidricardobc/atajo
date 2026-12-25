@@ -11,6 +11,27 @@ permissions:
   contents: read
 
 jobs:
+  # Rápido y aparte: el formato y los tipos del código. El kit no lleva dependencias ni package.json, así que las
+  # herramientas se bajan aquí, con su versión exacta.
+  codigo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Sin docs/sitio: esos programas viajan dentro de la página y se escriben con ella. Lo demás que no se mira está
+      # en .prettierignore
+      - name: Formato del código (Prettier)
+        run: npx --yes prettier@3.10.3 --check scripts plantillas
+      # Revisa los archivos que empiezan por // @ts-check: los que llevan la firma y el cambio hasta producción
+      # (scripts/lib/produccion/tipos.d.mts). Los tipos de Node se bajan junto a tsc, y hay que decirle dónde quedaron
+      - name: Tipos de la firma y el cambio (tsc)
+        run: |
+          npx --yes --package=typescript@5.9.3 --package=@types/node@22.20.8 -- \
+            bash -c 'tsc --project jsconfig.json --typeRoots "$(dirname "$(command -v tsc)")/../@types"'
+
   verificar:
     strategy:
       fail-fast: false

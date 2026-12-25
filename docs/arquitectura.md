@@ -129,7 +129,7 @@ En capas, de la más fuerte a la más blanda:
 
 - `node --test "scripts/pruebas/*.test.mjs"`: pruebas de cada script (hooks, permisos, anotar, memoria, chequeos, páginas locales, índice, sincronización).
 - `node scripts/verificar.mjs`: frontmatter de cada skill, copia para Codex al día, enlaces internos de los Markdown del kit, JSON válidos y sintaxis de los instaladores.
-- `.github/workflows/verificar.yml` corre las dos cosas en Ubuntu, macOS y Windows en cada push y pull request.
+- `.github/workflows/verificar.yml` corre las dos cosas en Ubuntu, macOS y Windows en cada push y pull request. Aparte revisa el formato con Prettier, y con `tsc` los tipos del camino a producción: qué trae una firma y qué trae un cambio está en `scripts/lib/produccion/tipos.d.mts`.
 - `node scripts/medir.mjs`: compara dos versiones con Claude de verdad y una persona inventada: cuánto pesa, cuánto tarda, cuánto gasta y si la respuesta sigue sirviendo. Gasta cupo, así que solo corre con `--si`.
 
 ## Límites conocidos
