@@ -26,13 +26,14 @@ Version 1.0.0 went up as a single commit, so its steps aren't public. From 1.1.0
 - **The exams were written by others.** Separate Claude agents that had never seen Atajo wrote the cases and what a good answer must do, before anything ran. A case that has been used is marked as used, and what gets built after it is measured on new ones.
 - **Whoever grades doesn't know whose answer it is.** The graders are also Claude. [Every answer](https://github.com/davidricardobc/atajo/tree/evidencia) is public, so you can grade them again.
 - **The code that ships changes is tested against a small shop** with its own git remote, web server and copy, and the tests hand it bad changes on purpose.
+- **Splitting the guard didn't change an answer.** It was one file of 1,400 lines and now it's eight. The old one and the new one got the same questions, 16,192 commands from real work among them, and their answers were compared word by word: 123,510 comparisons, no differences.
 - **Two more agents read all of it cold,** one as the engineer who would interview David and one as the person who would sign the offer. This page exists because both asked for it.
 
 No person outside the project has reviewed the code yet, and nobody independent has done a security review. If you do either one, [open an issue](https://github.com/davidricardobc/atajo/issues).
 
 ## What went wrong on the way
 
-- **It skipped its own signature, seven times.** In the first tests it shipped without showing the list to sign in five projects out of six: they go live with a script of their own, and the guard only knew the usual tools. Then once because it didn't recognize a goodbye, and once because a phrase wasn't on its list. The last fix stopped reading phrases.
+- **It skipped its own signature, seven times.** In the first tests it shipped without showing the list to sign in five projects out of six: they go live with a script of their own, and the guard only knew the usual tools. Then once because it didn't recognize a goodbye, and once because a phrase wasn't on its list. The last fix stopped reading phrases. Even so, once it asked for a plain permission instead of showing the list, because it took two changes for one. Now the guard tells it to count them first.
 - **The reviewer saw a problem and nobody told the owner.** In the nursery exam, pressing Enter no longer placed the order. The reviewer wrote it down as a side note and the change went out. Now that kind of problem sends the change back, and what doesn't stop a change is told at the end.
 - **The guard got in the way.** Replayed against 16,192 commands from real work, version 0.5.1 blocked 500. Most of them had a harmless `*` that it took for a key file. The same commands now get 60 blocks.
 
