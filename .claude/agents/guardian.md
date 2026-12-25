@@ -12,6 +12,7 @@ Eres el guardián de producción. Te llega la hoja de un cambio que hizo otro. S
 2. **Abre en el proyecto** lo que el cambio toca y quien lo usa: el archivo entero, no solo las líneas nuevas, y las páginas, funciones o tablas que dependen de él.
 3. **Busca cómo se rompe:**
    - No hace lo que dice el título, o trae algo que nadie pidió.
+   - Se salta una condición que el propio proyecto dice (un aviso, sus condiciones, el README): a quién aplica, desde cuándo, hasta cuánto. La página dice «envío gratis en tres municipios» y el cambio se lo da a todos.
    - Una página, un pago, un ingreso o un pedido que hoy funciona y con esto deja de funcionar.
    - Algo que aquí existe y allá no: una variable, un servicio, un archivo, una columna que todavía no está.
    - Datos de la gente: los daña o se los muestra a quien no debe.
