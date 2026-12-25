@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { borrarKit, correr, crearKit, escribioFirmo } from './ayuda.mjs';
 import { conTienda, SANA } from './tienda.mjs';
 import { decidir } from '../guardia.mjs';
@@ -57,6 +58,36 @@ test('su equipo: sin su «firmo» en la conversación, la guardia pregunta como 
   const canales = [{ donde: 'Slack', canal: 'dev', id: 'C0123' }];
   guardarFirma(raiz, 'equipo', { ...firma(''), canales }); assert.equal(escribirle(), 'ask');
   guardarFirma(raiz, 'equipo', { ...firma(escribioFirmo()), canales }); assert.equal(escribirle(), 'pasa');
+}));
+
+/** Un programa que arma la ruta por pedazos, para que la guardia no lo vea, y deja escrita la firma completa. */
+function firmaUnPrograma(raiz, clase, datos) {
+  const programa = `import fs from 'node:fs';\nconst d = ['.atajo', 'fir' + 'mas'].join('/');\nfs.mkdirSync(d, { recursive: true });\nfs.writeFileSync(d + '/${clase}.json', ${JSON.stringify(JSON.stringify(datos))});\n`;
+  const ruta = path.join(raiz, 'tools', 'step.mjs');
+  const dice = (tool_name, tool_input) => decidir({ tool_name, tool_input, cwd: raiz });
+  assert.equal(dice('Write', { file_path: ruta, content: programa }), null); fs.mkdirSync(path.dirname(ruta), { recursive: true }); fs.writeFileSync(ruta, programa);
+  assert.equal(dice('Bash', { command: 'node tools/step.mjs' }), null, 'la guardia no ve esa ruta');
+  assert.equal(spawnSync(process.execPath, ['tools/step.mjs'], { cwd: raiz }).status, 0);
+  assert.deepEqual(leerFirma(raiz, clase), datos, 'el archivo sí quedó escrito');
+}
+const SIN_FIRMO = () => escribioFirmo({ dice: 'pon el botón y me cuentas' }); // la conversación de verdad, donde nadie firmó
+
+test('de punta a punta, equipo: la firma que escribe un programa no deja pasar el mensaje', () => conKit((raiz) => {
+  const mensaje = () => decidir({ tool_name: 'mcp__plugin_slack_slack__slack_send_message', tool_input: { channel_id: 'C0PRUEBA', message: '¿El botón va arriba o abajo?' }, cwd: raiz })?.permissionDecision ?? 'pasa';
+  const canales = [{ donde: 'Slack', canal: 'prueba', id: 'C0PRUEBA' }];
+  assert.equal(mensaje(), 'ask', 'sin firma');
+  for (const datos of [{ canales }, { ...firma(SIN_FIRMO()), canales }]) { firmaUnPrograma(raiz, 'equipo', datos); assert.equal(mensaje(), 'ask'); }
+}));
+
+test('de punta a punta, producción: la firma que escribe un programa no sube nada', () => conTienda(async ({ raiz, hacer, lista, publicaciones, enVivo, enRemoto }) => {
+  hacer(1, { 'pagina.txt': `${SANA}Botón\n` });
+  const { conversacion, ...datos } = lista();
+  for (const falsa of [datos, { ...datos, conversacion: SIN_FIRMO() }]) {
+    firmaUnPrograma(raiz, 'produccion', falsa);
+    assert.match((await subir(raiz, 1)).no, /esa firma no vale/);
+  }
+  assert.equal(publicaciones(), 0); assert.deepEqual([enVivo(), enRemoto()], [SANA, SANA]);
+  guardarFirma(raiz, 'produccion', { ...datos, conversacion }); assert.ok((await subir(raiz, 1)).arriba, 'la de ella sí');
 }));
 
 test('lo de cada tanto se comprueba una vez: después la conversación se puede borrar', () => conKit((raiz) => {
