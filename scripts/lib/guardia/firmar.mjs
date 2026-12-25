@@ -49,7 +49,7 @@ function correAlgoQueLasNombra(c, raiz) {
       .map(comoRuta)
       .filter((w) => w && !w.startsWith('-') && /[./\\]/.test(w))
       .slice(0, HASTA_TRES)
-      .map((w) => path.resolve(desde, w));
+      .map((w) => path.resolve(desde, c.ps ? w.replace(/\\/g, '/') : w)); // PowerShell entiende «\» también en Linux y en Mac
   const n = c.palabras.findIndex((w) => CORREN_UN_ARCHIVO.test(nombreDe(w)));
   const directo = /[\\/]/.test(c.palabras[0] ?? '') ? [c.palabras[0]] : []; // ./paso.sh
   if (archivos([...directo, ...(n < 0 ? [] : c.palabras.slice(n + 1))]).some((r) => nombraLasFirmas(r, raiz)))

@@ -141,13 +141,13 @@ export function delKit(c, raiz) {
       };
   }
   if (cual === 'bandeja.mjs' && !/^(?:buscar|dias|escoger|guardar|pasar|traer|deshacer)$/.test(resto[0])) {
-    const cual = resto.slice(1).find((x) => !x.startsWith('--')) ?? '';
+    const archivo = resto.slice(1).find((x) => !x.startsWith('--')) ?? '';
     // Tiene que haber uno así: «¿cuál era la clave del wifi?» son palabras, no un archivo
     if (
-      nombreDeClaves(cual) &&
-      (fs.existsSync(path.resolve(raiz, cual)) || enBandeja(raiz).some((x) => nombreDeClaves(x.nombre)))
+      nombreDeClaves(archivo) &&
+      (fs.existsSync(path.resolve(raiz, archivo)) || enBandeja(raiz).some((x) => nombreDeClaves(x.nombre)))
     )
-      return { motivo: conClaves(cual) };
+      return { motivo: conClaves(archivo) };
   }
   if (cual === 'bandeja.mjs' && resto[0] === 'traer') {
     const busca = resto.slice(1).join(' ').slice(0, 80);
