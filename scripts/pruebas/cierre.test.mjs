@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { crearKit, borrarKit, correr, tocar, marcarSesion, envejecer, trabajo } from './ayuda.mjs';
-import { cambiosDespuesDelRetorno } from '../cierre.mjs';
+import { cambiosDespuesDelRetorno, faltaElTexto } from '../cierre.mjs';
 import { fechaHoy, terminaEnPregunta } from '../lib/comun.mjs';
 import { loUltimo, ultimoRastro } from '../lib/rastro.mjs';
 
@@ -247,6 +247,25 @@ test('funciona en una ruta con espacios', () => {
   } finally {
     borrarKit(raiz);
   }
+});
+
+test('si habla de un mensaje «de arriba» que no está en la respuesta, lo nota', () => {
+  const carta = '> Hola, Gail. Nos faltan 5 cajas de verduras para el sábado 9. ¿Las suma al camión?';
+  for (const a of [
+    'No los he enviado: te dejé listos los dos mensajes de arriba, para que los mandes tú.',
+    'Copia el texto que está arriba y mándaselo hoy.',
+    "Gail's message is above, ready for you; it hasn't been sent.",
+    'The above draft still holds.',
+  ])
+    assert.equal(faltaElTexto(a), true, a);
+  for (const a of [
+    `${carta}\n\nEl mensaje de arriba no se ha enviado.`,
+    'Le escribí «Hola, Gail. Nos faltan 5 cajas de verduras para el sábado 9». El mensaje de arriba no se ha enviado.',
+    'La fila de arriba suma 14 cajas.',
+    'Te dejé el mensaje en la carpeta entregas. Arriba de la página está el botón.',
+    'The letter is in your deliverables folder. Everything above 80 dollars needs a receipt.',
+  ])
+    assert.equal(faltaElTexto(a), false, a);
 });
 
 test('si anunció la respuesta y no la escribió, se la pide; una vez', () => {

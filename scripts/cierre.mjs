@@ -401,6 +401,18 @@ const SOLO_ANUNCIA =
 // «Listo.» y nada más: guardó, creyó que ya había contestado, y la persona se queda sin saber qué. Antes de guardar en el mismo mensaje no pasaba nunca
 const SOLO_LISTO =
   /^(?:listo|hecho|anotado|apuntado|guardado|ya qued[oó]|qued[oó] (?:anotado|apuntado|guardado|listo)|saved|noted|done|all (?:set|done)|got it)[.!…]*$/iu;
+// «Te dejé listos los dos mensajes de arriba», y arriba no hay ninguno: en su página solo se ve esta respuesta. Una de 132 en el examen de la 1.1
+const UN_TEXTO = [
+  String.raw`(?:mensaje|texto|correo|borrador|carta|nota|respuesta)(?:e?s)?`,
+  String.raw`(?:messages?|texts?|drafts?|emails?|letters?|notes?|repl(?:y|ies))`,
+];
+const HABLA_DE_ARRIBA = new RegExp(
+  String.raw`(?<!\p{L})(?:${UN_TEXTO[0]}(?!\p{L})[^.:;!?\n]{0,30}(?<!\p{L})arriba|${UN_TEXTO[1]}(?!\p{L})[^.:;!?\n]{0,30}(?<!\p{L})above|above ${UN_TEXTO[1]})(?!\p{L})`,
+  'iu',
+);
+export const faltaElTexto = (final) =>
+  HABLA_DE_ARRIBA.test(final) && !PARA_OTRO.test(final) && !/[«“"][^»”"]{50,}[»”"]/.test(final);
+
 /** ¿Hay una respuesta en lo que va del turno? En la consola se queda a la vista aunque después diga «listo». */
 const contestoAntes = ({ transcript_path: ruta }) =>
   elTurno(finalDe(ruta)).some(
@@ -421,7 +433,12 @@ function exigirRetorno(raiz, entrada) {
           `Atajo: solo le dijiste «${final}». Dale ahora la respuesta completa: lo que te pidió, lo que hiciste y dónde quedó.`,
           `Atajo: all you told them was "${final}". Give them the full answer now: what they asked for, what you did and where it is.`,
         )
-      : '';
+      : process.env.ATAJO_CHARLA && faltaElTexto(final)
+        ? di(
+            'Atajo: hablas de un texto «de arriba» y en tu respuesta no está: en su página solo se ve esa respuesta. Dásela completa ahora, con cada texto para mandar en un bloque `>`. Si el de arriba es suyo, contesta «Listo» y nada más.',
+            'Atajo: you mention a text "above" and it is not in your answer: on their page that answer is all they see. Give it in full now, with each text to send in a `>` block. If the one above is theirs, answer "Done" and nothing else.',
+          )
+        : '';
   if (falta) {
     process.stderr.write(`${falta}\n`);
     process.exitCode = 2;

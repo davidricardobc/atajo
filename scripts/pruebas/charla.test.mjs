@@ -417,6 +417,27 @@ test('en su página contesta y guarda en un solo mensaje, y el turno termina ah�
     );
     sigue(cerrar([ella, parte('m1', orden('t2', anotar))], conAviso), 'un aviso, y no ha dicho nada');
 
+    // Dice que el mensaje está arriba, y no lo escribió: en su página no hay nada arriba
+    const sinEl = 'No los he enviado: te dejé listos los dos mensajes de arriba, para que los mandes tú.';
+    const soloHabla = [ella, parte('m1', { type: 'text', text: sinEl }), parte('m1', orden('t2', anotar))];
+    fs.writeFileSync(de, `${soloHabla.join('\n')}\n`);
+    const r = correr('cierre.mjs', {
+      raiz,
+      entorno: { ATAJO_CHARLA: 'c1' },
+      entrada: {
+        hook_event_name: 'PostToolUse',
+        tool_name: 'Bash',
+        tool_input: { command: anotar },
+        tool_response: { stdout: bien },
+        tool_use_id: 't2',
+        transcript_path: de,
+        session_id: 's1',
+      },
+    });
+    assert.equal(r.codigo, 2);
+    assert.match(r.error, /hablas de un texto «de arriba» y en tu respuesta no está/);
+    assert.equal(r.salida, '', 'el turno no termina ahí');
+
     // Sin la opción, y al final solo "listo": en la página se queda la respuesta de verdad
     fs.writeFileSync(
       de,
