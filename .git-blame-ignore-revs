@@ -1,0 +1,3 @@
+# El commit que solo dio formato al código. GitHub lo salta solo; en tu computador:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+3e107850727798505c963557fb3165954d6cfc72
