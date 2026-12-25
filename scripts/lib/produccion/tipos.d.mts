@@ -211,6 +211,14 @@ export interface Vuelta {
   retoma?: boolean;
 }
 
+/** Lo que un cambio agrega en un archivo. */
+export interface Escrito {
+  ruta: string;
+  /** No existía en producción: aquí están todos sus renglones, y no solo los que cambiaron. */
+  nuevo: boolean;
+  renglones: string[];
+}
+
 /** El cambio ya revisado y junto a lo último de producción: lo que se prueba, se ensaya y sale. */
 export interface Junto {
   rama: string;

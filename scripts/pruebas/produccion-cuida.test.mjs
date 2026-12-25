@@ -58,6 +58,9 @@ test('claves, borrado de datos y cambios al despliegue no pasan callados', () =>
     escribir(carpeta, 'migrations/3.sql', `${pasa.join('\n')}\n`);
     escribir(carpeta, 'carrito.js', "db.run('DELETE FROM carrito WHERE id = ?', id);\nconst truncated = true;\n");
     assert.ok(revisar(raiz, 1, { guardar: 'más' }).hoja);
+    const bajada = 'exports.up = (k) => k.schema.createTable("n");\nexports.down = (k) => k.schema.dropTable("n");\n';
+    escribir(carpeta, 'migrations/3.js', bajada);
+    assert.ok(revisar(raiz, 1, { guardar: 'con su vuelta atrás' }).hoja, 'deshacerla no corre al salir');
     // En una migración no hay borrado chico: con su WHERE también espera
     escribir(carpeta, 'migrations/4.sql', 'DELETE FROM pedidos WHERE id = 3;\n');
     const espera = revisar(raiz, 1, { guardar: 'limpiar' });

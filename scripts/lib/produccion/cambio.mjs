@@ -7,7 +7,7 @@
 // A program checks here what can be seen without understanding the change: a key, deleted data, a file that alters
 // how the project is deployed.
 
-/** @import { Cambio, Firma } from './tipos.mjs' */
+/** @import { Cambio, Escrito, Firma } from './tipos.mjs' */
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -147,30 +147,47 @@ const DESPLIEGA = new RegExp(
 const diferencias = (f, ...pide) => deGit(f.carpeta, '-c', 'core.quotepath=off', 'diff', ...pide);
 
 /**
- * Los renglones que agrega ese cambio, en todo el proyecto o solo en esos archivos.
+ * Los renglones que agrega ese cambio, archivo por archivo.
  * @param {Firma} f
  */
-const renglonesNuevos = (f, ...pide) =>
-  diferencias(f, '--no-ext-diff', '--no-color', ...pide)
-    .split('\n')
-    .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
-    .map((l) => l.slice(1));
+function renglonesNuevos(f, ...pide) {
+  /** @type {Escrito[]} */
+  const escritos = [];
+  let titulo = true; // antes del primer @@ va el nombre del archivo; después, sus renglones
+  for (const l of diferencias(f, '--no-ext-diff', '--no-color', '--dst-prefix=b/', ...pide).split('\n')) {
+    if (l.startsWith('diff --git ')) {
+      escritos.push({ ruta: '', nuevo: false, renglones: [] });
+      titulo = true;
+      continue;
+    }
+    const este = escritos[escritos.length - 1];
+    if (l.startsWith('@@')) titulo = false;
+    else if (!titulo && l.startsWith('+')) este.renglones.push(l.slice(1));
+    else if (titulo && l.startsWith('new file')) este.nuevo = true;
+    else if (titulo && l.startsWith('+++ ')) este.ruta = l.replace(/^\+\+\+ "?b\/|["\t]+$/g, '');
+  }
+  return escritos;
+}
 
 /**
- * Las migraciones completas, también las que solo cambiaron de nombre: con otro nombre corren otra vez.
+ * Las migraciones van aparte, porque corren al salir; y completas, porque con otro nombre corren otra vez.
  * @param {Firma} f
  */
-function renglonesDeMigraciones(f, archivos, ...entre) {
-  const suyas = archivos.filter(esMigracion).map((a) => `:(top,literal)${a}`);
-  return suyas.length ? renglonesNuevos(f, '--no-renames', ...entre, '--', ...suyas) : [];
+function loQueEscribe(f, archivos, base, rama) {
+  const migraciones = archivos.filter(esMigracion);
+  const esas = (magia) => migraciones.map((a) => `:(${magia},literal)${a}`);
+  return {
+    delCodigo: renglonesNuevos(f, base, rama, '--', ':(top)', ...esas('top,exclude')),
+    deMigraciones: migraciones.length ? renglonesNuevos(f, '--no-renames', base, rama, '--', ...esas('top')) : [],
+  };
 }
 
 /**
  * Por qué ese cambio espera un sí aparte (`espera`) y por dónde se sigue (`salida`). Vacío si no espera nada.
  * @param {Firma} f
  */
-function pideOtroSi(f, archivos, renglones) {
-  const datos = !f.tambien?.includes('datos') && elQueBorra(renglones);
+function pideOtroSi(f, archivos, escrito) {
+  const datos = !f.tambien?.includes('datos') && elQueBorra(escrito);
   if (datos) {
     const renglon = enUnaLinea(datos).slice(0, 120);
     return {
@@ -203,12 +220,11 @@ function pideOtroSi(f, archivos, renglones) {
 export function elCambio(f, rama) {
   const base = deGit(f.carpeta, 'merge-base', f.rama, rama);
   const archivos = diferencias(f, '--name-only', base, rama).split('\n').filter(Boolean);
-  const nuevas = renglonesNuevos(f, base, rama);
-  const deMigraciones = renglonesDeMigraciones(f, archivos, base, rama);
+  const escrito = loQueEscribe(f, archivos, base, rama);
+  const conLlave = [...escrito.delCodigo, ...escrito.deMigraciones].some((a) => a.renglones.some(pareceLlave));
   const llave =
-    archivos.find((a) => nombreEsSecreto(a)) ??
-    (nuevas.some(pareceLlave) ? di('una línea del cambio', 'a line in the change') : '');
-  return { base, archivos, llave, ...pideOtroSi(f, archivos, { nuevas, deMigraciones }) };
+    archivos.find((a) => nombreEsSecreto(a)) ?? (conLlave ? di('una línea del cambio', 'a line in the change') : '');
+  return { base, archivos, llave, ...pideOtroSi(f, archivos, escrito) };
 }
 
 // ---------- La hoja del guardián ----------
