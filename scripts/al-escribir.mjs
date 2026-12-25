@@ -26,7 +26,7 @@ import { diceQueYa, losQueYaEstan } from './lib/hecho.mjs';
 import { DICE_FIRMO, leerFirma } from './lib/firmas.mjs';
 import { di } from './lib/idiomas.mjs';
 import { leerPrioridades } from './lib/persona.mjs';
-import { avisoDeLaFirma, pideSubirSola } from './lib/pide-subir.mjs';
+import { apuntarQueVaPorFirma, avisoDeLaFirma, pideSubirSola } from './lib/pide-subir.mjs';
 import { leerListas } from './lib/semana.mjs';
 import { apuntarPedidos, archivosQueCambiaron, cambiaron, comoVan, marcarVista } from './lib/vista.mjs';
 
@@ -79,7 +79,10 @@ export async function alEscribir(raiz, { prompt = '', session_id: sesion = '' } 
         'They have Atajo thinking hard about everything. To make it quick again: `node scripts/esfuerzo.mjs light`.',
       ),
     );
-  if (pideSubirSola(prompt)) dice.push(avisoDeLaFirma());
+  if (pideSubirSola(prompt)) {
+    dice.push(avisoDeLaFirma());
+    apuntarQueVaPorFirma(raiz, sesion);
+  }
   marcarVista(raiz, sesion, ahora);
   apuntarPedidos(raiz, prompt);
   return dice.join('\n');

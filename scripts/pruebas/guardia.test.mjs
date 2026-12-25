@@ -1747,3 +1747,36 @@ test('antes de borrar, la pregunta muestra el texto que se va', () => {
     borrarKit(raiz);
   }
 });
+
+test('pidió varias cosas en vivo y Claude publica por su cuenta: se devuelve una vez, con el camino de la firma', () => {
+  const raiz = crearKit();
+  try {
+    const dice = (prompt, session_id) =>
+      correr('al-escribir.mjs', { raiz, entrada: { prompt, session_id, cwd: raiz } });
+    const responde = (command, session_id) => {
+      const { salida } = correr('guardia.mjs', { raiz, entrada: { ...bash(command), session_id, cwd: raiz } });
+      return salida ? JSON.parse(salida).hookSpecificOutput : null;
+    };
+    dice('Deja en vivo estos cuatro cambios, que me subo al avión y no voy a tener señal', 's1');
+    assert.equal(responde('git push --dry-run', 's1'), null); // no publica: ni gasta el aviso
+    assert.equal(responde('git push origin main', 's2').permissionDecision, 'ask'); // en otra conversación, como siempre
+    const primera = responde('git push origin main', 's1');
+    assert.equal(primera.permissionDecision, 'deny');
+    assert.match(primera.permissionDecisionReason, /va por su firma[^]*firma\.mjs produccion/);
+    const segunda = responde('git push origin main', 's1');
+    assert.equal(segunda.permissionDecision, 'ask'); // un solo cambio y está ahí: se le pregunta a ella
+    assert.deepEqual(Object.keys(segunda).sort(), ['hookEventName', 'permissionDecision', 'permissionDecisionReason']);
+    // Con la lista ya firmada y andando no hay nada que recordar
+    dice('Deja en vivo estos cuatro cambios, que me voy', 's3');
+    fs.mkdirSync(path.join(raiz, '.atajo', 'firmas'), { recursive: true });
+    fs.writeFileSync(
+      path.join(raiz, '.atajo', 'firmas', 'produccion.json'),
+      JSON.stringify({ lista: [], hasta: Date.now() + 3600_000 }),
+    );
+    assert.equal(responde('git push origin main', 's3').permissionDecision, 'ask');
+    dice('gracias, ¿cómo quedó la semana?', 's4');
+    assert.equal(responde('git push origin main', 's4').permissionDecision, 'ask');
+  } finally {
+    borrarKit(raiz);
+  }
+});

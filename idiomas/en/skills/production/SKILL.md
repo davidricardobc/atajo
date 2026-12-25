@@ -10,7 +10,7 @@ Reply in the user's language.
 
 The person signs a closed list and Atajo takes all of it live: it makes each change, tests it, another agent reviews it, it's rehearsed on a copy, it goes up, Atajo checks that production is still healthy and moves on to the next one. What goes wrong shows on the copy, before a customer sees it; going back to the version from before is the backup. A program enforces those rules; your part is to make the changes well and not stop.
 
-It's for a project of theirs that is already online and in git. A single change, or something they want to look at first, goes through `/publish`.
+It's for a project of theirs that is already online and in git. **Two changes or more, or one and they're leaving: it goes through here.** Don't publish by hand, not with `git push` and not with the project's own program: `produccion.mjs` publishes, and only what was signed. A single change they want to look at first goes through `/publish`.
 
 **They work with more people, or the branch is protected: it goes through PRs** (`--por-pr`, without `--desplegar`). Same list, same path, but nothing reaches production: each change is left as a PR with its evidence and a person on the team merges it. A single PR, from an issue, goes through `/implement`.
 
@@ -40,7 +40,7 @@ It says what's missing. The usual, and how to sort it out:
 
 `node scripts/firma.mjs production '<folder>' 'First change' 'Second change' --sana … --ensayar … --hasta '2026-12-25 06:00'`
 
-**The signature comes first, in the first few minutes:** someone who says "I'm off" is already leaving. Show them the block as it is, with your questions, and end the turn there. Nothing gets built before it, not even in another folder. They sign by typing "I sign": the program records it, not you, and it holds for that list, that project and until that time. If they want the list changed, propose another. With `--equipo 'Slack:#dev:C0123'` you can ask questions in that channel without asking them first.
+**The signature comes first, in the first few minutes:** someone who says "I'm off" is already leaving, and even if they say they won't answer, there's almost always time to type "I sign". The first thing they read, before you look at anything: "Don't go just yet: in a couple of minutes I'll show you a list to sign". Then the block as it is, with your questions, and end the turn there. Nothing gets built before it, not even in another folder. They sign by typing "I sign": the program records it, not you, and it holds for that list, that project and until that time. If they want the list changed, propose another. With `--equipo 'Slack:#dev:C0123'` you can ask questions in that channel without asking them first.
 
 ## 4. Each change
 

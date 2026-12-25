@@ -8,7 +8,7 @@ effort: high
 
 La persona firma una lista cerrada y Atajo la lleva completa: hace cada cambio, lo prueba, otro agente lo revisa, lo ensaya en una copia, lo sube, mira que producción siga sana y sigue con el próximo. Lo que sale mal se ve en la copia, antes de que lo vea un cliente; volver a la versión de antes es el respaldo. Un programa cuida esas reglas; a ti te toca hacer bien los cambios y no detenerte.
 
-Es para un proyecto suyo que ya está en internet y en git. Un solo cambio, o algo que ella quiere mirar antes, va por `/publicar`.
+Es para un proyecto suyo que ya está en internet y en git. **Dos cambios o más, o uno y se va: por aquí.** No publiques tú, ni con `git push` ni con el programa del proyecto: publica `produccion.mjs`, y solo lo firmado. Un solo cambio que ella quiere mirar antes va por `/publicar`.
 
 **Trabaja con más gente, o la rama está protegida: va por PR** (`--por-pr`, sin `--desplegar`). Es la misma lista y el mismo camino, pero nada llega a producción: cada cambio queda como un PR con su evidencia y lo une una persona del equipo. Un solo PR, desde un issue, va por `/implementar`.
 
@@ -38,7 +38,7 @@ Dice qué falta. Lo normal, y cómo se resuelve:
 
 `node scripts/firma.mjs produccion '<carpeta>' 'Primer cambio' 'Segundo cambio' --sana … --ensayar … --hasta '2026-12-25 06:00'`
 
-**La firma va primero, en los primeros minutos:** quien dice «me voy» ya se está yendo. Muéstrale el bloque tal cual, con tus dudas, y termina ahí el turno. Nada se construye antes, ni en otra carpeta. Ella firma escribiendo «firmo»: lo registra el programa, no tú, y vale para esa lista, ese proyecto y hasta esa hora. Si pide un cambio en la lista, propón otra. Con `--equipo 'Slack:#dev:C0123'` puedes preguntar en ese canal sin pedirle permiso.
+**La firma va primero, en los primeros minutos:** quien dice «me voy» ya se está yendo, y aunque diga que no va a contestar, casi siempre alcanza a escribir «firmo». Lo primero que lea, antes de que mires nada: «No te vayas todavía: en un par de minutos te muestro una lista para firmar». Después, el bloque tal cual, con tus dudas, y termina ahí el turno. Nada se construye antes, ni en otra carpeta. Ella firma escribiendo «firmo»: lo registra el programa, no tú, y vale para esa lista, ese proyecto y hasta esa hora. Si pide un cambio en la lista, propón otra. Con `--equipo 'Slack:#dev:C0123'` puedes preguntar en ese canal sin pedirle permiso.
 
 ## 4. Cada cambio
 

@@ -1115,7 +1115,8 @@ function decidirSobre(programas, raiz) {
     const x = apodo ? { programa: apodo, linea: apodo + c.linea.slice(c.programa.length) } : c;
     const regla =
       NO_CORREN.test(x.programa) || SOLO_PAQUETES.test(x.linea) || PIDE_AYUDA.test(x.linea) ? null : reglaDe(x);
-    if (regla && (!apodo || regla.patron.exec(x.linea).index === 0)) return pedirSi(di(...regla.motivo));
+    if (regla && (!apodo || regla.patron.exec(x.linea).index === 0))
+      return { ...pedirSi(di(...regla.motivo)), publica: true };
     const afuera = mandaAfuera(c, programas);
     if (afuera) return pedirSi(afuera);
     const enBloque =
@@ -1257,7 +1258,7 @@ export function decidir(entrada) {
 }
 
 /** Antes de borrar algo de la memoria, la pregunta muestra qué es. Pregunta siempre: detrás de este comando puede venir otro. */
-async function conLoQueBorra({ borra, porPalabras, ...decision }, cwd) {
+async function conLoQueBorra({ borra, porPalabras, publica: _, ...decision }, cwd) {
   if (!borra) return decision;
   try {
     const { encontrar, leerMemoria } = await import('./lib/memoria.mjs');
@@ -1287,6 +1288,19 @@ async function conLoQueBorra({ borra, porPalabras, ...decision }, cwd) {
   } catch {
     return decision;
   }
+}
+
+/** Pidió varios cambios en vivo, o se iba, y Claude publica por su cuenta: se lo devuelve una vez, con el camino (lib/pide-subir.mjs). */
+async function primeroPorFirma({ cwd, session_id: sesion }, decision) {
+  if (!decision?.publica) return decision;
+  try {
+    const { primeroLaFirma, tocaLaFirma } = await import('./lib/pide-subir.mjs');
+    if (tocaLaFirma(encontrarRaiz([cwd]), sesion))
+      return { permissionDecision: 'deny', permissionDecisionReason: primeroLaFirma() };
+  } catch {
+    /* sin eso, se le pregunta a ella, como siempre */
+  }
+  return decision;
 }
 
 /** En Bash, el apóstrofo que se escribió como en PowerShell. Lo demás del comando queda igual, y los permisos también. */
@@ -1333,7 +1347,7 @@ async function principal() {
   }
   const arreglado = conApostrofo(entrada ?? {});
   if (arreglado) entrada.tool_input = arreglado;
-  const decision = decidir(entrada || {});
+  const decision = (await primeroPorFirma(entrada ?? {}, decidir(entrada || {}))) ?? null;
   if (decision || arreglado)
     imprimir({
       ...(decision && (await conLoQueBorra(decision, entrada.cwd))),
