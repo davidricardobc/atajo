@@ -115,7 +115,7 @@ test('lo que se firma dice los pasos y con qué se ensaya; la consola lo cuenta,
   assert.match(await firma(undefined, { copia: urlCopia }), new RegExp(`\\nLa copia se abre en: ${urlCopia}\\n`));
   const con = ['--sana', sana[0].url, '--dice', 'Carrito', '--desplegar', 'node publicar.mjs'];
   let r = await consola('firma.mjs', raiz, ['listo', carpeta, ...con]);
-  assert.equal(r.codigo, 0); assert.match(r.texto, /^Se puede llevar hasta producción\..*\nNo hay dónde ensayar: cada cambio saldría directo a producción\. Podría ser así: --ensayar .*\nAntes de proponerlo, confirma que esa copia no escribe en la base de datos de producción\.\n$/);
+  assert.equal(r.codigo, 0); assert.match(r.texto, /^Se puede llevar hasta producción\..*\nNo pude ver si la rama está protegida: el repositorio no está en GitHub\. Si la trabaja más gente, va por PR \(--por-pr\)\.\nNo hay dónde ensayar: cada cambio saldría directo a producción\. Podría ser así: --ensayar .*\nAntes de proponerlo, confirma que esa copia no escribe en la base de datos de producción\.\n$/);
   r = await consola('firma.mjs', raiz, ['listo', carpeta]);
   assert.equal(r.codigo, 1); assert.match(r.texto, /^Todavía no se puede firmar[^]*\nNo hay dónde ensayar/);
   assert.match((await consola('firma.mjs', raiz, ['listo', carpeta, ...con, '--ensayar', 'node ../ensayar.mjs'])).texto, /\nSe ensaya con: node \.\.\/ensayar\.mjs\n$/);

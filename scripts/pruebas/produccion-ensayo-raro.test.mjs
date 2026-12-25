@@ -28,9 +28,9 @@ for (const conRemoto of [true, false]) {
     const marca = path.join(base, 'ensayando.txt');
     assert.ok(await hasta(() => fs.existsSync(marca) && fs.readFileSync(marca, 'utf8')), 'llegó a ensayar');
     assert.equal(git('rev-parse', 'main'), avanzo, 'mientras se ensaya, la rama de producción está donde estaba');
-    assert.match(alEmpezar(raiz, 's1'), /El 1 se está probando y ensayando en este momento: todavía no llega a producción/);
+    assert.match(alEmpezar(raiz, 's1'), /El 1 se está probando en este momento: todavía no ha salido/);
     assert.throws(() => empezar(raiz, 2), /van de a uno/);
-    assert.match((await alOirla(raiz, { prompt: 'para', session_id: 's1' })).dice, /El 1 se estaba ensayando: termina el ensayo y no sale/);
+    assert.match((await alOirla(raiz, { prompt: 'para', session_id: 's1' })).dice, /El 1 se estaba probando: termina la prueba y no sale/);
     await alOirla(raiz, { prompt: 'sigue', session_id: 's1' });
     const [comando, cerrado] = [Number(fs.readFileSync(marca, 'utf8')), new Promise((si) => { programa.on('close', si); })];
     programa.kill('SIGKILL'); await cerrado;

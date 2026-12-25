@@ -13,6 +13,7 @@
 //        --volver '…'                  un comando más rápido para devolverse, si el servicio lo tiene
 //        --registro 'npx vercel logs …'   de dónde sale lo que el servidor deja escrito: si algo falla, se copia antes de volver
 //        --tarda 120 | --sale 'https://…/version'   cuánto se demora en salir después del push, o una página que diga el commit
+//        --por-pr                      cada cambio queda como un PR que une una persona del equipo: nada llega a producción
 //        --rama main   --equipo 'Slack:#dev:C0123'   --tambien despliegue
 //   node scripts/firma.mjs listo <carpeta> [opciones]     qué le falta a ese proyecto para poder firmar
 //   node scripts/firma.mjs equipo 'Slack:#dev:C0123'      para escribirle a su equipo sin preguntar cada vez (equipo --ya-no lo quita)
@@ -27,6 +28,7 @@ import { estaListo, proponer } from './lib/produccion.mjs';
 
 const EN_INGLES = { production: 'produccion', ready: 'listo', team: 'equipo' };
 const MUESTRALE = (bloque) => `${di('Muéstrale esto tal cual, en un bloque aparte, y espera a que escriba «firmo»:', 'Show them this as it is, in a block of its own, and wait for them to type "I sign":')}\n\n${bloque}`;
+const sinSaber = (porque) => (porque ? `\n${di(`No pude ver si la rama está protegida: ${porque}. Si la trabaja más gente, va por PR (--por-pr)`, `I couldn't tell whether the branch is protected: ${porque}. If more people work on it, it goes through PRs (--por-pr)`)}.` : '');
 const lista = (t) => String(t ?? '').split(/[\s,]+/).filter(Boolean);
 /** Las direcciones que dicen si está sana, cada una con su palabra: la del --dice que la acompaña. */
 function lasSanas(argv) {
@@ -43,29 +45,29 @@ function lasSanas(argv) {
 
 async function principal() {
   encontrarRaiz();
-  const { banderas: b, posicionales: [pedida = '', ...resto] } = leerArgumentos(process.argv.slice(2), { sinValor: ['ya-no'], conValor: ['sana', 'dice', 'hasta', 'pruebas', 'desplegar', 'ensayar', 'copia', 'volver', 'registro', 'tarda', 'sale', 'rama', 'equipo', 'tambien'] });
+  const { banderas: b, posicionales: [pedida = '', ...resto] } = leerArgumentos(process.argv.slice(2), { sinValor: ['ya-no', 'por-pr'], conValor: ['sana', 'dice', 'hasta', 'pruebas', 'desplegar', 'ensayar', 'copia', 'volver', 'registro', 'tarda', 'sale', 'rama', 'equipo', 'tambien'] });
   const raiz = encontrarRaiz([b.raiz]);
   if (!raiz) throw new Error(di('no encontré kit.json hacia arriba', "I couldn't find kit.json in this folder or above it"));
   const pide = () => {
     const sana = lasSanas(process.argv.slice(2));
     const rara = [...sana.map((s) => s.url), b.sale, b.copia].filter(Boolean).find((u) => !/^https?:\/\/\S+$/i.test(u));
     if (rara) throw new Error(di(`«${rara}» no es una dirección que empiece por https://`, `"${rara}" is not an address that starts with https://`));
-    return { sana, pruebas: b.pruebas, desplegar: b.desplegar, ensayar: b.ensayar, copia: b.copia, volver: b.volver, registro: b.registro, tarda: b.tarda, sale: b.sale, rama: b.rama };
+    return { sana, pruebas: b.pruebas, desplegar: b.desplegar, ensayar: b.ensayar, copia: b.copia, volver: b.volver, registro: b.registro, tarda: b.tarda, sale: b.sale, rama: b.rama, porPr: b['por-pr'] };
   };
   const noSePuede = (falta) => { process.exitCode = 1; return `${di('Todavía no se puede firmar. Falta', "It can't be signed yet. Missing")}:\n${falta.map((x) => `- ${x}`).join('\n')}\n${di('Ayúdale a resolverlo y repite.', 'Help them sort it out and try again.')}`; };
 
   const hace = {
     async listo() {
-      const { falta, como, aviso } = await estaListo(resto[0] ?? '.', pide());
+      const { falta, como, aviso, nota } = await estaListo(resto[0] ?? '.', pide());
       const ensayo = aviso ? `\n${di('No hay dónde ensayar: cada cambio saldría directo a producción. Podría ser así', "There's nowhere to rehearse: each change would go straight to production. It could be like this")}: ${aviso}.\n${di('Antes de proponerlo, confirma que esa copia no escribe en la base de datos de producción.', "Before proposing it, make sure that copy doesn't write to the production database.")}` : falta.length || !como.ensayar ? '' : `\n${di('Se ensaya con', 'Rehearsed with')}: ${como.ensayar}`;
-      return (falta.length ? noSePuede(falta) : di(`Se puede llevar hasta producción. Rama: ${como.rama}. Pruebas: ${como.pruebas}.`, `It can go all the way to production. Branch: ${como.rama}. Tests: ${como.pruebas}.`)) + ensayo;
+      return (falta.length ? noSePuede(falta) : como.porPr ? di(`Se puede: cada cambio queda como un PR en ${como.repo}, hacia ${como.rama}. Pruebas: ${como.pruebas}.`, `It can be done: each change is left as a PR in ${como.repo}, into ${como.rama}. Tests: ${como.pruebas}.`) : di(`Se puede llevar hasta producción. Rama: ${como.rama}. Pruebas: ${como.pruebas}.`, `It can go all the way to production. Branch: ${como.rama}. Tests: ${como.pruebas}.`)) + sinSaber(nota) + (como.porPr ? '' : ensayo);
     },
     async produccion() {
       const tambien = lista(b.tambien).map((x) => ({ deploy: 'despliegue', deployment: 'despliegue', data: 'datos' })[x] ?? x);
       const raro = tambien.find((x) => !['despliegue', 'datos'].includes(x));
       if (raro) throw new Error(di(`--tambien solo puede ser despliegue o datos, no «${raro}»`, `--tambien can only be deployment or data, not "${raro}"`));
       const r = await proponer(raiz, resto[0], resto.slice(1), { ...pide(), hasta: b.hasta, equipo: String(b.equipo ?? '').split(/\s*,\s*/).filter(Boolean).map(leerCanal), tambien });
-      return r.falta ? noSePuede(r.falta) : MUESTRALE(r.bloque);
+      return r.falta ? noSePuede(r.falta) : MUESTRALE(r.bloque) + (r.nota ? `\n${sinSaber(r.nota)}` : '');
     },
     equipo() {
       if (b['ya-no']) { quitarFirma(raiz, 'equipo'); return di('Ya no le escribe al equipo sin preguntar.', 'It no longer writes to the team without asking.'); }

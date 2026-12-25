@@ -27,6 +27,7 @@ import { bloqueDelEquipo, DICE_FIRMO, firmar, guardarFirma, leerFirma, nombreDel
 import { BORRA_DATOS } from './conectores.mjs';
 import { finalDe, partes } from './conversacion.mjs';
 import { comoEnsayar, enLaCopia, esProduccion, mismoSitio, tocaProduccion, ultimaDireccion } from './ensayo.mjs';
+import { abrirPr, comoVanLosPr, cuerpoDelPr, miraLaRama, paraElEquipo, repoDeGitHub } from './github.mjs';
 import { soloAvisa } from './git.mjs';
 import { di, enLista } from './idiomas.mjs';
 import { rutaDe } from './lugares.mjs';
@@ -39,7 +40,7 @@ const NADIE_S = 180; // lo que espera un permiso en la pantalla antes de seguir 
 const rapido = () => Number(process.env.ATAJO_PRODUCCION_RAPIDO) || 0; // solo en las pruebas: cuántos milisegundos dura un «segundo»
 const segundos = (s) => new Promise((listo) => { setTimeout(listo, s * (rapido() || 1000)); });
 
-const FINAL = new Set(['arriba', 'apartada']);
+const FINAL = new Set(['arriba', 'apartada', 'revision']); // «revision»: su PR espera a una persona del equipo
 const corta = (sha) => String(sha ?? '').slice(0, 7);
 const cola = (t, n = 1200) => { const x = String(t ?? '').replace(/\x1b\[[\d;]*[A-Za-z]/g, '').trim(); return x.length > n ? `…${x.slice(-n)}` : x; };
 
@@ -136,8 +137,8 @@ function pruebasDe(carpeta) {
   return hay('Cargo.toml') ? 'cargo test' : '';
 }
 
-/** Qué falta para poder firmar. Devuelve { falta: [frases], como: lo que se va a firmar, aviso: si no hay dónde ensayar, cómo podría }. */
-export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = '', ensayar = '', copia = '', volver = '', registro = '', sana = [], tarda, sale = '' } = {}) {
+/** Qué falta para poder firmar. Devuelve { falta: [frases], como: lo que se va a firmar, aviso: si no hay dónde ensayar, cómo podría, nota: si no se supo de la rama, por qué }. */
+export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = '', ensayar = '', copia = '', volver = '', registro = '', sana = [], tarda, sale = '', porPr = false } = {}) {
   const falta = [];
   if (soloAvisa() || !git(carpeta, 'rev-parse', '--git-dir').ok) return { falta: [di('no está en git: sin eso no hay a qué volver', "it's not in git: without that there's nothing to go back to")], como: {} };
   const remoto = git(carpeta, 'remote').sale.split('\n').filter(Boolean).sort((a, b) => (b === 'origin') - (a === 'origin'))[0] ?? '';
@@ -147,17 +148,24 @@ export async function estaListo(carpeta, { rama = '', pruebas = '', desplegar = 
   if (!git(carpeta, 'config', 'user.email').sale) falta.push(di('git no sabe a nombre de quién guardar (git config user.name y user.email)', "git doesn't know whose name to save under (git config user.name and user.email)"));
   if (sinGuardar(carpeta)) falta.push(di('hay cambios sin guardar en git', 'there are changes not committed to git'));
   else if (suya && git(carpeta, 'branch', '--show-current').sale !== suya) falta.push(di(`el proyecto está en otra rama: pásalo a ${suya} (git switch ${suya})`, `the project is on another branch: move it to ${suya} (git switch ${suya})`));
-  if (!remoto && !desplegar) falta.push(di('no sé cómo sale a producción: ni tiene un repositorio remoto ni dijiste el comando (--desplegar)', "I don't know how it gets to production: there's no remote repository and no command (--desplegar)"));
+  const repo = remoto ? repoDeGitHub(git(carpeta, 'config', '--get', `remote.${remoto}.url`).sale) || repoDeGitHub(git(carpeta, 'remote', 'get-url', remoto).sale) : '';
+  const github = remoto && suya ? miraLaRama(carpeta, repo, suya) : { porque: di('no tiene un repositorio remoto', 'it has no remote repository') };
+  if (porPr) {
+    Object.assign(como, { porPr, repo });
+    if (github.porque) falta.push(di(`no puedo abrir un PR: ${github.porque}`, `I can't open a PR: ${github.porque}`));
+    if (desplegar) falta.push(di('con --por-pr no se despliega nada: quita --desplegar', 'with --por-pr nothing is deployed: take out --desplegar'));
+  } else if (github.protegida) falta.push(di(`la rama ${suya} está protegida: ahí los cambios entran por PR. Firma la lista con --por-pr y cada uno queda como un PR para tu equipo`, `the ${suya} branch is protected: changes get in through a PR there. Sign the list with --por-pr and each one is left as a PR for your team`));
+  if (!porPr && !remoto && !desplegar) falta.push(di('no sé cómo sale a producción: ni tiene un repositorio remoto ni dijiste el comando (--desplegar)', "I don't know how it gets to production: there's no remote repository and no command (--desplegar)"));
   if (!como.pruebas) falta.push(di('no tiene pruebas automáticas (o dime cómo se corren: --pruebas)', 'it has no automated tests (or tell me how to run them: --pruebas)'));
-  if (!sana.length) falta.push(di('no sé cómo ver si está sana: dame una dirección que conteste (--sana https://…)', "I don't know how to tell if it's healthy: give me an address that answers (--sana https://…)"));
+  if (porPr && !ensayar && !sana.length) { /* nada llega a producción ni a una copia: no hay página que mirar */ } else if (!sana.length) falta.push(di('no sé cómo ver si está sana: dame una dirección que conteste (--sana https://…)', "I don't know how to tell if it's healthy: give me an address that answers (--sana https://…)"));
   else { const mal = await queLePasa(sana, { segura: true }); if (mal) falta.push(di(`hoy no está sana: ${mal}`, `it's not healthy today: ${mal}`)); }
-  if (remoto && !desplegar && !como.tarda && !sale) falta.push(di('no sé cuándo sale después de subir: cuántos segundos se demora (--tarda 120) o una dirección que diga el commit (--sale https://…/version)', "I don't know when it's out after a push: how many seconds it takes (--tarda 120) or an address that shows the commit (--sale https://…/version)"));
+  if (!porPr && remoto && !desplegar && !como.tarda && !sale) falta.push(di('no sé cuándo sale después de subir: cuántos segundos se demora (--tarda 120) o una dirección que diga el commit (--sale https://…/version)', "I don't know when it's out after a push: how many seconds it takes (--tarda 120) or an address that shows the commit (--sale https://…/version)"));
   falta.push(...elEnsayo({ ...como, carpeta }));
   if (!falta.length) {
     const r = await correr(como.pruebas, carpeta, { mas: { CI: '1' } });
     if (!r.ok) falta.push(`${di(`las pruebas fallan desde antes (${como.pruebas})`, `the tests were already failing (${como.pruebas})`)}:\n${cola(r.sale, 600)}`);
   }
-  return { falta, como, aviso: como.ensayar ? '' : comoEnsayar(carpeta) };
+  return { falta, como, aviso: como.ensayar ? '' : comoEnsayar(carpeta), nota: remoto && !porPr ? github.porque ?? '' : '' };
 }
 /** Lo que no deja firmar ese ensayo: que la copia no sea una copia, o que no haya cómo reconocerla. */
 function elEnsayo(f) {
@@ -193,9 +201,31 @@ export function leerHasta(texto, ahora = new Date()) {
   return Math.min(hasta, tope);
 }
 
+/** Con --por-pr, lo primero que se lee es que nada llega a producción. */
+function bloquePorPr(f, sana) {
+  const esperan = [!f.tambien?.includes('datos') && di('borrar datos', 'deleting data'), !f.tambien?.includes('despliegue') && di('cambiar cómo se despliega', 'changing how it is deployed')].filter(Boolean);
+  return [
+    `${di('CADA CAMBIO COMO UN PR', 'EACH CHANGE AS A PR')}: ${f.proyecto}`,
+    ...f.lista.map((c) => `${c.n}. ${c.que}`),
+    di('Nada llega a producción. Cada cambio queda como un PR, y lo une una persona de tu equipo', 'Nothing reaches production. Each change is left as a PR, and a person on your team merges it'),
+    `${di('Hasta', 'Until')}: ${cuando(f.hasta)}`,
+    f.ensayar ? di('Cada cambio: prueba, revisión, ensayo en una copia, PR', 'Each change: test, review, rehearsal on a copy, PR') : di('Cada cambio: prueba, revisión, PR', 'Each change: test, review, PR'),
+    `${di('Se prueba con', 'Tested with')}: ${f.pruebas}`,
+    ...(f.ensayar ? [`${di('Se ensaya con', 'Rehearsed with')}: ${f.ensayar}`, `${di('La copia se abre en', 'The copy opens at')}: ${f.copia || di('la dirección que diga ese comando', 'the address that command gives')}`, `${di('La copia está sana si', "The copy is healthy if")}: ${sana}`] : [di('Sin copia para ensayar, y el PR lo dice', 'No copy to rehearse on, and the PR says so')]),
+    di(`Sube solo la rama del cambio (atajo/…) a ${f.repo}, y abre el PR hacia ${f.rama}. Nunca empuja a ${f.rama}`, `It pushes only the change's branch (atajo/…) to ${f.repo}, and opens the PR into ${f.rama}. It never pushes to ${f.rama}`),
+    f.equipo?.length ? `${di('Dudas', 'Questions')}: ${enLista(f.equipo.map(nombreDelCanal))}` : '',
+    f.tambien?.length ? `${di('También puede', 'It can also')}: ${enLista(f.tambien.map((x) => di(...TAMBIEN_EN_PR[x])))}` : '',
+    `${di('Por fuera: unir o aprobar un PR, pagar, leer claves y escribirle a un cliente.', 'Left out: merging or approving a PR, paying, reading keys and writing to a client.')}${esperan.length ? di(` Esperan tu sí: ${enLista(esperan)}.`, ` These wait for your yes: ${enLista(esperan)}.`) : ''}`,
+    f.reemplaza ? di(`Reemplaza la lista que ya habías firmado, donde faltaba: ${enLista(f.reemplaza)}`, `It replaces the list you had already signed, which still had: ${enLista(f.reemplaza)}`) : '',
+    ARRANCA(),
+  ].filter(Boolean).join('\n');
+}
+const TAMBIEN_EN_PR = { despliegue: ['proponer un cambio en cómo se despliega', 'propose a change to how it is deployed'], datos: ['proponer un cambio que BORRA DATOS', 'propose a change that DELETES DATA'] };
+
 /** Lo que Claude le muestra a la persona, tal cual, antes de que firme. */
 export function bloqueParaFirmar(f) {
   const sana = enLista(f.sana.map(({ url, dice }) => di(`${url} contesta${dice ? ` y dice «${dice}»` : ''}`, `${url} answers${dice ? ` and says "${dice}"` : ''}`)));
+  if (f.porPr) return bloquePorPr(f, sana);
   const tambien = (f.tambien ?? []).map((x) => di(...({ despliegue: ['cambiar cómo se despliega', 'change how it is deployed'], datos: ['BORRAR DATOS de producción', 'DELETE production DATA'] })[x]));
   const esperan = [!f.tambien?.includes('datos') && di('borrar datos', 'deleting data'), !f.tambien?.includes('despliegue') && di('cambiar cómo se despliega', 'changing how it is deployed')].filter(Boolean);
   return [
@@ -226,12 +256,12 @@ export async function proponer(raiz, carpeta, cosas, { hasta, equipo = [], tambi
   if (!lista.length) throw new Error(di("falta la lista: node scripts/firma.mjs produccion <carpeta> 'Primer cambio' 'Segundo cambio'", "the list is missing: node scripts/firma.mjs production <folder> 'First change' 'Second change'"));
   const abierta = leerFirma(raiz, 'produccion');
   if (abierta) { libre(abierta); repararCorte(abierta); }
-  const { falta, como } = await estaListo(donde, pide);
+  const { falta, como, nota } = await estaListo(donde, pide);
   if (falta.length) return { falta };
   const quedaba = abierta && !abierta.cerrada && ahora.getTime() < abierta.hasta ? abierta.lista.filter((c) => !FINAL.has(c.estado)).map((c) => c.que) : [];
   const f = { proyecto: path.basename(donde), carpeta: donde, ...como, hasta: leerHasta(hasta, ahora), equipo, tambien, lista, sueltos: sueltos(donde), ...(quedaba.length && { reemplaza: quedaba }) };
   proponerFirma(raiz, 'produccion', f, { ...(sesion !== undefined && { sesion }), ahora });
-  return { bloque: bloqueParaFirmar(f) };
+  return { bloque: bloqueParaFirmar(f), nota };
 }
 
 // ---------- La lista firmada ----------
@@ -282,14 +312,20 @@ function andando(raiz) {
   repararCorte(f);
   return f;
 }
+/** ¿Lo que hay abierto es el cambio que juntó este programa, o lo que había justo antes? */
+const esLoJunto = (f, c) => git(f.carpeta, 'rev-parse', 'HEAD').sale === c.antes || (git(f.carpeta, 'rev-parse', 'HEAD^').sale === c.antes && git(f.carpeta, 'log', '-1', '--format=%s').sale === c.que);
 /** El programa se cortó antes de subir nada, con el cambio ya junto en la rama de producción de aquí: se quita y se vuelve a su rama. */
 function repararCorte(f) {
   const c = f.sube && f.lista.find((x) => x.n === f.sube);
-  // Se cortó ensayando: la rama de producción no se ha movido, y basta con volver a la del cambio
-  if (c?.antes && c.estado === 'falta' && c.rama && !git(f.carpeta, 'branch', '--show-current').sale && git(f.carpeta, 'log', '-1', '--format=%s').sale === c.que) { git(f.carpeta, 'switch', '--quiet', c.rama); delete f.sube; return; }
+  // Se cortó probando o ensayando: la rama de producción no se ha movido, y basta con volver a la del cambio
+  if (c?.antes && c.estado === 'falta' && c.rama && !git(f.carpeta, 'branch', '--show-current').sale && esLoJunto(f, c)) {
+    deGit(f.carpeta, 'reset', '--merge', 'HEAD');
+    git(f.carpeta, 'switch', '--quiet', c.rama);
+    delete f.sube;
+    return;
+  }
   if (!c?.antes || c.estado !== 'falta' || git(f.carpeta, 'branch', '--show-current').sale !== f.rama) return;
-  const suyo = git(f.carpeta, 'rev-parse', 'HEAD').sale === c.antes || (git(f.carpeta, 'rev-parse', 'HEAD^').sale === c.antes && git(f.carpeta, 'log', '-1', '--format=%s').sale === c.que);
-  if (!suyo) return; // alguien siguió trabajando ahí: no se le toca
+  if (!esLoJunto(f, c)) return; // alguien siguió trabajando ahí: no se le toca
   deGit(f.carpeta, 'reset', '--merge', c.antes);
   git(f.carpeta, 'switch', '--quiet', c.rama);
   delete f.sube;
@@ -297,8 +333,8 @@ function repararCorte(f) {
 
 const enNombre = (t) => t.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z\d]+/g, '-').replace(/^-|-$/g, '').split('-').slice(0, 5).join('-') || 'cambio';
 
-/** ¿Se puede retomar con la misma firma? Lo que se apartó por un dato que faltaba, sí. Lo que la dañó tres veces, o lo que ella pidió quitar, no. */
-const seRetoma = (f, c) => c.estado === 'apartada' && !c.fuera && c.intentos.length < INTENTOS && Date.now() < f.hasta && (!f.cerrada || f.cerrada.sola);
+/** ¿Se puede retomar con la misma firma? Lo que se apartó por un dato que faltaba, o un PR al que le pidieron cambios, sí. Lo que la dañó tres veces, o lo que ella pidió quitar, no. */
+const seRetoma = (f, c) => ['apartada', 'revision'].includes(c.estado) && !c.fuera && c.intentos.length < INTENTOS && Date.now() < f.hasta && (!f.cerrada || f.cerrada.sola);
 
 /** Abre la rama de un cambio, desde lo que hoy está en producción. */
 export function empezar(raiz, n) {
@@ -348,6 +384,7 @@ function elCambio(f, rama) {
 
 const laRama = (f, c, pedida) => {
   const rama = pedida || c.rama || git(f.carpeta, 'branch', '--show-current').sale;
+  if (f.porPr && !/^atajo\/./.test(rama)) throw new Error(di(`por PR solo sube una rama atajo/…, y esta es «${rama}»: node scripts/produccion.mjs empezar ${c.n}`, `through a PR only an atajo/… branch goes up, and this is "${rama}": node scripts/produccion.mjs start ${c.n}`));
   if (!rama || rama === f.rama) throw new Error(di(`el cambio va en su rama, no en ${f.rama}: node scripts/produccion.mjs empezar ${c.n}`, `the change goes on its own branch, not on ${f.rama}: node scripts/produccion.mjs start ${c.n}`));
   if (!git(f.carpeta, 'rev-parse', '--verify', '-q', `refs/heads/${rama}`).ok) throw new Error(di(`no existe la rama ${rama}`, `there is no branch ${rama}`));
   return rama;
@@ -404,7 +441,7 @@ export function apuntarVeredicto(raiz, { agent_type: tipo = '', last_assistant_m
   let abrio = false;
   try { abrio = leerTexto(conversacion).split('\n').some((l) => l.includes('"tool_use"') && l.includes(path.basename(c.hoja ?? ' '))); } catch { /* sin su conversación no se sabe */ }
   if (!abrio) return { falta: di(`Diste el veredicto sin abrir la hoja. Léela completa y repítelo: ${c.hoja}`, `You gave the verdict without opening the sheet. Read all of it and say it again: ${c.hoja}`) };
-  const revisado = { commit: c.commit, pasa: !/^(?:no|fail)/i.test(como), cuando: ahora.getTime() };
+  const revisado = { commit: c.commit, pasa: !/^(?:no|fail)/i.test(como), cuando: ahora.getTime(), dijo: String(dijo).split('\n').filter((l) => !VEREDICTO.test(l)).join('\n').trim().slice(0, 1500) };
   cambiar(raiz, (hoy) => { hoy.lista.find((x) => x.n === c.n).revisado = revisado; hoy.empujones = 0; });
   return revisado;
 }
@@ -423,8 +460,8 @@ function porqueNoSalio(c) {
 }
 
 const enPalabras = (c) => ({
-  falta: di('falta', 'to do'), subiendo: di('subiendo', 'going up'), arriba: di(`arriba y sana (${corta(c.subio)})`, `live and healthy (${corta(c.subio)})`),
-  apartada: di(`apartada: ${c.porque}`, `set aside: ${c.porque}`), espera: di(`espera: ${c.porque}`, `waiting: ${c.porque}`),
+  falta: di('falta', 'to do'), subiendo: c.volviendo ? di('volviendo a la versión de antes', 'going back to the version from before') : c.paso === 'desplegar' ? di('a medias: está en la rama de producción y falta desplegarlo', 'halfway: it is on the production branch and still has to be deployed') : di('subiendo', 'going up'), arriba: di(`arriba y sana (${corta(c.subio)})`, `live and healthy (${corta(c.subio)})`),
+  apartada: di(`apartada: ${c.porque}`, `set aside: ${c.porque}`), espera: di(`espera: ${c.porque}`, `waiting: ${c.porque}`), revision: di(`en revisión: ${c.pr}`, `in review: ${c.pr}`),
 })[c.estado];
 
 function esperar(raiz, f, c, porque) {
@@ -434,11 +471,12 @@ function esperar(raiz, f, c, porque) {
   return { espera: porque };
 }
 
+const limpio = (t) => enUnaLinea(t).replace(/\|/g, '/');
+const apuntarElPr = (raiz, f, c) => apuntarSi(raiz, f, c, di('espera la revisión de una persona', "waiting for a person's review"));
 /** Un renglón en sus aprobaciones: qué subió, con qué firma y cómo se devuelve. */
 function apuntarSi(raiz, f, c, resultado, { volvio = '', ahora = new Date() } = {}) {
-  const limpio = (t) => enUnaLinea(t).replace(/\|/g, '/');
-  const comoSeQuita = volvio ? di('ya se devolvió', 'already taken back') : `node scripts/produccion.mjs ${di('volver', 'rollback')} ${c.n}`;
-  const fila = `| ${fechaHoy(ahora)} ${horaAhora(ahora)} | ${[di('Subir a producción', 'Ship to production'), limpio(c.que), corta(volvio || c.subio)].join(' · ')} | ${limpio(`${f.proyecto}: ${f.sana.map((s) => s.url).join(', ')}`)} | «${limpio(f.palabras)}» (${di('lista firmada el', 'list signed on')} ${fechaHoy(new Date(f.firmada))} ${horaAhora(new Date(f.firmada))}) | ${comoSeQuita} | ${limpio(resultado)} |`;
+  const comoSeQuita = c.pr ? `gh pr close ${c.pr}` : volvio ? di('ya se devolvió', 'already taken back') : `node scripts/produccion.mjs ${di('volver', 'rollback')} ${c.n}`;
+  const fila = `| ${fechaHoy(ahora)} ${horaAhora(ahora)} | ${[c.pr ? di('Abrir un PR', 'Open a PR') : di('Subir a producción', 'Ship to production'), limpio(c.que), corta(volvio || c.subio || c.commit)].join(' · ')} | ${limpio(`${f.proyecto}: ${c.pr ?? f.sana.map((s) => s.url).join(', ')}`)} | «${limpio(f.palabras)}» (${di('lista firmada el', 'list signed on')} ${fechaHoy(new Date(f.firmada))} ${horaAhora(new Date(f.firmada))}) | ${comoSeQuita} | ${limpio(resultado)} |`;
   const ruta = rutaDe(raiz, 'bitacora/aprobaciones.md');
   try {
     let t = fs.existsSync(ruta) ? leerParaEscribir(ruta) : di('# Aprobaciones\n\n| Fecha y hora | Acción exacta | Alcance (qué, dónde, a quién) | Quién aprobó | Cómo revertir | Resultado |\n|---|---|---|---|---|---|', '# Approvals\n\n| Date and time | Exact action | Scope (what, where, to whom) | Who approved it | How to undo it | Result |\n|---|---|---|---|---|---|');
@@ -446,18 +484,21 @@ function apuntarSi(raiz, f, c, resultado, { volvio = '', ahora = new Date() } = 
     fs.mkdirSync(path.dirname(ruta), { recursive: true });
     fs.writeFileSync(ruta, `${t}\n${fila}\n`);
   } catch { /* queda en la firma y en el diario */ }
-  try { anotarEnDiario(raiz, `- ${horaAhora(ahora)} · ${di('Producción', 'Production')} (${f.proyecto}): ${limpio(c.que)} · ${limpio(resultado)}.`, ahora); } catch { /* es una ayuda */ }
+  try { anotarEnDiario(raiz, `- ${horaAhora(ahora)} · ${c.pr ? 'PR' : di('Producción', 'Production')} (${f.proyecto}): ${limpio(c.que)} · ${limpio(resultado)}.`, ahora); } catch { /* es una ayuda */ }
 }
 
+/** El commit que lo deshace ya está en la rama: se cortó después de hacerlo. */
+const yaDeshecho = (f, commit) => git(f.carpeta, 'log', '--format=%b', `${commit}..${f.rama}`).sale.includes(`This reverts commit ${commit}`);
 /** Vuelve a la versión sana y confirma que volvió. Devuelve '' o qué le sigue pasando. */
-async function devolver(f, commit) {
+async function devolver(f, commit, retoma) {
   const { carpeta, rama, remoto } = f;
   if (git(carpeta, 'branch', '--show-current').sale !== rama) deGit(carpeta, 'switch', rama);
-  if (f.volver) await correr(f.volver, carpeta, { minutos: 15 }); // lo más rápido primero; git queda igual enseguida
-  const r = git(carpeta, 'revert', '--no-edit', commit);
+  // Lo más rápido primero; git queda igual enseguida. Si esto ya se había cortado, no se repite: dos vueltas atrás pueden caer en la versión mala
+  if (f.volver && !retoma) await correr(f.volver, carpeta, { minutos: 15 });
+  const r = yaDeshecho(f, commit) ? { ok: true } : git(carpeta, 'revert', '--no-edit', commit);
   if (!r.ok) { git(carpeta, 'revert', '--abort'); return di(`no pude deshacer el commit ${corta(commit)}: ${r.error}`, `I couldn't undo commit ${corta(commit)}: ${r.error}`); }
   if (remoto) { const p = git(carpeta, 'push', remoto, rama); if (!p.ok) return di(`el arreglo no subió: ${p.error}`, `the fix didn't go up: ${p.error}`); }
-  if (f.desplegar && !f.volver) { const d = await correr(f.desplegar, carpeta, { minutos: 15 }); if (!d.ok) return di(`al volver, el despliegue falló: ${cola(d.sale, 400)}`, `going back, the deploy failed: ${cola(d.sale, 400)}`); }
+  if (f.desplegar && (retoma || !f.volver)) { const d = await correr(f.desplegar, carpeta, { minutos: 15 }); if (!d.ok) return di(`al volver, el despliegue falló: ${cola(d.sale, 400)}`, `going back, the deploy failed: ${cola(d.sale, 400)}`); }
   return quedoSana(f, deGit(carpeta, 'rev-parse', rama));
 }
 
@@ -472,10 +513,14 @@ async function elRegistro(f) {
 }
 
 /** Lo que pasa cuando un cambio llegó a producción y la dañó, o cuando la persona pide quitarlo (`fuera`). */
-async function sePudoVolver(raiz, f, c, loQuePaso, { fuera = false } = {}) {
-  const detalle = `${loQuePaso}${fuera ? '' : await elRegistro(f)}`;
+async function sePudoVolver(raiz, f, c, loQuePaso, { fuera = false, retoma = false } = {}) {
+  const detalle = `${loQuePaso}${fuera || retoma ? '' : await elRegistro(f)}`;
   const volvio = c.subio;
-  const sigueMal = await devolver(f, volvio);
+  Object.assign(c, { estado: 'subiendo', volviendo: { detalle, fuera } }); // si se corta volviendo, al retomar se termina de volver
+  guardar(raiz, f, c);
+  const sigueMal = await devolver(f, volvio, retoma);
+  delete c.volviendo;
+  delete c.paso;
   if (!fuera || sigueMal) c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
   delete c.subio;
   delete c.revisado; // lo corregido se revisa otra vez
@@ -526,12 +571,21 @@ function noEsUnaCopia(raiz, f, c, porque) {
   return esperar(raiz, f, c, f.ensayoNo);
 }
 
+/** Lo que pudo cambiar mientras se probaba: la persona pidió parar o la firma se acabó. Devuelve por qué ya no sale, o ''. */
+function yaNoSale(raiz, f) {
+  const hoy = firmada(raiz);
+  if (!hoy || hoy.firmada !== f.firmada) return di('pasó las pruebas, pero la firma se acabó mientras tanto: no salió', 'it passed the tests, but the signature ended in the meantime: it did not go out');
+  if (hoy.pausa) return di('pasó las pruebas, pero la persona pidió parar: no salió. Cuando escriba «sigue», súbelo', 'it passed the tests, but the person asked to stop: it did not go out. When they type "go on", ship it');
+  return '';
+}
+
 /**
  * Pone en la copia lo que va a salir y lo mira con las mismas reglas de producción. Devuelve null si pasó, o lo que contesta `subir`.
  * Mientras tanto la rama de producción de aquí sigue donde estaba: si esto se corta, el cambio no queda junto en ella.
  */
 async function ensayar(raiz, f, c, { rama, commit, antes, nuevo }) {
   const { carpeta, remoto } = f;
+  delete c.ensayado;
   // Lo que se revisó, en su rama. Si producción avanzó desde entonces, lo que va a salir es eso junto con lo nuevo, y es lo que se ensaya
   const igual = deGit(carpeta, 'rev-parse', `${commit}^{tree}`) === deGit(carpeta, 'rev-parse', `${nuevo}^{tree}`);
   deGit(carpeta, 'switch', '--quiet', ...(igual ? [rama] : ['--detach', nuevo])); // nunca desde la rama de producción: hay servicios que por ella deciden a dónde va
@@ -574,9 +628,9 @@ async function ensayar(raiz, f, c, { rama, commit, antes, nuevo }) {
     // Ensayar se demora. Si mientras tanto la persona pidió parar, o la firma se acabó, todavía es tiempo: no sale
     f.desde = Date.now();
     guardar(raiz, f, c);
-    const hoy = firmada(raiz);
-    if (!hoy || hoy.firmada !== f.firmada) return { no: di('pasó el ensayo, pero la firma se acabó mientras tanto: no salió', 'it passed the rehearsal, but the signature ended in the meantime: it did not go out') };
-    if (hoy.pausa) return { no: di('pasó el ensayo, pero la persona pidió parar: no salió. Cuando escriba «sigue», súbelo', 'it passed the rehearsal, but the person asked to stop: it did not go out. When they type "go on", ship it') };
+    const parar = yaNoSale(raiz, f);
+    if (parar) return { no: parar };
+    c.ensayado = { comando: f.ensayar, miradas: f.sana.map((s) => ({ url: enCopia(s.url), dice: s.dice })) };
     return null;
   } finally { git(carpeta, 'switch', '--quiet', rama); }
 }
@@ -605,7 +659,8 @@ async function subirlo(raiz, f, c, pedida) {
   if (otra && otra.n === c.n) {
     if (remoto) git(carpeta, 'fetch', '--quiet', remoto, f.rama);
     const salio = !remoto || git(carpeta, 'merge-base', '--is-ancestor', c.subio, `${remoto}/${f.rama}`).ok;
-    if (salio) return cerrarSubida(raiz, f, c);
+    if (c.volviendo) return sePudoVolver(raiz, f, c, c.volviendo.detalle, { fuera: c.volviendo.fuera, retoma: true });
+    if (salio) return terminarSubida(raiz, f, c);
     if (git(carpeta, 'branch', '--show-current').sale === f.rama && git(carpeta, 'rev-parse', 'HEAD').sale === c.subio) deGit(carpeta, 'reset', '--keep', c.antes);
     delete c.subio;
     c.estado = 'falta';
@@ -622,38 +677,29 @@ async function subirlo(raiz, f, c, pedida) {
   if (llave) return { no: di(`el cambio lleva una clave (${llave})`, `the change has a key in it (${llave})`) };
   if (espera) return esperar(raiz, f, c, espera);
   if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
-  if (!f.emergencia) {
+  if (!f.emergencia && (!f.porPr || f.ensayar)) {
     const mal = await queLePasa(f.sana, { segura: true });
     if (mal) return { no: di(`producción ya está mala antes de tocarla: ${mal}. Si fue el último que subió, node scripts/produccion.mjs volver N`, `production is already broken before touching it: ${mal}. If it was the last one shipped, node scripts/produccion.mjs rollback N`) };
   }
 
   alDia(f);
-  const antes = deGit(carpeta, 'rev-parse', f.rama);
-  c.antes = antes; // si el programa se corta de aquí en adelante, se sabe a qué volver
-  guardar(raiz, f, c);
-  deGit(carpeta, 'switch', '--quiet', f.rama);
-  const junta = git(carpeta, 'merge', '--squash', rama);
-  if (!junta.ok) {
-    git(carpeta, 'reset', '--merge', antes);
-    git(carpeta, 'switch', '--quiet', rama);
-    return { no: di(`choca con lo que ya está en producción. Ponlo al día en su rama (git merge ${f.rama}), arregla el choque y repite la revisión`, `it clashes with what's already in production. Bring its branch up to date (git merge ${f.rama}), solve the clash and get it reviewed again`) };
-  }
-  if (git(carpeta, 'diff', '--cached', '--quiet').ok) { git(carpeta, 'switch', '--quiet', rama); return { no: di('ya estaba en producción: no hay nada nuevo que subir', 'it was already in production: there is nothing new to ship') }; }
-  deGit(carpeta, 'commit', '--quiet', '-m', c.que, '-m', di(`Subido por Atajo con la firma del ${fechaHoy(new Date(f.firmada))}. Revisado en ${corta(commit)}.`, `Shipped by Atajo with the signature of ${fechaHoy(new Date(f.firmada))}. Reviewed at ${corta(commit)}.`));
-  const nuevo = deGit(carpeta, 'rev-parse', 'HEAD');
-  const deshacer = () => { deGit(carpeta, 'reset', '--keep', antes); git(carpeta, 'switch', '--quiet', rama); };
+  const { no, antes, nuevo } = juntar(raiz, f, c, { rama, commit });
+  if (no) return { no };
 
   const prueba = await correr(f.pruebas, carpeta, { mas: { CI: '1' } });
-  if (!prueba.ok) { deshacer(); return { no: `${di('las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada', "the tests fail with the change on top of what's in production. Nothing went up")}:\n${prueba.sale}` }; }
-
+  if (!prueba.ok) {
+    git(carpeta, 'switch', '--quiet', rama);
+    return { no: `${di('las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada', "the tests fail with the change on top of what's in production. Nothing went up")}:\n${prueba.sale}` };
+  }
   if (f.ensayar) {
-    deshacer();
     const noSale = await ensayar(raiz, f, c, { rama, commit, antes, nuevo });
     if (noSale) return noSale;
-    deGit(carpeta, 'switch', '--quiet', f.rama);
-    deGit(carpeta, 'merge', '--ff-only', '--quiet', nuevo); // exactamente lo que se ensayó
   }
+  if (f.porPr) return dejarEnUnPr(raiz, f, c, { rama, commit, antes, archivos, prueba });
 
+  if (deGit(carpeta, 'rev-parse', f.rama) !== antes) throw new Error(di(`la rama ${f.rama} cambió mientras tanto. Córrelo otra vez`, `the ${f.rama} branch changed in the meantime. Run it again`));
+  deGit(carpeta, 'switch', '--quiet', '-C', f.rama, nuevo); // hasta aquí esa rama no se había movido: ahora queda en lo que se probó
+  const deshacer = () => { deGit(carpeta, 'reset', '--keep', antes); git(carpeta, 'switch', '--quiet', rama); };
   Object.assign(c, { estado: 'subiendo', subio: nuevo });
   Object.assign(f, { empujones: 0, trabaja: process.env.CLAUDE_CODE_SESSION_ID ?? f.trabaja });
   guardar(raiz, f, c);
@@ -661,17 +707,80 @@ async function subirlo(raiz, f, c, pedida) {
     const p = git(carpeta, 'push', remoto, f.rama);
     if (!p.ok) { deshacer(); delete c.subio; c.estado = 'falta'; return { no: di(`el repositorio no dejó subir: ${p.error}`, `the repository didn't let it through: ${p.error}`) }; }
   }
+  return desplegarYMirar(raiz, f, c);
+}
+async function desplegarYMirar(raiz, f, c) {
   if (f.desplegar) {
-    const d = await correr(f.desplegar, carpeta, { minutos: 15 });
+    c.paso = 'desplegar'; // está en la rama, pero todavía no en producción
+    guardar(raiz, f, c);
+    const d = await correr(f.desplegar, f.carpeta, { minutos: 15 });
     if (!d.ok) return sePudoVolver(raiz, f, c, di(`el despliegue falló:\n${d.sale}`, `the deploy failed:\n${d.sale}`));
   }
+  c.paso = 'mirar';
+  guardar(raiz, f, c);
   return cerrarSubida(raiz, f, c);
+}
+
+/** El cambio en un solo commit sobre lo último de producción, suelto: es lo que se prueba y lo que va a salir. */
+function juntar(raiz, f, c, { rama, commit }) {
+  const { carpeta } = f;
+  const antes = deGit(carpeta, 'rev-parse', f.rama);
+  c.antes = antes; // si el programa se corta de aquí en adelante, se sabe a qué volver
+  guardar(raiz, f, c);
+  deGit(carpeta, 'switch', '--quiet', '--detach', antes);
+  const noSeJunta = (no) => { git(carpeta, 'reset', '--merge', antes); git(carpeta, 'switch', '--quiet', rama); return { no }; };
+  if (!git(carpeta, 'merge', '--squash', rama).ok) return noSeJunta(di(`choca con lo que ya está en producción. Ponlo al día en su rama (git merge ${f.rama}), arregla el choque y repite la revisión`, `it clashes with what's already in production. Bring its branch up to date (git merge ${f.rama}), solve the clash and get it reviewed again`));
+  if (git(carpeta, 'diff', '--cached', '--quiet').ok) return noSeJunta(di('ya estaba en producción: no hay nada nuevo que subir', 'it was already in production: there is nothing new to ship'));
+  deGit(carpeta, 'commit', '--quiet', '-m', c.que, '-m', di(`Subido por Atajo con la firma del ${fechaHoy(new Date(f.firmada))}. Revisado en ${corta(commit)}.`, `Shipped by Atajo with the signature of ${fechaHoy(new Date(f.firmada))}. Reviewed at ${corta(commit)}.`));
+  return { antes, nuevo: deGit(carpeta, 'rev-parse', 'HEAD') };
+}
+
+/**
+ * Con la lista firmada «por PR», hasta aquí llega: sube la rama del cambio, y nada más que esa, y abre el PR con su evidencia.
+ * La rama de producción no se nombra en ningún push. Si se corta en la mitad, correrlo otra vez termina: el PR que ya exista se pone al día.
+ */
+function dejarEnUnPr(raiz, f, c, { rama, commit, antes, archivos, prueba }) {
+  git(f.carpeta, 'switch', '--quiet', rama);
+  const parar = yaNoSale(raiz, f);
+  if (parar) return { no: parar };
+  const sube = git(f.carpeta, 'push', '--no-follow-tags', f.remoto, `${commit}:refs/heads/${rama}`);
+  if (!sube.ok) return { no: di(`el repositorio no dejó subir la rama ${rama}: ${sube.error}`, `the repository didn't let the ${rama} branch through: ${sube.error}`) };
+  const limpio = (t) => paraElEquipo(t, [f.carpeta, raiz]);
+  const cuerpo = cuerpoDelPr({
+    que: c.que, archivos, rama: f.rama, base: corta(antes),
+    prueba: { comando: limpio(f.pruebas), dijo: limpio(prueba.sale).split('\n').filter((l) => l.trim()).slice(-5).join('\n') },
+    ensayo: c.ensayado && { ...c.ensayado, comando: limpio(c.ensayado.comando) },
+    revision: { commit: corta(commit), dijo: limpio(c.revisado.dijo) },
+  });
+  const pr = abrirPr(f.carpeta, { repo: f.repo, rama, base: f.rama, titulo: c.que, cuerpo });
+  if (pr.error) return { no: di(`la rama subió, pero el PR no se abrió: ${pr.error}. Córrelo otra vez`, `the branch went up, but the PR didn't open: ${pr.error}. Run it again`) };
+  Object.assign(c, { estado: 'revision', pr: pr.url });
+  f.empujones = 0;
+  guardar(raiz, f, c);
+  apuntarElPr(raiz, f, c);
+  return { pr: pr.url, sigue: siguiente(f) };
+}
+
+/** Se cortó con el cambio ya en la rama de producción. Si no consta que se desplegó, se despliega: hacerlo dos veces no daña nada, y darlo por arriba sin que saliera, sí. */
+async function terminarSubida(raiz, f, c) {
+  const { carpeta } = f;
+  if (!f.desplegar || c.paso === 'mirar') return cerrarSubida(raiz, f, c);
+  const falta = porGuardar(f);
+  if (falta) return { no: falta };
+  alDia(f);
+  if (deGit(carpeta, 'rev-parse', f.rama) !== c.subio) {
+    delete c.paso;
+    return esperar(raiz, f, c, di(`quedó en ${f.rama} sin desplegar, y alguien subió algo encima. Sale con el próximo que se despliegue`, `it was left on ${f.rama} without being deployed, and someone shipped something on top. It goes out with the next deploy`));
+  }
+  if (git(carpeta, 'branch', '--show-current').sale !== f.rama) deGit(carpeta, 'switch', '--quiet', f.rama);
+  return desplegarYMirar(raiz, f, c);
 }
 
 async function cerrarSubida(raiz, f, c) {
   const mal = await quedoSana(f, c.subio);
   if (mal) return sePudoVolver(raiz, f, c, mal);
   c.estado = 'arriba';
+  delete c.paso;
   delete f.emergencia;
   f.empujones = 0;
   guardar(raiz, f, c);
@@ -686,6 +795,7 @@ export async function volver(raiz, n, { corregir = false } = {}) {
   libre(f);
   const c = laQue(f, n);
   if (Date.now() > (f.cerrada?.cuando ?? f.hasta) + 24 * 60 * MINUTO) return { no: di('esa lista se acabó hace más de un día. Quitarlo ahora es un cambio nuevo: va por /publicar o con otra firma', 'that list ended more than a day ago. Taking it out now is a new change: it goes through /publish or a new signature') };
+  if (c.volviendo) return ocupando(raiz, f, c, () => sePudoVolver(raiz, f, c, c.volviendo.detalle, { fuera: c.volviendo.fuera, retoma: true }));
   if (c.estado !== 'arriba') return { no: di(`el ${c.n} no está arriba: ${enPalabras(c)}`, `${c.n} is not live: ${enPalabras(c)}`) };
   if (sinGuardar(f.carpeta)) return { no: di('hay cambios sin guardar en el proyecto', 'there are uncommitted changes in the project') };
   return ocupando(raiz, f, c, async () => { alDia(f); return sePudoVolver(raiz, f, c, corregir ? await queLePasa(f.sana) || di('se dañó después de subir', 'it broke after going up') : di('se quitó después de subir', 'it was taken out after going up'), { fuera: !corregir }); });
@@ -703,36 +813,48 @@ export function apartar(raiz, n, porque, { espera = false } = {}) {
 
 // ---------- Cómo va ----------
 
+const enQueVa = (va) => di(...{ aprobado: ['aprobado', 'approved'], cambios: ['con cambios pedidos', 'changes requested'], espera: ['espera revisión', 'waiting for review'], unido: ['ya lo unieron', 'merged'], cerrado: ['lo cerraron sin unirlo', 'closed without merging'] }[va]);
 function antesFallo(c) {
   const [ensayos, danos] = [enElEnsayo(c), c.intentos.length - enElEnsayo(c)];
   return `${ensayos ? di(` · no pasó el ensayo ${veces(ensayos)}`, ` · didn't pass the rehearsal ${veces(ensayos)}`) : ''}${danos ? di(` · la dañó ${veces(danos)} y volvió`, ` · broke it ${veces(danos)} and went back`) : ''}`;
 }
 /** El que está en camino todavía no llega a producción: se está probando o ensayando. */
-const enEnsayo = (f, n) => Boolean(n && f.ensayar && f.lista.find((x) => x.n === n)?.estado === 'falta');
+const enEnsayo = (f, n) => Boolean(n && (f.ensayar || f.porPr) && f.lista.find((x) => x.n === n)?.estado === 'falta');
 export function comoVa(raiz) {
   const f = leerFirma(raiz, 'produccion');
   if (!f) return di('No hay una lista firmada.', "There's no signed list.");
   const arriba = f.lista.filter((c) => c.estado === 'arriba').length;
+  const enPr = f.lista.filter((c) => c.estado === 'revision').length;
+  const van = enPr ? comoVanLosPr(f.carpeta, f.repo) : null;
   const cabeza = f.cerrada ? di('Lista cerrada', 'List closed') : Date.now() >= f.hasta ? di('La firma se venció', 'The signature ran out') : f.pausa ? di('En pausa: escribe «sigue» y continúa', 'Paused: type "go on" and it continues') : di(`Firmada hasta ${cuando(f.hasta)}`, `Signed until ${cuando(f.hasta)}`);
   return [
-    `${f.proyecto}: ${di(`${arriba} de ${f.lista.length} en producción`, `${arriba} of ${f.lista.length} in production`)}. ${cabeza}.`,
+    `${f.proyecto}: ${f.porPr ? di(`${enPr} de ${f.lista.length} en revisión, como PR`, `${enPr} of ${f.lista.length} in review, as PRs`) : di(`${arriba} de ${f.lista.length} en producción`, `${arriba} of ${f.lista.length} in production`)}. ${cabeza}.`,
     f.emergencia ? di(`OJO: producción quedó mala con el ${f.emergencia}. Primero se recupera.`, `CAREFUL: production was left broken by ${f.emergencia}. That comes first.`) : '',
-    ...f.lista.map((c) => `${c.n}. ${c.que} · ${enPalabras(c)}${c.estado === 'apartada' ? '' : antesFallo(c)}`),
+    ...f.lista.map((c) => `${c.n}. ${c.que} · ${enPalabras(c)}${c.estado === 'revision' && van?.has(c.pr) ? ` (${enQueVa(van.get(c.pr))})` : ''}${c.estado === 'apartada' ? '' : antesFallo(c)}`),
     sinRespuesta(f).length ? di(`Nadie contestó, y siguió sin eso: ${enLista(sinRespuesta(f).map((x) => `«${x.que}»`))}.`, `Nobody answered, and it went on without it: ${enLista(sinRespuesta(f).map((x) => `"${x.que}"`))}.`) : '',
-    f.lista.some((c) => seRetoma(f, c)) ? di('Lo apartado se retoma con esta misma firma apenas esté lo que falta: node scripts/produccion.mjs empezar N', 'What was set aside is picked up again with this same signature as soon as the missing piece is there: node scripts/produccion.mjs start N') : '',
+    f.lista.some((c) => c.estado === 'apartada' && seRetoma(f, c)) ? di('Lo apartado se retoma con esta misma firma apenas esté lo que falta: node scripts/produccion.mjs empezar N', 'What was set aside is picked up again with this same signature as soon as the missing piece is there: node scripts/produccion.mjs start N') : '',
+    van && [...f.lista].some((c) => van.get(c.pr) === 'cambios' && seRetoma(f, c)) ? di('Un PR con cambios pedidos se corrige en su misma rama: node scripts/produccion.mjs empezar N', 'A PR with changes requested is fixed on its same branch: node scripts/produccion.mjs start N') : '',
     arriba ? di('Quitar uno: node scripts/produccion.mjs volver N', 'Take one out: node scripts/produccion.mjs rollback N') : '',
   ].filter(Boolean).join('\n');
 }
 
+const DIAS_CON_PR = 7;
+/** La lista ya terminó, pero sus PR siguen esperando a alguien: por unos días se cuenta en qué van. */
+function losPrQueEsperan(raiz) {
+  const f = leerFirma(raiz, 'produccion');
+  const hace = Date.now() - (f?.cerrada?.cuando ?? f?.hasta ?? 0);
+  if (!f?.porPr || hace > DIAS_CON_PR * 24 * 60 * MINUTO || !f.lista.some((c) => c.estado === 'revision')) return '';
+  return `${di('## Los PR que quedaron en revisión', '## The PRs left in review')}\n${comoVa(raiz)}`;
+}
 /** Al abrir una conversación, o al resumirse una larga: cómo va lo que firmó. '' si no hay nada abierto. */
 export function alEmpezar(raiz, sesion) {
   const f = firmada(raiz);
-  if (!f) return '';
+  if (!f) return losPrQueEsperan(raiz);
   const c = siguiente(f);
   const [n, suya] = [ocupado(f), (f.trabaja ?? f.sesion) === sesion];
   return [
     di('## Lo que firmó para llevar hasta producción', '## What they signed to take all the way to production'), comoVa(raiz),
-    enEnsayo(f, n) ? di(`El ${n} se está probando y ensayando en este momento: todavía no llega a producción.`, `${n} is being tested and rehearsed right now: it hasn't reached production yet.`) : n ? di(`El ${n} está subiendo en este momento.`, `${n} is going up right now.`) : '',
+    enEnsayo(f, n) ? di(`El ${n} se está probando en este momento: todavía no ha salido.`, `${n} is being tested right now: it hasn't gone out yet.`) : n ? di(`El ${n} está subiendo en este momento.`, `${n} is going up right now.`) : '',
     !c || f.pausa ? '' : suya ? di(`Sigue con el ${c.n} sin preguntarle.`, `Go on with ${c.n} without asking.`) : di(`La llevaba otra conversación. Dile cómo va; si quiere que siga aquí: \`node scripts/produccion.mjs empezar ${c.n}\`.`, `Another conversation had it. Tell them where it stands; if they want it to go on here: \`node scripts/produccion.mjs start ${c.n}\`.`),
     di('Cómo se trabaja: .claude/skills/produccion/SKILL.md', "How it's done: .claude/skills/production/SKILL.md"),
   ].filter(Boolean).join('\n');
@@ -815,7 +937,7 @@ export async function alOirla(raiz, { prompt = '', session_id: sesion = '', perm
   if (f && !f.pausa && (f.trabaja ?? f.sesion) === sesion && DICE_PARA.test(prompt)) {
     pausar(raiz);
     const n = ocupado(f);
-    return { dice: di(`Pidió parar: la lista de producción quedó en pausa y no sigues con ella.${enEnsayo(f, n) ? ` El ${n} se estaba ensayando: termina el ensayo y no sale. Díselo.` : n ? ` El ${n} ya iba subiendo: termina solo, y si daña algo se devuelve solo. Díselo.` : ''} Dile en una línea cómo quedó (${lista} como-va\`) y que con «sigue» continúa.`, `They asked to stop: the production list is paused and you don't go on with it.${enEnsayo(f, n) ? ` ${n} was being rehearsed: the rehearsal finishes and it doesn't go out. Tell them.` : n ? ` ${n} was already going up: it finishes by itself, and if it breaks anything it goes back by itself. Tell them.` : ''} Tell them in one line where it stands (${lista} status\`) and that "go on" picks it up again.`) };
+    return { dice: di(`Pidió parar: la lista de producción quedó en pausa y no sigues con ella.${enEnsayo(f, n) ? ` El ${n} se estaba probando: termina la prueba y no sale. Díselo.` : n ? ` El ${n} ya iba subiendo: termina solo, y si daña algo se devuelve solo. Díselo.` : ''} Dile en una línea cómo quedó (${lista} como-va\`) y que con «sigue» continúa.`, `They asked to stop: the production list is paused and you don't go on with it.${enEnsayo(f, n) ? ` ${n} was being tested: the test finishes and it doesn't go out. Tell them.` : n ? ` ${n} was already going up: it finishes by itself, and if it breaks anything it goes back by itself. Tell them.` : ''} Tell them in one line where it stands (${lista} status\`) and that "go on" picks it up again.`) };
   }
   if (f?.pausa && DICE_SIGUE.test(prompt)) {
     cambiar(raiz, (x) => { delete x.pausa; x.empujones = 0; });

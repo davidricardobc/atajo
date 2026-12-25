@@ -17,7 +17,7 @@ test('mientras se ensaya todavía es tiempo de parar: «para», una firma que se
   const durante = async (haz) => { fs.rmSync(path.join(base, 'ensayos.txt'), { force: true }); const subida = subir(raiz, 1); assert.ok(await hasta(() => fs.existsSync(path.join(base, 'ensayos.txt')))); await haz(); return subida; };
   tambien(base, 'await new Promise((si) => setTimeout(si, 1500));');
   let r = await durante(async () => assert.match((await alOirla(raiz, { prompt: 'para', session_id: 's1' })).dice, /quedó en pausa/));
-  assert.match(r.no, /pasó el ensayo, pero la persona pidió parar: no salió/);
+  assert.match(r.no, /pasó las pruebas, pero la persona pidió parar: no salió/);
   await alOirla(raiz, { prompt: 'sigue', session_id: 's1' });
   r = await durante(() => escribir(publicado, 'pagina.txt', 'ROMPE Carrito'));
   assert.match(r.no, /^OJO: tu página no está sana: .*500.*Pasó mientras se ensayaba, y no se subió nada\. Mira si la copia comparte algo/);
