@@ -440,7 +440,21 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Bash|PowerShell|Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup",
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
+            ],
+            "timeout": 15,
+            "onFailure": "block"
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup",
         "hooks": [
           {
             "type": "command",
@@ -461,7 +475,8 @@
             "args": [
               "${CLAUDE_PROJECT_DIR}/scripts/guardia.mjs"
             ],
-            "timeout": 15
+            "timeout": 15,
+            "onFailure": "block"
           }
         ]
       }

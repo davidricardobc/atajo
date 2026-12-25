@@ -27,6 +27,16 @@ test('leer y editar claves está negado en cualquier carpeta del equipo', () => 
   }
 });
 
+test('si la guardia no arranca o se demora, el comando y el servicio conectado no pasan', () => {
+  const guardias = ajustes.hooks.PreToolUse.flatMap((e) => e.hooks.map((h) => ({ matcher: e.matcher, ...h }))).filter((h) => h.args.some((a) => a.endsWith('/guardia.mjs')));
+  for (const que of ['Bash', 'PowerShell', 'mcp__.*']) {
+    const suyas = guardias.filter((g) => g.matcher.split('|').includes(que));
+    assert.equal(suyas.length, 1, `${que}: una sola vez por la guardia`);
+    assert.equal(suyas[0].onFailure, 'block', que);
+    assert.ok(suyas[0].timeout > 3, 'la guardia contesta sola a los 3 segundos: el tope de afuera va después');
+  }
+});
+
 test('abrir una lista de claves con nombre corriente se pregunta, con la herramienta de leer y por la consola', () => {
   const pide = ajustes.permissions.ask.map((r) => /^Read\(\/\/\*\*\/(.+)\)$/.exec(r)?.[1]).filter(Boolean).map(comoRegex);
   for (const n of ['claves del banco.txt', 'Mis claves.xlsx', 'contraseñas.txt', 'Contrasenas de todo.docx', 'contraseñas.txt'.normalize('NFD'), 'passwords.txt', 'My passwords.xlsx']) {
@@ -101,8 +111,8 @@ test('los ganchos corren sin pasar por la consola y apuntan a programas que exis
   }
   assert.deepEqual(vistos, [
     'SessionStart scripts/sesion-inicio.mjs', 'SessionStart scripts/sesion-inicio.mjs --archivos', 'UserPromptSubmit scripts/al-escribir.mjs', 'Stop scripts/cierre.mjs', 'StopFailure scripts/cierre.mjs', 'SubagentStop scripts/cierre.mjs', 'PermissionRequest scripts/cierre.mjs', 'Notification scripts/cierre.mjs', 'PreCompact scripts/cierre.mjs',
-    'PostToolUse scripts/indice.mjs (sin frenar)', 'PostToolUse scripts/cierre.mjs Bash(*--ya-conteste*)', 'PostToolUse scripts/cierre.mjs PowerShell(*--ya-conteste*)', 'PreToolUse scripts/guardia.mjs', 'PreToolUse scripts/guardia.mjs',
+    'PostToolUse scripts/indice.mjs (sin frenar)', 'PostToolUse scripts/cierre.mjs Bash(*--ya-conteste*)', 'PostToolUse scripts/cierre.mjs PowerShell(*--ya-conteste*)', 'PreToolUse scripts/guardia.mjs', 'PreToolUse scripts/guardia.mjs', 'PreToolUse scripts/guardia.mjs',
   ]);
-  assert.deepEqual(ajustes.hooks.PreToolUse.map((h) => h.matcher), ['Bash|PowerShell|Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup', 'mcp__.*'], 'los comandos, los recordatorios y los conectores');
+  assert.deepEqual(ajustes.hooks.PreToolUse.map((h) => h.matcher), ['Bash|PowerShell', 'Read|Grep|WebSearch|WebFetch|CronCreate|ScheduleWakeup', 'mcp__.*'], 'los comandos; lo que lee, busca y los recordatorios; los conectores');
   for (const [tool_name, tool_input] of [['WebSearch', { query: 'claves del éxito .env' }], ['WebFetch', { url: 'https://ejemplo.org/.env', prompt: 'x' }]]) assert.equal(decidir({ tool_name, tool_input, cwd: KIT }), null, 'la guardia solo mira que está buscando');
 });
