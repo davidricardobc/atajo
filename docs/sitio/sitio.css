@@ -133,6 +133,9 @@ ol.lupa { position: absolute; left: 0; top: 0; margin: 0; }
 .produccion { position: relative; z-index: 1; height: 2.5em; margin-inline: calc(var(--lado) * -1); background: var(--menta); color: var(--tinta); overflow: hidden; }
 .produccion span { display: block; width: max-content; font: 800 1.0625em/2.353em var(--mono); white-space: pre; }
 .mirada small { display: block; font-size: max(.8em, 14px); line-height: 1.3; }
+/* mientras las palabras no han llegado, el subrayado de los espacios tampoco se ve */
+.mirada a { transition: text-decoration-color .3s; }
+.corre .mirada a { text-decoration-color: transparent; transition: none; }
 .firma p { font-size: 1.0625em; line-height: 1.28; text-wrap: balance; }
 /* la copia es otro lugar: una zona aparte que cruzan los cuatro cambios a la altura del ensayo */
 .carriles { position: relative; z-index: 0; }
