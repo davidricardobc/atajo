@@ -1,0 +1,78 @@
+// El veredicto del guardián. Lo apunta el gancho que corre cuando ese agente termina, no quien hizo el cambio, y vale
+// para un commit exacto: si después cambia una letra, hay que revisarlo otra vez.
+//
+// EN: The guardian's verdict. It is written down by the hook that runs when that agent finishes, not by whoever made
+// the change, and it counts for one exact commit: if a single letter changes afterwards, it has to be reviewed again.
+
+import path from 'node:path';
+import { leerTexto } from '../comun.mjs';
+import { di } from '../idiomas.mjs';
+import { cambiar, firmada } from './lista.mjs';
+
+const VEREDICTO =
+  /(?:VEREDICTO|VERDICT)\s+`?([0-9a-f]{7,40})`?\s*:\s*\**\s*(no\s+pasa|pasa|fails?|pass(?:es)?)(?!\p{L})/iu;
+
+/** ¿Leyó la hoja con la herramienta, o contestó de memoria? */
+function abrioLaHoja(conversacion, c) {
+  try {
+    const hoja = path.basename(c.hoja ?? ' ');
+    return leerTexto(conversacion)
+      .split('\n')
+      .some((l) => l.includes('"tool_use"') && l.includes(hoja));
+  } catch {
+    return false; // sin su conversación no se sabe
+  }
+}
+
+/**
+ * Lo llama el hook SubagentStop cuando termina el guardián. Solo cuenta si de verdad abrió la hoja de ese commit.
+ * Devuelve el veredicto, { falta } con lo que le faltó decir, o null si no era eso.
+ */
+export function apuntarVeredicto(
+  raiz,
+  { agent_type: tipo = '', last_assistant_message: dijo = '', agent_transcript_path: conversacion = '' } = {},
+  ahora = new Date(),
+) {
+  if (!/(?:^|:)guardian$/i.test(tipo)) return null;
+  const f = firmada(raiz);
+  if (!f?.lista.some((x) => x.commit && x.estado === 'falta')) return null; // lo llamaron para otra cosa
+
+  const ultimo = [...String(dijo).matchAll(new RegExp(VEREDICTO, 'giu'))].at(-1);
+  const [, sha, como] = ultimo ?? [];
+  const c = sha && f.lista.find((x) => x.commit?.startsWith(sha));
+  if (!c) {
+    return {
+      falta: di(
+        'Falta tu veredicto. Lee la hoja completa y termina con una línea así, con el commit que dice la hoja: ' +
+          'VEREDICTO 1a2b3c4: pasa (o: no pasa)',
+        'Your verdict is missing. Read the whole sheet and end with a line like this, with the commit the sheet ' +
+          'names: VERDICT 1a2b3c4: pass (or: fail)',
+      ),
+    };
+  }
+  if (!abrioLaHoja(conversacion, c)) {
+    return {
+      falta: di(
+        `Diste el veredicto sin abrir la hoja. Léela completa y repítelo: ${c.hoja}`,
+        `You gave the verdict without opening the sheet. Read all of it and say it again: ${c.hoja}`,
+      ),
+    };
+  }
+
+  const sinVeredicto = String(dijo)
+    .split('\n')
+    .filter((l) => !VEREDICTO.test(l))
+    .join('\n')
+    .trim();
+  const revisado = {
+    commit: c.commit,
+    pasa: !/^(?:no|fail)/i.test(como),
+    cuando: ahora.getTime(),
+    dijo: sinVeredicto.slice(0, 1500),
+  };
+  cambiar(raiz, (hoy) => {
+    hoy.lista.find((x) => x.n === c.n).revisado = revisado;
+    hoy.empujones = 0;
+  });
+  return revisado;
+}

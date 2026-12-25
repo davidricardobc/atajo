@@ -30,7 +30,9 @@ function gh(carpeta, argumentos, { segundos = 60 } = {}) {
     noEsta: r.error?.code === 'ENOENT',
     sinSesion: r.status === 4 || /gh auth login/.test(r.stderr ?? ''),
     sale: String(r.stdout ?? '').trim(),
-    error: String(r.stderr || r.error?.message || '').trim().slice(-400),
+    error: String(r.stderr || r.error?.message || '')
+      .trim()
+      .slice(-400),
   };
 }
 
@@ -59,8 +61,12 @@ export function miraLaRama(carpeta, repo, rama) {
   if (!repo) return { porque: di('el repositorio no está en GitHub', "the repository isn't on GitHub") };
   const donde = encodeURIComponent(rama);
   const r = gh(carpeta, ['api', `repos/${repo}/branches/${donde}`, '--jq', '.protected'], { segundos: 20 });
-  if (r.noEsta) return { porque: di('no está instalado gh, el programa de GitHub', "gh, GitHub's program, isn't installed") };
-  if (r.sinSesion) return { porque: di('gh no ha iniciado sesión (gh auth login)', "gh isn't signed in (gh auth login)") };
+  if (r.noEsta) {
+    return { porque: di('no está instalado gh, el programa de GitHub', "gh, GitHub's program, isn't installed") };
+  }
+  if (r.sinSesion) {
+    return { porque: di('gh no ha iniciado sesión (gh auth login)', "gh isn't signed in (gh auth login)") };
+  }
   if (!r.ok) return { porque: di(`GitHub no contestó: ${r.error}`, `GitHub didn't answer: ${r.error}`) };
   if (r.sale === 'true') return { protegida: true };
   const reglas = gh(carpeta, ['api', `repos/${repo}/rules/branches/${donde}`], { segundos: 20 });
@@ -73,9 +79,15 @@ const enBloque = (texto) => ['```text', texto.replace(/```/g, "'''"), '```'].joi
 
 /** Lo que va a leer el equipo no lleva claves ni las carpetas de este computador. */
 export function paraElEquipo(texto, carpetas) {
-  let limpio = String(texto ?? '').split('\n').filter((l) => !pareceClave(l)).join('\n');
+  let limpio = String(texto ?? '')
+    .split('\n')
+    .filter((l) => !pareceClave(l))
+    .join('\n');
   for (const carpeta of [...carpetas, os.homedir()].filter(Boolean)) {
-    const forma = carpeta.split(/[\\/]+/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\\\/]+');
+    const forma = carpeta
+      .split(/[\\/]+/)
+      .map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      .join('[\\\\/]+');
     limpio = limpio.replace(new RegExp(`${forma}[\\\\/]*`, 'gi'), '');
   }
   return limpio.trim();
@@ -100,12 +112,27 @@ function comoSeProbo({ prueba, rama, base }) {
 
 function dondeSeEnsayo({ ensayo }) {
   const titulo = `## ${di('Dónde se ensayó', 'Where it was rehearsed')}`;
-  if (!ensayo) return [titulo, '', di('No se ensayó en una copia: este proyecto no tiene una.', "It wasn't rehearsed on a copy: this project doesn't have one.")];
+  if (!ensayo) {
+    return [
+      titulo,
+      '',
+      di(
+        'No se ensayó en una copia: este proyecto no tiene una.',
+        "It wasn't rehearsed on a copy: this project doesn't have one.",
+      ),
+    ];
+  }
   const miradas = ensayo.miradas.map(({ url, dice }) => {
     const palabra = dice ? di(` y dice «${dice}»`, ` and says "${dice}"`) : '';
     return di(`- ${url} contesta${palabra}`, `- ${url} answers${palabra}`);
   });
-  return [titulo, '', di(`En una copia, con \`${ensayo.comando}\`:`, `On a copy, with \`${ensayo.comando}\`:`), '', ...miradas];
+  return [
+    titulo,
+    '',
+    di(`En una copia, con \`${ensayo.comando}\`:`, `On a copy, with \`${ensayo.comando}\`:`),
+    '',
+    ...miradas,
+  ];
 }
 
 function queDijoElRevisor({ revision }) {
@@ -120,13 +147,19 @@ function queDijoElRevisor({ revision }) {
 const comoSeQuita = () => [
   `## ${di('Cómo quitarlo', 'How to take it out')}`,
   '',
-  di('Antes de unirlo, cierra el PR. Después, con el botón Revert de este mismo PR.', "Before it's merged, close the PR. After, with this PR's Revert button."),
+  di(
+    'Antes de unirlo, cierra el PR. Después, con el botón Revert de este mismo PR.',
+    "Before it's merged, close the PR. After, with this PR's Revert button.",
+  ),
 ];
 
 /** El cuerpo del PR: la evidencia, y qué falta. */
 export function cuerpoDelPr(datos) {
   return [
-    di('Lo preparó un agente y lo revisó otro. Falta la revisión de una persona.', "An agent prepared this and another one reviewed it. It still needs a person's review."),
+    di(
+      'Lo preparó un agente y lo revisó otro. Falta la revisión de una persona.',
+      "An agent prepared this and another one reviewed it. It still needs a person's review.",
+    ),
     ...['', ...queCambia(datos)],
     ...['', ...comoSeProbo(datos)],
     ...['', ...dondeSeEnsayo(datos)],
@@ -146,12 +179,36 @@ export function abrirPr(carpeta, { repo, rama, base, titulo, cuerpo }) {
   try {
     fs.writeFileSync(archivo, cuerpo);
     const donde = ['--repo', repo];
-    const busca = gh(carpeta, ['pr', 'list', ...donde, '--head', rama, '--base', base, '--state', 'open', '--json', 'url']);
+    const busca = gh(carpeta, [
+      'pr',
+      'list',
+      ...donde,
+      '--head',
+      rama,
+      '--base',
+      base,
+      '--state',
+      'open',
+      '--json',
+      'url',
+    ]);
     if (!busca.ok) return { error: busca.error };
     const abierto = leerJson(busca.sale)?.[0]?.url;
     const r = abierto
       ? gh(carpeta, ['pr', 'edit', abierto, '--body-file', archivo])
-      : gh(carpeta, ['pr', 'create', ...donde, '--base', base, '--head', rama, '--title', titulo, '--body-file', archivo]);
+      : gh(carpeta, [
+          'pr',
+          'create',
+          ...donde,
+          '--base',
+          base,
+          '--head',
+          rama,
+          '--title',
+          titulo,
+          '--body-file',
+          archivo,
+        ]);
     if (!r.ok) return { error: r.error };
     const url = abierto ?? /https:\/\/\S+\/pull\/\d+/.exec(r.sale)?.[0];
     return url ? { url } : { error: di('gh no dijo en qué dirección quedó el PR', "gh didn't say where the PR is") };
@@ -160,7 +217,9 @@ export function abrirPr(carpeta, { repo, rama, base, titulo, cuerpo }) {
   }
 }
 
-/** En qué va cada PR, por su dirección: 'aprobado', 'cambios', 'espera', 'unido' o 'cerrado'. null si gh no contesta. */
+/**
+ * En qué va cada PR, por su dirección: 'aprobado', 'cambios', 'espera', 'unido' o 'cerrado'. null si gh no contesta.
+ */
 export function comoVanLosPr(carpeta, repo) {
   const campos = 'url,state,reviewDecision';
   const busca = ['pr', 'list', '--repo', repo, '--author', '@me', '--state', 'all', '--limit', '100', '--json', campos];

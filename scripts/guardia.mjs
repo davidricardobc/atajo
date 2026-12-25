@@ -358,7 +358,7 @@ function reabre(c) {
 function firmaPorElla(c, raiz) {
   const todo = [c.linea, ...c.destinos].join(' ');
   const laToca = LAS_FIRMAS.test(todo) || (raiz && /firmas/i.test(todo) && [...c.destinos, ...c.palabras].map(comoRuta).some((w) => w && dentroDe('.atajo/firmas', w, c.carpeta, raiz) !== null));
-  const elHook = /^(?:node(?:js)?|bun|deno|tsx)$/i.test(c.programa) && /(?<![\w-])(?:al-escribir|cierre|firmas|lib[\\/](?:produccion|encargos|nube))\.mjs(?![\w-])/i.test(todo);
+  const elHook = /^(?:node(?:js)?|bun|deno|tsx)$/i.test(c.programa) && /(?<![\w-])(?:al-escribir|cierre|firmas|lib[\\/](?:produccion(?:[\\/][\w-]+)?|encargos|nube))\.mjs(?![\w-])/i.test(todo);
   const otro = OTRO_CLAUDE.test(`${c.linea} `) && /(?<!\p{L})(?:firmo|firmado|i\s+sign|signed)(?!\p{L})/iu.test([...c.palabras, ...(c.recibe?.palabras ?? [])].join(' '));
   if (laToca || elHook || otro) return { repite: SOLO_ELLA() };
   return reabre(c) ? { repite: SOLO_ELLA_LA_ABRE() } : null;

@@ -1,0 +1,240 @@
+// Un cambio, antes de subir: su rama, lo que trae frente a producción y la hoja que lee el guardián. Aquí un programa
+// mira lo que se puede ver sin entender el cambio: una clave, un borrado de datos, un archivo que cambia cómo se
+// despliega.
+//
+// EN: A change before it ships: its branch, what it brings compared to production, and the sheet the guardian reads.
+// A program checks here what can be seen without understanding the change: a key, deleted data, a file that alters
+// how the project is deployed.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { enUnaLinea } from '../comun.mjs';
+import { BORRA_DATOS } from '../conectores.mjs';
+import { di } from '../idiomas.mjs';
+import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
+import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
+import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma } from './lista.mjs';
+import { loQueFallo, yaEsta } from './textos.mjs';
+
+// ---------- Su rama ----------
+
+/** «Cierre de caja más rápido» → cierre-de-caja-mas-rapido */
+function enNombre(texto) {
+  const palabras = texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z\d]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .split('-');
+  return palabras.slice(0, 5).join('-') || 'cambio';
+}
+
+/** Lo apartado vuelve a la lista, y si la lista se había cerrado sola, se abre. */
+function retomar(raiz, n) {
+  cambiar(raiz, (hoy) => {
+    const c = hoy.lista.find((x) => x.n === Number(n));
+    if (!c || !seRetoma(hoy, c)) return;
+    c.estado = 'falta';
+    delete c.porque;
+    delete hoy.cerrada;
+  });
+}
+
+/** Abre la rama de un cambio, desde lo que hoy está en producción. */
+export function empezar(raiz, n) {
+  retomar(raiz, n);
+  const f = andando(raiz);
+  const c = laQue(f, n);
+  if (FINAL.has(c.estado)) throw new Error(yaEsta(c));
+  c.estado = 'falta';
+  c.rama ||= `atajo/${c.n}-${enNombre(c.que)}`;
+  const falta = ramaDeAhora(f.carpeta) !== c.rama && porGuardar(f);
+  if (falta) throw new Error(falta);
+  if (hayRama(f.carpeta, c.rama)) {
+    deGit(f.carpeta, 'switch', c.rama);
+  } else {
+    alDia(f);
+    deGit(f.carpeta, 'switch', '-c', c.rama, f.rama);
+  }
+  Object.assign(f, { trabaja: process.env.CLAUDE_CODE_SESSION_ID ?? f.sesion, empujones: 0 });
+  guardar(raiz, f, c);
+  return c;
+}
+
+/** Deja la rama de producción de aquí igual a la de verdad. */
+export function alDia(f) {
+  if (!f.remoto) return;
+  deGit(f.carpeta, 'fetch', '--quiet', f.remoto, f.rama);
+  const aqui = deGit(f.carpeta, 'rev-parse', f.rama);
+  const alla = deGit(f.carpeta, 'rev-parse', `${f.remoto}/${f.rama}`);
+  if (aqui === alla) return;
+  if (!git(f.carpeta, 'merge-base', '--is-ancestor', aqui, alla).ok) {
+    throw new Error(
+      di(
+        `tu rama ${f.rama} tiene cambios que no están en producción: mírala antes de seguir`,
+        `your ${f.rama} branch has changes that are not in production: look at it before going on`,
+      ),
+    );
+  }
+  if (ramaDeAhora(f.carpeta) === f.rama) {
+    deGit(f.carpeta, 'merge', '--ff-only', '--quiet', `${f.remoto}/${f.rama}`);
+  } else {
+    deGit(f.carpeta, 'update-ref', `refs/heads/${f.rama}`, alla, aqui);
+  }
+}
+
+/** La rama de donde sale ese cambio. Nunca la de producción. */
+export function laRama(f, c, pedida) {
+  const rama = pedida || c.rama || ramaDeAhora(f.carpeta);
+  if (f.porPr && !/^atajo\/./.test(rama)) {
+    throw new Error(
+      di(
+        `por PR solo sube una rama atajo/…, y esta es «${rama}»: node scripts/produccion.mjs empezar ${c.n}`,
+        `through a PR only an atajo/… branch goes up, and this is "${rama}": node scripts/produccion.mjs start ${c.n}`,
+      ),
+    );
+  }
+  if (!rama || rama === f.rama) {
+    throw new Error(
+      di(
+        `el cambio va en su rama, no en ${f.rama}: node scripts/produccion.mjs empezar ${c.n}`,
+        `the change goes on its own branch, not on ${f.rama}: node scripts/produccion.mjs start ${c.n}`,
+      ),
+    );
+  }
+  if (!hayRama(f.carpeta, rama)) throw new Error(di(`no existe la rama ${rama}`, `there is no branch ${rama}`));
+  return rama;
+}
+
+// ---------- Lo que trae ----------
+
+const DESPLIEGA = new RegExp(
+  String.raw`(?:^|\/)(?:\.github\/workflows\/.+|\.gitlab-ci\.ya?ml|vercel\.json|netlify\.toml` +
+    String.raw`|wrangler\.(?:toml|jsonc?)|fly\.toml|render\.ya?ml|railway\.(?:toml|json)` +
+    String.raw`|Procfile|Dockerfile[^/]*|docker-compose[^/]*\.ya?ml|[^/]+\.tf)$`,
+);
+const diferencias = (f, ...pide) => deGit(f.carpeta, '-c', 'core.quotepath=off', 'diff', ...pide);
+
+/** Por qué ese cambio espera un sí aparte, o ''. */
+function pideOtroSi(f, archivos, nuevas) {
+  const datos = nuevas.find((l) => BORRA_DATOS.test(l));
+  if (datos && !f.tambien?.includes('datos')) {
+    const renglon = enUnaLinea(datos).slice(0, 120);
+    return di(`borra datos: «${renglon}»`, `it deletes data: "${renglon}"`);
+  }
+  const despliegue = archivos.find((a) => DESPLIEGA.test(a));
+  if (!despliegue || f.tambien?.includes('despliegue')) return '';
+  return di(`cambia cómo se despliega (${despliegue})`, `it changes how it is deployed (${despliegue})`);
+}
+
+/** Lo que trae una rama frente a producción, y lo que un programa puede ver sin entenderlo. */
+export function elCambio(f, rama) {
+  const base = deGit(f.carpeta, 'merge-base', f.rama, rama);
+  const archivos = diferencias(f, '--name-only', base, rama).split('\n').filter(Boolean);
+  const nuevas = diferencias(f, '--no-ext-diff', '--no-color', base, rama)
+    .split('\n')
+    .filter((l) => l.startsWith('+') && !l.startsWith('+++'))
+    .map((l) => l.slice(1));
+  const llave =
+    archivos.find((a) => nombreEsSecreto(a)) ??
+    (nuevas.some(pareceLlave) ? di('una línea del cambio', 'a line in the change') : '');
+  return { base, archivos, llave, espera: pideOtroSi(f, archivos, nuevas) };
+}
+
+// ---------- La hoja del guardián ----------
+
+const GRANDE = 150_000; // letras
+const SIN_LEER = [
+  'package-lock.json',
+  'npm-shrinkwrap.json',
+  'pnpm-lock.yaml',
+  'yarn.lock',
+  'bun.lock',
+  'composer.lock',
+  'Gemfile.lock',
+  'poetry.lock',
+  'uv.lock',
+  'Cargo.lock',
+  'go.sum',
+  '*.min.js',
+  '*.min.css',
+  '*.map',
+]; // los escribe un programa: se nombran y ya
+
+function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
+  const hoja = path.join(raiz, '.atajo', 'produccion', `cambio-${c.n}-${corta(c.commit)}.md`);
+  const borrar = f.tambien?.includes('datos')
+    ? di('ella lo firmó. Compruébalo en', 'they signed it. Check it in')
+    : di('no está firmado. Lo que firmó está en', "it isn't signed. What they signed is in");
+  const antes = c.intentos.map((i) => loQueFallo(i).slice(0, 300)).join(' · ');
+  const renglones = [
+    `# ${c.que}`,
+    '',
+    `- ${di('Proyecto', 'Project')}: ${f.carpeta}`,
+    `- ${di('Commit que se revisa', 'Commit under review')}: ${corta(c.commit)}`,
+    `- ${di('Borrar datos', 'Deleting data')}: ${borrar} ${path.join(raiz, '.atajo', 'firmas', 'produccion.json')}`,
+    ...(antes ? [`- ${di('Antes falló', 'It failed before')}: ${antes}`] : []),
+    '',
+    `## ${di('Commits', 'Commits')}`,
+    '',
+    deGit(f.carpeta, 'log', '--format=- %s', `${base}..${rama}`),
+    '',
+    `## ${di('Archivos', 'Files')}`,
+    '',
+    ...archivos.map((a) => `- ${a}`),
+    '',
+    `## ${di('El cambio', 'The change')}`,
+    '',
+    '````diff',
+    dif,
+    '````',
+  ];
+  fs.mkdirSync(path.dirname(hoja), { recursive: true });
+  fs.writeFileSync(hoja, `${renglones.join('\n')}\n`);
+  return hoja;
+}
+
+/** Deja el cambio en un archivo para que lo lea el revisor, y dice con qué encargo mandarlo. */
+export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
+  const f = andando(raiz);
+  const c = laQue(f, n);
+  const rama = laRama(f, c, pedida);
+  if (mensaje && ramaDeAhora(f.carpeta) === rama) {
+    deGit(f.carpeta, 'add', '-A');
+    if (!git(f.carpeta, 'diff', '--cached', '--quiet').ok) deGit(f.carpeta, 'commit', '-q', '-m', mensaje);
+  }
+  const falta = porGuardar(f);
+  if (falta) throw new Error(falta);
+
+  const commit = deGit(f.carpeta, 'rev-parse', rama);
+  const { base, archivos, llave, espera } = elCambio(f, rama);
+  if (!archivos.length) throw new Error(di('esa rama no cambia nada', 'that branch changes nothing'));
+  if (llave) {
+    throw new Error(
+      di(
+        `el cambio lleva una clave (${llave}). Sácala también del historial de la rama: rama nueva desde ` +
+          `${f.rama}, y el valor en la configuración del servidor`,
+        `the change has a key in it (${llave}). Take it out of the branch history too: a new branch from ` +
+          `${f.rama}, and the value in the server settings`,
+      ),
+    );
+  }
+  Object.assign(c, { rama, commit });
+  if (espera) return esperar(raiz, f, c, espera);
+
+  const sinLosDeProgramas = SIN_LEER.map((x) => `:(exclude,glob)**/${x}`);
+  const dif = diferencias(f, '--no-ext-diff', '--no-color', base, rama, '--', '.', ...sinLosDeProgramas);
+  const miles = Math.round(dif.length / 1000);
+  if (dif.length > GRANDE) {
+    throw new Error(
+      di(
+        `son ${miles} mil letras: nadie revisa eso bien de una. Pártelo en cambios más chicos`,
+        `that's ${miles} thousand characters: nobody reviews that well in one go. Split it into smaller changes`,
+      ),
+    );
+  }
+  c.hoja = escribirHoja(raiz, f, c, { base, rama, archivos, dif });
+  guardar(raiz, f, c);
+  return { hoja: c.hoja, commit, archivos };
+}

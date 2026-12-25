@@ -1,0 +1,90 @@
+// Cómo se dice en qué va un cambio. Está aparte para que la receta de subir (lib/produccion.mjs) se lea sin frases en
+// la mitad, y para que una misma cosa se diga igual en la lista, en el error y en las aprobaciones.
+//
+// EN: How the state of a change is put into words. Kept apart so the shipping recipe (lib/produccion.mjs) reads
+// without sentences in the middle, and so the same thing is said the same way in the list, in errors and in the
+// approvals log.
+
+import { enUnaLinea } from '../comun.mjs';
+import { di } from '../idiomas.mjs';
+import { corta } from './comandos.mjs';
+
+export function cuando(ms) {
+  const d = new Date(ms);
+  const dia = d.toLocaleDateString(di('es', 'en'), { weekday: 'long', day: 'numeric', month: 'long' });
+  const hora = d.toLocaleTimeString(di('es-CO', 'en-US'), { hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ');
+  return `${dia}, ${hora}`;
+}
+
+const veces = (n) => di(n === 1 ? 'una vez' : `${n} veces`, n === 1 ? 'once' : `${n} times`);
+
+export const enElEnsayo = (c) => c.intentos.filter((i) => i.ensayo).length;
+
+export const loQueFallo = (i) => (i.ensayo ? di('en el ensayo, ', 'in the rehearsal, ') : '') + enUnaLinea(i.detalle);
+
+/** Por qué queda apartado uno que no salió bien: dañar producción y no pasar el ensayo no son lo mismo. */
+export function porqueNoSalio(c) {
+  const van = c.intentos.length;
+  const ensayos = enElEnsayo(c);
+  const ultima = enUnaLinea(c.intentos.at(-1).detalle).slice(0, 200);
+  if (!ensayos) {
+    return di(
+      `dañó producción ${van} veces; la última: ${ultima}`,
+      `it broke production ${van} times; the last one: ${ultima}`,
+    );
+  }
+  if (ensayos === van) {
+    return di(
+      `no pasó el ensayo ${van} veces; la última: ${ultima}`,
+      `it didn't pass the rehearsal ${van} times; the last one: ${ultima}`,
+    );
+  }
+  return di(
+    `no pasó el ensayo ${veces(ensayos)} y dañó producción ${veces(van - ensayos)}; lo último: ${ultima}`,
+    `it didn't pass the rehearsal ${veces(ensayos)} and broke production ${veces(van - ensayos)}; the last ` +
+      `thing: ${ultima}`,
+  );
+}
+
+/** « · no pasó el ensayo una vez · la dañó una vez y volvió», o ''. */
+export function antesFallo(c) {
+  const ensayos = enElEnsayo(c);
+  const danos = c.intentos.length - ensayos;
+  return [
+    ensayos ? di(` · no pasó el ensayo ${veces(ensayos)}`, ` · didn't pass the rehearsal ${veces(ensayos)}`) : '',
+    danos ? di(` · la dañó ${veces(danos)} y volvió`, ` · broke it ${veces(danos)} and went back`) : '',
+  ].join('');
+}
+
+function subiendo(c) {
+  if (c.volviendo) return di('volviendo a la versión de antes', 'going back to the version from before');
+  if (c.paso === 'desplegar') {
+    return di(
+      'a medias: está en la rama de producción y falta desplegarlo',
+      'halfway: it is on the production branch and still has to be deployed',
+    );
+  }
+  return di('subiendo', 'going up');
+}
+
+/** En qué va un cambio, en palabras. */
+export function enPalabras(c) {
+  switch (c.estado) {
+    case 'falta':
+      return di('falta', 'to do');
+    case 'subiendo':
+      return subiendo(c);
+    case 'arriba':
+      return di(`arriba y sana (${corta(c.subio)})`, `live and healthy (${corta(c.subio)})`);
+    case 'apartada':
+      return di(`apartada: ${c.porque}`, `set aside: ${c.porque}`);
+    case 'espera':
+      return di(`espera: ${c.porque}`, `waiting: ${c.porque}`);
+    case 'revision':
+      return di(`en revisión: ${c.pr}`, `in review: ${c.pr}`);
+    default:
+      return undefined;
+  }
+}
+
+export const yaEsta = (c) => di(`el ${c.n} ya está: ${enPalabras(c)}`, `${c.n} is already done: ${enPalabras(c)}`);

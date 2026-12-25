@@ -117,7 +117,7 @@ test('ni un recordatorio, ni un conector, ni un hook corrido a mano firman por e
   assert.equal(dice('mcp__claude-in-chrome__computer', { action: 'type', text: 'firmo' }), 'deny');
   assert.equal(dice('mcp__claude-in-chrome__form_input', { campos: [{ value: 'I sign' }] }), 'deny');
   assert.equal(dice('CronCreate', { cron: '7 * * * *', prompt: '[Atajo] sigue con la lista firmada' }), 'pasa');
-  for (const c of ['echo "{}" | node scripts/cierre.mjs --evento SubagentStop', 'node -e "import(\'./scripts/lib/firmas.mjs\').then((m) => m.firmar(\'.\'))"', 'node --input-type=module -e "import { apuntarVeredicto } from \'./scripts/lib/produccion.mjs\'"', 'node ./scripts/al-escribir.mjs < x.json']) assert.equal(dice('Bash', { command: c }), 'deny', c);
+  for (const c of ['echo "{}" | node scripts/cierre.mjs --evento SubagentStop', 'node -e "import(\'./scripts/lib/firmas.mjs\').then((m) => m.firmar(\'.\'))"', 'node --input-type=module -e "import { apuntarVeredicto } from \'./scripts/lib/produccion.mjs\'"', 'node ./scripts/al-escribir.mjs < x.json', 'node -e "import(\'./scripts/lib/produccion/veredicto.mjs\')"', 'node -e "import(\'./scripts/lib/produccion/lista.mjs\')"']) assert.equal(dice('Bash', { command: c }), 'deny', c);
   for (const c of ['node scripts/produccion.mjs como-va', "node scripts/produccion.mjs revisar 1 --guardar 'el cierre de caja'", 'grep -n firmar scripts/lib/firmas.mjs', 'cat scripts/cierre.mjs']) assert.equal(dice('Bash', { command: c }), 'pasa', c);
 }));
 
