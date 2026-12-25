@@ -49,7 +49,7 @@ export function proponerFirma(raiz, clase, datos, { sesion = process.env.CLAUDE_
 export function firmar(raiz, { sesion, palabras = '' } = {}, { ahora = new Date(), entrada = process.env.CLAUDE_CODE_ENTRYPOINT ?? '' } = {}) {
   const p = leerFirma(raiz, 'pendiente');
   if (!p) return { no: di('no hay nada por firmar', "there's nothing waiting for a signature") };
-  if (/^sdk/.test(entrada) && !process.env.ATAJO_FIRMA_DE_PRUEBA) return { no: di('aquí no hay una persona escribiendo', "there's no person typing here") };
+  if (/^sdk/.test(entrada)) return { no: di('aquí no hay una persona escribiendo', "there's no person typing here") };
   if (p.sesion !== sesion) return { no: di('eso se propuso en otra conversación', 'that was proposed in another conversation') };
   if (ahora.getTime() - p.creada > VIGENTE_MS) return { no: di('lo que se propuso ya tiene más de dos horas', 'what was proposed is more than two hours old') };
   const firma = { sesion, firmada: ahora.getTime(), palabras: String(palabras).trim().slice(0, 40) };

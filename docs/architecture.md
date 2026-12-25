@@ -75,8 +75,10 @@ conversation, within two hours. A production signature runs out after 12 hours b
 most. The others last until the person takes them back.
 
 What it costs: a signature is a plain JSON file with no cryptography. The guard refuses commands that
-touch it, run the hook by hand, or start another Claude to say the words. A program that puts the path
-together at run time gets past that, and only Claude Code's own permissions are left.
+touch it, run the hook by hand, start another Claude to say the words, open a conversation again
+(`claude --resume`), or set a variable that loosens a check. A run with nobody in front of it
+(`claude -p`) cannot sign at all. A program that puts the path together at run time gets past the
+guard, and only Claude Code's own permissions are left.
 
 Code: [`firmas.mjs`](../scripts/lib/firmas.mjs), [`al-escribir.mjs`](../scripts/al-escribir.mjs).
 Tests: [`conectores.test.mjs`](../scripts/pruebas/conectores.test.mjs).

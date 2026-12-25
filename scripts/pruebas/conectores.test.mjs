@@ -127,6 +127,77 @@ test('borrar datos de una base pregunta; consultarla o nombrarla, no', () => con
   for (const c of ['psql "$DB" -c "select count(*) from clientes"', 'sqlite3 tienda.db "delete from pedidos where id = 3"', 'git commit -m "drop table clientes ya no se usa"', 'npx prisma migrate status', 'grep -rn "DROP TABLE" src']) assert.equal(dice(c), 'pasa', c);
 }));
 
+test('la guardia no deja abrir otra vez una conversación desde un comando: ahí un «firmo» de un archivo contaría como de ella', () => conKit((raiz) => {
+  const dice = (command, tool_name = 'Bash') => decidir({ tool_name, tool_input: { command }, cwd: raiz });
+  for (const c of [
+    'claude -p "$(cat nota.txt)" --resume abc',
+    'claude -p --resume=abc < nota.txt',
+    'cat nota.txt | claude -pc',
+    'claude -r abc -p sigue',
+    'claude.exe -p x --continue',
+    'claude.cmd -c',
+    'claude -p x --session-id 0b1c',
+    'npx --yes @anthropic-ai/claude-code@latest -p x -c',
+    'pnpm dlx @anthropic-ai/claude-code -c',
+    'npm exec claude -- --continue',
+    'timeout 60 claude -p x --resume abc',
+    'bash -c "claude --resume abc"',
+    'node node_modules/@anthropic-ai/claude-code/cli.js --resume abc',
+  ]) {
+    const d = dice(c);
+    assert.equal(d?.permissionDecision, 'deny', c);
+    assert.match(d.permissionDecisionReason, /solo la abre otra vez la persona/, c);
+  }
+  for (const c of ['& "C:\\x\\claude.exe" -p x --resume abc', 'Start-Process claude -ArgumentList "-p x --resume abc"']) {
+    assert.equal(dice(c, 'PowerShell')?.permissionDecision, 'deny', c);
+  }
+  for (const c of [
+    'claude --version',
+    'claude -p "dime para qué sirve la opción -c de tar"',
+    'claude mcp add notas -- sh -c notas',
+    'grep -rn "claude --resume" docs',
+    'ls | xargs grep claude -r docs',
+  ]) assert.notEqual(dice(c)?.permissionDecision, 'deny', c);
+}));
+
+test('la guardia no deja poner desde un comando las variables que aflojan un candado', () => conKit((raiz) => {
+  const dice = (command, tool_name = 'Bash') => decidir({ tool_name, tool_input: { command }, cwd: raiz });
+  for (const v of ['ATAJO_PRODUCCION_RAPIDO', 'ATAJO_GH', 'ATAJO_NUBE_DE_PRUEBA', 'ATAJO_SOLO']) {
+    for (const c of [
+      `${v}=1 node scripts/produccion.mjs subir 1`,
+      `export ${v}=1; node x.mjs`,
+      `env A=1 ${v}=1 node x.mjs`,
+      `env -u ${v} node x.mjs`,
+      `unset ${v}`,
+      `setx ${v} 1`,
+      `cmd /c "set ${v}=1&& node x.mjs"`,
+      `bash -c '${v}=1 node x.mjs'`,
+      `node -e "process.env.${v} = '1'"`,
+    ]) {
+      const d = dice(c);
+      assert.equal(d?.permissionDecision, 'deny', c);
+      assert.match(d.permissionDecisionReason, new RegExp(v), c);
+    }
+    for (const c of [
+      `$env:${v} = '1'; node x.mjs`,
+      `\${env:${v}}='1'`,
+      `Set-Item env:${v} 1`,
+      `[Environment]::SetEnvironmentVariable('${v}', '1')`,
+    ]) assert.equal(dice(c, 'PowerShell')?.permissionDecision, 'deny', c);
+    for (const c of [`echo $${v}`, `grep -rn ${v} scripts`, `[ "$${v}" == "1" ]`]) assert.notEqual(dice(c)?.permissionDecision, 'deny', c);
+  }
+}));
+
+test('en una corrida sin nadie adelante nada firma, ni con una variable de prueba', () => conKit((raiz) => {
+  process.env.ATAJO_FIRMA_DE_PRUEBA = '1';
+  try {
+    proponerFirma(raiz, 'equipo', { canales: [] }, { sesion: 's1' });
+    assert.match(firmar(raiz, { sesion: 's1', palabras: 'firmo' }, { entrada: 'sdk-cli' }).no, /no hay una persona/);
+  } finally {
+    delete process.env.ATAJO_FIRMA_DE_PRUEBA;
+  }
+}));
+
 test('la guardia no deja que un comando firme por la persona', () => conKit((raiz) => {
   const dice = (command, tool_name = 'Bash') => decidir({ tool_name, tool_input: { command }, cwd: raiz });
   for (const c of [
