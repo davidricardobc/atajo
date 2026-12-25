@@ -290,3 +290,12 @@ test('lo que ya fallaba: 9.012,39999999999 por el redondeo de Excel, y las lámi
   ])));
   assert.match(texto, /1\. Apertura[\s\S]*2\. Cierre[\s\S]*Dar las gracias/);
 }));
+
+test('en una presentación, cada fila de una tabla va en su renglón, el título es el título y el número de la lámina no sale', () => carpeta((pone) => {
+  const caja = (t, tipo = '') => `<p:sp><p:nvSpPr><p:cNvPr id="1"/><p:nvPr>${tipo ? `<p:ph type="${tipo}"/>` : ''}</p:nvPr></p:nvSpPr><p:txBody>${[t].flat().map((x) => `<a:p><a:r><a:t>${x}</a:t></a:r></a:p>`).join('')}</p:txBody></p:sp>`;
+  const tabla = (filas) => `<p:graphicFrame><a:tbl><a:tblPr/>${filas.map((f) => `<a:tr h="1">${f.map((c) => `<a:tc><a:txBody>${[c].flat().map((x) => `<a:p><a:r><a:t>${x}</a:t></a:r></a:p>`).join('')}</a:txBody></a:tc>`).join('')}</a:tr>`).join('')}</a:tbl></p:graphicFrame>`;
+  const laminas = [caja('Nota al pie') + caja('PIB nominal y real', 'title') + tabla([['Medida', 'Año 1'], ['Nominal &amp; real', ['500', 'mil']], ['', '']]) + caja('1'), tabla([['a', 'b']]) + caja('2'), caja('Cierre') + caja('8') + caja('3') + caja('99', 'sldNum')];
+  const { texto, nota } = leerDoc(pone('a.pptx', crearZip([{ nombre: 'ppt/presentation.xml', datos: '<p:presentation/>' }, ...laminas.map((l, i) => ({ nombre: `ppt/slides/slide${i + 1}.xml`, datos: `<p:sld><p:cSld><p:spTree>${l}</p:spTree></p:cSld></p:sld>` }))])));
+  assert.equal(texto, '## 1. PIB nominal y real\n- Nota al pie\n| Medida | Año 1 |\n| Nominal & real | 500 / mil |\n\n## 2. \n| a | b |\n\n## 3. Cierre\n- 8');
+  assert.equal(nota, '3 láminas.');
+}));
