@@ -57,7 +57,7 @@ async function shipIt(root, sig, change, branch) {
 | | In the code | What it prevents | The test that proves it |
 |---|---|---|---|
 | 1 | `noLeToca`, `terminarLoCortado` | Two changes at once, or a second one on top of a site that isn't healthy | [`produccion-cortes`](../scripts/pruebas/produccion-cortes.test.mjs) |
-| 2 | `loRevisado` | Getting one version approved and shipping another. If one letter changes, the commit changes, and it has to be reviewed again | [`produccion-sube`](../scripts/pruebas/produccion-sube.test.mjs) |
+| 2 | `loRevisado` | Getting one version approved and shipping another. If one letter changes, the commit changes, and it has to be reviewed again. If it's only a few words, whoever changed them reads them again ([`solo-texto.mjs`](../scripts/lib/produccion/solo-texto.mjs)) | [`produccion-sube`](../scripts/pruebas/produccion-sube.test.mjs) |
 | 3 | `yaEstabaMala` | Blaming the change for something that was already wrong | [`produccion-dana`](../scripts/pruebas/produccion-dana.test.mjs) |
 | 4 | `juntar`, `noPasoLasPruebas` | Tests that pass on the branch and fail next to what someone else shipped yesterday | [`produccion-cuida`](../scripts/pruebas/produccion-cuida.test.mjs) |
 | 5 | `ensayar` | Finding out in production what no test covers | [`produccion-ensayo`](../scripts/pruebas/produccion-ensayo.test.mjs) |

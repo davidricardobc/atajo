@@ -235,6 +235,21 @@ const HACE = {
     const r = revisar(raiz, n, { rama: b.rama, guardar: b.guardar });
     if ('espera' in r) return contar(n, r);
     const corto = r.commit.slice(0, 7);
+    if (r.dif) {
+      return [
+        di(
+          'Solo cambia unas palabras, así que no hace falta otro agente. Reléelo tú: ¿dice lo que pidió, está bien ' +
+            'escrito y no queda la frase vieja en otra página?',
+          "It only changes a few words, so there's no need for another agent. Read it again yourself: does it say what " +
+            'they asked, is it well written, and is the old wording gone from the other pages?',
+        ),
+        r.dif,
+        di(
+          `Si está bien: ${orden('subir', 'ship', n)}, en segundo plano. Se prueba y se ensaya igual que los demás.`,
+          `If it's right: ${orden('subir', 'ship', n)}, in the background. It's tested and rehearsed like the others.`,
+        ),
+      ].join('\n\n');
+    }
     return [
       r.revisor
         ? di(

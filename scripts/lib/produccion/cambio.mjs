@@ -19,6 +19,7 @@ import { elQueBorra, esMigracion } from './borra-datos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
 import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
+import { soloTexto } from './solo-texto.mjs';
 import { elMismoRevisor } from './veredicto.mjs';
 
 // ---------- Su rama ----------
@@ -287,6 +288,25 @@ function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
 }
 
 /**
+ * Unas palabras las relee quien las cambió, sin otro agente. Si algo de este cambio ya falló, o lo devolvieron, no.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+function loRelee(f, c, base) {
+  const { commit = '' } = c;
+  if (c.revisado?.commit === commit) return Boolean(c.revisado?.propio);
+  if (c.devueltas || c.intentos.length) return false;
+  const dif = diferencias(f, '--no-ext-diff', '--no-color', '--no-renames', '--dst-prefix=b/', '-U0', base, commit);
+  if (!soloTexto(dif)) return false;
+  const dijo = di(
+    'Solo cambia unas palabras: las releyó quien las cambió, sin otro agente.',
+    'It only changes a few words: whoever changed them read them again, without another agent.',
+  );
+  c.revisado = { commit, pasa: true, cuando: Date.now(), dijo, avisos: [], propio: true };
+  return true;
+}
+
+/**
  * Deja el cambio en un archivo para que lo lea el revisor, y dice con qué encargo mandarlo.
  * @param {string} raiz
  * @param {number | string} n
@@ -335,6 +355,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
     );
   }
   c.hoja = escribirHoja(raiz, f, c, { base, rama, archivos, dif });
+  const chico = loRelee(f, c, base);
   guardar(raiz, f, c);
-  return { hoja: c.hoja, commit, archivos, revisor: elMismoRevisor(f) };
+  return { hoja: c.hoja, commit, archivos, dif: chico ? dif : '', revisor: elMismoRevisor(f) };
 }

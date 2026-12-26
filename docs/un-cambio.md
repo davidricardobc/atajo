@@ -11,7 +11,7 @@ exacto, o lo está leyendo: los pasos 1 a 5 no tocan producción, así que no lo
 | | En el código | Qué evita | La prueba que lo demuestra |
 |---|---|---|---|
 | 1. ¿Le toca? | `noLeToca`, `terminarLoCortado` | Dos cambios a la vez, o uno encima de un sitio que no está sano. Si la vez pasada se cortó a la mitad, primero se termina eso | [`produccion-cortes`](../scripts/pruebas/produccion-cortes.test.mjs) |
-| 2. ¿Es lo que tiene el revisor? | `loRevisado` | Que se apruebe una versión y salga otra. Si cambia una letra, cambia el commit, y se revisa otra vez | [`produccion-sube`](../scripts/pruebas/produccion-sube.test.mjs) |
+| 2. ¿Es lo que tiene el revisor? | `loRevisado` | Que se apruebe una versión y salga otra. Si cambia una letra, cambia el commit, y se revisa otra vez. Si son solo unas palabras, las relee quien las cambió ([`solo-texto.mjs`](../scripts/lib/produccion/solo-texto.mjs)) | [`produccion-sube`](../scripts/pruebas/produccion-sube.test.mjs) |
 | 3. ¿Producción está sana? | `yaEstabaMala` | Echarle la culpa al cambio de algo que ya venía mal | [`produccion-dana`](../scripts/pruebas/produccion-dana.test.mjs) |
 | 4. Las pruebas, sobre lo que va a salir | `juntar`, `noPasoLasPruebas` | Pruebas que pasan en la rama y fallan al lado de lo que alguien subió ayer | [`produccion-cuida`](../scripts/pruebas/produccion-cuida.test.mjs) |
 | 5. El ensayo, si se firmó una copia | `ensayar` | Enterarse en producción de lo que ninguna prueba cubre | [`produccion-ensayo`](../scripts/pruebas/produccion-ensayo.test.mjs) |

@@ -180,6 +180,8 @@ export interface Cambio {
     dijo: string;
     avisos: string[];
     contado?: boolean;
+    /** Eran unas palabras: las releyó quien las cambió. */
+    propio?: boolean;
   };
   /** Las veces que el guardián lo devolvió antes, hasta tres: en qué commit y qué dijo. Va en el PR. */
   devueltas?: { commit: string; dijo: string }[];
