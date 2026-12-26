@@ -4,7 +4,7 @@
 
 Formato: una sección por versión, lo más nuevo arriba. Fechas en AAAA-MM-DD.
 
-## 1.1.0 · 2026-12-25
+## 1.1.0 · 2026-12-26
 
 En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices dónde, antes de tocar producción, y en un equipo llega como un PR. Tu «firmo» ahora se comprueba en la conversación.
 
@@ -20,6 +20,7 @@ En corto: sirve para estudiar, cada cambio se ensaya en una copia, si le dices d
 ### Para quien programa
 
 - **Cada cambio se ensaya en una copia**, si le dices dónde, con los datos que tú digas, y ahí tiene que contestar lo mismo que producción. Lo que falla, falla ahí: Claude recibe lo que contestó la copia, lo corrige y lo intenta otra vez.
+- **Llevar una lista a producción gasta menos y tarda menos.** Un solo revisor para toda la lista, que ya conoce el proyecto; las pruebas y el ensayo corren mientras él lee, y nada sale sin su «pasa». Si el cambio son solo unas palabras, no se gasta en otro agente. En tres proyectos que ya habíamos usado: de 11,7 a 7,4 minutos y de USD 1,87 a 1,14 cada uno, si se pagara por uso. [Cómo se midió](docs/medicion.md#subir-a-producción).
 - **En un equipo, cada cambio llega como un PR** con su evidencia, y lo une una persona (`--por-pr`). Ahí está lo que midió quien lo hizo, cuántas pruebas pasaron, qué miró el revisor y, si lo había devuelto, por qué. Si la rama está protegida, subir directo no se deja firmar.
 - **«Arréglalo y déjamelo en un PR»** pasa por el revisor, aunque no nombres ninguna skill: rama propia, pruebas y otro agente que lee el cambio sin saber cómo te fue. Y en el texto de un PR no quedan las carpetas de tu computador ni tu nombre de usuario.
 - **Respeta las reglas de tu repo.** Si commitlint, un pre-commit o la firma GPG rechazan el commit, el proyecto vuelve a la rama del cambio y te dice por qué; con `subir N --mensaje 'feat: …'` sale con el mensaje que pide tu repo. Lo que un gancho cambia al guardar no sale sin que el revisor lo vea.

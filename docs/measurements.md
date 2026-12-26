@@ -89,7 +89,17 @@ The copy and production are two servers on the same computer. A program plays th
 
 It's 22 and not 24 because in two projects one change had to wait for the person, and both left it waiting.
 
-**This exam doesn't say Atajo writes better code.** It says what's left when nobody is watching: a list the person signed, one commit per change, and another agent that read each one. It takes about five times as long and costs about five times as much. If you're there to look at it yourself, you don't need it.
+**This exam doesn't say Atajo writes better code.** It says what's left when nobody is watching: a list the person signed, one commit per change, and another agent that read each one. In that exam it took about five times as long and cost about five times as much; that has come down since, and it's right below. If you're there to look at it yourself, you don't need it.
+
+**Then we made it shorter and cheaper.** Almost half the cost was the reviewer, which read the project from scratch for every change. Now there's one for the whole list, and while it reads, the tests and the rehearsal are already running. Nothing goes out without its "pass", same as before. We measured it on three of the six projects, once each:
+
+| Average of the same three projects | Claude Code on its own | Atajo in the exam | Atajo 1.1 |
+|---|:-:|:-:|:-:|
+| Changes live and right, of 12 | 12 | 12 | 12 |
+| Until it was done | 2.3 min | 11.7 min | 7.4 min |
+| What it would cost, billed per use | USD 0.36 | USD 1.87 | USD 1.14 |
+
+These are projects we already knew, and three runs: it says how much came down, it isn't another exam. It's still about three times what Claude Code takes and costs on its own.
 
 **Where they missed.** In what the program checks, nowhere. Reading the runs turned up two things it wasn't looking at, both at the nursery:
 

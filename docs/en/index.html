@@ -243,7 +243,7 @@
     <li><h3>A program holds the line.</h3><p>It reads every command before it runs. It asks before publishing or deleting what's yours, and a <span class="arch">.env</span> it won't open. We replayed 16,192 commands from real work through it: it asked about 798 and stopped 60. Try it on yours, without running any of them: <span class="arch">node scripts/medir.mjs --guard</span></p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/guardia.mjs">scripts/guardia.mjs</a></li>
     <li><h3>You type the yes yourself.</h3><p>A program records it, not the model. It covers a fixed list of changes, and a sign-off for production expires.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/firmas.mjs">scripts/lib/firmas.mjs</a></li>
     <li><h3>On a copy first.</h3><p>Each change is tested, reviewed by another agent and, if there's a copy, run there first. Only what passes reaches production. On a team, it arrives as a PR.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/scripts/lib/produccion.mjs">scripts/lib/produccion.mjs</a></li>
-    <li><h3>Measured, misses included.</h3><p>With eight made-up people, a week each, it missed less than half as much as Claude Code on its own, in a third of the words. In production, both got all 24 changes right. With Atajo, another agent had reviewed each one first; on its own, none. It takes longer: 13 minutes a project instead of 3.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">docs/measurements.md</a></li>
+    <li><h3>Measured, misses included.</h3><p>With eight made-up people, a week each, it missed less than half as much as Claude Code on its own, in a third of the words. In production, both got all 24 changes right. With Atajo, another agent had reviewed each one first; on its own, none. It takes longer: about 7 minutes a project instead of 2 or 3.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">docs/measurements.md</a></li>
     <li><h3>The limits are written down.</h3><p>What it doesn't do, and what can get past it.</p><a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/architecture.md">docs/architecture.md</a></li>
   </ul>
 </section>
@@ -306,7 +306,7 @@
 <section class="tramo hondo cierre" id="who" aria-labelledby="t-quien">
   <ul class="cifras">
     <li><b>16,192</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/measurements.md">commands from real work, against the guard</a></li>
-    <li><b data-pruebas>917</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/.github/workflows/verificar.yml">tests on every change</a></li>
+    <li><b data-pruebas>926</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/.github/workflows/verificar.yml">tests on every change</a></li>
     <li><b>0</b> <a class="toca" href="https://github.com/davidricardobc/atajo/tree/main/scripts/lib">npm packages to install</a></li>
     <li><b>1</b> <a class="toca" href="https://github.com/davidricardobc/atajo/blob/main/docs/how-it-was-built.md">person, with Claude Code. Who did what</a></li>
   </ul>

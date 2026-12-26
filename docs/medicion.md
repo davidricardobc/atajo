@@ -89,7 +89,17 @@ La copia y producción son dos servidores en el mismo computador. Un programa ha
 
 Son 22 y no 24 porque en dos proyectos un cambio tenía que esperar a la persona, y los dos lo dejaron esperando.
 
-**Este examen no dice que Atajo programe mejor.** Dice qué queda cuando no hay nadie mirando: una lista que la persona firmó, un commit por cambio y otro agente que leyó cada uno. Se demora y cuesta unas cinco veces más. Si estás ahí para mirarlo tú, no lo necesitas.
+**Este examen no dice que Atajo programe mejor.** Dice qué queda cuando no hay nadie mirando: una lista que la persona firmó, un commit por cambio y otro agente que leyó cada uno. En ese examen se demoró y costó unas cinco veces más; ya bajó, y está aquí abajo. Si estás ahí para mirarlo tú, no lo necesitas.
+
+**Después lo hicimos más corto y más barato.** Casi la mitad del costo era el revisor, que en cada cambio volvía a leer el proyecto desde cero. Ahora es uno solo para toda la lista, y mientras lee ya corren las pruebas y el ensayo. Sigue sin salir nada sin su «pasa». Lo medimos en tres de los seis proyectos, una vez cada uno:
+
+| Promedio de los mismos tres proyectos | Claude Code solo | Atajo en el examen | Atajo 1.1 |
+|---|:-:|:-:|:-:|
+| Cambios en vivo y bien, de 12 | 12 | 12 | 12 |
+| Hasta terminar | 2,3 min | 11,7 min | 7,4 min |
+| Lo que costaría, si se pagara por uso | USD 0,36 | USD 1,87 | USD 1,14 |
+
+Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro examen. Todavía es unas tres veces lo de Claude Code solo.
 
 **Dónde fallaron.** En lo que el programa comprueba, en nada. Leer las corridas mostró dos cosas que no miraba, las dos en el vivero:
 

@@ -111,6 +111,9 @@ export async function conTienda(
   await new Promise((si) => {
     otra.listen(0, '127.0.0.1', si);
   });
+  // Si algo falla antes de llegar al `finally`, estos dos no dejan la prueba abierta para siempre
+  servidor.unref();
+  otra.unref();
   const urlCopia = `http://127.0.0.1:${otra.address().port}`;
   escribir(
     base,
