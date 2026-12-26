@@ -18,7 +18,17 @@ import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
 import { elQueBorra, esMigracion } from './borra-datos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
-import { dondeVaEncima, elDeArriba, irEncima, JUNTOS, laBase, losDeAbajo, pasarlo } from './tanda.mjs';
+import {
+  dondeVaEncima,
+  elDeArriba,
+  elQueChoca,
+  irEncima,
+  JUNTOS,
+  laBase,
+  losDeAbajo,
+  ponerAlDia,
+  reconocerElDeAbajo,
+} from './tanda.mjs';
 import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
 import { soloTexto } from './solo-texto.mjs';
 import { elMismoRevisor } from './veredicto.mjs';
@@ -93,8 +103,12 @@ export function empezar(raiz, n) {
   c.rama ||= nombreDeRama(c);
   const falta = ramaDeAhora(f.carpeta) !== c.rama && porGuardar(f);
   if (falta) throw new Error(falta);
+  /** @type {string[]} */
+  let choca = [];
   if (hayRama(f.carpeta, c.rama)) {
-    if (!pasarlo(f, c, dondeVaEncima(f, c))) deGit(f.carpeta, 'switch', c.rama);
+    alDia(f);
+    choca = ponerAlDia(f, c) ?? [];
+    if (ramaDeAhora(f.carpeta) !== c.rama) deGit(f.carpeta, 'switch', c.rama);
   } else {
     const abajo = elQueTieneAntes(f, c);
     alDia(f);
@@ -103,7 +117,7 @@ export function empezar(raiz, n) {
   }
   Object.assign(f, { trabaja: process.env.CLAUDE_CODE_SESSION_ID ?? f.sesion, empujones: 0 });
   guardar(raiz, f, c);
-  return c;
+  return { ...c, choca };
 }
 
 /**
@@ -353,8 +367,20 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   if (falta) throw new Error(falta);
 
   const commit = deGit(f.carpeta, 'rev-parse', rama);
+  reconocerElDeAbajo(f, c, rama);
   const { base, archivos, llave, espera, salida } = elCambio(f, c, rama);
   if (!archivos.length) throw new Error(di('esa rama no cambia nada', 'that branch changes nothing'));
+  const marcas = /^(.+?):\d+: leftover conflict marker/m.exec(
+    git(f.carpeta, 'diff', '--check', base, commit).sale,
+  )?.[1];
+  if (marcas) {
+    throw new Error(
+      di(
+        `quedaron marcas de un choque en ${marcas}: arréglalo y repite`,
+        `there are clash markers left in ${marcas}: fix it and repeat`,
+      ),
+    );
+  }
   if (llave) {
     throw new Error(
       di(
@@ -383,6 +409,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   const chico = loRelee(f, c, base);
   guardar(raiz, f, c);
   const tanda = [...losDeAbajo(f, laQue(f, n)), laQue(f, n)];
+  const choca = elQueChoca(f, laQue(f, n))?.n;
   return {
     hoja: c.hoja,
     commit,
@@ -394,6 +421,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
       x.hoja && x.commit && x.revisado?.commit !== x.commit ? [{ n: x.n, hoja: x.hoja, commit: x.commit }] : [],
     ),
     hasta: elDeArriba(f, laQue(f, n)).n,
+    choca,
     otro:
       f.porPr || f.emergencia || f.deAUno || tanda.length >= JUNTOS
         ? undefined

@@ -6,7 +6,9 @@ Qué pasa entre `node scripts/produccion.mjs subir 3` y que el cambio 3 esté en
 programa. Es la función `subirlo`, en [`scripts/lib/produccion.mjs`](../scripts/lib/produccion.mjs). Ábrela al lado.
 
 Antes de esto, la persona ya firmó la lista, Claude ya hizo el cambio en su propia rama, y el revisor ya leyó ese commit
-exacto, o lo está leyendo: los pasos 1 a 5 no tocan producción, así que no lo esperan. Cada paso contesta `null` si se puede seguir, o lo que hay que decir si hasta ahí llegó.
+exacto, o lo está leyendo: los pasos 1 a 5 no tocan producción, así que no lo esperan. Si el 1 y el 2 van debajo y no han
+salido, salen con él: `juntar` pone cada uno en su commit, y lo demás pasa una sola vez para los tres. Qué pasa cuando no
+pueden salir juntos está en [`tanda.mjs`](../scripts/lib/produccion/tanda.mjs) y en `subir`, justo antes de `subirlo`. Cada paso contesta `null` si se puede seguir, o lo que hay que decir si hasta ahí llegó.
 
 | | En el código | Qué evita | La prueba que lo demuestra |
 |---|---|---|---|
@@ -14,7 +16,7 @@ exacto, o lo está leyendo: los pasos 1 a 5 no tocan producción, así que no lo
 | 2. ¿Es lo que tiene el revisor? | `loRevisado` | Que se apruebe una versión y salga otra. Si cambia una letra, cambia el commit, y se revisa otra vez. Si son solo unas palabras, las relee quien las cambió ([`solo-texto.mjs`](../scripts/lib/produccion/solo-texto.mjs)) | [`produccion-sube`](../scripts/pruebas/produccion-sube.test.mjs) |
 | 3. ¿Producción está sana? | `yaEstabaMala` | Echarle la culpa al cambio de algo que ya venía mal | [`produccion-dana`](../scripts/pruebas/produccion-dana.test.mjs) |
 | 4. Las pruebas, sobre lo que va a salir | `juntar`, `noPasoLasPruebas` | Pruebas que pasan en la rama y fallan al lado de lo que alguien subió ayer | [`produccion-cuida`](../scripts/pruebas/produccion-cuida.test.mjs) |
-| 5. El ensayo, si se firmó una copia | `ensayar` | Enterarse en producción de lo que ninguna prueba cubre | [`produccion-ensayo`](../scripts/pruebas/produccion-ensayo.test.mjs) |
+| 5. El ensayo, si se firmó una copia | `ensayar` | Enterarse en producción de lo que ninguna prueba cubre | [`produccion-ensayo`](../scripts/pruebas/produccion-ensayo.test.mjs), [`produccion-tanda-falla`](../scripts/pruebas/produccion-tanda-falla.test.mjs) |
 | 6. ¿El revisor dijo que pasa? | `esperarAlGuardian` | Que salga algo que nadie más miró, o que alcance a salir antes de su respuesta | [`produccion-revisor`](../scripts/pruebas/produccion-revisor.test.mjs) |
 | 7. Sale | `dejarEnUnPr`, `alRemoto` | Subir encima del trabajo de otro, o a una rama que solo recibe PR | [`produccion-pr`](../scripts/pruebas/produccion-pr.test.mjs) |
 | 8. Se despliega y se mira | `desplegarYMirar`, `volverALaSana` | Darlo por hecho porque el comando de desplegar terminó bien | [`produccion-encima`](../scripts/pruebas/produccion-encima.test.mjs) |
@@ -37,7 +39,7 @@ todavía podría falsificar está en [los límites conocidos](arquitectura.md#l�
 
 **¿Qué se les pasa a los ocho?** Un error que ninguna prueba cubre, que el revisor no ve y que la página no muestra. El
 revisor también es Claude, así que se le puede pasar lo mismo. «Sana» es que la dirección conteste tres veces seguidas con
-la frase que escogiste, si escogiste una, y nada más. Por eso los cambios son pequeños, van de a uno y cada uno es un solo commit que se
+la frase que escogiste, si escogiste una, y nada más. Por eso los cambios son pequeños, y cada uno es un solo commit que se
 puede quitar.
 
 Qué traen la firma y el cambio, campo por campo: [`tipos.d.mts`](../scripts/lib/produccion/tipos.d.mts). El resto del

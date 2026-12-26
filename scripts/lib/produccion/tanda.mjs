@@ -89,20 +89,90 @@ export function ponerLoSuyo(f, c, { base, commit }) {
 }
 
 /**
- * Lo tenía encima de uno que no va a salir: se pasa a lo que sí. Devuelve si hubo que pasarlo.
+ * Lo que tenía debajo ya no es lo que hay: lo corrigieron, salió distinto o no va a salir. Devuelve sobre qué va ahora
+ * ({ abajo }, null si va directo sobre producción), o null si sigue igual.
  * @param {Firma} f
  * @param {Cambio} c
- * @param {Cambio | null} abajo
  */
-export function pasarlo(f, c, abajo) {
-  const viejo = elDeAbajo(f, c);
-  if (!viejo || !c.rama || ['falta', 'subiendo'].includes(viejo.estado)) return false;
-  const suyo = { base: laBase(f, c, c.rama).base, commit: deGit(f.carpeta, 'rev-parse', c.rama) };
-  deGit(f.carpeta, 'switch', '--quiet', '-C', c.rama, abajo?.commit ?? f.rama); // lo de antes sigue en el reflog
-  ponerLoSuyo(f, c, suyo); // si choca, quedan las marcas para arreglarlo ahí mismo
+function seMovioLoDeAbajo(f, c) {
+  const viejo = f.lista.find((y) => y.n === c.sobre);
+  if (!viejo || !c.rama || !laBase(f, c, c.rama).encima) return null;
+  if (viejo.estado === 'falta') return viejo.commit === c.base ? null : { abajo: viejo };
+  if (viejo.estado === 'arriba')
+    return git(f.carpeta, 'diff', '--quiet', c.base ?? '', f.rama).ok ? null : { abajo: null };
+  return viejo.estado === 'subiendo' ? null : { abajo: dondeVaEncima(f, c) };
+}
+
+/**
+ * Pone ese cambio, en su misma rama, encima de lo que hay ahora debajo. Lo de antes sigue en el reflog. Devuelve null si
+ * no hacía falta, o los archivos donde choca: ahí quedan las marcas para arreglarlo.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+export function ponerAlDia(f, c) {
+  const ahora = seMovioLoDeAbajo(f, c);
+  if (!ahora || !c.rama) return null;
+  const { carpeta } = f;
+  const { abajo } = ahora;
+  const suyo = { base: laBase(f, c, c.rama).base, commit: deGit(carpeta, 'rev-parse', c.rama) };
+  const dijo = deGit(carpeta, 'log', '-1', '--format=%B', suyo.commit);
+  deGit(carpeta, 'switch', '--quiet', '-C', c.rama, abajo?.commit ?? f.rama);
   irEncima(c, abajo);
   for (const x of /** @type {const} */ (['hoja', 'revisado', 'commit'])) delete c[x];
-  return true;
+  if (ponerLoSuyo(f, c, suyo).ok) {
+    git(carpeta, 'commit', '--quiet', '-m', dijo); // si un gancho no lo deja, queda por guardar
+    return [];
+  }
+  return git(carpeta, '-c', 'core.quotepath=off', 'diff', '--name-only', '--diff-filter=U').sale.split('\n');
+}
+
+/**
+ * Corrigieron este, y otros van encima. El primero de ellos que ya no cabe, o null si todos caben. Deja el proyecto como
+ * estaba.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+export function elQueChoca(f, c) {
+  const alto = elDeArriba(f, c);
+  if (alto === c || !c.rama || !c.commit) return null;
+  const { carpeta } = f;
+  const encima = [...losDeAbajo(f, alto), alto];
+  deGit(carpeta, 'switch', '--quiet', '--detach', c.commit);
+  try {
+    return (
+      encima.slice(encima.indexOf(c) + 1).find((x) => {
+        const suyo = { base: laBase(f, x, x.rama).base, commit: x.commit };
+        return (
+          !ponerLoSuyo(f, x, suyo).ok ||
+          !git(carpeta, 'commit', '--quiet', '--no-verify', '--allow-empty', '-m', x.que).ok
+        );
+      }) ?? null
+    );
+  } finally {
+    git(carpeta, 'reset', '--merge', 'HEAD');
+    deGit(carpeta, 'switch', '--quiet', c.rama);
+  }
+}
+
+/**
+ * Si unieron a mano la rama de otro de la lista que no ha salido, va encima de ese: así cada uno queda en su commit.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+export function reconocerElDeAbajo(f, c, rama) {
+  if (f.porPr) return;
+  const { base } = laBase(f, c, rama);
+  const trae = f.lista.filter(
+    (y) =>
+      y.n !== c.n &&
+      y.estado === 'falta' &&
+      y.hoja &&
+      y.commit &&
+      yaTiene(f, y.commit, rama) &&
+      !yaTiene(f, y.commit, base),
+  );
+  const alto = trae.find((y) => trae.every((x) => yaTiene(f, x.commit, y.commit)));
+  if (alto && alto.commit !== deGit(f.carpeta, 'rev-parse', rama)) irEncima(c, alto);
 }
 
 /**

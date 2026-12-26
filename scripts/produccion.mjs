@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // @ts-check
-// Lleva hasta producción una lista de cambios que la persona firmó, de a uno y con producción siempre sana. Aquí solo
+// Lleva hasta producción una lista de cambios que la persona firmó, con producción siempre sana. Aquí solo
 // están las órdenes y lo que se le cuenta a Claude después de cada una: las reglas están en lib/produccion.mjs, la
 // firma se pide con scripts/firma.mjs y la skill /produccion dice cómo se trabaja.
 //
-// EN: Takes a list of changes the person signed all the way to production, one at a time and with production always
+// EN: Takes a list of changes the person signed all the way to production, with production always
 // healthy. This file has only the commands and what Claude gets told after each one: the rules are in
 // lib/produccion.mjs, the signature is requested with scripts/firma.mjs, and the /production skill says how the work
 // is done.
@@ -12,8 +12,8 @@
 // Uso: node scripts/produccion.mjs …
 //   empezar N                          abre la rama de ese cambio
 //   revisar N [--guardar 'qué cambió'] lo deja listo para el guardián
-//   subir N [--mensaje 'feat: …']      lo ensaya, lo sube y mira que quede sana; si no, se devuelve. El mensaje es el
-//                                      del commit, si el repo no acepta como título lo que se firmó
+//   subir N [--mensaje 'feat: …']      con los que tenga debajo: los ensaya, los sube y mira que quede sana; si no, se
+//                                      devuelven. El mensaje es el del commit, si el repo no acepta lo que se firmó
 //   volver N [--corregir]              quita uno que estaba arriba; con --corregir, para subirlo otra vez
 //   apartar N --porque '…'             no va a salir: se sigue con los demás
 //   espera N --porque '…'              depende de alguien
@@ -51,8 +51,10 @@ const orden = (es, en, n) => `node scripts/produccion.mjs ${di(es, en)}${n ? ` $
 function loQueSigue(c) {
   if (!c) {
     return di(
-      'No queda ninguno por hacer. Cuéntale qué salió, qué se apartó y qué espera su sí.',
-      "There's none left to do. Tell them what went live, what was set aside and what's waiting for their yes.",
+      'No queda ninguno por hacer. Cuéntale ya qué salió, qué se apartó y qué espera su sí, y en ese mismo mensaje deja ' +
+        `vigilando en segundo plano: ${orden('mirar', 'watch')} --minutos 15`,
+      "There's none left to do. Tell them now what went live, what was set aside and what's waiting for their yes, and " +
+        `in that same message leave the watch in the background: ${orden('mirar', 'watch')} --minutos 15`,
     );
   }
   const como = orden('empezar', 'start', c.n);
@@ -286,6 +288,14 @@ const HACE = {
   empezar(raiz, n) {
     const c = empezar(raiz, n);
     const despues = orden('revisar', 'review', c.n);
+    if (c.choca.length) {
+      return di(
+        `Rama ${c.rama} abierta, encima de lo corregido, y choca en ${c.choca.join(', ')}: ahí quedaron las marcas. ` +
+          `Arréglalas con las dos cosas adentro, corre las pruebas y después: ${despues} --guardar 'qué cambiaste'`,
+        `Branch ${c.rama} is open, on top of the fixed version, and it clashes in ${c.choca.join(', ')}: the markers are ` +
+          `there. Solve them keeping both things, run the tests and then: ${despues} --guardar 'what you changed'`,
+      );
+    }
     return di(
       `Rama ${c.rama} abierta. Haz «${c.que}» ahí, con una prueba que lo cubra, y después: ${despues} --guardar ` +
         "'qué cambiaste'",
@@ -308,6 +318,14 @@ const HACE = {
         ),
         r.dif,
       ].join('\n\n');
+    if (r.choca) {
+      return di(
+        `Guardado, pero el ${r.choca} iba encima y ya no cabe. No mandes nada todavía: ${orden('empezar', 'start', r.choca)} lo ` +
+          'pone sobre esta versión y te deja el choque para arreglarlo. Después van juntos.',
+        `Saved, but ${r.choca} was on top and doesn't fit any more. Don't send anything yet: ${orden('empezar', 'start', r.choca)} ` +
+          'puts it on this version and leaves the clash for you to solve. Then they go together.',
+      );
+    }
     const sube = orden('subir', 'ship', r.hasta);
     const antes = r.otro
       ? di(

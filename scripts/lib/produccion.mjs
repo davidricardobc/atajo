@@ -1,11 +1,11 @@
 // @ts-check
-// Hasta producción: la persona firma una lista cerrada de cambios (lib/firmas.mjs) y Atajo los sube de a uno, sin
+// Hasta producción: la persona firma una lista cerrada de cambios (lib/firmas.mjs) y Atajo los sube, sin
 // preguntarle en cada uno. Lo que cuida producción está aquí, en un programa, y no en lo que Claude recuerde.
 // `subirlo`, abajo, es la receta completa. Se usa lo que se firmó: los comandos quedan copiados en la firma, y
 // cambiar un archivo después no los cambia. Pagar, leer claves y escribirle a un cliente no están aquí ni firmando.
 //
-// EN: All the way to production: the person signs a closed list of changes (lib/firmas.mjs) and Atajo ships them one
-// at a time, without asking on each one. What protects production lives here, in a program, not in what Claude
+// EN: All the way to production: the person signs a closed list of changes (lib/firmas.mjs) and Atajo ships them
+// without asking on each one. What protects production lives here, in a program, not in what Claude
 // remembers. `subirlo`, below, is the whole recipe. It uses what was signed: the commands are copied into the
 // signature, and editing a file later does not change them.
 //

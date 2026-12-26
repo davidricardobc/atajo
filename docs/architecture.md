@@ -4,7 +4,7 @@
 
 Atajo is a layer of text files and small Node programs on top of Claude Code, mostly for people who do
 not write code. It reads what they are sent, keeps track of their week, and writes their messages and
-documents. It also takes a developer's signed list of changes to production, one at a time.
+documents. It also takes a developer's signed list of changes to production.
 
 The hard problem is that a language model works on someone's real files, accounts and website, and
 that person cannot tell a safe command from a dangerous one. Ask them about everything and they learn
@@ -118,7 +118,12 @@ step, so a program owns the order. Claude writes each change and fixes what fail
 
 1. Work on the list starts only with a clean production branch, tests that pass today and an address that
    answers today.
-2. Changes go one at a time, each on its own branch.
+2. Each change has its own branch, built on top of the one before. Up to five are reviewed, rehearsed and
+   shipped together, so the waiting happens once and not once per change. Each lands in its own commit.
+   If one is sent back, the ones under it ship anyway. If the batch fails the tests or the rehearsal,
+   the program goes one by one to find out which it was, and production hasn't been touched. If a batch
+   breaks production, the version from before goes back whole, every change in it is reviewed again, and
+   from then on they go one at a time.
 3. The `guardian`, an agent that can only read, gets a sheet with the whole diff and says yes or no.
    One guardian takes the whole list, so it reads the project once. It never sees how the change was made.
    Its answer counts for that exact commit, and only if its transcript shows it opened the sheet.
