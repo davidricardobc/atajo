@@ -19,12 +19,13 @@ async function shipIt(root, sig, change, branch) {
   // 1. Is it this one's turn? If it was cut off halfway last time, that gets finished first
   const pending = notItsTurn(sig, change) ?? (await finishWhatWasCut(root, sig, change));
   if (pending) return pending;
+  // If an earlier rehearsal touched production, nothing else goes out until the list is signed again
+  if (sig.rehearse && sig.rehearsalNo) return wait(root, sig, change, sig.rehearsalNo);
 
   // 2. It's the same commit the reviewer has read, or is reading, with no key in it and nothing that needs its own yes
   const reviewed = whatWasReviewed(sig, change, branch);
   if ('no' in reviewed) return reviewed;
   if (reviewed.waits) return wait(root, sig, change, reviewed.waits, reviewed.wayOut);
-  if (sig.rehearse && sig.rehearsalNo) return wait(root, sig, change, sig.rehearsalNo);
 
   // 3. Production is healthy before touching it. If not, later nobody could tell who broke it
   const broken = await alreadyBroken(sig);

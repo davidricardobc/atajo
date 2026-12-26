@@ -141,12 +141,13 @@ async function subirlo(raiz, f, c, pedida) {
   // 1. ¿Le toca? Si la vez pasada se cortó a la mitad, primero se termina eso
   const pendiente = noLeToca(f, c) ?? (await terminarLoCortado(raiz, f, c));
   if (pendiente) return pendiente;
+  // Si un ensayo tocó producción, no sale ninguno más hasta que se firme otra vez
+  if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
 
   // 2. El cambio es el mismo que leyó, o está leyendo, el guardián, y no trae una clave ni algo que espere otro sí
   const revisado = loRevisado(f, c, pedida);
   if ('no' in revisado) return revisado;
   if (revisado.espera) return esperar(raiz, f, c, revisado.espera, revisado.salida);
-  if (f.ensayar && f.ensayoNo) return esperar(raiz, f, c, f.ensayoNo);
 
   // 3. Producción está sana antes de tocarla: si no, después no se sabría quién la dañó
   const mala = await yaEstabaMala(f);
