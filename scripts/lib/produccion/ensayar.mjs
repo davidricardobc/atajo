@@ -17,6 +17,7 @@ import { apuntarElEnsayo } from './apuntes.mjs';
 import { correr, deGit, git, sinGuardar, volverALaRama } from './comandos.mjs';
 import { esperar, firmada, guardar, INTENTOS } from './lista.mjs';
 import { quedoSana, queLePasa } from './salud.mjs';
+import { deAUno } from './tanda.mjs';
 import { enElEnsayo, loQueQuedo, porqueNoSalio } from './textos.mjs';
 
 // ---------- Cómo puede terminar ----------
@@ -281,7 +282,8 @@ async function enLaDeEnsayo(raiz, f, c, sube) {
   // 3. ¿La copia está sana? ¿Y la de verdad sigue como estaba?
   const mal = await mirarLaCopia(f, r, copia, sube.enVivo);
   const suPagina = await comoSigueLaSuya(f);
-  if (mal) return noPaso(raiz, f, c, mal + loQueDijoElComando(r), suPagina);
+  if (mal && c.con && !suPagina) return deAUno(c, mal); // entre varios no se sabe cuál fue: a ninguno se le cuenta
+  if (mal && !c.con) return noPaso(raiz, f, c, mal + loQueDijoElComando(r), suPagina);
   const otraCosa = suPagina ? seDanoLaSuya(suPagina) : cambioAlgo(f, estaba, sube);
   if (otraCosa) return { no: otraCosa };
 

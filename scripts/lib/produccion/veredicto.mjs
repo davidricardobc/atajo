@@ -10,7 +10,7 @@
 import path from 'node:path';
 import { leerTexto } from '../comun.mjs';
 import { di } from '../idiomas.mjs';
-import { MINUTO } from './comandos.mjs';
+import { corta, MINUTO } from './comandos.mjs';
 import { cambiar, firmada } from './lista.mjs';
 
 const VEREDICTO =
@@ -83,10 +83,8 @@ export function apuntarVeredicto(
   const f = firmada(raiz);
   if (!f?.lista.some((x) => x.commit && x.estado === 'falta')) return null; // lo llamaron para otra cosa
 
-  const ultimo = [...String(dijo).matchAll(new RegExp(VEREDICTO, 'giu'))].at(-1);
-  const [, sha, como] = ultimo ?? [];
-  const c = sha && f.lista.find((x) => x.commit?.startsWith(sha));
-  if (!c) {
+  const dichos = porCambio(f, String(dijo));
+  if (!dichos.length) {
     return {
       falta: di(
         'Falta tu veredicto. Lee la hoja completa y termina con una línea así, con el commit que dice la hoja: ' +
@@ -96,37 +94,82 @@ export function apuntarVeredicto(
       ),
     };
   }
-  if (!c.hoja) return null; // ese ya falló en el ensayo mientras él lo leía: se corrige y se revisa otra vez
-  if (!abrioLaHoja(conversacion, c)) {
+  // Sin hoja, ese ya falló en el ensayo mientras él lo leía: se corrige y se revisa otra vez
+  const suyos = dichos.filter(({ c }) => c.hoja);
+  if (!suyos.length) return null;
+  const sinAbrir = suyos.find(({ c }) => !abrioLaHoja(conversacion, c));
+  if (sinAbrir) {
     return {
       falta: di(
-        `Diste el veredicto sin abrir la hoja. Léela completa y repítelo: ${c.hoja}`,
-        `You gave the verdict without opening the sheet. Read all of it and say it again: ${c.hoja}`,
+        `Diste el veredicto sin abrir la hoja. Léela completa y repítelo: ${sinAbrir.c.hoja}`,
+        `You gave the verdict without opening the sheet. Read all of it and say it again: ${sinAbrir.c.hoja}`,
       ),
     };
   }
 
-  const sinVeredicto = String(dijo)
-    .split('\n')
-    .filter((l) => !VEREDICTO.test(l))
-    .join('\n')
-    .trim();
-  const revisado = {
-    commit: c.commit,
-    pasa: !/^(?:no|fail)/i.test(como),
-    cuando: ahora.getTime(),
-    dijo: sinVeredicto.slice(0, 1500),
-    avisos: losAvisos(dijo),
-  };
+  const revisados = suyos.map(({ c, como, texto }) => ({
+    n: c.n,
+    revisado: {
+      commit: c.commit ?? '',
+      pasa: !/^(?:no|fail)/i.test(como),
+      cuando: ahora.getTime(),
+      dijo: texto.slice(0, 1500),
+      avisos: losAvisos(texto),
+    },
+    devuelta: { commit: c.commit ?? '', dijo: elComienzo(texto) },
+  }));
   cambiar(raiz, (hoy) => {
     hoy.empujones = 0;
-    if (id) hoy.revisor = { id, sesion, cuando: revisado.cuando, van: van(hoy.revisor, id) + 1 };
-    const suyo = hoy.lista.find((x) => x.n === c.n);
-    if (!suyo) return; // mientras tanto firmó otra lista más corta, y ya no está
-    suyo.revisado = revisado;
-    if (revisado.pasa) return;
-    const esta = { commit: c.commit, dijo: elComienzo(sinVeredicto) };
-    suyo.devueltas = [...(suyo.devueltas ?? []), esta].slice(-3); // el PR las cuenta
+    if (id) hoy.revisor = { id, sesion, cuando: ahora.getTime(), van: van(hoy.revisor, id) + revisados.length };
+    for (const { n, revisado, devuelta } of revisados) {
+      const suyo = hoy.lista.find((x) => x.n === n);
+      if (!suyo) continue; // mientras tanto firmó otra lista más corta, y ya no está
+      suyo.revisado = revisado;
+      if (!revisado.pasa) suyo.devueltas = [...(suyo.devueltas ?? []), devuelta].slice(-3); // el PR las cuenta
+    }
   });
-  return revisado;
+  const callados = f.lista.filter((x) => sinDecir(x, dichos) && abrioLaHoja(conversacion, x)).map((x) => x.commit);
+  if (callados.length) {
+    return {
+      falta: di(
+        `Los demás quedaron apuntados. Te falta el veredicto de ${corta(callados[0])}: su hoja la abriste y no ` +
+          'dijiste si pasa',
+        `The others are written down. The verdict for ${corta(callados[0])} is missing: you opened its sheet and ` +
+          "didn't say whether it passes",
+      ),
+    };
+  }
+  return { ...revisados[revisados.length - 1].revisado, pasa: revisados.every((x) => x.revisado.pasa) };
+}
+
+/** @param {Cambio} x */
+const sinDecir = (x, dichos) =>
+  x.hoja && x.estado === 'falta' && x.revisado?.commit !== x.commit && !dichos.some(({ c }) => c.n === x.n);
+
+/**
+ * Lo que dijo de cada cambio: lo escrito desde el veredicto anterior hasta el suyo. Si repite uno, vale el último.
+ * @param {import('./tipos.mjs').Firma} f
+ * @param {string} dijo
+ * @returns {{ c: Cambio, como: string, texto: string }[]}
+ */
+function porCambio(f, dijo) {
+  /** @type {{ c: Cambio, como: string, texto: string }[]} */
+  const dichos = [];
+  let antes = '';
+  for (const renglon of dijo.split('\n')) {
+    const [, sha, como] = VEREDICTO.exec(renglon) ?? [];
+    if (!sha) {
+      antes += `${renglon}\n`;
+      continue;
+    }
+    const c = f.lista.find((x) => x.commit?.startsWith(sha));
+    if (!c) continue;
+    const ya = dichos.find((x) => x.c === c);
+    if (ya) Object.assign(ya, { como, texto: `${ya.texto}\n${antes}`.trim() });
+    else dichos.push({ c, como, texto: antes.trim() });
+    antes = '';
+  }
+  const ultimo = dichos.at(-1);
+  if (ultimo) ultimo.texto = `${ultimo.texto}\n${antes}`.trim(); // lo que haya escrito después
+  return dichos;
 }

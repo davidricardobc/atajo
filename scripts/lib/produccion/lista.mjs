@@ -209,7 +209,9 @@ export function andando(raiz) {
 function esLoJunto(f, c) {
   const que = (...pide) => git(f.carpeta, ...pide).sale;
   if (que('rev-parse', 'HEAD') === c.antes) return true;
-  if (que('rev-parse', 'HEAD^') !== c.antes) return false;
+  // Uno, o los que alcanzó a juntar de la tanda
+  const suyos = [1, 2, 3, 4, 5, 6].some((i) => que('rev-parse', `HEAD~${i}`) === c.antes);
+  if (!suyos) return false;
   // El título puede ser el que pide el repo, y un gancho también lo cambia: lo que no cambia es el cuerpo
   return que('log', '-1', '--format=%s') === c.que || DE_ATAJO.test(que('log', '-1', '--format=%b'));
 }

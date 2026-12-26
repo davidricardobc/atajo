@@ -18,6 +18,7 @@ import { nombreEsSecreto, pareceLlave } from '../secretos.mjs';
 import { elQueBorra, esMigracion } from './borra-datos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
+import { dondeVaEncima, elDeArriba, irEncima, JUNTOS, laBase, losDeAbajo, pasarlo } from './tanda.mjs';
 import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
 import { soloTexto } from './solo-texto.mjs';
 import { elMismoRevisor } from './veredicto.mjs';
@@ -49,7 +50,7 @@ function haciaAdelante(f, c) {
   let i = 2;
   while (hayRama(f.carpeta, `${nombreDeRama(c)}-${i}`)) i++;
   Object.assign(c, { rama: `${nombreDeRama(c)}-${i}`, enVivo: c.subio });
-  for (const viejo of ['adelante', 'subio', 'commit', 'revisado', 'hoja']) delete c[viejo];
+  for (const viejo of ['adelante', 'subio', 'commit', 'revisado', 'hoja', 'sobre', 'base']) delete c[viejo];
 }
 
 /** Lo apartado, o lo que salió para corregirlo, vuelve a la lista; y si la lista se había cerrado sola, se abre. */
@@ -66,7 +67,23 @@ function retomar(raiz, n) {
   });
 }
 
-/** Abre la rama de un cambio, desde lo que hoy está en producción. */
+/**
+ * El cambio sobre el que se hace el que sigue, o null si va directo sobre producción.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+function elQueTieneAntes(f, c) {
+  const abajo = dondeVaEncima(f, c);
+  if (!abajo || losDeAbajo(f, abajo).length + 1 < JUNTOS) return abajo;
+  throw new Error(
+    di(
+      `ya van ${JUNTOS} hechos sin subir: manda esos primero (revisar ${abajo.n})`,
+      `there are ${JUNTOS} done and not shipped: send those first (review ${abajo.n})`,
+    ),
+  );
+}
+
+/** Abre la rama de un cambio, desde lo que hoy está en producción o encima de los que están hechos y no han salido. */
 export function empezar(raiz, n) {
   retomar(raiz, n);
   const f = andando(raiz);
@@ -77,10 +94,12 @@ export function empezar(raiz, n) {
   const falta = ramaDeAhora(f.carpeta) !== c.rama && porGuardar(f);
   if (falta) throw new Error(falta);
   if (hayRama(f.carpeta, c.rama)) {
-    deGit(f.carpeta, 'switch', c.rama);
+    if (!pasarlo(f, c, dondeVaEncima(f, c))) deGit(f.carpeta, 'switch', c.rama);
   } else {
+    const abajo = elQueTieneAntes(f, c);
     alDia(f);
-    deGit(f.carpeta, 'switch', '-c', c.rama, f.rama);
+    irEncima(c, abajo);
+    deGit(f.carpeta, 'switch', '-c', c.rama, abajo?.rama ?? f.rama);
   }
   Object.assign(f, { trabaja: process.env.CLAUDE_CODE_SESSION_ID ?? f.sesion, empujones: 0 });
   guardar(raiz, f, c);
@@ -217,17 +236,18 @@ function pideOtroSi(f, archivos, escrito) {
 }
 
 /**
- * Lo que trae una rama frente a producción, y lo que un programa puede ver sin entenderlo.
+ * Lo que trae ese cambio, sin lo que tenga debajo, y lo que un programa puede ver sin entenderlo.
  * @param {Firma} f
+ * @param {Cambio} c
  */
-export function elCambio(f, rama) {
-  const base = deGit(f.carpeta, 'merge-base', f.rama, rama);
+export function elCambio(f, c, rama) {
+  const { base, encima } = laBase(f, c, rama);
   const archivos = diferencias(f, '--name-only', base, rama).split('\n').filter(Boolean);
   const escrito = loQueEscribe(f, archivos, base, rama);
   const conLlave = [...escrito.delCodigo, ...escrito.deMigraciones].some((a) => a.renglones.some(pareceLlave));
   const llave =
     archivos.find((a) => nombreEsSecreto(a)) ?? (conLlave ? di('una línea del cambio', 'a line in the change') : '');
-  return { base, archivos, llave, ...pideOtroSi(f, archivos, escrito) };
+  return { base, encima, archivos, llave, ...pideOtroSi(f, archivos, escrito) };
 }
 
 // ---------- La hoja del guardián ----------
@@ -259,13 +279,18 @@ function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
   const borrar = f.tambien?.includes('datos')
     ? di('ella lo firmó. Compruébalo en', 'they signed it. Check it in')
     : di('no está firmado. Lo que firmó está en', "it isn't signed. What they signed is in");
-  const antes = c.intentos.map((i) => loQueFallo(i).slice(0, 300)).join(' · ');
+  const juntos = f.deAUno?.cuales.includes(c.n) ? [{ cuando: 0, detalle: f.deAUno.detalle }] : [];
+  const antes = [...juntos, ...c.intentos].map((i) => loQueFallo(i).slice(0, 300)).join(' · ');
+  const abajo = losDeAbajo(f, c).map((x) => `${x.n} (${x.que})`);
   const renglones = [
     `# ${c.que}`,
     '',
     `- ${di('Proyecto', 'Project')}: ${f.carpeta}`,
     `- ${di('Commit que se revisa', 'Commit under review')}: ${corta(c.commit)}`,
     `- ${di('Borrar datos', 'Deleting data')}: ${borrar} ${path.join(raiz, '.atajo', 'firmas', 'produccion.json')}`,
+    ...(abajo.length
+      ? [`- ${di('Va encima de, y sale con', 'Goes on top of, and ships with')}: ${abajo.join(' · ')}`]
+      : []),
     ...(antes ? [`- ${di('Antes falló', 'It failed before')}: ${antes}`] : []),
     '',
     `## ${di('Commits', 'Commits')}`,
@@ -295,7 +320,7 @@ function escribirHoja(raiz, f, c, { base, rama, archivos, dif }) {
 function loRelee(f, c, base) {
   const { commit = '' } = c;
   if (c.revisado?.commit === commit) return Boolean(c.revisado?.propio);
-  if (c.devueltas || c.intentos.length) return false;
+  if (c.devueltas || c.intentos.length || f.deAUno?.cuales.includes(c.n)) return false;
   const dif = diferencias(f, '--no-ext-diff', '--no-color', '--no-renames', '--dst-prefix=b/', '-U0', base, commit);
   if (!soloTexto(dif)) return false;
   const dijo = di(
@@ -328,7 +353,7 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   if (falta) throw new Error(falta);
 
   const commit = deGit(f.carpeta, 'rev-parse', rama);
-  const { base, archivos, llave, espera, salida } = elCambio(f, rama);
+  const { base, archivos, llave, espera, salida } = elCambio(f, c, rama);
   if (!archivos.length) throw new Error(di('esa rama no cambia nada', 'that branch changes nothing'));
   if (llave) {
     throw new Error(
@@ -357,5 +382,21 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   c.hoja = escribirHoja(raiz, f, c, { base, rama, archivos, dif });
   const chico = loRelee(f, c, base);
   guardar(raiz, f, c);
-  return { hoja: c.hoja, commit, archivos, dif: chico ? dif : '', revisor: elMismoRevisor(f) };
+  const tanda = [...losDeAbajo(f, laQue(f, n)), laQue(f, n)];
+  return {
+    hoja: c.hoja,
+    commit,
+    archivos,
+    dif: chico ? dif : '',
+    revisor: elMismoRevisor(f),
+    // Los que le faltan por leer al guardián, y hasta cuál se sube de una vez
+    porLeer: tanda.flatMap((x) =>
+      x.hoja && x.commit && x.revisado?.commit !== x.commit ? [{ n: x.n, hoja: x.hoja, commit: x.commit }] : [],
+    ),
+    hasta: elDeArriba(f, laQue(f, n)).n,
+    otro:
+      f.porPr || f.emergencia || f.deAUno || tanda.length >= JUNTOS
+        ? undefined
+        : f.lista.find((x) => x.estado === 'falta' && !x.hoja && !x.intentos.length)?.n,
+  };
 }

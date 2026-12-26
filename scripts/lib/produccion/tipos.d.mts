@@ -113,6 +113,8 @@ export interface Firma extends Propuesta {
   huella?: string;
   /** El número del cambio que dejó mala la producción: nada más sube hasta recuperarla. */
   emergencia?: number;
+  /** Una tanda dañó producción, y qué pasó: desde ahí van de a uno. */
+  deAUno?: { cuales: number[]; detalle: string };
   /** Por qué lo que se firmó no sirve para ensayar. */
   ensayoNo?: string;
 
@@ -165,6 +167,9 @@ export interface Cambio {
 
   /** Su rama: atajo/1-poner-el-boton. */
   rama?: string;
+  /** El número del cambio sobre el que se hizo, si aún no había salido, y en qué commit estaba (tanda.mjs). */
+  sobre?: number;
+  base?: string;
   /** El último commit de su rama que se mandó a revisar. */
   commit?: string;
   /** El archivo que lee el guardián. */
@@ -198,6 +203,8 @@ export interface Cambio {
   veniaMala?: boolean;
   /** El commit que salió. */
   subio?: string;
+  /** Los que salen con él, porque iban debajo, y el commit de cada uno. */
+  con?: { n: number; subio: string }[];
   /** Hasta dónde llegó, por si se corta: falta desplegarlo, o solo falta mirar si quedó sana. */
   paso?: 'desplegar' | 'mirar';
   /** Se está volviendo a la versión de antes, y por qué. */
@@ -241,6 +248,10 @@ export interface Junto {
   /** El commit que aprobó el guardián. */
   commit: string;
   archivos: string[];
+  /** Desde dónde empieza lo suyo, si va encima de otro de la lista. */
+  base?: string;
+  /** Los que van debajo y salen con él, desde el primero. */
+  abajo?: { n: number; rama: string; commit: string; base?: string }[];
   /** Dónde está producción. */
   antes: string;
   /** El commit con las dos cosas. */
@@ -255,6 +266,15 @@ export interface Resultado {
   pr?: string;
   /** El que sigue. */
   sigue?: Cambio | null;
+  /** De cuál se habla, si no es el que se pidió. */
+  n?: number;
+  /** Los que ya quedaron en producción en esta misma orden, además de ese. */
+  salieron?: number[];
+  /** La tanda no salió junta: estos sí se pueden subir, en ese orden. */
+  separa?: number[];
+  deAUno?: boolean;
+  /** Los que salieron en la misma tanda y, juntos, dañaron producción. */
+  juntos?: number[];
   /** No se hizo, y por qué. */
   no?: string;
   /** Espera el sí de la persona, y por qué. */

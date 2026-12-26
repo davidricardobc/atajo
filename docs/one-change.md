@@ -32,7 +32,7 @@ async function shipIt(root, sig, change, branch) {
   if ('no' in joined) return joined;
   const ship = { ...reviewed, ...joined };
   const result = await run(sig.tests, sig.folder, { extra: { CI: '1' } });
-  if (!result.ok) return testsFailed(sig, ship, result);
+  if (!result.ok) return testsFailed(sig, change, ship, result);
 
   // 5. The rehearsal on a copy, if they signed where
   const notReady = sig.rehearse ? await rehearse(root, sig, change, ship) : null;
@@ -40,7 +40,7 @@ async function shipIt(root, sig, change, branch) {
 
   // 6. Without the reviewer's "pass" it doesn't go out. If it's still reading, wait for it
   const without = await waitForTheReviewer(root, sig, change);
-  if (without) return doesNotShip(sig, ship.reviewedBranch, without);
+  if (without) return doesNotShip(sig, ship.reviewedBranch, without, change);
 
   // 7. Out it goes: as a pull request for someone on the team, or to production
   if (sig.byPr) return leaveItInAPr(root, sig, change, { ...ship, result });

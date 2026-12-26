@@ -136,25 +136,70 @@ function otraVezPorSubir(raiz, f, { a, salen }) {
 export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera, retoma } = {}) {
   const detalle = loQuePaso + (fuera || sana || retoma ? '' : await elRegistro(f));
   const volvio = c.subio;
+  const juntos = (c.con ?? []).map((x) => x.n);
   // si se corta volviendo, al retomar se termina de volver
   Object.assign(c, { estado: 'subiendo', volviendo: { detalle, fuera, sana, entera } });
   guardar(raiz, f, c);
   const sigueMal = await devolver(f, volvio, { retoma, entera });
   const salen = entera ? otraVezPorSubir(raiz, f, entera) : [];
 
+  if (juntos.length) sePartio(raiz, f, c, juntos, detalle);
   delete c.volviendo;
+  delete c.con;
   delete c.paso;
   delete c.subio;
   delete c.adelante;
   delete c.revisado; // lo corregido se revisa otra vez
   delete c.hoja; // y si el guardián contesta tarde sobre este, ya no cuenta
   c.estado = 'falta';
-  if (!sana && (sigueMal || !fuera)) c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
-  const paso = { detalle, volvio, salen };
+  if (!juntos.length && !sana && (sigueMal || !fuera)) {
+    c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
+  }
+  const paso = { detalle, volvio, salen, juntos };
   if (sigueMal) return quedoMala(raiz, f, c, { ...paso, sigueMal, sana });
   delete f.emergencia;
+  if (juntos.length) return laTandaPorCorregir(raiz, f, c, { ...paso, juntos: [...juntos, c.n] });
   if (fuera) return quedoQuitado(raiz, f, c, paso);
   return sana ? quedoParaMejorar(raiz, f, c, paso) : quedoPorCorregir(raiz, f, c, paso);
+}
+
+/**
+ * Una tanda dañó producción y no se sabe cuál de ellos fue: a ninguno se le cuenta el intento, todos se revisan otra vez
+ * sabiendo qué pasó, y desde ahí van de a uno.
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {number[]} juntos
+ */
+function sePartio(raiz, f, c, juntos, detalle) {
+  f.deAUno = { cuales: [...juntos, c.n], detalle };
+  cambiar(raiz, (hoy) => {
+    for (const x of hoy.lista.filter((y) => juntos.includes(y.n))) {
+      delete x.revisado;
+      delete x.hoja;
+    }
+  });
+}
+
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @returns {Resultado}
+ */
+function laTandaPorCorregir(raiz, f, c, { detalle, volvio, juntos }) {
+  f.empujones = 0;
+  guardar(raiz, f, c);
+  aSuRama(f, c);
+  apuntarSi(
+    raiz,
+    f,
+    c,
+    di(
+      `salió con otros (${losNumeros(juntos)}), juntos dañaron producción y volvió a la versión sana`,
+      `it went out with others (${losNumeros(juntos)}), together they broke production, and it went back to the healthy version`,
+    ),
+    { volvio },
+  );
+  return { mal: detalle, juntos };
 }
 
 /**
@@ -162,8 +207,8 @@ export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera
  * @param {Firma} f
  * @param {Cambio} c
  */
-function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen }) {
-  f.emergencia = c.n;
+function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen, juntos }) {
+  f.emergencia = juntos[0] ?? c.n; // de una tanda, se empieza por el primero
   guardar(raiz, f, c);
   aSuRama(f, c);
   apuntarSi(
@@ -178,7 +223,7 @@ function quedoMala(raiz, f, c, { detalle, sigueMal, sana, volvio, salen }) {
         ),
     { volvio },
   );
-  return { mal: detalle, sigueMal, sana, salen };
+  return { mal: detalle, sigueMal, sana, salen, juntos: juntos.length ? [...juntos, c.n] : undefined, n: f.emergencia };
 }
 
 /**

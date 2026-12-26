@@ -84,7 +84,9 @@ function todoEsDeAtajo(f, desde) {
  */
 export function versionDeAntes(f, c) {
   if (!c.antes || c.veniaMala || !todoEsDeAtajo(f, c.antes)) return null;
-  const salen = f.lista.filter((x) => x.n !== c.n && x.estado === 'arriba' && vaDespues(f, c.subio, x.subio));
+  // Todo lo que no estaba en esa versión: también los que salieron en la misma tanda y van debajo
+  const { antes } = c;
+  const salen = f.lista.filter((x) => x.n !== c.n && x.estado === 'arriba' && vaDespues(f, antes, x.subio));
   return { a: c.antes, salen: salen.map((x) => x.n) };
 }
 

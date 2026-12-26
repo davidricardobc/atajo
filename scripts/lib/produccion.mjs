@@ -13,6 +13,7 @@
 //   listo, propuesta        si se puede, y lo que ella lee antes de firmar (what they read before signing)
 //   lista                   la lista firmada y quién la puede tocar (the signed list)
 //   cambio, veredicto       la rama, la hoja y lo que dijo el guardián (branch, review sheet, verdict)
+//   tanda                   varios que se leen, se ensayan y salen juntos (several that ship together)
 //   ensayar, por-pr         la copia, o el PR para una persona del equipo (the rehearsal, the PR)
 //   salud, devolver, encima si la página está sana, volver si no, y qué va encima (health, going back, what's on top)
 //   seguir, oir, sin-nadie  que no se detenga; «firmo», «para» y «sigue»; un permiso que nadie contesta
@@ -43,6 +44,7 @@ import { conFirma, losDeEncima, losNumeros, versionDeAntes } from './produccion/
 import { ensayar, yaNoSale } from './produccion/ensayar.mjs';
 import {
   andando,
+  cambiar,
   esperar,
   FINAL,
   guardar,
@@ -55,6 +57,7 @@ import {
 } from './produccion/lista.mjs';
 import { dejarEnUnPr } from './produccion/por-pr.mjs';
 import { quedoSana, queLePasa } from './produccion/salud.mjs';
+import { deAUno, loFrena, losDeAbajo, noVanJuntos, ponerLoSuyo } from './produccion/tanda.mjs';
 import { enPalabras, loQueQuedo, noLoAcepto, yaEsta } from './produccion/textos.mjs';
 
 export { empezar, revisar } from './produccion/cambio.mjs';
@@ -71,14 +74,36 @@ export { apuntarVeredicto } from './produccion/veredicto.mjs';
 // ---------- Subir ----------
 
 /**
- * Sube un cambio ya revisado. `mensaje` es el del commit, cuando el repo no acepta como título lo que se firmó.
+ * Sube un cambio, con los que tenga debajo y todavía no hayan salido. Si juntos no se puede, sube los que sí: lo que va
+ * debajo del que no pasa, o de a uno hasta encontrar cuál es.
  * Devuelve { arriba }, { pr }, { no }, { espera }, { mal, van } o { mal, sigueMal }.
  * @param {string} raiz
  * @param {number | string} n
  * @param {{ rama?: string, mensaje?: string }} [pide]
  * @returns {Promise<Resultado>}
  */
-export async function subir(raiz, n, { rama, mensaje } = {}) {
+export async function subir(raiz, n, pide = {}) {
+  const r = await deUnaVez(raiz, n, pide);
+  if (!r.separa) return r;
+  /** @type {Resultado} */
+  let ultimo = {};
+  const salieron = [];
+  for (const m of r.separa) {
+    ultimo = await subir(raiz, m);
+    salieron.push(...(ultimo.salieron ?? []), ...(ultimo.arriba ? [m] : []));
+    if (!ultimo.arriba) return { ...ultimo, n: ultimo.n ?? m, salieron };
+  }
+  return r.deAUno ? { ...ultimo, salieron: salieron.slice(0, -1) } : { ...r, salieron };
+}
+
+/**
+ * Una pasada completa por la receta. `mensaje` es el del commit, cuando el repo no acepta como título lo que se firmó.
+ * @param {string} raiz
+ * @param {number | string} n
+ * @param {{ rama?: string, mensaje?: string }} pide
+ * @returns {Promise<Resultado>}
+ */
+async function deUnaVez(raiz, n, { rama, mensaje }) {
   let f;
   try {
     f = andando(raiz);
@@ -133,7 +158,7 @@ async function subirlo(raiz, f, c, pedida) {
   if ('no' in junto) return junto;
   const sube = { ...revisado, ...junto };
   const prueba = await correr(f.pruebas, f.carpeta, { mas: { CI: '1' } });
-  if (!prueba.ok) return noPasoLasPruebas(f, sube, prueba);
+  if (!prueba.ok) return noPasoLasPruebas(f, c, sube, prueba);
 
   // 5. El ensayo en una copia, si firmó dónde
   const noPaso = f.ensayar ? await ensayar(raiz, f, c, sube) : null;
@@ -141,7 +166,7 @@ async function subirlo(raiz, f, c, pedida) {
 
   // 6. Sin el «pasa» del guardián no sale. Si todavía está leyendo, se le espera
   const sinEl = await esperarAlGuardian(raiz, f, c);
-  if (sinEl) return noSale(f, sube.rama, sinEl);
+  if (sinEl) return noSale(f, sube.rama, sinEl, c);
 
   // 7. Sale: como un PR para una persona del equipo, o a producción
   if (f.porPr) return dejarEnUnPr(raiz, f, c, { ...sube, prueba });
@@ -188,17 +213,22 @@ const suVeredicto = (c, commit = c.commit) => (commit && c.revisado?.commit === 
 
 const PACIENCIA = 10 * 60; // segundos
 /**
- * Espera lo que diga el guardián de este commit. Devuelve '' si pasa, o por qué no sale.
- * EN: Waits for the verdict on this exact commit. Returns '' if it passes, or why it doesn't go out.
+ * Espera lo que diga el guardián de este commit, y de los que salen con él. Devuelve '' si pasan, o por qué no sale.
+ * EN: Waits for the verdict on this exact commit, and on the ones that ship with it. Returns '' if they pass, or why it
+ * doesn't go out.
  * @param {Firma} f
  * @param {Cambio} c
  */
 async function esperarAlGuardian(raiz, f, c) {
-  if (suVeredicto(c)?.pasa) return '';
-  const yaContesto = () => suVeredicto(leerFirma(raiz, 'produccion')?.lista.find((x) => x.n === c.n) ?? {}, c.commit);
-  for (let i = 0; !yaContesto() && i < PACIENCIA; i++) await segundos(1);
+  const suyos = () => {
+    const lista = leerFirma(raiz, 'produccion')?.lista ?? [];
+    return [...(c.con ?? []), c].map(({ n }) => suVeredicto(lista.find((x) => x.n === n) ?? {}));
+  };
+  if (suyos().every((x) => x?.pasa)) return '';
+  for (let i = 0; !suyos().every(Boolean) && i < PACIENCIA; i++) await segundos(1);
   guardar(raiz, f, c); // trae lo que apuntó su gancho
-  const dijo = suVeredicto(c);
+  const dijeron = suyos();
+  const dijo = dijeron.find((x) => x?.pasa === false) ?? (dijeron.every(Boolean) ? dijeron[0] : null);
   if (!dijo) {
     return di(
       'el guardián no contestó en diez minutos, y sin él no sale. Mándalo a revisar otra vez',
@@ -209,13 +239,35 @@ async function esperarAlGuardian(raiz, f, c) {
 }
 
 /**
- * El commit que aprobó el guardián, o el que está leyendo, con lo que trae. { no } si falta algo.
+ * El commit que aprobó el guardián, o el que está leyendo, con lo que trae y con los que salen con él. { no } si falta
+ * algo.
  * @param {Firma} f
  * @param {Cambio} c
+ * @returns {{ no: string } | (Omit<Junto, 'antes' | 'nuevo'> & { espera?: string, salida?: string })}
  */
 function loRevisado(f, c, pedida) {
   const falta = porGuardar(f);
   if (falta) return { no: falta };
+  const deAbajo = losDeAbajo(f, c);
+  const no = noVanJuntos(f, c, deAbajo);
+  if (no) return { no };
+  const abajo = [];
+  for (const x of deAbajo) {
+    const suyo = loDeUno(f, x, x.rama);
+    if ('no' in suyo) return loFrena([...deAbajo, c], x, suyo);
+    if (suyo.espera) return loFrena([...deAbajo, c], x, { no: suyo.espera });
+    abajo.push({ n: x.n, ...suyo });
+  }
+  const suyo = loDeUno(f, c, pedida);
+  return 'no' in suyo ? loFrena([...deAbajo, c], c, suyo) : { ...suyo, abajo };
+}
+
+/**
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @returns {{ no: string } | (Omit<Junto, 'antes' | 'nuevo' | 'abajo'> & { espera?: string, salida?: string })}
+ */
+function loDeUno(f, c, pedida) {
   const rama = laRama(f, c, pedida);
   const commit = deGit(f.carpeta, 'rev-parse', rama);
   const loTiene = c.hoja && c.commit === commit; // se lo mandaron, y todavía no contesta
@@ -229,10 +281,10 @@ function loRevisado(f, c, pedida) {
     };
   }
   if (suVeredicto(c, commit)?.pasa === false) return { no: DIJO_QUE_NO() };
-  const { archivos, llave, espera, salida } = elCambio(f, rama);
+  const { base, encima, archivos, llave, espera, salida } = elCambio(f, c, rama);
   if (!archivos.length) return { no: di('esa rama no cambia nada', 'that branch changes nothing') };
   if (llave) return { no: di(`el cambio lleva una clave (${llave})`, `the change has a key in it (${llave})`) };
-  return { rama, commit, archivos, espera, salida };
+  return { rama, commit, archivos, espera, salida, base: encima ? base : undefined };
 }
 
 /** @param {Firma} f */
@@ -252,18 +304,49 @@ async function yaEstabaMala(f) {
 }
 
 /**
- * El cambio en un solo commit sobre lo último de producción, suelto: es lo que se prueba y lo que va a salir.
+ * El cambio en un solo commit sobre lo último de producción, suelto: es lo que se prueba y lo que va a salir. Los que
+ * van debajo, primero, cada uno en el suyo.
  * @param {Firma} f
  * @param {Cambio} c
+ * @param {Omit<Junto, 'antes' | 'nuevo'>} revisado
+ * @returns {{ no: string } | { antes: string, nuevo: string }}
  */
-function juntar(raiz, f, c, { rama, commit }) {
+function juntar(raiz, f, c, revisado) {
   const { carpeta } = f;
+  const { abajo = [] } = revisado;
   const antes = deGit(carpeta, 'rev-parse', f.rama);
   // Si el programa se corta de aquí en adelante, se sabe a qué volver; y si esa versión venía mala, a esa no se vuelve
   Object.assign(c, { antes, veniaMala: Boolean(f.emergencia) });
+  delete c.con;
   guardar(raiz, f, c);
   deGit(carpeta, 'switch', '--quiet', '--detach', antes);
-  if (!git(carpeta, 'merge', '--squash', rama).ok) {
+  const con = [];
+  for (const { n, ...x } of abajo) {
+    const uno = ponerUno(f, laQue(f, n), x);
+    if ('no' in uno) {
+      const tanda = [...abajo.map((y) => laQue(f, y.n)), c];
+      return loFrena(tanda, laQue(f, n), uno);
+    }
+    con.push({ n, subio: uno.nuevo });
+  }
+  if (con.length) c.con = con;
+  const este = ponerUno(f, c, revisado);
+  if (!('no' in este)) return { antes, ...este };
+  return con.length ? loFrena([...abajo.map((y) => laQue(f, y.n)), c], c, este) : este;
+}
+
+/**
+ * Pone un cambio, en un solo commit, encima de lo que haya abierto.
+ * @param {Firma} f
+ * @param {Cambio} c
+ * @param {{ rama: string, commit: string, base?: string }} suyo
+ * @returns {{ no: string } | { nuevo: string }}
+ */
+function ponerUno(f, c, { rama, commit, base }) {
+  const { carpeta } = f;
+  // Si se hizo encima de otro de la lista, solo lo suyo: lo de abajo ya está
+  const puso = base ? ponerLoSuyo(f, c, { base, commit }) : git(carpeta, 'merge', '--squash', rama);
+  if (!puso.ok) {
     return noSale(
       f,
       rama,
@@ -295,7 +378,7 @@ function juntar(raiz, f, c, { rama, commit }) {
   const nuevo = deGit(carpeta, 'rev-parse', 'HEAD');
   const otros = deGit(carpeta, '-c', 'core.quotepath=off', 'diff', '--name-only', probado).split('\n').join(', ');
   if (otros) return noSale(f, rama, loCambioUnGancho(rama, nuevo, otros));
-  return { antes, nuevo };
+  return { nuevo };
 }
 
 const loCambioUnGancho = (rama, nuevo, archivos) =>
@@ -307,22 +390,34 @@ const loCambioUnGancho = (rama, nuevo, archivos) =>
   );
 
 /**
- * No salió, y HEAD está suelto con el cambio junto: el proyecto vuelve a la rama del cambio.
+ * No salió, y HEAD está suelto con el cambio junto: el proyecto vuelve a la rama del cambio. Si era una tanda (`c`) y el
+ * guardián devolvió uno, se dice cuál, y lo de abajo sí puede salir.
  * @param {Firma} f
+ * @param {Cambio} [c]
+ * @returns {{ no: string, n?: number, separa?: number[] }}
  */
-const noSale = (f, rama, no) => ({ no: no + loQueQuedo(volverALaRama(f.carpeta, rama)) });
+function noSale(f, rama, no, c) {
+  const r = { no: no + loQueQuedo(volverALaRama(f.carpeta, rama)) };
+  if (!c?.con) return r;
+  const tanda = [...c.con.map((x) => laQue(f, x.n)), c];
+  const devuelto = tanda.find((x) => suVeredicto(x)?.pasa === false);
+  return devuelto ? { ...loFrena(tanda, devuelto, r), no: r.no } : r;
+}
 
 /**
  * @param {Firma} f
+ * @param {Cambio} c
  * @param {Junto} sube
  * @param {{ sale: string }} prueba
+ * @returns {Resultado}
  */
-function noPasoLasPruebas(f, { rama }, prueba) {
+function noPasoLasPruebas(f, c, { rama }, prueba) {
   const fallan = di(
     'las pruebas fallan con el cambio junto a lo que ya está en producción. No subió nada',
     "the tests fail with the change on top of what's in production. Nothing went up",
   );
-  return noSale(f, rama, `${fallan}:\n${prueba.sale}`);
+  const r = noSale(f, rama, `${fallan}:\n${prueba.sale}`);
+  return c.con ? deAUno(c, r.no) : r;
 }
 
 /**
@@ -352,6 +447,7 @@ function alRemoto(raiz, f, c, { rama, antes, nuevo }) {
   deGit(carpeta, 'reset', '--keep', antes);
   git(carpeta, 'switch', '--quiet', rama);
   delete c.subio;
+  delete c.con;
   c.estado = 'falta';
   return {
     no: di(`el repositorio no dejó subir: ${empuje.error}`, `the repository didn't let it through: ${empuje.error}`),
@@ -367,7 +463,7 @@ async function desplegarYMirar(raiz, f, c) {
     c.paso = 'desplegar'; // está en la rama, pero todavía no en producción
     guardar(raiz, f, c);
     const d = await correr(f.desplegar, f.carpeta, { minutos: 15 });
-    if (!d.ok) return volverALaSana(raiz, f, c, di(`el despliegue falló:\n${d.sale}`, `the deploy failed:\n${d.sale}`));
+    if (!d.ok) return seDevuelve(raiz, f, c, di(`el despliegue falló:\n${d.sale}`, `the deploy failed:\n${d.sale}`));
   }
   c.paso = 'mirar';
   guardar(raiz, f, c);
@@ -380,8 +476,10 @@ async function desplegarYMirar(raiz, f, c) {
  */
 async function mirarComoQuedo(raiz, f, c) {
   const mal = await quedoSana(f, c.subio);
-  if (mal) return volverALaSana(raiz, f, c, mal);
+  if (mal) return seDevuelve(raiz, f, c, mal);
+  const salieron = tambienSalieron(raiz, f, c);
   c.estado = 'arriba';
+  delete c.con;
   delete c.paso;
   delete f.emergencia;
   f.empujones = 0;
@@ -393,7 +491,33 @@ async function mirarComoQuedo(raiz, f, c) {
     c,
     intento > 1 ? di(`quedó sana al intento ${intento}`, `healthy on attempt ${intento}`) : di('quedó sana', 'healthy'),
   );
-  return { arriba: corta(c.subio), sigue: siguiente(f) };
+  return { arriba: corta(c.subio), salieron, sigue: siguiente(f) };
+}
+
+/**
+ * Dañó producción: se quita. De una tanda no se sabe cuál fue, así que se vuelve completa a la versión de antes.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+const seDevuelve = (raiz, f, c, mal) =>
+  volverALaSana(raiz, f, c, mal, c.con && c.antes ? { entera: { a: c.antes, salen: [] } } : {});
+
+/**
+ * Los que salieron con él quedan arriba, cada uno con su commit. Devuelve cuáles.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+function tambienSalieron(raiz, f, c) {
+  const con = c.con ?? [];
+  if (!con.length) return [];
+  cambiar(raiz, (hoy) => {
+    for (const { n, subio } of con) {
+      Object.assign(laQue(hoy, n), { estado: 'arriba', subio, antes: c.antes, veniaMala: Boolean(c.veniaMala) });
+    }
+  });
+  guardar(raiz, f, c); // trae lo que se acaba de apuntar
+  for (const { n } of con) apuntarSi(raiz, f, laQue(f, n), di('quedó sana', 'healthy'));
+  return con.map((x) => x.n);
 }
 
 // ---------- Si se cortó a la mitad (se cerró la ventana, se fue la luz) ----------
@@ -431,6 +555,7 @@ function noAlcanzoASubir(f, c) {
   const sigueAhi = ramaDeAhora(carpeta) === f.rama && git(carpeta, 'rev-parse', 'HEAD').sale === c.subio;
   if (sigueAhi) deGit(carpeta, 'reset', '--keep', c.antes);
   delete c.subio;
+  delete c.con;
   c.estado = 'falta';
   return null;
 }
@@ -448,16 +573,13 @@ async function terminarSubida(raiz, f, c) {
   alDia(f);
   if (deGit(f.carpeta, 'rev-parse', f.rama) !== c.subio) {
     delete c.paso;
-    return esperar(
-      raiz,
-      f,
-      c,
-      di(
-        `quedó en ${f.rama} sin desplegar, y alguien subió algo encima. Sale con el próximo que se despliegue`,
-        `it was left on ${f.rama} without being deployed, and someone shipped something on top. It goes out with ` +
-          'the next deploy',
-      ),
+    const porque = di(
+      `quedó en ${f.rama} sin desplegar, y alguien subió algo encima. Sale con el próximo que se despliegue`,
+      `it was left on ${f.rama} without being deployed, and someone shipped something on top. It goes out with ` +
+        'the next deploy',
     );
+    for (const { n } of c.con ?? []) esperar(raiz, f, laQue(f, n), porque);
+    return esperar(raiz, f, c, porque);
   }
   if (ramaDeAhora(f.carpeta) !== f.rama) deGit(f.carpeta, 'switch', '--quiet', f.rama);
   return desplegarYMirar(raiz, f, c);

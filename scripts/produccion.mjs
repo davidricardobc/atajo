@@ -174,10 +174,55 @@ function danoProduccion(n, r) {
 }
 
 /**
+ * Varios salieron juntos y dañaron producción: todavía no se sabe cuál fue.
+ * @param {number[]} juntos
+ * @param {Resultado} r
+ */
+function danaronJuntos(juntos, r) {
+  const mal = r.sigueMal
+    ? di(
+        `OJO: al devolverlos sigue mal: ${r.sigueMal}. Nada más sube hasta recuperarla.`,
+        `CAREFUL: it's still bad after taking them back: ${r.sigueMal}. Nothing else goes up until it recovers.`,
+      )
+    : di('Ya volvió a la versión sana.', "It's already back on the healthy version.");
+  return di(
+    `Salieron juntos ${losNumeros(juntos)} y dañaron producción: ${r.mal}\n${mal} Busca cuál fue, corrígelo en su ` +
+      `rama con una prueba que lo habría visto, y desde aquí van de a uno: revisar y subir el ${juntos[0]}, y después ` +
+      'el que sigue.',
+    `${losNumeros(juntos)} went out together and broke production: ${r.mal}\n${mal} Find out which one it was, fix it ` +
+      `on its branch with a test that would have caught it, and from here on they go one by one: review and ship ` +
+      `${juntos[0]}, and then the next one.`,
+  );
+}
+
+/**
+ * Lo que ya quedó arriba en la misma orden, antes de contar el que no.
  * @param {string} n
  * @param {Resultado} r
  */
 function contar(n, r) {
+  const cual = String(r.n ?? n);
+  if (r.arriba && r.salieron?.length) {
+    const todos = losNumeros([...r.salieron, Number(cual)]);
+    return (
+      di(
+        `${todos} quedaron en producción y sana (${r.arriba}), cada uno en su commit.`,
+        `${todos} are live and healthy (${r.arriba}), each in its own commit.`,
+      ) + ` ${loQueSigue(r.sigue)}`
+    );
+  }
+  if (r.juntos) return danaronJuntos(r.juntos, r);
+  const ya = r.salieron?.length
+    ? di(`En vivo y sana: ${losNumeros(r.salieron)}.\n`, `Live and healthy: ${losNumeros(r.salieron)}.\n`)
+    : '';
+  return ya + contarUno(cual, r);
+}
+
+/**
+ * @param {string} n
+ * @param {Resultado} r
+ */
+function contarUno(n, r) {
   if (r.arriba) {
     return (
       `${di(`El ${n} quedó en producción y sana (${r.arriba}).`, `${n} is live and healthy (${r.arriba}).`)} ` +
@@ -212,6 +257,24 @@ function contar(n, r) {
   return di(`El ${n} no subió: ${r.no}`, `${n} didn't go up: ${r.no}`);
 }
 
+/** Lo que se le manda al guardián, tal cual. @param {{ n: number, hoja: string, commit: string }[]} porLeer */
+function elEncargo(porLeer) {
+  const [{ hoja, commit }] = porLeer;
+  if (porLeer.length === 1) {
+    return di(
+      `Lee ${hoja} y decide si el commit ${commit.slice(0, 7)} puede ir a producción.`,
+      `Read ${hoja} and decide whether commit ${commit.slice(0, 7)} can go to production.`,
+    );
+  }
+  const hojas = porLeer.map((x) => x.hoja).join('\n');
+  return di(
+    `Lee estas ${porLeer.length} hojas y decide, una por una, si su commit puede ir a producción. Van uno encima del ` +
+      `otro y salen juntos; el proyecto ya los tiene todos.\n${hojas}`,
+    `Read these ${porLeer.length} sheets and decide, one by one, whether each commit can go to production. They go one ` +
+      `on top of the other and ship together; the project already has all of them.\n${hojas}`,
+  );
+}
+
 // ---------- Las órdenes ----------
 
 const salioMal = () => {
@@ -234,9 +297,9 @@ const HACE = {
   revisar(raiz, n, b) {
     const r = revisar(raiz, n, { rama: b.rama, guardar: b.guardar });
     if ('espera' in r) return contar(n, r);
-    const corto = r.commit.slice(0, 7);
-    if (r.dif) {
-      return [
+    const releelo =
+      r.dif &&
+      [
         di(
           'Solo cambia unas palabras, así que no hace falta otro agente. Reléelo tú: ¿dice lo que pidió, está bien ' +
             'escrito y no queda la frase vieja en otra página?',
@@ -244,13 +307,32 @@ const HACE = {
             'they asked, is it well written, and is the old wording gone from the other pages?',
         ),
         r.dif,
-        di(
-          `Si está bien: ${orden('subir', 'ship', n)}, en segundo plano. Se prueba y se ensaya igual que los demás.`,
-          `If it's right: ${orden('subir', 'ship', n)}, in the background. It's tested and rehearsed like the others.`,
-        ),
       ].join('\n\n');
+    const sube = orden('subir', 'ship', r.hasta);
+    const antes = r.otro
+      ? di(
+          `Guardado. Sigue de una con ${orden('empezar', 'start', r.otro)}, que se hace encima de este: se revisan, se ` +
+            'ensayan y salen juntos, y esperas una sola vez. Si por ahora no vas a hacer más, manda lo que hay:',
+          `Saved. Go straight on with ${orden('empezar', 'start', r.otro)}, which is built on top of this one: they are ` +
+            "reviewed, rehearsed and shipped together, and you wait only once. If you're not doing more for now, send " +
+            'what there is:',
+        )
+      : '';
+    if (!r.porLeer.length) {
+      return [
+        releelo,
+        antes,
+        di(
+          `${r.dif ? 'Si está bien: ' : 'Ya está revisado: '}${sube}, en segundo plano. Se prueba y se ensaya igual que los demás.`,
+          `${r.dif ? "If it's right: " : "It's already reviewed: "}${sube}, in the background. It's tested and rehearsed like the others.`,
+        ),
+      ]
+        .filter(Boolean)
+        .join('\n\n');
     }
     return [
+      releelo,
+      antes,
       r.revisor
         ? di(
             `Mándaselo al mismo guardián de antes, que ya conoce el proyecto, con este encargo tal cual (SendMessage a ` +
@@ -262,18 +344,17 @@ const HACE = {
             'Mándalo al agente `guardian`, en segundo plano, con este encargo tal cual:',
             'Send it to the `guardian` agent, in the background, with this assignment as it is:',
           ),
+      elEncargo(r.porLeer),
       di(
-        `Lee ${r.hoja} y decide si el commit ${corto} puede ir a producción.`,
-        `Read ${r.hoja} and decide whether commit ${corto} can go to production.`,
-      ),
-      di(
-        `Y sin esperarlo, en el mismo mensaje: ${orden('subir', 'ship', n)}, también en segundo plano. Mientras él ` +
+        `Y sin esperarlo, en el mismo mensaje: ${sube}, también en segundo plano. Mientras él ` +
           'lee, corre las pruebas y lo ensaya; a producción solo llega con su «pasa». Espera el aviso de que terminó.',
-        `And without waiting for it, in the same message: ${orden('subir', 'ship', n)}, in the background too. While ` +
+        `And without waiting for it, in the same message: ${sube}, in the background too. While ` +
           'it reads, that runs the tests and the rehearsal; it only reaches production with its "pass". Wait to be ' +
           "told it's done.",
       ),
-    ].join('\n\n');
+    ]
+      .filter(Boolean)
+      .join('\n\n');
   },
 
   async subir(raiz, n, b) {
