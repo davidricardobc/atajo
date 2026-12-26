@@ -40,7 +40,7 @@ import {
 } from './produccion/comandos.mjs';
 import { volverALaSana } from './produccion/devolver.mjs';
 import { conFirma, losDeEncima, losNumeros, versionDeAntes } from './produccion/encima.mjs';
-import { ensayar } from './produccion/ensayar.mjs';
+import { ensayar, yaNoSale } from './produccion/ensayar.mjs';
 import {
   andando,
   esperar,
@@ -106,9 +106,9 @@ export async function subir(raiz, n, { rama, mensaje } = {}) {
 
 /**
  * La receta. Cada paso contesta null si se puede seguir, o lo que hay que decir si hasta ahí llegó. Producción no se
- * toca antes del 6, salvo para terminar lo que quedó a medias.
+ * toca antes del 7, salvo para terminar lo que quedó a medias.
  * EN: The recipe. Each step returns null to go on, or what to say if this is as far as it gets. Production isn't
- * touched before step 6, except to finish something left halfway.
+ * touched before step 7, except to finish something left halfway.
  * @param {Firma} f
  * @param {Cambio} c
  */
@@ -117,7 +117,7 @@ async function subirlo(raiz, f, c, pedida) {
   const pendiente = noLeToca(f, c) ?? (await terminarLoCortado(raiz, f, c));
   if (pendiente) return pendiente;
 
-  // 2. El cambio es el mismo que aprobó el guardián, y no trae una clave ni algo que espere otro sí
+  // 2. El cambio es el mismo que leyó, o está leyendo, el guardián, y no trae una clave ni algo que espere otro sí
   const revisado = loRevisado(f, c, pedida);
   if ('no' in revisado) return revisado;
   if (revisado.espera) return esperar(raiz, f, c, revisado.espera, revisado.salida);
@@ -139,12 +139,16 @@ async function subirlo(raiz, f, c, pedida) {
   const noPaso = f.ensayar ? await ensayar(raiz, f, c, sube) : null;
   if (noPaso) return noPaso;
 
-  // 6. Sale: como un PR para una persona del equipo, o a producción
+  // 6. Sin el «pasa» del guardián no sale. Si todavía está leyendo, se le espera
+  const sinEl = await esperarAlGuardian(raiz, f, c);
+  if (sinEl) return noSale(f, sube.rama, sinEl);
+
+  // 7. Sale: como un PR para una persona del equipo, o a producción
   if (f.porPr) return dejarEnUnPr(raiz, f, c, { ...sube, prueba });
   const noSubio = alRemoto(raiz, f, c, sube);
   if (noSubio) return noSubio;
 
-  // 7. Se despliega y se mira. Si no queda sana, vuelve sola a la versión de antes
+  // 8. Se despliega y se mira. Si no queda sana, vuelve sola a la versión de antes
   return desplegarYMirar(raiz, f, c);
 }
 
@@ -175,8 +179,37 @@ function noLeToca(f, c) {
   return null;
 }
 
+const DIJO_QUE_NO = () =>
+  di(
+    'el guardián dijo que no pasa: corrige lo que encontró y mándalo a revisar otra vez',
+    "the guardian said it doesn't pass: fix what it found and send it for review again",
+  );
+const suVeredicto = (c, commit = c.commit) => (commit && c.revisado?.commit === commit ? c.revisado : null);
+
+const PACIENCIA = 10 * 60; // segundos
 /**
- * El commit que aprobó el guardián, con lo que trae. { no } si falta algo.
+ * Espera lo que diga el guardián de este commit. Devuelve '' si pasa, o por qué no sale.
+ * EN: Waits for the verdict on this exact commit. Returns '' if it passes, or why it doesn't go out.
+ * @param {Firma} f
+ * @param {Cambio} c
+ */
+async function esperarAlGuardian(raiz, f, c) {
+  if (suVeredicto(c)?.pasa) return '';
+  const yaContesto = () => suVeredicto(leerFirma(raiz, 'produccion')?.lista.find((x) => x.n === c.n) ?? {}, c.commit);
+  for (let i = 0; !yaContesto() && i < PACIENCIA; i++) await segundos(1);
+  guardar(raiz, f, c); // trae lo que apuntó su gancho
+  const dijo = suVeredicto(c);
+  if (!dijo) {
+    return di(
+      'el guardián no contestó en diez minutos, y sin él no sale. Mándalo a revisar otra vez',
+      "the guardian didn't answer in ten minutes, and nothing goes out without it. Send it for review again",
+    );
+  }
+  return dijo.pasa ? yaNoSale(raiz, f) : DIJO_QUE_NO(); // mientras se esperaba, la persona pudo pedir que parara
+}
+
+/**
+ * El commit que aprobó el guardián, o el que está leyendo, con lo que trae. { no } si falta algo.
  * @param {Firma} f
  * @param {Cambio} c
  */
@@ -185,7 +218,8 @@ function loRevisado(f, c, pedida) {
   if (falta) return { no: falta };
   const rama = laRama(f, c, pedida);
   const commit = deGit(f.carpeta, 'rev-parse', rama);
-  if (c.revisado?.commit !== commit) {
+  const loTiene = c.hoja && c.commit === commit; // se lo mandaron, y todavía no contesta
+  if (!suVeredicto(c, commit) && !loTiene) {
     return {
       no: di(
         `falta que lo revise el guardián en su última versión (${corta(commit)}): node scripts/produccion.mjs ` +
@@ -194,14 +228,7 @@ function loRevisado(f, c, pedida) {
       ),
     };
   }
-  if (!c.revisado.pasa) {
-    return {
-      no: di(
-        'el guardián dijo que no pasa: corrige lo que encontró y mándalo a revisar otra vez',
-        "the guardian said it doesn't pass: fix what it found and send it for review again",
-      ),
-    };
-  }
+  if (suVeredicto(c, commit)?.pasa === false) return { no: DIJO_QUE_NO() };
   const { archivos, llave, espera, salida } = elCambio(f, rama);
   if (!archivos.length) return { no: di('esa rama no cambia nada', 'that branch changes nothing') };
   if (llave) return { no: di(`el cambio lleva una clave (${llave})`, `the change has a key in it (${llave})`) };

@@ -147,6 +147,7 @@ export async function volverALaSana(raiz, f, c, loQuePaso, { fuera, sana, entera
   delete c.subio;
   delete c.adelante;
   delete c.revisado; // lo corregido se revisa otra vez
+  delete c.hoja; // y si el guardián contesta tarde sobre este, ya no cuenta
   c.estado = 'falta';
   if (!sana && (sigueMal || !fuera)) c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle });
   const paso = { detalle, volvio, salen };

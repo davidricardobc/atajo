@@ -542,7 +542,7 @@ test('lo que sigue es lo de hoy, aunque se haya anotado después; si ella pone o
   conMarta((raiz, poner) => {
     poner(
       'mis-cosas/bitacora/pendientes.md',
-      '# Pendientes\n\n## Cola\n\n1. Pagar la harina.\n2. Entregar el sábado.\n\n## Del usuario\n',
+      '# Pendientes\n\n## Cola\n\n1. Pagar la harina.\n2. Entregar las cajas.\n\n## Del usuario\n',
     );
     const cual = () => {
       const e = estado(raiz);

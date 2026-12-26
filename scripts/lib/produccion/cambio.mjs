@@ -19,6 +19,7 @@ import { elQueBorra, esMigracion } from './borra-datos.mjs';
 import { corta, deGit, git, hayRama, porGuardar, ramaDeAhora } from './comandos.mjs';
 import { andando, cambiar, esperar, FINAL, guardar, laQue, seRetoma, sigueVigente } from './lista.mjs';
 import { loQueFallo, noLoAcepto, yaEsta } from './textos.mjs';
+import { elMismoRevisor } from './veredicto.mjs';
 
 // ---------- Su rama ----------
 
@@ -335,5 +336,5 @@ export function revisar(raiz, n, { rama: pedida, guardar: mensaje } = {}) {
   }
   c.hoja = escribirHoja(raiz, f, c, { base, rama, archivos, dif });
   guardar(raiz, f, c);
-  return { hoja: c.hoja, commit, archivos };
+  return { hoja: c.hoja, commit, archivos, revisor: elMismoRevisor(f) };
 }

@@ -35,6 +35,7 @@ function noPaso(raiz, f, c, detalle, suPagina) {
     );
   c.intentos.push({ commit: c.commit, cuando: Date.now(), detalle, ensayo: true });
   delete c.revisado; // lo corregido se revisa otra vez
+  delete c.hoja; // y si el guardián contesta tarde sobre este, ya no cuenta
   const van = c.intentos.length;
   const apartada = van >= INTENTOS && f.emergencia !== c.n; // el que recupera producción no se aparta
   if (apartada) Object.assign(c, { estado: 'apartada', porque: porqueNoSalio(c) });

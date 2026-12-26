@@ -10,6 +10,7 @@
 import path from 'node:path';
 import { leerTexto } from '../comun.mjs';
 import { di } from '../idiomas.mjs';
+import { MINUTO } from './comandos.mjs';
 import { cambiar, firmada } from './lista.mjs';
 
 const VEREDICTO =
@@ -48,13 +49,34 @@ function abrioLaHoja(conversacion, c) {
   }
 }
 
+const van = (revisor, id) => (revisor?.id === id ? revisor.van : 0);
+
+// Lo que el guardián ya leyó sale casi gratis durante cinco minutos: después, retomarlo cuesta lo mismo que abrir otro
+const FRESCO = 5 * MINUTO;
+const HASTA = 8; // cambios seguidos: con más, la conversación se le hace larga
+
+/**
+ * El guardián que ya conoce este proyecto y puede con el que sigue, o ''.
+ * @param {import('./tipos.mjs').Firma} f
+ */
+export function elMismoRevisor(f, sesion = process.env.CLAUDE_CODE_SESSION_ID, ahora = Date.now()) {
+  const r = f.revisor;
+  return r && sesion && r.sesion === sesion && r.van < HASTA && ahora - r.cuando < FRESCO ? r.id : '';
+}
+
 /**
  * Lo llama el hook SubagentStop cuando termina el guardián. Solo cuenta si de verdad abrió la hoja de ese commit.
  * Devuelve el veredicto, { falta } con lo que le faltó decir, o null si no era eso.
  */
 export function apuntarVeredicto(
   raiz,
-  { agent_type: tipo = '', last_assistant_message: dijo = '', agent_transcript_path: conversacion = '' } = {},
+  {
+    agent_type: tipo = '',
+    agent_id: id = '',
+    session_id: sesion = '',
+    last_assistant_message: dijo = '',
+    agent_transcript_path: conversacion = '',
+  } = {},
   ahora = new Date(),
 ) {
   if (!/(?:^|:)guardian$/i.test(tipo)) return null;
@@ -74,6 +96,7 @@ export function apuntarVeredicto(
       ),
     };
   }
+  if (!c.hoja) return null; // ese ya falló en el ensayo mientras él lo leía: se corrige y se revisa otra vez
   if (!abrioLaHoja(conversacion, c)) {
     return {
       falta: di(
@@ -97,6 +120,7 @@ export function apuntarVeredicto(
   };
   cambiar(raiz, (hoy) => {
     hoy.empujones = 0;
+    if (id) hoy.revisor = { id, sesion, cuando: revisado.cuando, van: van(hoy.revisor, id) + 1 };
     const suyo = hoy.lista.find((x) => x.n === c.n);
     if (!suyo) return; // mientras tanto firmó otra lista más corta, y ya no está
     suyo.revisado = revisado;

@@ -236,18 +236,27 @@ const HACE = {
     if ('espera' in r) return contar(n, r);
     const corto = r.commit.slice(0, 7);
     return [
-      di(
-        'Mándalo al agente `guardian` con este encargo, tal cual:',
-        'Send it to the `guardian` agent with this assignment, as it is:',
-      ),
+      r.revisor
+        ? di(
+            `Mándaselo al mismo guardián de antes, que ya conoce el proyecto, con este encargo tal cual (SendMessage a ` +
+              `\`${r.revisor}\`; si no se puede, un agente \`guardian\` nuevo, en segundo plano):`,
+            `Send it to the same guardian as before, who already knows the project, with this assignment as it is ` +
+              `(SendMessage to \`${r.revisor}\`; if that's not possible, a new \`guardian\` agent, in the background):`,
+          )
+        : di(
+            'Mándalo al agente `guardian`, en segundo plano, con este encargo tal cual:',
+            'Send it to the `guardian` agent, in the background, with this assignment as it is:',
+          ),
       di(
         `Lee ${r.hoja} y decide si el commit ${corto} puede ir a producción.`,
         `Read ${r.hoja} and decide whether commit ${corto} can go to production.`,
       ),
       di(
-        `Si pasa: ${orden('subir', 'ship', n)} (se demora unos minutos: córrelo en segundo plano y espera el aviso).`,
-        `If it passes: ${orden('subir', 'ship', n)} (it takes a few minutes: run it in the background and wait ` +
-          'to be told).',
+        `Y sin esperarlo, en el mismo mensaje: ${orden('subir', 'ship', n)}, también en segundo plano. Mientras él ` +
+          'lee, corre las pruebas y lo ensaya; a producción solo llega con su «pasa». Espera el aviso de que terminó.',
+        `And without waiting for it, in the same message: ${orden('subir', 'ship', n)}, in the background too. While ` +
+          'it reads, that runs the tests and the rehearsal; it only reaches production with its "pass". Wait to be ' +
+          "told it's done.",
       ),
     ].join('\n\n');
   },

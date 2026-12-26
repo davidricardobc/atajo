@@ -122,6 +122,8 @@ export interface Firma extends Propuesta {
   pausa?: number;
   /** Los permisos y preguntas que nadie contestó, y en qué parte de la conversación están. */
   pidio?: { que: string; cuando: number; donde?: string; id?: string }[];
+  /** El guardián que lleva esta lista: si acaba de contestar, se le manda el que sigue en vez de abrir otro. */
+  revisor?: { id: string; sesion: string; cuando: number; van: number };
   /** Ya no sube nada más. `sola`: porque no quedaba nada por hacer. */
   cerrada?: { cuando: number; porque: string; sola?: boolean };
 }

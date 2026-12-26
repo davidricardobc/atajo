@@ -7,7 +7,7 @@ The code is in Spanish. This is the same function with its names translated, so 
 [the real one](../scripts/lib/produccion.mjs): look for `subirlo`, which means "ship it".
 
 Before this, the person has signed the list, Claude has written the change on its own branch, and the reviewer has read
-that exact commit.
+that exact commit, or is reading it: steps 1 to 5 don't touch production, so they don't wait.
 
 ```js
 /** Each step returns null to go on, or what to say if this is as far as it gets. */
@@ -16,7 +16,7 @@ async function shipIt(root, sig, change, branch) {
   const pending = notItsTurn(sig, change) ?? (await finishWhatWasCut(root, sig, change));
   if (pending) return pending;
 
-  // 2. It's the same commit the reviewer approved, with no key in it and nothing that needs its own yes
+  // 2. It's the same commit the reviewer has read, or is reading, with no key in it and nothing that needs its own yes
   const reviewed = whatWasReviewed(sig, change, branch);
   if ('no' in reviewed) return reviewed;
   if (reviewed.waits) return wait(root, sig, change, reviewed.waits, reviewed.wayOut);
@@ -38,12 +38,16 @@ async function shipIt(root, sig, change, branch) {
   const notReady = sig.rehearse ? await rehearse(root, sig, change, ship) : null;
   if (notReady) return notReady;
 
-  // 6. Out it goes: as a pull request for someone on the team, or to production
+  // 6. Without the reviewer's "pass" it doesn't go out. If it's still reading, wait for it
+  const without = await waitForTheReviewer(root, sig, change);
+  if (without) return doesNotShip(sig, ship.reviewedBranch, without);
+
+  // 7. Out it goes: as a pull request for someone on the team, or to production
   if (sig.byPr) return leaveItInAPr(root, sig, change, { ...ship, result });
   const refused = toTheRemote(root, sig, change, ship);
   if (refused) return refused;
 
-  // 7. Deploy it and look. If it isn't healthy, it goes back to the version before on its own
+  // 8. Deploy it and look. If it isn't healthy, it goes back to the version before on its own
   return deployAndLook(root, sig, change);
 }
 ```
@@ -57,8 +61,9 @@ async function shipIt(root, sig, change, branch) {
 | 3 | `yaEstabaMala` | Blaming the change for something that was already wrong | [`produccion-dana`](../scripts/pruebas/produccion-dana.test.mjs) |
 | 4 | `juntar`, `noPasoLasPruebas` | Tests that pass on the branch and fail next to what someone else shipped yesterday | [`produccion-cuida`](../scripts/pruebas/produccion-cuida.test.mjs) |
 | 5 | `ensayar` | Finding out in production what no test covers | [`produccion-ensayo`](../scripts/pruebas/produccion-ensayo.test.mjs) |
-| 6 | `dejarEnUnPr`, `alRemoto` | Pushing over someone's work, or to a branch that only takes pull requests | [`produccion-pr`](../scripts/pruebas/produccion-pr.test.mjs) |
-| 7 | `desplegarYMirar`, `volverALaSana` | Calling it done because the deploy command ended well | [`produccion-encima`](../scripts/pruebas/produccion-encima.test.mjs) |
+| 6 | `esperarAlGuardian` | Shipping something nobody else looked at, or before the answer comes | [`produccion-revisor`](../scripts/pruebas/produccion-revisor.test.mjs) |
+| 7 | `dejarEnUnPr`, `alRemoto` | Pushing over someone's work, or to a branch that only takes pull requests | [`produccion-pr`](../scripts/pruebas/produccion-pr.test.mjs) |
+| 8 | `desplegarYMirar`, `volverALaSana` | Calling it done because the deploy command ended well | [`produccion-encima`](../scripts/pruebas/produccion-encima.test.mjs) |
 
 ## Four questions worth asking
 
@@ -77,7 +82,7 @@ next run starts from the new production.
 Code keeps that conversation. A signature file that some program left behind isn't enough. What a program running as you
 could still forge is in [the known limits](architecture.md#what-it-does-not-do-and-what-gets-past-it).
 
-**What gets past all seven?** A mistake that no test covers, the reviewer doesn't see and the page doesn't show. The
+**What gets past all eight?** A mistake that no test covers, the reviewer doesn't see and the page doesn't show. The
 reviewer is also Claude, so it can miss what Claude missed. Healthy means that the address answers three times in a row
 with the phrase you chose, if you chose one, and nothing more. That's why the changes are small, go one at a time, and each one is a single
 commit that can be taken out.

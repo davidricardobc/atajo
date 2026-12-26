@@ -120,6 +120,7 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    answers today.
 2. Changes go one at a time, each on its own branch.
 3. The `guardian`, an agent that can only read, gets a sheet with the whole diff and says yes or no.
+   One guardian takes the whole list, so it reads the project once. It never sees how the change was made.
    Its answer counts for that exact commit, and only if its transcript shows it opened the sheet.
    What it notes without blocking reaches the person: when the list ends, a hook compares those notes
    with what Claude just told them and hands back the ones it left out.
@@ -131,6 +132,7 @@ step, so a program owns the order. Claude writes each change and fixes what fail
    what will ship. The repo's own commit hooks run too. If one of them refuses the commit, or changes a
    file the guardian didn't see, nothing ships and the project goes back to the change's branch. The
    command that ships it is the text copied into the signature; a script it calls can still change.
+   The tests and the rehearsal run while the guardian reads; nothing reaches production before its yes.
 6. If the person signed a copy, that same result goes there first, and the copy has to answer what
    production must answer. If something fails, it fails there: nothing ships, Claude gets what the copy
    answered, and after three tries the change is set aside. The program refuses the rehearsal commands

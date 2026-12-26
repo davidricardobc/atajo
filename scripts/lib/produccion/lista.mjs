@@ -79,7 +79,20 @@ export function firmada(raiz, ahora = Date.now()) {
   return f && !f.cerrada && ahora < f.hasta ? f : null;
 }
 
-const DE_LOS_GANCHOS = ['cerrada', 'pausa', 'pidio'];
+const DE_LOS_GANCHOS = ['cerrada', 'pausa', 'pidio', 'revisor'];
+
+/**
+ * El guardián puede contestar mientras el cambio se ensaya: lo que apuntó su gancho no se pisa.
+ * @param {Cambio} c
+ * @param {Firma} hoy
+ */
+function tomarElVeredicto(c, hoy) {
+  const alla = hoy.lista.find((x) => x.n === c.n);
+  if (!c.hoja || !alla?.revisado || alla.revisado.commit !== c.commit) return;
+  if (alla.revisado.cuando <= (c.revisado?.cuando ?? 0)) return;
+  Object.assign(c, { revisado: alla.revisado, devueltas: alla.devueltas });
+  if (!c.devueltas) delete c.devueltas;
+}
 /**
  * Guarda ese cambio de la lista. Lo de los demás, y lo que apuntaron los ganchos mientras tanto, queda como esté.
  * @param {Firma} f
@@ -97,6 +110,7 @@ export function guardar(raiz, f, c) {
           f[k] = hoy[k];
         }
       }
+      if (c) tomarElVeredicto(c, hoy);
       f.lista = f.lista.map((x, i) => (x.n === c?.n ? x : hoy.lista[i]));
     }
     guardarFirma(raiz, 'produccion', f);

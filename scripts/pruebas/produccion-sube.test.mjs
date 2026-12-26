@@ -60,7 +60,7 @@ test('lo que el guardián avisa sin frenar le llega a la persona cuando el cambi
 test('sin la revisión de ese commit exacto, no sube', () =>
   conTienda(async ({ raiz, hacer, carpeta, enVivo, lista }) => {
     hacer(1, { 'pagina.txt': 'Tienda de Ana\nCarrito\nUno\n' }, '');
-    assert.match((await subir(raiz, 1)).no, /falta que lo revise el guardián/);
+    assert.match((await subir(raiz, 1)).no, /el guardián no contestó en diez minutos, y sin él no sale/);
     const sha = lista().lista[0].commit;
     // Quien no abrió la hoja, no es el guardián o habla de otro commit, no cuenta
     const dice = (last_assistant_message) =>
