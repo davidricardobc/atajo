@@ -91,15 +91,15 @@ It's 22 and not 24 because in two projects one change had to wait for the person
 
 **This exam doesn't say Atajo writes better code.** It says what's left when nobody is watching: a list the person signed, one commit per change, and another agent that read each one. In that exam it took about five times as long and cost about five times as much; that has come down since, and it's right below. If you're there to look at it yourself, you don't need it.
 
-**Then we made it shorter and cheaper.** Almost half the cost was the reviewer, which read the project from scratch for every change. Now there's one for the whole list, and while it reads, the tests and the rehearsal are already running. Nothing goes out without its "pass", same as before. We measured it on three of the six projects, once each:
+**Then we made it shorter and cheaper.** Almost half the cost was the reviewer, which read the project from scratch for every change. The rest was waiting in line, one change after another. Now the changes are made back to back, the reviewer reads them together with a verdict for each, and while it reads, the tests and the rehearsal are already running. They ship at the same time, each in its own commit. Nothing goes out without its "pass", same as before. We measured it on three of the six projects, once each:
 
 | Average of the same three projects | Claude Code on its own | Atajo in the exam | Atajo 1.1 |
 |---|:-:|:-:|:-:|
 | Changes live and right, of 12 | 12 | 12 | 12 |
-| Until it was done | 2.3 min | 11.7 min | 7.4 min |
-| What it would cost, billed per use | USD 0.36 | USD 1.87 | USD 1.14 |
+| Until it was done | 2.3 min | 11.7 min | 4.2 min |
+| What it would cost, billed per use | USD 0.36 | USD 1.87 | USD 0.78 |
 
-These are projects we already knew, and three runs: it says how much came down, it isn't another exam. It's still about three times what Claude Code takes and costs on its own.
+These are projects we already knew, and three runs: it says how much came down, it isn't another exam. It's still about twice what Claude Code takes and costs on its own. In the round before, the nursery went wrong: once one change was fixed the others clashed with it, three ended up in a single commit, and it took 9.5 minutes. That was fixed in the program before measuring this one. [All four rounds](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/README.md#the-same-work-for-less).
 
 **Where they missed.** In what the program checks, nowhere. Reading the runs turned up two things it wasn't looking at, both at the nursery:
 

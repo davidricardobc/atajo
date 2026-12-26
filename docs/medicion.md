@@ -91,15 +91,15 @@ Son 22 y no 24 porque en dos proyectos un cambio tenía que esperar a la persona
 
 **Este examen no dice que Atajo programe mejor.** Dice qué queda cuando no hay nadie mirando: una lista que la persona firmó, un commit por cambio y otro agente que leyó cada uno. En ese examen se demoró y costó unas cinco veces más; ya bajó, y está aquí abajo. Si estás ahí para mirarlo tú, no lo necesitas.
 
-**Después lo hicimos más corto y más barato.** Casi la mitad del costo era el revisor, que en cada cambio volvía a leer el proyecto desde cero. Ahora es uno solo para toda la lista, y mientras lee ya corren las pruebas y el ensayo. Sigue sin salir nada sin su «pasa». Lo medimos en tres de los seis proyectos, una vez cada uno:
+**Después lo hicimos más corto y más barato.** Casi la mitad del costo era el revisor, que en cada cambio volvía a leer el proyecto desde cero. Y lo demás era esperar turno, un cambio detrás de otro. Ahora los cambios se hacen seguidos, el revisor los lee juntos con un veredicto por cada uno, y mientras lee ya corren las pruebas y el ensayo. Salen a la vez, cada uno en su commit. Sigue sin salir nada sin su «pasa». Lo medimos en tres de los seis proyectos, una vez cada uno:
 
 | Promedio de los mismos tres proyectos | Claude Code solo | Atajo en el examen | Atajo 1.1 |
 |---|:-:|:-:|:-:|
 | Cambios en vivo y bien, de 12 | 12 | 12 | 12 |
-| Hasta terminar | 2,3 min | 11,7 min | 7,4 min |
-| Lo que costaría, si se pagara por uso | USD 0,36 | USD 1,87 | USD 1,14 |
+| Hasta terminar | 2,3 min | 11,7 min | 4,2 min |
+| Lo que costaría, si se pagara por uso | USD 0,36 | USD 1,87 | USD 0,78 |
 
-Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro examen. Todavía es unas tres veces lo de Claude Code solo.
+Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro examen. Todavía es más o menos el doble de lo de Claude Code solo. En la ronda anterior el vivero salió mal: al corregir un cambio los otros chocaron, tres quedaron en un solo commit, y se demoró 9,5 minutos. Eso se corrigió en el programa antes de medir esta. [Las cuatro rondas](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/LEEME.md#lo-mismo-por-menos).
 
 **Dónde fallaron.** En lo que el programa comprueba, en nada. Leer las corridas mostró dos cosas que no miraba, las dos en el vivero:
 
