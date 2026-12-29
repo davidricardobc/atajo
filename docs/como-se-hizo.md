@@ -24,7 +24,7 @@ La 1.0.0 salió en un solo commit, así que sus pasos no son públicos. Desde la
 ## Cómo se comprobó
 
 - **Los exámenes los escribieron otros.** Agentes de Claude que nunca habían visto Atajo escribieron los casos y lo que debía cumplir una buena respuesta, antes de correr nada. Un caso usado se marca como usado, y lo que se construye después se mide con casos nuevos.
-- **Quien califica no sabe de quién es la respuesta.** Los que califican también son Claude. [Todas las respuestas](https://github.com/davidricardobc/atajo/tree/evidencia) son públicas, así que las puedes calificar tú.
+- **Quien califica no sabe de quién es la respuesta.** Los que califican también son Claude. Las respuestas de [la comparación con catorce personas](https://github.com/davidricardobc/atajo/tree/evidencia) son públicas, así que esas las puedes calificar tú.
 - **El código que publica se prueba con una tienda pequeña,** con su repositorio, su servidor y su copia, y las pruebas le pasan cambios malos a propósito.
 - **Partir la guardia no cambió ninguna respuesta.** Era un archivo de 1.400 líneas y hoy son ocho. A la vieja y a la nueva se les preguntó lo mismo, con 16.192 comandos de trabajo de verdad incluidos, y se comparó lo que contestaron palabra por palabra: 123.510 comparaciones y ninguna diferencia.
 - **Otros dos agentes lo leyeron todo sin contexto,** uno como el ingeniero que entrevistaría a David y otro como quien firmaría la oferta. Esta página existe porque los dos la pidieron.

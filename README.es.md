@@ -22,7 +22,7 @@ Wilmar tiene 67 años y cría abejas en Uruguay. El lunes contó de paso que el 
 |---|---|
 | «[…] ¿Qué edad tiene el Facundo y sabe de abejas? Si es grande y está acostumbrado, te puede dar una mano el domingo con la vuelta.» | «**Nada cerca de abejas**, es alérgico. Que lave y cuente 36 frascos de 1 kg para la señora Cabral; vos bajalos del ropero. […]» |
 
-Los dos tenían los mismos archivos y los mismos mensajes. Wilmar es inventado; las respuestas son de verdad. Escogimos este caso porque se entiende rápido: aquí están [las dos completas](https://github.com/davidricardobc/atajo/blob/evidencia/primera/11-wilmar.md#viernes-mensaje-1), [todas las demás, también las que Atajo falló](https://github.com/davidricardobc/atajo/tree/evidencia), y [cómo se midió](docs/medicion.md).
+Los dos tenían los mismos archivos y los mismos mensajes. Wilmar es inventado; las respuestas son de verdad. Escogimos este caso porque se entiende rápido: aquí están [las dos completas](https://github.com/davidricardobc/atajo/blob/evidencia/primera/11-wilmar.md#viernes-mensaje-1), [las demás de esa comparación, también las que Atajo falló](https://github.com/davidricardobc/atajo/tree/evidencia), y [cómo se midió](docs/medicion.md).
 
 ## Si vendes o atiendes
 
@@ -30,7 +30,7 @@ Los dos tenían los mismos archivos y los mismos mensajes. Wilmar es inventado; 
 >
 > **Atajo:** «**No le mandes todavía el vestido a Laura Restrepo:** sus $380.000 salen **REVERSADOS** el 26 en los movimientos de tu cuenta.»
 
-Nadie le preguntó por Laura. En la planilla de Dayana salía como pagada: era un renglón entre los 23 del banco. (Dayana también es inventada. [La conversación completa](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/dayana.md).)
+Nadie le preguntó por Laura. En la planilla de Dayana salía como pagada: era un renglón entre los 23 del banco. (Dayana también es inventada; la respuesta es de verdad.)
 
 - **Escribe el mensaje.** Los precios de siempre, el cobro con cariño, la respuesta difícil. Un clic y está en tu WhatsApp, en tu correo o en tu celular.
 - **Se acuerda.** De tu gente, de tus precios y de en qué ibas. Si alguien no te contesta, ese día ya tiene escrito el segundo mensaje.
@@ -55,7 +55,7 @@ Uno no pasó a la primera: las pruebas lo pararon, Atajo lo corrigió y ahí sí
 
 En la corrida en inglés pasó algo más fino: **las pruebas estaban en verde y el revisor dijo que no.** Un teléfono guardado como `+44 07700…` iba a quedar mal escrito, y a otro paciente le podían dar el mismo número. Atajo lo corrigió, agregó el caso a las pruebas, pasó otra revisión y siguió.
 
-Tomás, Theo, sus clínicas y sus 1.200 pacientes son inventados, y producción era un servidor en el mismo computador. Las corridas son de verdad. Aquí están, palabra por palabra: [la de Tomás](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/tomas.md) y [la de Theo](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md), en inglés. También puedes [repetirla en tu computador](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/repetir/README.md#en-español): el mismo proyecto, tu propio Atajo y una página donde ves salir cada cambio.
+Tomás, Theo, sus clínicas y sus 1.200 pacientes son inventados, y producción era un servidor en el mismo computador. Las corridas son de verdad.
 
 - **Firmas una lista, una vez.** Lleva los cambios hasta producción: pruebas, revisión de cada uno por otro agente, ensayo en una copia, si tienes una, y tres miradas a la página ya en vivo. Cada uno queda en su commit, para poder quitarlo solo. Lo que falla en el camino no sale: lo corrige y lo intenta otra vez. [Qué se firma y qué no](docs/preguntas.md#puede-llevar-cambios-hasta-producción-sin-preguntarme-en-cada-uno).
 - **El límite lo cuida un programa.** Lee cada comando antes de que corra, y si no puede arrancar, el comando no corre (desde Claude Code 2.1.295). Le pasamos 16.192 comandos de trabajo de verdad: preguntó en 798 y frenó 60. Pruébala con tu propio historial antes de confiar en ella: `node scripts/medir.mjs --guardia` te muestra qué habría preguntado o frenado en tus últimos 30 días, sin correr nada. Pagar, leer claves y escribirle a un cliente no se pueden firmar.

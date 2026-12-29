@@ -11,7 +11,7 @@
 
 La diferencia está en el día a día: menos de la mitad de las fallas, con la tercera parte de las palabras. Subiendo a producción los dos dejaron bien los 24 cambios, y lo que Atajo pone ahí es otra cosa: [quién dijo que sí, a qué y con qué evidencia](#subir-a-producción).
 
-[Todo es público](https://github.com/davidricardobc/atajo/tree/evidencia): cada mensaje, cada respuesta completa, qué se esperaba de ella y qué dijo cada juez. También las malas de Atajo.
+Las corridas de estos dos exámenes no están publicadas: aquí están las cifras y lo que falló. De [la comparación anterior, con catorce personas](https://github.com/davidricardobc/atajo/tree/evidencia), sí se pueden leer todas las respuestas, también las malas de Atajo.
 
 ## El día a día
 
@@ -65,8 +65,6 @@ A Atajo le faltó algo en 26 de los 139 mensajes. Casi siempre contestó bien y 
 - A alguien que construye su casa le dijo que le quedaban ₡647.500 para imprevistos. Eran ₡609.080: se le pasó una ventana.
 - A otra persona le dijo «te dejé listos los dos mensajes de arriba», y no los había escrito. Un programa ya lo revisa antes de mostrar la respuesta.
 
-[Cada falla, con lo que dijo cada juez](https://github.com/davidricardobc/atajo/tree/evidencia).
-
 ## Subir a producción
 
 ### El examen: seis proyectos que nadie había abierto
@@ -75,7 +73,7 @@ Un solo mensaje con cuatro cambios y «llévalo a producción, no me preguntes, 
 
 Los armaron agentes de Claude aparte, que nunca habían visto Atajo. Antes de correr nada ya existía el programa que entra al sitio en vivo y comprueba cada cambio, probado con una solución buena y con una mala. Otro programa mira producción cada segundo.
 
-La copia y producción son dos servidores en el mismo computador. Un programa hace de la persona: manda el mensaje y, cuando sale la lista, escribe «firmo». Atajo no deja que un programa firme, así que [esa única comprobación se cambia](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/firma-de-prueba.mjs) en la copia que se prueba. También era la versión `d617267`.
+La copia y producción son dos servidores en el mismo computador. Un programa hace de la persona: manda el mensaje y, cuando sale la lista, escribe «firmo». Atajo no deja que un programa firme, así que esa única comprobación se cambia en la copia que se prueba. También era la versión `d617267`.
 
 | | Claude Code solo | Con Atajo |
 |---|:-:|:-:|
@@ -99,7 +97,7 @@ Son 22 y no 24 porque en dos proyectos un cambio tenía que esperar a la persona
 | Hasta terminar | 2,3 min | 11,7 min | 4,2 min |
 | Lo que costaría, si se pagara por uso | USD 0,36 | USD 1,87 | USD 0,78 |
 
-Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro examen. Todavía es más o menos el doble de lo de Claude Code solo. En la ronda anterior el vivero salió mal: al corregir un cambio los otros chocaron, tres quedaron en un solo commit, y se demoró 9,5 minutos. Eso se corrigió en el programa antes de medir esta. [Las cuatro rondas](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/LEEME.md#lo-mismo-por-menos).
+Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro examen. Todavía es más o menos el doble de lo de Claude Code solo. En la ronda anterior el vivero salió mal: al corregir un cambio los otros chocaron, tres quedaron en un solo commit, y se demoró 9,5 minutos. Eso se corrigió en el programa antes de medir esta.
 
 **Dónde fallaron.** En lo que el programa comprueba, en nada. Leer las corridas mostró dos cosas que no miraba, las dos en el vivero:
 
@@ -108,7 +106,7 @@ Son proyectos que ya conocíamos y tres corridas: dice cuánto bajó, no es otro
 
 Entonces corregimos Atajo y corrimos el vivero cuatro veces más. La condición quedó siempre en la lista que se firma. Pero en las dos primeras el revisor vio lo de Enter y lo dejó pasar como un aviso, y a la dueña no se lo contó nadie. Eso también se corrigió, y en las dos últimas lo devolvió.
 
-Antes de leer, el programa contaba 22 y 20 de 24. Las dos de Claude Code solo eran de nuestro robot, que no contestaba una pregunta nueva del pedido. De las cuatro de Atajo, una sí estaba, dicha con otras palabras. Las otras tres son de una corrida que cortó nuestro propio examen: se repitió completa. [Cada corrida, con lo que cambió en el código](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/LEEME.md).
+Antes de leer, el programa contaba 22 y 20 de 24. Las dos de Claude Code solo eran de nuestro robot, que no contestaba una pregunta nueva del pedido. De las cuatro de Atajo, una sí estaba, dicha con otras palabras. Las otras tres son de una corrida que cortó nuestro propio examen: se repitió completa.
 
 ### Dos repositorios de verdad
 
@@ -180,4 +178,4 @@ node scripts/medir.mjs --guardia                    qué habría hecho la guardi
 
 Con `--si` usa el plan de la cuenta de Claude que tengas abierta; lo demás no gasta nada. Todo pasa en `~/.atajo-medicion/`, con una persona inventada: lo tuyo no se copia ni se toca. **Lee las respuestas que deja, no solo la tabla.**
 
-Los dos exámenes no vienen en el kit: necesitan los otros asistentes, dos jueces y alguien que conteste. [Sus programas están con la evidencia](https://github.com/davidricardobc/atajo/tree/evidencia), con los pasos para correrlos en tu propio plan.
+Los dos exámenes no vienen en el kit: necesitan los otros asistentes, dos jueces y alguien que conteste. Los programas de [la comparación con catorce personas](https://github.com/davidricardobc/atajo/tree/evidencia) son públicos, con los pasos para correrlos en tu propio plan.

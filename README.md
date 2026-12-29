@@ -24,7 +24,7 @@ Theo asked for four changes to an appointments API that serves 14 clinics. Atajo
 
 **The tests were green. The reviewer said no.** The reviewer is another agent, and it starts with a fresh context. It found that a number stored as `+44 07700…` would let a duplicate slip in. Atajo fixed it, added the case to the tests, went through review again and shipped it. All that time another program was checking production every half second: 1,584 checks, all fine.
 
-Theo, his clinics and their 1,200 patients are made up, and production was a server on the same computer. The run is real: [all of it, word for word](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/theo.md). You can also [run it on your computer](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/repetir/README.md): the same project, your own Atajo, and a page where you watch each change go out.
+Theo, his clinics and their 1,200 patients are made up, and production was a server on the same computer. The run is real.
 
 - **You sign a list, once.** It takes the changes to production: tests, a review of each one by another agent, a rehearsal on a copy if you have one, and three checks of the live site. Each lands in its own commit, so it can be taken out alone. What fails on the way doesn't ship: it fixes it and tries again. [What you sign and what you can't](docs/faq.md#can-it-take-changes-all-the-way-to-production-without-asking-me-about-each-one).
 - **A program holds the line.** It reads every command before the command runs, and if it can't start, the command doesn't run (Claude Code 2.1.295 or later). We replayed 16,192 commands from real work through it: it asked about 798 and stopped 60. Try it on your own history before you trust it: `node scripts/medir.mjs --guard` shows what it would have asked about or stopped in your last 30 days, without running anything. Paying, reading keys and writing to a client can't be signed for.
@@ -42,7 +42,7 @@ Theo, his clinics and their 1,200 patients are made up, and production was a ser
 >
 > **Atajo:** "5 dresses to get out, but **don't ship Laura's yet: her $190 on Dec 26 shows REVERSED** in your transactions."
 
-Nobody asked about Laura. In Dana's own sheet she was marked as paid: the reversal was one line out of 23 in the bank file. (Dana is made up too. [The whole conversation](https://github.com/davidricardobc/atajo/blob/evidencia/ejemplos/dana.md).)
+Nobody asked about Laura. In Dana's own sheet she was marked as paid: the reversal was one line out of 23 in the bank file. (Dana is made up too; the answer is real.)
 
 - **It writes the message.** The usual prices, the friendly payment reminder, the tricky reply. One click and it's in your email, in WhatsApp or on your phone.
 - **It remembers.** Your people, your prices and where you left off. If someone doesn't answer, the second message is already written that day.
@@ -59,7 +59,7 @@ Gráinne is a stage manager at a theater in Ireland. On Tuesday she mentions tha
 |---|---|
 | "I can't say yet, because I don't find a time for the truck or the lane […] if the lane has to be clear by midnight, you won't make it on those figures." | "**Yes.** Show 40 goes up at 6.00 and should be down about 8.20, so a three-hour get-out ends around 11.20, some 40 minutes before midnight. It still makes it as long as the curtain is down by 9.00." |
 
-Both had the same files and the same messages. Gráinne is made up; the answers are real. We picked this one because it's quick to follow: here are [both in full](https://github.com/davidricardobc/atajo/blob/evidencia/primera/14-grainne.md#viernes-mensaje-3), [all the others, including the ones Atajo got wrong](https://github.com/davidricardobc/atajo/tree/evidencia), and [how it was measured](docs/measurements.md).
+Both had the same files and the same messages. Gráinne is made up; the answers are real. We picked this one because it's quick to follow: here are [both in full](https://github.com/davidricardobc/atajo/blob/evidencia/primera/14-grainne.md#viernes-mensaje-3), [the rest of that comparison, including the ones Atajo got wrong](https://github.com/davidricardobc/atajo/tree/evidencia), and [how it was measured](docs/measurements.md).
 
 ## If you study
 

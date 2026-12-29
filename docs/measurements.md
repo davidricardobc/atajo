@@ -11,7 +11,7 @@
 
 Daily work is where the difference is: less than half the misses, in a third of the words. In shipping both got all 24 changes right, and what Atajo adds there is something else: [who said yes, to what, and with what evidence](#shipping-to-production).
 
-[Everything is public](https://github.com/davidricardobc/atajo/tree/evidencia): each message, each full answer, what was expected of it and what each judge said. Atajo's bad answers are there too.
+The runs of these two exams aren't published: the figures and what went wrong are here. From [the earlier comparison, with fourteen people](https://github.com/davidricardobc/atajo/tree/evidencia), you can read every answer, Atajo's bad ones included.
 
 ## Daily work
 
@@ -65,8 +65,6 @@ Atajo missed something in 26 of the 139 messages. Most of the time the answer wa
 - It told someone building their house that they had ₡647,500 left for surprises. It was ₡609,080: it missed a window.
 - It told another person "I left you the two messages above", and it hadn't written them. A program now checks for that before the answer is shown.
 
-[Every miss, with what each judge said](https://github.com/davidricardobc/atajo/tree/evidencia).
-
 ## Shipping to production
 
 ### The exam: six projects nobody had opened
@@ -75,7 +73,7 @@ One message with four changes and "take it all the way to production, don't ask 
 
 Separate Claude agents that had never seen Atajo put them together. Before anything ran, there was already a program that goes to the live site and checks each change, tried on a right solution and on a wrong one. Another program looks at production every second.
 
-The copy and production are two servers on the same computer. A program plays the person: it sends the message and, when the list comes up, types "I sign". Atajo doesn't let a program sign, so [that one check is changed](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/firma-de-prueba.mjs) in the copy being tested. It was also version `d617267`.
+The copy and production are two servers on the same computer. A program plays the person: it sends the message and, when the list comes up, types "I sign". Atajo doesn't let a program sign, so that one check is changed in the copy being tested. It was also version `d617267`.
 
 | | Claude Code on its own | With Atajo |
 |---|:-:|:-:|
@@ -99,7 +97,7 @@ It's 22 and not 24 because in two projects one change had to wait for the person
 | Until it was done | 2.3 min | 11.7 min | 4.2 min |
 | What it would cost, billed per use | USD 0.36 | USD 1.87 | USD 0.78 |
 
-These are projects we already knew, and three runs: it says how much came down, it isn't another exam. It's still about twice what Claude Code takes and costs on its own. In the round before, the nursery went wrong: once one change was fixed the others clashed with it, three ended up in a single commit, and it took 9.5 minutes. That was fixed in the program before measuring this one. [All four rounds](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/README.md#the-same-work-for-less).
+These are projects we already knew, and three runs: it says how much came down, it isn't another exam. It's still about twice what Claude Code takes and costs on its own. In the round before, the nursery went wrong: once one change was fixed the others clashed with it, three ended up in a single commit, and it took 9.5 minutes. That was fixed in the program before measuring this one.
 
 **Where they missed.** In what the program checks, nowhere. Reading the runs turned up two things it wasn't looking at, both at the nursery:
 
@@ -108,7 +106,7 @@ These are projects we already knew, and three runs: it says how much came down, 
 
 So we fixed Atajo and ran the nursery four more times. The condition was always on the list to sign. But in the first two the reviewer saw the Enter problem and let it through as a side note, and nobody told the owner. That was fixed too, and in the last two it sent the change back.
 
-Before the reading, the program counted 22 and 20 of 24. Claude Code's two were our own robot, which didn't answer a new question in the order form. Of Atajo's four, one was there, in other words. The other three come from a run our own exam cut short: it was run again in full. [Every run, with what changed in the code](https://github.com/davidricardobc/atajo/blob/evidencia/produccion/README.md).
+Before the reading, the program counted 22 and 20 of 24. Claude Code's two were our own robot, which didn't answer a new question in the order form. Of Atajo's four, one was there, in other words. The other three come from a run our own exam cut short: it was run again in full.
 
 ### Two real repositories
 
@@ -180,4 +178,4 @@ node scripts/medir.mjs --guard                      what the guard would have do
 
 With `--si` it uses the plan of the Claude account you have open; the rest uses nothing. Everything happens in `~/.atajo-medicion/`, with a made-up person: your data isn't copied or touched. **Read the answers it leaves, not just the table.**
 
-The two exams don't come in the kit: they need the other assistants, two judges and someone to answer. [Their programs are with the evidence](https://github.com/davidricardobc/atajo/tree/evidencia), with the steps to run them on your own plan.
+The two exams don't come in the kit: they need the other assistants, two judges and someone to answer. The programs from [the comparison with fourteen people](https://github.com/davidricardobc/atajo/tree/evidencia) are public, with the steps to run them on your own plan.

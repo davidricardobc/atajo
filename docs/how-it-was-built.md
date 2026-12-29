@@ -24,7 +24,7 @@ Version 1.0.0 went up as a single commit, so its steps aren't public. From 1.1.0
 ## How it was checked
 
 - **The exams were written by others.** Separate Claude agents that had never seen Atajo wrote the cases and what a good answer must do, before anything ran. A case that has been used is marked as used, and what gets built after it is measured on new ones.
-- **Whoever grades doesn't know whose answer it is.** The graders are also Claude. [Every answer](https://github.com/davidricardobc/atajo/tree/evidencia) is public, so you can grade them again.
+- **Whoever grades doesn't know whose answer it is.** The graders are also Claude. The answers from [the comparison with fourteen people](https://github.com/davidricardobc/atajo/tree/evidencia) are public, so you can grade those again.
 - **The code that ships changes is tested against a small shop** with its own git remote, web server and copy, and the tests hand it bad changes on purpose.
 - **Splitting the guard didn't change an answer.** It was one file of 1,400 lines and now it's eight. The old one and the new one got the same questions, 16,192 commands from real work among them, and their answers were compared word by word: 123,510 comparisons, no differences.
 - **Two more agents read all of it cold,** one as the engineer who would interview David and one as the person who would sign the offer. This page exists because both asked for it.

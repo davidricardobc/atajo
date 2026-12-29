@@ -235,8 +235,8 @@ Whether the answers are any better was measured with real sessions: eight invent
 seen, a week each, on Claude Code alone, Anthropic's Productivity plugin and Atajo. What a good answer
 must do was written down first: 495 things. Claude Code alone missed 69 of them, the plugin 51 and Atajo
 32. The judges were also Claude, and weren't told who wrote each answer; the person who makes Atajo ran
-the test; and eight is still few. [The numbers and the misses](measurements.md) are on one page, and
-[every answer](https://github.com/davidricardobc/atajo/tree/evidencia) is published, bad ones included.
+the test; and eight is still few. [The numbers and the misses](measurements.md) are on one page.
+Those answers aren't published; the ones from [an earlier comparison, with fourteen people](https://github.com/davidricardobc/atajo/tree/evidencia), are, bad ones included.
 
 ## What it does not do, and what gets past it
 
