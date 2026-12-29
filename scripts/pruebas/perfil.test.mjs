@@ -81,7 +81,7 @@ test('un solo comando deja el perfil, las metas, la Cola y el plan, con lo que d
     const p = correr(...MARTA);
     assert.equal(
       p,
-      '**Su semana, Marta** · martes 22 de diciembre\n\n**Lo que quiere lograr** (de aquí al 22 de marzo)\n1. Vender más tortas: de 6 a 12 al mes\n2. Botar menos harina\n\n**Esta semana**\n1. Pagar la harina, hoy martes\n2. Llamar al técnico, miércoles 23\n\n**Para después:** Cambiar el logo',
+      '**Su semana, Marta** · martes 22 de diciembre\n\n**Lo que quiere lograr** (de aquí al 22 de marzo)\n1. Vender más tortas: de 6 a 12 al mes\n2. Botar menos harina\n\n**Esta semana**\n1. Pagar la harina, el martes 22\n2. Llamar al técnico, miércoles 23\n\n**Para después:** Cambiar el logo',
     );
     for (const f of ['perfil/quien-soy.md', 'perfil/prioridades.md', 'perfil/manual.md'])
       assert.doesNotMatch(leer(f), /sin llenar|\{\{/, f);
@@ -186,7 +186,7 @@ test('después suma sola la meta y la persona puede corregir sin perder lo que a
     const p = correr('--semana', 'Pagar la harina, mañana miércoles', '--trato', 'tu');
     assert.match(
       p,
-      /\*\*Tu semana, Marta\*\*[\s\S]*Esta semana\*\*\n1\. Comprar cajas\n2\. Pagar la harina, mañana miércoles\n\n/,
+      /\*\*Tu semana, Marta\*\*[\s\S]*Esta semana\*\*\n1\. Comprar cajas\n2\. Pagar la harina, el miércoles 23\n\n/,
     );
     assert.match(p, /Vender más tortas/, 'las metas se quedan');
     correr(

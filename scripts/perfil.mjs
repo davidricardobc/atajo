@@ -242,11 +242,11 @@ const leerPuesto = (raiz) => {
   }
 };
 
-function escribirSemana(raiz, o) {
+function escribirSemana(raiz, o, ahora) {
   const antes = leerPuesto(raiz);
-  const deHoy = antes.dia === fechaHoy() ? antes : {};
+  const deHoy = antes.dia === fechaHoy(ahora) ? antes : {};
   const sinFecha = (l) => plano(l.replace(/^\s*(?:[-*]|\d+[.)])\s+/, '').replace(/\s*\(\d{4}-\d{2}-\d{2}\)\s*$/, ''));
-  const comoQuedo = (t) => plano(sinIso(fijarDia(t), enIngles(raiz) ? 'en' : 'es')); // "mañana" quedó como "el jueves 24"
+  const comoQuedo = (t) => plano(sinIso(fijarDia(t, ahora), enIngles(raiz) ? 'en' : 'es', ahora)); // "mañana" quedó como "el jueves 24"
   const sobra = new Set(
     [...(o.semana ? (deHoy.semana ?? []) : []), ...(o.despues ? (deHoy.despues ?? []) : [])].map(comoQuedo),
   );
@@ -264,26 +264,30 @@ function escribirSemana(raiz, o) {
       enSeccion(t, 'Frentes abiertos', (c) => c.filter((l) => !l.includes(`**${deHoy.quita}**`))),
     );
   }
-  anotar(raiz, {
-    que: [
-      deHoy.dia
-        ? di('Corregido el plan de la semana', "This week's plan, corrected")
-        : di('Plan de la semana listo', "This week's plan is ready"),
-    ],
-    frentes: o['quita-tiempo']
-      ? [
-          {
-            nombre: o['quita-tiempo'],
-            siguiente: di(
-              'pedir lo que falte y dejarlo listo para usar',
-              "ask for whatever's missing and leave it ready to use",
-            ),
-          },
-        ]
-      : [],
-    cola: o.semana,
-    parqueadero: o.despues,
-  });
+  anotar(
+    raiz,
+    {
+      que: [
+        deHoy.dia
+          ? di('Corregido el plan de la semana', "This week's plan, corrected")
+          : di('Plan de la semana listo', "This week's plan is ready"),
+      ],
+      frentes: o['quita-tiempo']
+        ? [
+            {
+              nombre: o['quita-tiempo'],
+              siguiente: di(
+                'pedir lo que falte y dejarlo listo para usar',
+                "ask for whatever's missing and leave it ready to use",
+              ),
+            },
+          ]
+        : [],
+      cola: o.semana,
+      parqueadero: o.despues,
+    },
+    ahora,
+  );
   // Sin frentes todavía, que no quede el de la instalación
   cambiar(raiz, 'bitacora/ahora.md', (t) =>
     enSeccion(t, 'Frentes abiertos', (c) => {
@@ -293,7 +297,7 @@ function escribirSemana(raiz, o) {
   );
   fs.writeFileSync(
     rutaPuesto(raiz),
-    `${JSON.stringify({ dia: fechaHoy(), semana: o.semana ?? deHoy.semana, despues: o.despues ?? deHoy.despues, quita: o['quita-tiempo'] ?? deHoy.quita })}\n`,
+    `${JSON.stringify({ dia: fechaHoy(ahora), semana: o.semana ?? deHoy.semana, despues: o.despues ?? deHoy.despues, quita: o['quita-tiempo'] ?? deHoy.quita })}\n`,
     'utf8',
   );
 }
@@ -390,19 +394,27 @@ export function llenar(raiz, o, ahora = new Date()) {
       if (!e.parecidas) throw e;
     } // si ya estaba dicha, no se repite
   }
-  if (o.semana || o.despues || o['quita-tiempo'] || (o.metas.length && !o.suma)) escribirSemana(raiz, o);
+  if (o.semana || o.despues || o['quita-tiempo'] || (o.metas.length && !o.suma)) escribirSemana(raiz, o, ahora);
   if (o.suma) {
-    anotar(raiz, { que: [`${di('Meta nueva', 'New goal')}: ${o.metas.map((m) => m.que).join('; ')}`], frentes: [] });
+    anotar(
+      raiz,
+      { que: [`${di('Meta nueva', 'New goal')}: ${o.metas.map((m) => m.que).join('; ')}`], frentes: [] },
+      ahora,
+    );
     return `${di('Sus metas', 'Their goals')}:\n${metas}`;
   }
   const cambiaron = deAntes.filter((m) => !o.metas.some((x) => plano(x.que) === plano(m.titulo)));
   if (cambiaron.length && leerPuesto(raiz).dia)
-    anotar(raiz, {
-      que: [
-        `${di('Metas de antes', 'Goals before this')}: ${cambiaron.map((m) => `${m.titulo} (${m.senal || di('sin medida', 'no measure')})`).join('; ')}`,
-      ],
-      frentes: [],
-    });
+    anotar(
+      raiz,
+      {
+        que: [
+          `${di('Metas de antes', 'Goals before this')}: ${cambiaron.map((m) => `${m.titulo} (${m.senal || di('sin medida', 'no measure')})`).join('; ')}`,
+        ],
+        frentes: [],
+      },
+      ahora,
+    );
   return plan(raiz, ahora);
 }
 
