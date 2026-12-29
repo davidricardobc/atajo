@@ -201,8 +201,8 @@ test('la lista que dejó la 0.5.1 se lee como la diría hoy, y con el día que e
       ['Confirmar las señales de éxito'],
     );
     assert.deepEqual(
-      leerMetas(raiz).map((m) => [m.titulo, m.medida]),
-      [['No trabajar los domingos', 'cero domingos desde el 10 de enero de 2027']],
+      leerMetas(raiz).map((m) => [m.titulo, m.medida.replace(/ de 2027$/, '')]), // el año sale solo si es otro
+      [['No trabajar los domingos', 'cero domingos desde el 10 de enero']],
     );
   } finally {
     borrarKit(raiz);

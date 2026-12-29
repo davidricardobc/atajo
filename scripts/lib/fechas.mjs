@@ -557,7 +557,7 @@ export function fijarDia(texto, ahora = new Date()) {
 }
 
 const AL_FINAL = new RegExp(
-  `,?\\s+\\(?(?:(?:para|on)\\s+)?(?:(?:el|este|this)\\s+)?(?:(?:hoy|mañana|today|tomorrow)(?:,?\\s+(?:el\\s+)?(?:${SEMANA.es}|${SEMANA.en}))?|${SEMANA.es}|${SEMANA.en})(?:,?\\s+(?:(?:${CORTOS.join('|')})[a-z]*\\.?\\s+)?\\d{1,2}(?!\\d|${HORA}))?(?:\\s+de\\s+(?:${MESES.map((m) => m[0]).join('|')}))?(,?\\s+(?:(?:a\\s+las?|at)\\s+[\\d:]+(?:\\s*[ap]\\.?\\s?m\\.?)?|\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?\\s?m\\.?|\\d{1,2}:\\d{2}))?\\)?[.\\s]*$`,
+  `,?\\s+\\(?(?:(?:para|on)\\s+)?(?:(?:el|este|this)\\s+)?(?:(?:hoy|mañana|today|tomorrow)(?:,?\\s+(?:el\\s+)?(?:${SEMANA.es}|${SEMANA.en}))?|${SEMANA.es}|${SEMANA.en})(?:,?\\s+(?:(?:${CORTOS.join('|')})[a-z]*\\.?\\s+)?\\d{1,2}(?!\\d|${HORA})(?:,\\s+20\\d{2}(?!\\d))?)?(?:\\s+de\\s+(?:${MESES.map((m) => m[0]).join('|')})(?:\\s+del?\\s+20\\d{2}(?!\\d))?)?(,?\\s+(?:(?:a\\s+las?|at)\\s+[\\d:]+(?:\\s*[ap]\\.?\\s?m\\.?)?|\\d{1,2}(?::\\d{2})?\\s*[ap]\\.?\\s?m\\.?|\\d{1,2}:\\d{2}))?\\)?[.\\s]*$`,
   'iu',
 );
 /** "Llevar el Excel, el jueves 24" → "Llevar el Excel", para mostrar el día aparte. Solo si el día va al final y dice cuándo es. */

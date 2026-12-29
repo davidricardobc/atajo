@@ -425,6 +425,9 @@ test('el día que ya se ve en la etiqueta no se repite en el texto, y lo que dic
     ['Revisar que paguen 165.000 (jueves 24)', 'Revisar que paguen 165.000'],
     ['Pagar cuota del congelador, 480.000: viernes 8 de enero', 'Pagar cuota del congelador, 480.000'],
     ['Pay the rent: due Friday', 'Pay the rent'],
+    ['Comprar cintas: lunes 21 de diciembre de 2026', 'Comprar cintas'], // en enero, con su año
+    ['Buy ribbon: Monday, December 21, 2026', 'Buy ribbon'],
+    ['Entregar el lunes 21 de diciembre del 2026 a las 8', 'Entregar, a las 8'],
   ])
     assert.equal(sinElDia(dice), queda);
   for (const dice of [
